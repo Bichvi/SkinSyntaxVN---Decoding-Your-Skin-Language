@@ -78,6 +78,7 @@ neo4j/logs/
 
 # Generated thesis previews, exports, evidence bundles, and imported source files
 /docs/thesis/**/output/
+/docs/thesis/**/build/
 /docs/thesis/**/previews*/
 /docs/thesis/**/pdf-previews*/
 /docs/thesis/**/reference-analysis/
@@ -85,6 +86,9 @@ neo4j/logs/
 /docs/thesis/source/
 /docs/thesis/presentation/canva-preview-*.png
 /docs/thesis/presentation/canva-previews/
+/docs/thesis/diagrams/**/*.png
+/docs/thesis/diagrams/**/*.svg
+/docs/thesis/diagrams/**/*.pdf
 
 # Generated research packages and benchmark outputs
 /research/*.zip
@@ -92,3 +96,4 @@ neo4j/logs/
 /research/*.pdf
 /research/**/results/
 /research/**/submission/
+/research/**/annotation/*.xlsx
