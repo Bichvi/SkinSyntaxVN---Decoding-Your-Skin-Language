@@ -321,6 +321,53 @@ class CacheService
     }
 
     /**
+     * Refresh an existing Redis entry after serving it, without restoring an entry
+     * invalidated or replaced while the builder was running.
+     *
+     * @param callable(): array{0: array, 1: int} $build
+     */
+    public function refreshIfCurrent(string $key, array $expected, callable $build): bool
+    {
+        if ($this->isBypassedDueToFailedInvalidation($key) || !$this->connect()) {
+            return false;
+        }
+
+        $fullKey = $this->formatKey($key);
+        $lockKey = $this->formatKey('lock:refresh:' . $key);
+        try {
+            $raw = $this->client->get($fullKey);
+            $decoded = is_string($raw) ? json_decode($raw, true) : null;
+            if (($decoded['__ss_cached_data'] ?? null) !== $expected) {
+                return false;
+            }
+            $owner = bin2hex(random_bytes(16));
+            $locked = $this->client->executeRaw(['SET', $lockKey, $owner, 'NX', 'EX', '45']);
+            if ((string)$locked !== 'OK' || $this->client->get($fullKey) !== $raw) {
+                return false;
+            }
+
+            [$value, $ttl] = $build();
+            $payload = json_encode(['__ss_cached_data' => $value, '__cached_at' => time()], JSON_UNESCAPED_UNICODE);
+            if ($payload === false || $ttl <= 0 || $this->isBypassedDueToFailedInvalidation($key)) {
+                return false;
+            }
+
+            $replace = <<<'LUA'
+if redis.call('GET', KEYS[2]) ~= ARGV[1] or redis.call('GET', KEYS[1]) ~= ARGV[2] then
+    return 0
+end
+redis.call('SETEX', KEYS[1], ARGV[3], ARGV[4])
+return 1
+LUA;
+            $updated = $this->client->executeRaw(['EVAL', $replace, '2', $fullKey, $lockKey, $owner, $raw, (string)$ttl, $payload]);
+            return (int)$updated === 1;
+        } catch (Throwable $e) {
+            $this->lastError = 'Background cache refresh failed: ' . $e->getMessage();
+            return false;
+        }
+    }
+
+    /**
      * Delete an item from cache.
      */
     public function delete(string $key): bool
@@ -395,6 +442,69 @@ class CacheService
         }
 
         return $freshData;
+    }
+
+    /**
+     * Protect a public catalog cache miss with a short lease in the value key.
+     * The existing catalog invalidation removes the value or the lease alike.
+     */
+    public function rememberCatalogPage(string $key, int $ttl, callable $load): array
+    {
+        $hit = $this->get($key);
+        if (is_array($hit) && isset($hit['items'])) return $hit;
+        if ($this->isBypassedDueToFailedInvalidation($key)) return $load();
+        if (!$this->connect()) {
+            $value = $load();
+            if (isset($value['items'])) $this->set($key, $value, $ttl);
+            return $value;
+        }
+
+        $fullKey = $this->formatKey($key);
+        $lease = 'catalog-loading:' . bin2hex(random_bytes(16));
+        try {
+            $owner = (string)$this->client->executeRaw(['SET', $fullKey, $lease, 'NX', 'EX', '15']) === 'OK';
+        } catch (Throwable $error) {
+            $this->lastError = 'Catalog cache lease unavailable: ' . get_class($error);
+            return $load();
+        }
+        if (!$owner) {
+            // Give the producer a bounded head start before falling back to MongoDB.
+            unset($this->l1MemoryCache[$fullKey]);
+            for ($attempt = 0; $attempt < 3; $attempt++) {
+                usleep(50000);
+                $hit = $this->get($key);
+                if (is_array($hit) && isset($hit['items'])) return $hit;
+                unset($this->l1MemoryCache[$fullKey]);
+            }
+            return $load();
+        }
+
+        $payload = '';
+        try {
+            $value = $load();
+            if (isset($value['items']) && !$this->isBypassedDueToFailedInvalidation($key)) {
+                $payload = json_encode(['__ss_cached_data' => $value, '__cached_at' => time()], JSON_UNESCAPED_UNICODE) ?: '';
+            }
+            return $value;
+        } finally {
+            $complete = <<<'LUA'
+if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
+if ARGV[3] == '' then
+    redis.call('DEL', KEYS[1])
+    return 0
+end
+redis.call('SETEX', KEYS[1], ARGV[2], ARGV[3])
+return 1
+LUA;
+            try {
+                if ((int)$this->client->executeRaw(['EVAL', $complete, '1', $fullKey, $lease, (string)$ttl, $payload]) === 1) {
+                    $this->l1MemoryCache[$fullKey] = $value;
+                    $this->writes++;
+                }
+            } catch (Throwable $error) {
+                $this->lastError = 'Catalog cache commit unavailable: ' . get_class($error);
+            }
+        }
     }
 
     /**

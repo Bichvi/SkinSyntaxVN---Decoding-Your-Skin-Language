@@ -32,11 +32,11 @@ class HomeController {
     private const POINT_VALUE_VND = 1000;
     private const VIP_THRESHOLD = 500;
     private const DIAMOND_THRESHOLD = 1500;
-    private const AI_CHAT_CACHE_TTL = 604800;
+    private const AI_CHAT_CACHE_TTL = 900;
     private const AI_CHAT_CACHE_MAX_ITEMS = 300;
     // Bump when retrieval/filtering or answer-grounding rules change so old
     // answers cannot survive a chatbot fix.
-    private const AI_CHAT_CACHE_VERSION = 'catalog-grounding-v5';
+    private const AI_CHAT_CACHE_VERSION = 'public-ingredient-v6';
 
     public function __construct($pdo) {
         $this->pdo = $pdo;
@@ -80,7 +80,9 @@ class HomeController {
     }
 
     private function shouldUseAiResponseCache(string $message): bool {
-        return in_array($this->detectAiIntent($message), ['ingredient_analysis', 'general'], true);
+        // Free-form prompts can contain private information. Share only a short,
+        // context-free ingredient lookup with a known ingredient name.
+        return preg_match('/\A(?:tác dụng của|công dụng của)\s+(?:niacinamide|retinol|azelaic acid|salicylic acid|hyaluronic acid|vitamin c)\s*\??\z/iu', trim($message)) === 1;
     }
 
     private function getCachedAiResponsePayload(string $message, string $currentProductId = ''): ?array {
@@ -475,7 +477,7 @@ class HomeController {
         // label an arbitrary product or an empty room as "live".
         try {
             $liveModel = new PhienLive($this->pdo);
-            $allLives = $liveModel->getAllLives();
+            $allLives = array_filter($liveModel->getAllLives(), static fn(array $live): bool => ($live['quyen_xem'] ?? 'public') !== 'private');
             foreach ($allLives as $candidateLive) {
                 if (($candidateLive['status'] ?? '') === 'live') {
                     $homeLiveSession = $candidateLive;
@@ -1238,6 +1240,17 @@ class HomeController {
                     $isStale = true;
                 }
                 if (!$isStale) {
+                    if (is_int($cached['__refresh_after'] ?? null) && $now >= $cached['__refresh_after']
+                        && function_exists('fastcgi_finish_request')) {
+                        require_once __DIR__ . '/../services/AfterResponse.php';
+                        AfterResponse::defer(function () use ($cacheKey, $cached): void {
+                            CacheService::getInstance()->refreshIfCurrent(
+                                $cacheKey,
+                                $cached,
+                                fn(): array => $this->buildHomepagePublicData()
+                            );
+                        });
+                    }
                     if (!empty($cached['menu_tree']) && method_exists('SanPham', 'setMenuTreeCache')) {
                         SanPham::setMenuTreeCache($cached['menu_tree']);
                     }
@@ -1247,9 +1260,18 @@ class HomeController {
             }
         }
 
+        [$composite, $ttl] = $this->buildHomepagePublicData();
+        if (class_exists('CacheService')) {
+            CacheService::getInstance()->set($cacheKey, $composite, $ttl);
+        }
+        return $composite;
+    }
+
+    private function buildHomepagePublicData(): array {
         require_once __DIR__ . '/../models/FlashSaleCampaign.php';
         $flashSaleModel = new FlashSaleCampaign($this->pdo);
 
+        $startedAt = time();
         $menuTree = $this->model->menuTree();
         $latest = $this->model->latest(24, true, true);
         $recentTopSellers = method_exists($this->model, 'recentTopSellers')
@@ -1287,23 +1309,14 @@ class HomeController {
             'primary_campaign' => $primaryCampaign,
         ];
 
-        if (class_exists('CacheService')) {
-            $defaultTtl = 300;
-            $nextTransitionTs = $flashSaleModel->getNextCampaignTransitionTimestamp();
-            $effectiveTtl = $defaultTtl;
-            if ($nextTransitionTs !== null) {
-                $diff = $nextTransitionTs - time();
-                if ($diff <= 0) {
-                    $effectiveTtl = 1;
-                } elseif ($diff < $defaultTtl) {
-                    $effectiveTtl = max(1, $diff);
-                }
-            }
-            $composite['__next_transition_ts'] = $nextTransitionTs;
-            CacheService::getInstance()->set($cacheKey, $composite, $effectiveTtl);
-        }
-
-        return $composite;
+        // Anchor the boundary to the start of this build so a transition during
+        // the queries still invalidates the result on the next request.
+        $nextTransitionTs = class_exists('CacheService') ? $flashSaleModel->getNextCampaignTransitionTimestamp($startedAt) : null;
+        $now = time();
+        $ttl = $nextTransitionTs === null ? 300 : max(1, min(300, $nextTransitionTs - $now));
+        $composite['__next_transition_ts'] = $nextTransitionTs;
+        $composite['__refresh_after'] = $now + 120;
+        return [$composite, $ttl];
     }
 
     /**
@@ -4221,8 +4234,9 @@ class HomeController {
             $supportArticles = [];
         }
 
-        // Câu chính sách: không đọc cũng không ghi cache phản hồi (đáp án phải theo bài hiện hành). Câu khác giữ nguyên.
-        $bypassAiCache = SupportKnowledge::shouldBypassChatCache($supportRanked);
+        $bypassAiCache = $email !== '' || $history !== [] || $conversationId !== '' || $currentProductId !== ''
+            || !empty($_SESSION['gio_hang']) || $isRoutineRequest
+            || SupportKnowledge::shouldBypassChatCache($supportRanked);
         if (!$bypassAiCache) {
             $cachedPayload = $this->getCachedAiResponsePayload($message, $currentProductId);
             if ($cachedPayload !== null) {
@@ -4458,7 +4472,8 @@ class HomeController {
             return;
         }
 
-        if (!$bypassAiCache && $answer !== 'Tôi đề xuất những sản phẩm này') {
+        if (!$bypassAiCache && !$isFallback && $products === [] && $conflicts === []
+            && empty($payload['conversation_id']) && $answer !== 'Tôi đề xuất những sản phẩm này') {
             $this->storeAiResponsePayload($message, $payload, $currentProductId);
         }
 

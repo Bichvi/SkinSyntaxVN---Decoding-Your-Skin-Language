@@ -73,6 +73,13 @@ checkContract(!str_contains($viewerView, 'Giá và thời gian do quản trị v
 checkContract(str_contains($viewer, "message.reply_to_sender_name || original?.sender_name") && str_contains($controller, "'reply_to_sender_name'"), 'SYNA replies visibly identify the viewer being addressed');
 checkContract(str_contains($viewer, "document.addEventListener('visibilitychange'") && str_contains($viewer, 'refreshPublisherHeartbeat'), 'publisher sends a heartbeat immediately after returning to the tab');
 
+checkContract(str_contains($studio, "writeStudioStreamState('heartbeat')") &&
+    str_contains($studio, 'setInterval(refreshStudioPublisherHeartbeat, 15000)') &&
+    str_contains($studio, 'isPaused || streamActionPending'), 'dedicated Studio refreshes the publisher lease only while streaming');
+checkContract(str_contains($studio, "await writeStudioStreamState('ended')") &&
+    str_contains($studio, 'if (!result.ok) throw new Error'), 'dedicated Studio checks the backend result before announcing a stream transition');
+checkContract(str_contains($studio, 'data-studio-assignment') && str_contains($controller, 'isStaffAccountActive'),
+    'dedicated Studio saves assignment for an active staff account');
 if ($failed > 0) {
     echo "\n{$failed} CONTRACT CHECK(S) FAILED\n";
     exit(1);

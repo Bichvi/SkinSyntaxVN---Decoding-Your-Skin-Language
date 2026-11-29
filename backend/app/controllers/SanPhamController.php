@@ -527,18 +527,10 @@ class SanPhamController {
             'v' => 5
         ]));
 
-        $res = null;
-        if (class_exists('CacheService')) {
-            $res = CacheService::getInstance()->get($filterKey);
-        }
-
-        if (!is_array($res) || !isset($res['items'])) {
-            $res = $this->model->paginate($page, $perPage, $q, $cap1, $cap2, '', true, '', $sort, $extra);
-            if (class_exists('CacheService') && is_array($res) && isset($res['items'])) {
-                CacheService::getInstance()->set($filterKey, $res, 300);
-            }
-        }
-        return is_array($res) ? $res : ['items' => [], 'total' => 0];
+        $load = fn(): array => $this->model->paginate($page, $perPage, $q, $cap1, $cap2, '', true, '', $sort, $extra);
+        return class_exists('CacheService')
+            ? CacheService::getInstance()->rememberCatalogPage($filterKey, 300, $load)
+            : $load();
     }
 
     /**
@@ -831,8 +823,13 @@ class SanPhamController {
         }
 
         try {
-            $questions = $questionModel->getQuestionsByProduct($id, 20);
-            $questionCount = $questionModel->countQuestionsByProduct($id);
+            $questionLimit = 20;
+            $questions = $questionModel->getQuestionsByProduct($id, $questionLimit + 1);
+            $questionCount = count($questions);
+            if ($questionCount > $questionLimit) {
+                $questions = array_slice($questions, 0, $questionLimit);
+                $questionCount = $questionModel->countQuestionsByProduct($id);
+            }
         } catch (Throwable $e) {
             error_log('product questions MongoDB error: ' . $e->getMessage());
             $questionErrorMessage = 'Hiện chưa thể tải hỏi đáp sản phẩm. Vui lòng thử lại sau.';

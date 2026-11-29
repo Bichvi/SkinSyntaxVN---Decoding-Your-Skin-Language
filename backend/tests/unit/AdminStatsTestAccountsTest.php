@@ -13,6 +13,8 @@ class RecColl {
     public function countDocuments($filter = [], $opts = []) { self::$log[] = [$this->name, 'count', $filter]; return 7; }
     public function find($filter = [], $opts = []) { self::$log[] = [$this->name, 'find', $filter]; return new ArrayIterator([]); }
     public function findOne($filter = [], $opts = []) { return null; }
+    public function insertOne($doc) { self::$log[] = [$this->name, 'insert', $doc]; }
+    public function updateOne($filter, $update) { self::$log[] = [$this->name, 'update', $update]; }
     public function aggregate($p, $o = []) { return new class { public function toArray() { return []; } public function getIterator(): Iterator { return new ArrayIterator([]); } }; }
 }
 $db = new class { public function __get($n) { return new RecColl($n); } };
@@ -37,6 +39,22 @@ $f = $entry('nguoidung', 'count') ?? [];
 $check('ThongKe::getTongNguoiDung lọc test + giữ vai_tro', $isTestExcluded($f) && ($f['vai_tro'] ?? '') === 'khach_hang');
 $tk->getNguoiDungMoi(5);
 $check('ThongKe::getNguoiDungMoi lọc test', $isTestExcluded($entry('nguoidung', 'find') ?? []));
+
+$admin = new QuanTri($db);
+$staff = ['ho_ten' => 'Test Staff', 'email' => 'demo@SkinSyntax.test', 'mat_khau' => 'fixture-only', 'ma_vai_tro' => 2];
+RecColl::$log = [];
+$created = $admin->saveStaff($staff);
+$demoRecord = $entry('nhan_vien', 'insert') ?? [];
+$check('thêm Staff domain demo có cờ thống kê và mật khẩu được hash', $created
+    && ($demoRecord['is_test_account'] ?? null) === true
+    && password_verify($staff['mat_khau'], $demoRecord['mat_khau'] ?? ''));
+RecColl::$log = [];
+$created = $admin->saveStaff(array_replace($staff, ['email' => 'someone@example.com']));
+$check('thêm Staff thường giữ hành vi cũ', $created && !array_key_exists('is_test_account', $entry('nhan_vien', 'insert') ?? []));
+RecColl::$log = [];
+$saved = $admin->saveStaff($staff, 40);
+$check('sửa Staff hiện có không thay cờ thống kê', $saved
+    && !array_key_exists('is_test_account', ($entry('nhan_vien', 'update') ?? [])['$set'] ?? []));
 
 echo PHP_EOL . "PASS: $pass, FAIL: $fail" . PHP_EOL;
 exit($fail ? 1 : 0);

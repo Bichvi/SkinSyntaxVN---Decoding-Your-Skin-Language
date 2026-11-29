@@ -14,6 +14,10 @@ $displayStreamer = trim((string)preg_replace('/\s*&?\s*AI\s*Co[-\s]?Host\b/iu', 
 $displayStreamer = $displayStreamer !== '' ? $displayStreamer : 'SkinSyntax Host';
 $liveStatus = (string)($live['status'] ?? 'scheduled');
 $activeVoucher = $live['active_voucher'] ?? null;
+$canPublish = !empty($studioAccess['publish']);
+$canManageVoucher = !empty($studioAccess['voucher']);
+$assignedPublisher = (string)($live['publisher_staff_id'] ?? '');
+$supportStaff = (array)($live['live_staff'] ?? []);
 $deals = $live['danh_sach_deal'] ?? [];
 $pinnedProduct = $pinnedProduct ?? null;
 $csrfToken = $_SESSION['live_csrf'] ?? bin2hex(random_bytes(24));
@@ -436,6 +440,7 @@ $_SESSION['live_csrf'] = $csrfToken;
             </div>
           </div>
 
+          <?php if ($canPublish): ?>
           <!-- BUTTONS ROW -->
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top border-secondary">
             <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -477,7 +482,63 @@ $_SESSION['live_csrf'] = $csrfToken;
               </button>
             </div>
           </div>
+          <?php else: ?>
+            <p class="small mt-3 mb-0">Bạn đang hỗ trợ phiên này. Người phụ trách phát điều khiển camera và microphone.</p>
+          <?php endif; ?>
         </div>
+
+        <?php if ($role === 'admin'): ?>
+        <details class="studio-panel">
+          <summary class="fw-bold">Phân công phiên live</summary>
+          <form class="mt-3" data-studio-assignment>
+            <label class="form-label" for="studioPublisher">Người phụ trách phát</label>
+            <div class="d-flex flex-wrap gap-2">
+              <select class="form-select w-auto" id="studioPublisher" name="publisher">
+                <option value="">Chưa phân công</option>
+                <?php foreach ($studioStaff as $staff): $staffId = (string)($staff['ma_nv'] ?? ''); if ($staffId === '') continue; ?>
+                  <option value="<?= h($staffId) ?>" <?= $staffId === $assignedPublisher ? 'selected' : '' ?>><?= h($staff['ho_ten'] ?? $staffId) ?></option>
+                <?php endforeach; ?>
+              </select>
+              <button type="submit" class="btn btn-success">Lưu người phụ trách</button>
+            </div>
+          </form>
+          <form class="mt-3" data-studio-assignment>
+            <label class="form-label" for="studioSupport">Nhân viên hỗ trợ</label>
+            <select class="form-select w-auto mb-2" id="studioSupport" name="staff" required>
+              <option value="">Chọn nhân viên</option>
+              <?php foreach ($studioStaff as $staff): $staffId = (string)($staff['ma_nv'] ?? ''); if ($staffId === '') continue; ?>
+                <option value="<?= h($staffId) ?>"><?= h($staff['ho_ten'] ?? $staffId) ?></option>
+              <?php endforeach; ?>
+            </select>
+            <div class="d-flex flex-wrap gap-3 mb-2">
+              <label><input type="checkbox" name="pin" value="1"> Sản phẩm</label>
+              <label><input type="checkbox" name="moderate" value="1"> Chat</label>
+              <label><input type="checkbox" name="voucher" value="1"> Voucher có sẵn</label>
+            </div>
+            <button type="submit" class="btn btn-outline-success">Lưu quyền hỗ trợ</button>
+          </form>
+          <?php foreach ($supportStaff as $staffId => $grants): ?>
+            <?php
+              $grants = (array)$grants;
+              $staffName = (string)$staffId;
+              foreach ($studioStaff as $staff) {
+                  if ((string)($staff['ma_nv'] ?? '') === (string)$staffId) $staffName = (string)($staff['ho_ten'] ?? $staffId);
+              }
+              $labels = [];
+              foreach (['pin' => 'Sản phẩm', 'moderate' => 'Chat', 'voucher' => 'Voucher'] as $key => $label) {
+                  if (!empty($grants[$key])) $labels[] = $label;
+              }
+            ?>
+            <form class="d-flex flex-wrap align-items-center gap-2 mt-2" data-studio-assignment>
+              <span><?= h($staffName) ?> · <?= h($labels ? implode(', ', $labels) : 'Chưa có quyền') ?></span>
+              <input type="hidden" name="staff" value="<?= h((string)$staffId) ?>">
+              <input type="hidden" name="remove_staff" value="1">
+              <button type="submit" class="btn btn-sm btn-outline-danger">Gỡ quyền</button>
+            </form>
+          <?php endforeach; ?>
+          <p class="small mt-3 mb-0">Gửi liên kết Studio cho nhân viên sau khi phân công. Họ mở bằng tài khoản nhân viên của mình.</p>
+        </details>
+        <?php endif; ?>
 
         <!-- ==================== KHU VỰC ĐIỀU HÀNH (BOTTOM DOCK) ==================== -->
         <div class="studio-panel">
@@ -638,7 +699,9 @@ $_SESSION['live_csrf'] = $csrfToken;
 
             <!-- TAB VOUCHER / ƯU ĐÃI -->
             <div class="tab-pane fade" id="tabDockVouchers">
+              <?php if ($canManageVoucher): ?>
               <div class="row g-3">
+                <?php if ($role === 'admin'): ?>
                 <!-- FORM TẠO NHANH VOUCHER VÀ PHÁT NGAY -->
                 <div class="col-md-7">
                   <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid var(--studio-border);">
@@ -689,6 +752,7 @@ $_SESSION['live_csrf'] = $csrfToken;
                   </div>
                 </div>
 
+                <?php endif; ?>
                 <!-- TRẠNG THÁI VOUCHER ĐANG PHÁT & DANH SÁCH CÓ SẴN -->
                 <div class="col-md-5">
                   <div class="p-3 rounded-3 mb-3 border border-secondary" style="background: rgba(255,255,255,0.03);">
@@ -725,8 +789,10 @@ $_SESSION['live_csrf'] = $csrfToken;
                   </div>
                 </div>
               </div>
+              <?php else: ?>
+              <p class="small">Bạn chưa được phân công quản lý voucher của phiên này.</p>
+              <?php endif; ?>
             </div>
-
             <!-- TAB NGUỒN VIDEO -->
             <div class="tab-pane fade" id="tabDockSources">
               <div class="row g-3">
@@ -889,11 +955,26 @@ $_SESSION['live_csrf'] = $csrfToken;
     const CSRF_TOKEN = '<?= addslashes($csrfToken) ?>';
     const BASE_URL = '<?= addslashes(BASE_URL) ?>';
     const INITIAL_LIVE_STATUS = '<?= addslashes($liveStatus) ?>';
+    const CAN_PUBLISH = <?= $canPublish ? 'true' : 'false' ?>;
     let room = null;
     let studioMedia = null;
     let publisherToken = '';
+    let publisherTokenRefreshAt = 0;
     let activeStudioSource = 'camera';
     let isStreaming = false;
+    let isPaused = false;
+    let streamActionPending = false;
+    let publisherHeartbeatPending = false;
+    let browserRecorder = null;
+    let browserRecordingBlob = null;
+    let browserRecordingDone = null;
+    let browserRecordingLimitReached = false;
+    let studioEnded = false;
+    const browserRecordingLimit = 256 * 1024 * 1024;
+    const browserRecordingId = window.crypto?.randomUUID?.() || '';
+    const browserRecordingMime = window.MediaRecorder
+      ? ['video/mp4;codecs=avc1.42001f,mp4a.40.2', 'video/mp4'].find(type => MediaRecorder.isTypeSupported(type))
+      : null;
     let streamTimer = null;
     let streamSeconds = 0;
     let vuInterval = null;
@@ -929,8 +1010,31 @@ $_SESSION['live_csrf'] = $csrfToken;
 
     // 1. KHỞI TẠO STUDIO
     document.addEventListener('DOMContentLoaded', async () => {
-      initPreviewMedia();
-      refreshMediaDevices();
+      if (CAN_PUBLISH) {
+        initPreviewMedia();
+        refreshMediaDevices();
+      }
+      document.querySelectorAll('[data-studio-assignment]').forEach(form => {
+        form.addEventListener('submit', async event => {
+          event.preventDefault();
+          const button = form.querySelector('button[type="submit"]');
+          button.disabled = true;
+          try {
+            const body = new URLSearchParams(new FormData(form));
+            body.set('csrf', CSRF_TOKEN);
+            body.set('room_id', LIVE_ID);
+            body.set('action', 'assign');
+            const result = await fetchStudioJson(BASE_URL + '/index.php?r=api_live_manage', {method: 'POST', body});
+            if (!result.ok) throw new Error(result.message || 'Không lưu được phân công.');
+            if (body.get('remove_staff') === '1') form.remove();
+            showStudioNotice('Đã lưu phân công. Danh sách quyền cập nhật khi mở lại Studio.');
+          } catch (error) {
+            showStudioAlert(error.message);
+          } finally {
+            button.disabled = false;
+          }
+        });
+      });
       startHeartbeatPoll();
       loadChatHistory();
       bindCatalogSearch();
@@ -941,7 +1045,7 @@ $_SESSION['live_csrf'] = $csrfToken;
       setInterval(refreshStudioProducts, 3000);
       updatePinCountdown();
       setInterval(updatePinCountdown, 1000);
-      if (INITIAL_LIVE_STATUS === 'live') {
+      if (CAN_PUBLISH && INITIAL_LIVE_STATUS === 'live') {
         showStudioNotice('Phiên đang diễn ra. Kiểm tra nguồn phát rồi bấm Bắt đầu phát trực tiếp để phát từ tab này.');
       }
     });
@@ -1091,22 +1195,118 @@ $_SESSION['live_csrf'] = $csrfToken;
     }
 
     // ==================== LIVE STREAMING CONTROLS ====================
+    async function fetchPublisherGrant(preflight = false) {
+      const grant = await fetchStudioJson(BASE_URL + '/index.php?r=api_live_token&id=' + encodeURIComponent(LIVE_ID) + '&studio=1' +
+        (preflight ? '&preflight=1' : ''), {cache: 'no-store'});
+      if (!grant.ok || !grant.data?.can_publish || !grant.data?.participant_token) {
+        throw new Error(grant.message || 'Không thể cấp quyền phát trực tiếp');
+      }
+      publisherToken = grant.data.participant_token;
+      publisherTokenRefreshAt = Date.now() + 50 * 60 * 1000;
+      return grant.data;
+    }
+
+    async function writeStudioStreamState(state) {
+      if (['live', 'heartbeat'].includes(state) && Date.now() >= publisherTokenRefreshAt) {
+        await fetchPublisherGrant();
+      }
+      const result = await fetchStudioJson(BASE_URL + '/index.php?r=api_live_stream_state', {
+        method: 'POST',
+        body: new URLSearchParams({
+          csrf: CSRF_TOKEN, live_id: LIVE_ID, state, source: activeStudioSource, publisher_token: publisherToken,
+          browser_recording_supported: browserRecordingMime && browserRecordingId ? '1' : '0',
+          browser_recording_id: browserRecordingId
+        })
+      });
+      if (!result.ok) throw new Error(result.message || 'Không thể đồng bộ trạng thái phát');
+      return result;
+    }
+
+    function startBrowserRecording() {
+      if (browserRecorder || browserRecordingDone) return;
+      const media = studioMedia.output;
+      const tracks = media.getVideoTracks();
+      if (studioMedia.source?.audio_fallback !== true) tracks.push(...media.getAudioTracks());
+      const recorder = new MediaRecorder(new MediaStream(tracks), {
+        mimeType: browserRecordingMime, videoBitsPerSecond: 750000, audioBitsPerSecond: 64000
+      });
+      const chunks = [];
+      let bytes = 0;
+      browserRecordingDone = new Promise(resolve => {
+        recorder.ondataavailable = ({data}) => {
+          if (!data.size || browserRecordingLimitReached) return;
+          if (bytes + data.size > browserRecordingLimit) {
+            browserRecordingLimitReached = true;
+            if (recorder.state !== 'inactive') recorder.stop();
+            showStudioAlert('Bản ghi vượt giới hạn 256 MB. Phiên vẫn đang phát.');
+            return;
+          }
+          bytes += data.size;
+          chunks.push(data);
+        };
+        recorder.onstop = () => {
+          browserRecordingBlob = browserRecordingLimitReached || !bytes ? null : new Blob(chunks, {type: 'video/mp4'});
+          resolve();
+        };
+        recorder.onerror = () => {
+          browserRecordingLimitReached = true;
+          showStudioAlert('Trình duyệt không ghi hình được. Phiên vẫn đang phát.');
+        };
+      });
+      recorder.start(1000);
+      browserRecorder = recorder;
+    }
+
+    async function sendBrowserRecording() {
+      if (browserRecorder?.state !== 'inactive') browserRecorder?.stop();
+      await browserRecordingDone;
+      const blob = browserRecordingBlob;
+      if (!blob) throw new Error('Không có bản ghi MP4 để tải lên.');
+      const update = (action) => fetchStudioJson(BASE_URL + '/index.php?r=api_live_browser_recording', {
+        method: 'POST',
+        body: new URLSearchParams({
+          csrf: CSRF_TOKEN, live_id: LIVE_ID, size: String(blob.size), action, browser_recording_id: browserRecordingId
+        })
+      });
+      const grant = await update('prepare');
+      if (!grant.ok) throw new Error(grant.message || 'Chưa cấp được quyền tải bản ghi.');
+      if (!grant.complete) {
+        const response = await fetch(grant.upload_url, {
+          method: 'PUT', credentials: 'omit', body: blob,
+          headers: {'Content-Type': 'video/mp4', 'If-None-Match': '*'}
+        }).catch(() => null);
+        if (response && !response.ok && response.status !== 412) {
+          throw new Error('R2 chưa nhận bản ghi. Hãy kiểm tra quyền tải lên và bấm lưu lại.');
+        }
+        const saved = await update('complete');
+        if (!saved.ok) throw new Error(saved.message || 'Chưa xác minh được bản ghi trên R2.');
+      }
+      browserRecordingBlob = null;
+    }
+
+    async function refreshStudioPublisherHeartbeat() {
+      if (!isStreaming || isPaused || streamActionPending || publisherHeartbeatPending || room?.state !== 'connected') return;
+      publisherHeartbeatPending = true;
+      try {
+        await writeStudioStreamState('heartbeat');
+      } catch (error) {
+        console.warn('[SkinSyntax Live] studio_publisher_heartbeat_failed', {name: error.name});
+      } finally {
+        publisherHeartbeatPending = false;
+      }
+    }
+
     async function startStreaming() {
+      if (!CAN_PUBLISH || streamActionPending || isStreaming) return;
       const btnGo = document.getElementById('btnGoLive');
       btnGo.disabled = true;
       btnGo.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang kết nối phòng phát...';
 
       try {
         // 1. LẤY TOKEN LIVEKIT PUBLISHER
-        const dataToken = await fetchStudioJson(BASE_URL + '/index.php?r=api_live_token&id=' + encodeURIComponent(LIVE_ID) + '&studio=1', {cache: 'no-store'});
-        if (!dataToken.ok || !dataToken.data?.participant_token) {
-          throw new Error(dataToken.message || 'Không thể cấp quyền phát trực tiếp');
-        }
-
-        const livekitUrl = dataToken.data.livekit_url || dataToken.data.server_url || dataToken.data.url;
-        const participantToken = dataToken.data.participant_token;
+        const grant = await fetchPublisherGrant(true);
+        const livekitUrl = grant.server_url;
         if (!livekitUrl) throw new Error('Hệ thống chưa có địa chỉ phòng phát.');
-        publisherToken = participantToken;
 
         // 2. KẾT NỐI LIVEKIT ROOM
         room = new LivekitClient.Room({ adaptiveStream: true, dynacast: true });
@@ -1130,11 +1330,37 @@ $_SESSION['live_csrf'] = $csrfToken;
           } catch (e) {}
         });
 
+        room.on(LivekitClient.RoomEvent.Reconnecting, () => {
+          if (browserRecorder?.state === 'recording') browserRecorder.pause();
+        });
         room.on(LivekitClient.RoomEvent.Disconnected, () => {
           updateConnectionState('disconnected', 'Mất kết nối phòng phát');
+          if (!isStreaming || streamActionPending) return;
+          if (browserRecorder?.state === 'recording') browserRecorder.pause();
+          isStreaming = false;
+          isPaused = false;
+          clearInterval(streamTimer);
+          btnGo.disabled = false;
+          btnGo.textContent = 'Kết nối lại để phát';
+          btnGo.style.display = 'inline-block';
+          document.getElementById('btnPauseLive').style.display = 'none';
+          document.getElementById('studioLiveTag').style.display = 'none';
+        });
+        room.on(LivekitClient.RoomEvent.Reconnected, () => {
+          updateConnectionState('connected', 'Đã kết nối lại phòng phát');
+          if (!isPaused && browserRecorder?.state === 'paused') browserRecorder.resume();
+          void refreshStudioPublisherHeartbeat();
         });
 
-        await room.connect(livekitUrl, participantToken);
+        try {
+          await room.connect(livekitUrl, publisherToken);
+        } catch (error) {
+          const quota = Number(error?.status) === 429 ||
+            /resource.exhausted|quota|capacity|limit exceeded|too many/i.test(error?.message || '');
+          throw new Error(quota
+            ? 'LiveKit đang giới hạn phòng phát. Kiểm tra Usage và Quotas của dự án, rồi thử lại.'
+            : 'Không kết nối được phòng phát. Kiểm tra mạng và trạng thái LiveKit, rồi thử lại.');
+        }
         updateConnectionState('connected', 'Đã kết nối phòng phát');
 
         // 3. PUBLISH TRACKS TỪ STUDIO MEDIA
@@ -1162,17 +1388,13 @@ $_SESSION['live_csrf'] = $csrfToken;
         }
 
         // 4. GỌI BACKEND CẬP NHẬT TRẠNG THÁI 'live' (ĐỒNG THỜI KÍCH HOẠT LIVEKIT EGRESS GHI HÌNH)
-        const dataState = await fetchStudioJson(BASE_URL + '/index.php?r=api_live_stream_state', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({ csrf: CSRF_TOKEN, live_id: LIVE_ID, state: 'live', source: activeStudioSource, publisher_token: publisherToken })
-        });
-        if (!dataState.ok) {
-          throw new Error(dataState.message || 'Không thể đồng bộ trạng thái phát');
-        }
+        const stream = await writeStudioStreamState('live');
 
         // 5. CẬP NHẬT GIAO DIỆN PHÁT THẬT
         isStreaming = true;
+        isPaused = false;
+        document.getElementById('btnPauseLive').onclick = pauseStreaming;
+        document.getElementById('btnPauseLive').textContent = 'Tạm dừng';
         document.getElementById('studioLiveTag').style.display = 'inline-block';
         document.getElementById('studioPreviewTag').style.display = 'none';
         btnGo.style.display = 'none';
@@ -1182,10 +1404,21 @@ $_SESSION['live_csrf'] = $csrfToken;
         chatStatus.className = 'badge bg-success';
         chatStatus.textContent = 'Đang nhận tin';
         document.getElementById('txtRecording').textContent = studioMedia?.source?.audio_fallback ? 'Đang phát hình · Chưa có âm thanh thật' : 'Đang phát · Đang chờ bản ghi';
+        if (stream.recording_mode === 'browser') {
+          try {
+            startBrowserRecording();
+            if (browserRecorder?.state === 'paused') browserRecorder.resume();
+            document.getElementById('txtRecording').textContent = 'Đang ghi dự phòng trên trình duyệt';
+          } catch (error) {
+            showStudioAlert('Không bắt đầu được ghi MP4 dự phòng. Phiên vẫn đang phát.');
+          }
+        } else if (stream.recording_notice) {
+          showStudioAlert(stream.recording_notice);
+        }
 
         startStreamTimer();
       } catch (err) {
-        console.error('startStreaming error:', err);
+        console.error('[SkinSyntax Live] studio_start_failed', {name: err.name});
         try { await room?.disconnect(); } catch (cleanupError) {}
         room = null;
         publisherToken = '';
@@ -1198,55 +1431,71 @@ $_SESSION['live_csrf'] = $csrfToken;
     }
 
     async function pauseStreaming() {
-      if (!isStreaming) return;
+      if (!isStreaming || streamActionPending) return;
+      streamActionPending = true;
       try {
-        await fetch(BASE_URL + '/index.php?r=api_live_stream_state', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({ csrf: CSRF_TOKEN, live_id: LIVE_ID, state: 'interrupted' })
-        });
+        await writeStudioStreamState('interrupted');
+        isPaused = true;
+        if (browserRecorder?.state === 'recording') browserRecorder.pause();
         document.getElementById('txtConnection').textContent = 'Đang tạm dừng';
         document.getElementById('btnPauseLive').textContent = 'Tiếp tục phát';
         document.getElementById('btnPauseLive').onclick = resumeStreaming;
-      } catch (e) {}
+      } catch (error) {
+        showStudioAlert(error.message);
+      } finally {
+        streamActionPending = false;
+      }
     }
 
     async function resumeStreaming() {
+      if (!isStreaming || streamActionPending) return;
+      streamActionPending = true;
       try {
-        await fetch(BASE_URL + '/index.php?r=api_live_stream_state', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({ csrf: CSRF_TOKEN, live_id: LIVE_ID, state: 'live', source: activeStudioSource, publisher_token: publisherToken })
-        });
+        await writeStudioStreamState('live');
+        isPaused = false;
+        if (browserRecorder?.state === 'paused') browserRecorder.resume();
         document.getElementById('txtConnection').textContent = 'Đang phát sóng';
         document.getElementById('btnPauseLive').innerHTML = '<i class="bi bi-pause-fill me-1"></i>Tạm dừng';
         document.getElementById('btnPauseLive').onclick = pauseStreaming;
-      } catch (e) {}
+      } catch (error) {
+        showStudioAlert(error.message);
+      } finally {
+        streamActionPending = false;
+      }
     }
 
     async function endStreaming() {
-      if (!confirm('Bạn có chắc chắn muốn kết thúc phiên phát trực tiếp này?')) return;
+      if (streamActionPending) return;
+      if (!studioEnded && !confirm('Bạn có chắc chắn muốn kết thúc phiên phát trực tiếp này?')) return;
+      streamActionPending = true;
       const btnEnd = document.getElementById('btnEndLive');
       btnEnd.disabled = true;
       btnEnd.textContent = 'Đang đóng...';
 
       try {
         // DỪNG RECORDING & CẬP NHẬT TRẠNG THÁI 'ended'
-        await fetch(BASE_URL + '/index.php?r=api_live_stream_state', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({ csrf: CSRF_TOKEN, live_id: LIVE_ID, state: 'ended' })
-        });
-
-        if (room) {
-          await room.disconnect();
+        if (!studioEnded) {
+          await writeStudioStreamState('ended');
+          studioEnded = true;
+          isStreaming = false;
+          if (browserRecorder?.state !== 'inactive') browserRecorder?.stop();
+          if (room) await room.disconnect();
+          clearInterval(streamTimer);
         }
-        clearInterval(streamTimer);
-        await waitForRecordingCompletion();
+        if (browserRecorder) {
+          btnEnd.textContent = 'Đang tải bản ghi lên R2…';
+          await sendBrowserRecording();
+        } else {
+          await waitForRecordingCompletion();
+        }
         alert('Phiên phát trực tiếp đã kết thúc thành công!');
         window.location.href = BASE_URL + '/index.php?r=admin_lives';
-      } catch (e) {
-        window.location.href = BASE_URL + '/index.php?r=admin_lives';
+      } catch (error) {
+        btnEnd.disabled = false;
+        btnEnd.textContent = studioEnded ? 'Thử lưu bản ghi lại' : 'Kết thúc phát';
+        showStudioAlert(error.message);
+      } finally {
+        streamActionPending = false;
       }
     }
 
@@ -1349,7 +1598,7 @@ $_SESSION['live_csrf'] = $csrfToken;
       row.innerHTML = `
         <div data-chat-avatar style="flex-shrink:0;">
           <div class="chat-avatar d-flex align-items-center justify-content-center text-white fw-bold" style="font-size:0.75rem;background:#2d6a4f;">
-            ${(c.sender_name || 'K').charAt(0).toUpperCase()}
+            ${escapeHtml((c.sender_name || 'K').charAt(0).toUpperCase())}
           </div>
         </div>
         <div style="flex:1;min-width:0;">
@@ -1985,12 +2234,17 @@ $_SESSION['live_csrf'] = $csrfToken;
 
     // ==================== HEARTBEAT & VIEWER POLL ====================
     function startHeartbeatPoll() {
+      setInterval(refreshStudioPublisherHeartbeat, 15000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) void refreshStudioPublisherHeartbeat();
+      });
       setInterval(async () => {
+        if (document.hidden) return;
         try {
-          const res = await fetch(BASE_URL + '/index.php?r=api_live_ping&id=' + encodeURIComponent(LIVE_ID));
+          const res = await fetch(BASE_URL + '/index.php?r=api_live_active_viewers&id=' + encodeURIComponent(LIVE_ID), {cache: 'no-store'});
           const data = await res.json();
           if (data.ok) {
-            const count = data.active_viewers || 0;
+            const count = data.counts?.[LIVE_ID] || 0;
             document.getElementById('txtViewers').textContent = count;
             document.getElementById('metricActiveViewers').textContent = count;
           }

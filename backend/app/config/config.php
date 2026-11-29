@@ -62,7 +62,13 @@ if (!function_exists('ss_load_env')) {
 				$value = substr($value, 1, -1);
 			}
 
-			putenv($key . '=' . $value);
+			// Live settings are read through ss_env. Keep file values in the
+			// current request so Apache threads cannot restore each other's keys.
+			if (!ss_starts_with($key, 'LIVEKIT_') && !ss_starts_with($key, 'LIVE_RECORDING_R2_') && !in_array($key, [
+				'LIVE_RECORDING_PLAYBACK_SECRET', 'LIVE_BROWSER_RECORDING_ENABLED', 'LIVE_RECORDING_MODE',
+			], true)) {
+				putenv($key . '=' . $value);
+			}
 			$_ENV[$key] = $value;
 			$_SERVER[$key] = $value;
 		}

@@ -10,6 +10,16 @@ final class AccountCartBridge
     private const OWNER_SESSION_KEY = '_ss_account_cart_owner';
     private const BASELINE_SESSION_KEY = '_ss_account_cart_baseline';
 
+    public static function forgetSessionCart(): void
+    {
+        if (empty($_SESSION['user']) && empty($_SESSION[self::OWNER_SESSION_KEY])) return;
+        unset($_SESSION[self::OWNER_SESSION_KEY], $_SESSION[self::BASELINE_SESSION_KEY]);
+        unset($_SESSION['gio_hang'], $_SESSION['live_cart_offers'], $_SESSION['auth_return_route']);
+        foreach (array_keys($_SESSION) as $key) {
+            if (is_string($key) && str_starts_with($key, 'checkout_')) unset($_SESSION[$key]);
+        }
+    }
+
     public static function begin($db): ?array
     {
         if (!function_exists('is_logged_in') || !is_logged_in()
@@ -86,6 +96,9 @@ final class AccountCartBridge
                     self::mergeSessionDelta($db, $store, $customerId, $previousBaseline, $guestCart);
                 }
                 $accountCart = self::normalizeQuantities($store->get($customerId)['items']);
+                if ($previousOwner !== 0 && $previousOwner !== $customerId) {
+                    self::forgetSessionCart();
+                }
                 $_SESSION['gio_hang'] = $accountCart;
                 $_SESSION[self::OWNER_SESSION_KEY] = $customerId;
                 $_SESSION[self::BASELINE_SESSION_KEY] = $accountCart;
@@ -119,20 +132,10 @@ final class AccountCartBridge
                 $oldQuantity = (int)($before[$productId] ?? 0);
                 $newQuantity = (int)($after[$productId] ?? 0);
                 if ($oldQuantity === $newQuantity) continue;
-                if ($newQuantity <= 0) {
-                    $store->remove($customerId, (string)$productId);
-                    continue;
-                }
-
                 $stock = self::stockForProduct($db, (string)$productId);
-                if ($stock <= 0) {
-                    $store->remove($customerId, (string)$productId);
-                    continue;
+                if (!$store->adjustFromSession($customerId, (string)$productId, $newQuantity - $oldQuantity, $stock)) {
+                    error_log('Account cart bridge: concurrent edits prevented a session update.');
                 }
-                $currentQuantity = (int)($store->get($customerId)['items'][$productId] ?? 0);
-                $mergedQuantity = max(0, min($stock, $currentQuantity + ($newQuantity - $oldQuantity)));
-                if ($mergedQuantity <= 0) $store->remove($customerId, (string)$productId);
-                else $store->setQuantity($customerId, (string)$productId, $mergedQuantity, $stock);
             }
 
             $_SESSION['gio_hang'] = $store->get($customerId)['items'];
@@ -159,14 +162,9 @@ final class AccountCartBridge
             if ($delta === 0) continue;
 
             $stock = self::stockForProduct($db, (string)$productId);
-            $current = (int)($store->get($customerId)['items'][$productId] ?? 0);
-            if ($stock <= 0) {
-                $store->remove($customerId, (string)$productId);
-                continue;
+            if (!$store->adjustFromSession($customerId, (string)$productId, $delta, $stock)) {
+                error_log('Account cart bridge: concurrent edits prevented a login merge.');
             }
-            $next = max(0, min($stock, $current + $delta));
-            if ($next === 0) $store->remove($customerId, (string)$productId);
-            else $store->setQuantity($customerId, (string)$productId, $next, $stock);
         }
     }
 

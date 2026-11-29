@@ -100,7 +100,7 @@ $aiLabelScanOn = function_exists('ss_env')
   <div class="ai-chat-widget" data-ai-chat-widget data-agent-v2="<?= $aiChatAgentV2 ?>" data-chat-csrf="<?= htmlspecialchars($aiChatPurchaseCsrf, ENT_QUOTES, 'UTF-8') ?>" data-vnpay-host="<?= htmlspecialchars($aiChatVnpayHost, ENT_QUOTES, 'UTF-8') ?>">
     <button class="ai-chat-widget__trigger" type="button" data-ai-chat-toggle aria-expanded="false" aria-controls="aiChatPanel" aria-label="Chat với Syna" title="Chat với Syna (AI Advisor)">
       <span class="ai-chat-widget__trigger-avatar" aria-hidden="true">
-        <img src="<?= BASE_URL ?>/assets/images/syna_mascot.png?v=<?= time() ?>" alt="SYNA Mascot">
+        <img src="<?= BASE_URL ?>/assets/images/syna-chat-144.png" alt="SYNA Mascot">
       </span>
       <span class="ai-chat-widget__trigger-text">
         <strong>Chat với Syna</strong>
@@ -127,7 +127,7 @@ $aiLabelScanOn = function_exists('ss_env')
         <header class="ai-chat-widget__panel-head">
         <div class="ai-chat-widget__panel-head-main">
           <div class="ai-chat-widget__panel-avatar" aria-hidden="true">
-            <img src="<?= BASE_URL ?>/assets/images/syna_mascot.png?v=<?= time() ?>" alt="SYNA Mascot" style="width: 100%; height: 100%; object-fit: cover; border-radius: 10px;">
+            <img src="<?= BASE_URL ?>/assets/images/syna-chat-144.png" alt="SYNA Mascot" style="width: 100%; height: 100%; object-fit: cover; border-radius: 10px;">
           </div>
           <div class="ai-chat-widget__panel-info">
             <div class="ai-chat-widget__panel-title">SYNA | AI SKINCARE ADVISOR</div>
@@ -2414,7 +2414,7 @@ $aiLabelScanOn = function_exists('ss_env')
             contentSuffix = sourceHtml + (chipHtml !== '' ? '<div class="ai-chat-widget__chip-row">' + chipHtml + '</div>' : '') + contentSuffix;
           }
           var formattedContent = isUser ? escapeHtml(message.content) : (message.labelScan ? '<p>' + escapeHtml(message.content) + '</p>' : formatMarkdown(supportContent));
-          var mascotImgUrl = <?= json_encode(BASE_URL . '/assets/images/syna_mascot.png?v=' . time()) ?>;
+          var mascotImgUrl = <?= json_encode(BASE_URL . '/assets/images/syna-chat-144.png') ?>;
           var avatar = isUser
             ? ''
             : '<div class="ai-chat-widget__bubble-avatar" aria-hidden="true" style="overflow:hidden;border-radius:10px;"><img src="' + mascotImgUrl + '" alt="SYNA Mascot" style="width:100%;height:100%;object-fit:cover;"></div>';

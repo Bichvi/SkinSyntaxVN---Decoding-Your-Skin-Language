@@ -858,7 +858,8 @@
         }
 
         if (voucherCountdownTimer) clearInterval(voucherCountdownTimer);
-        const endTs = v.ket_thuc ? new Date(v.ket_thuc.replace(' ', 'T')).getTime() : Date.now() + (v.duration_minutes || 10) * 60000;
+        const hasEnd = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(v.ket_thuc || '');
+        const endTs = hasEnd ? Date.parse(v.ket_thuc.replace(' ', 'T') + '+07:00') : Date.now() + (v.duration_minutes || 10) * 60000;
         voucherCountdownTimer = setInterval(() => {
             const remain = Math.max(0, Math.floor((endTs - Date.now()) / 1000));
             const m = String(Math.floor(remain / 60)).padStart(2, '0');
@@ -1166,7 +1167,7 @@
             $('livePinnedDiscountBadge').textContent = '-' + data.discount_percent + '%';
         }
         updatePinnedCountdown();
-        if (data.active_voucher) {
+        if (data.status === 'live' && data.active_voucher) {
             showVoucherPopup(data.active_voucher);
         } else {
             hideVoucherPopup();
