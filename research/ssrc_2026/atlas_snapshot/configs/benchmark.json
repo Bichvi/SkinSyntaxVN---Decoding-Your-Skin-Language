@@ -1,0 +1,14 @@
+{
+  "seed": 20261115,
+  "repeats": 3,
+  "warmup_per_configuration": 3,
+  "k_retriever": 20,
+  "k_reranker": 20,
+  "top_k": 10,
+  "rrf_alpha": 0.6,
+  "rrf_constant": 60,
+  "cpu_threads": 4,
+  "expected_documents": 2853,
+  "embedding_revision": "b68f4122911bcffcd6e1f695f2d99cd6788972d8",
+  "reranker_revision": "1427fd652930e4ba29e8149678df786c240d8825"
+}

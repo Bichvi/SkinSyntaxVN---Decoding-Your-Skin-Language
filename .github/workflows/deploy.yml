@@ -9,7 +9,9 @@ name: CI/CD
 
 on:
   push:
-    branches: [main]
+    # Development pushes run checks only. Production deployment remains
+    # restricted by the deploy job condition below to manual dispatch on main.
+    branches: [main, dev]
   pull_request:
   workflow_dispatch:
     inputs:
