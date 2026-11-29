@@ -957,6 +957,37 @@
         image.alt = product.ten_san_pham || product.name || '';
         productModal.hidden = false;
     }
+    function bindProductPreviewIntent(target, product, dealId) {
+        if (!target || !product) return;
+        let dwellTimer = null;
+        const prepare = () => {
+            dwellTimer = null;
+            target.classList.add('is-preview-ready');
+            target.dataset.previewReady = '1';
+            const image = target.querySelector('img');
+            if (image?.decode) image.decode().catch(() => {});
+        };
+        const schedule = () => {
+            if (target.dataset.previewReady === '1' || dwellTimer !== null) return;
+            dwellTimer = setTimeout(prepare, 2200);
+        };
+        const cancel = () => {
+            if (dwellTimer !== null) clearTimeout(dwellTimer);
+            dwellTimer = null;
+        };
+        target.addEventListener('pointerenter', schedule);
+        target.addEventListener('pointerleave', cancel);
+        target.addEventListener('focusin', prepare);
+        target.addEventListener('click', event => {
+            if (event.target.closest('button, form, a, input')) return;
+            openProductModal(product, dealId);
+        });
+        target.addEventListener('keydown', event => {
+            if (!['Enter', ' '].includes(event.key) || event.target.closest('button, form, a, input')) return;
+            event.preventDefault();
+            openProductModal(product, dealId);
+        });
+    }
     $('btnCloseLiveProductModal')?.addEventListener('click', closeProductModal);
     $('btnCloseLiveProductModal2')?.addEventListener('click', closeProductModal);
     productModal?.addEventListener('click', event => { if (event.target === productModal) closeProductModal(); });
@@ -1036,6 +1067,9 @@
         $('liveDealsList')?.replaceChildren(...deals.map(deal => {
             const row = document.createElement('article');
             row.className = 'ss-deal';
+            row.tabIndex = 0;
+            row.setAttribute('role', 'button');
+            row.setAttribute('aria-label', 'Xem nhanh ' + deal.name);
             const image = document.createElement('img');
             if (deal.image) image.src = deal.image;
             else image.hidden = true;
@@ -1083,6 +1117,7 @@
             cart.appendChild(add);
             actions.append(view, cart);
             row.append(image, text, actions);
+            bindProductPreviewIntent(row, deal, deal.id);
             return row;
         }));
         $('liveStudioDeals')?.replaceChildren(...studioDeals.map(deal => {
@@ -1113,7 +1148,9 @@
         if (data.status === 'replay_ready' && !data.recording_available && $('liveWaitingMessage')) $('liveWaitingMessage').textContent = 'Bản ghi không khả dụng.';
         setSynaEnabled(Boolean(data.bat_ai_cohost));
         const queue = data.deals || [];
-        const offers = data.status === 'live' ? queue.filter(deal => deal.available_now !== false && deal.id !== 'pinned') : [];
+        const pinnedProductId = String(data.pinned_product?.ma_san_pham || '');
+        const offers = data.status === 'live' ? queue.filter(deal => deal.available_now !== false && deal.id !== 'pinned'
+            && (!pinnedProductId || String(deal.product_id) !== pinnedProductId)) : [];
         if (data.status === 'live' && data.pinned_product) {
             const pinned = data.pinned_product;
             offers.unshift({

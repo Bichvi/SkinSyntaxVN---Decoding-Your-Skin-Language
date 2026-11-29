@@ -1293,12 +1293,25 @@ class LiveController {
                     !$model->getChat($room, $id) || $model->isChatMuted($room, $job['sender_id'])) return '';
                 $job['live_offers'] = LiveOffer::openDeals($current, time());
                 $job['live_offer_prices'] = [];
+                $job['live_product_ids'] = [];
+                foreach ((array)($current['danh_sach_deal'] ?? []) as $offer) {
+                    $productId = trim((string)($offer['ma_san_pham'] ?? ''));
+                    if ($productId !== '') $job['live_product_ids'][$productId] = $productId;
+                }
                 foreach ($job['live_offers'] as $offer) {
-                    $productId = (string)($offer['ma_san_pham'] ?? '');
+                    $productId = trim((string)($offer['ma_san_pham'] ?? ''));
                     if ($productId !== '' && !array_key_exists($productId, $job['live_offer_prices'])) {
                         $job['live_offer_prices'][$productId] = (float)($offer['gia_uu_dai_live'] ?? 0);
                     }
+                    if ($productId !== '') $job['live_product_ids'][$productId] = $productId;
                 }
+                $pinnedId = trim((string)($current['ma_san_pham_ghim'] ?? $job['ai_pinned_id'] ?? ''));
+                if ($pinnedId !== '') {
+                    $job['live_product_ids'][$pinnedId] = $pinnedId;
+                    $job['ai_pinned_id'] = $pinnedId;
+                    $job['ai_pinned_price'] = (float)($current['gia_uu_dai_live'] ?? $job['ai_pinned_price'] ?? 0);
+                }
+                $job['live_product_ids'] = array_values($job['live_product_ids']);
                 return $this->liveSynaAnswer(new SanPham($mongo), $job);
             });
             if ($result['status'] === 'answered') {
@@ -1330,22 +1343,28 @@ class LiveController {
         if ($support) return strip_tags((string)($support['answer'] ?? ''));
 
         $offers = $job['live_offers'] ?? [];
-        if ($offers && preg_match('/\b(dang ghim|duoc ghim|dang gioi thieu|trong phien|tren live|dang mo ban|dang sale|bao nhieu san pham)\b/', $folded)) {
-            $products = $catalog->findManyByIds(array_values(array_unique(array_column($offers, 'ma_san_pham'))));
+        $liveProductIds = array_values(array_unique(array_filter(array_map(
+            static fn($id) => trim((string)$id),
+            (array)($job['live_product_ids'] ?? array_column($offers, 'ma_san_pham'))
+        ))));
+        $liveProducts = $catalog->findManyByIds($liveProductIds);
+        $liveProducts = array_filter($liveProducts, static fn($product, $id) =>
+            in_array((string)$id, $liveProductIds, true) && $catalog->isProductAvailable($product), ARRAY_FILTER_USE_BOTH);
+        $orderedLiveProducts = [];
+        foreach ($liveProductIds as $productId) {
+            if (isset($liveProducts[$productId])) $orderedLiveProducts[$productId] = $liveProducts[$productId];
+        }
+
+        if ($orderedLiveProducts && preg_match('/\b(dang ghim|duoc ghim|dang gioi thieu|trong phien|tren live|dang mo ban|dang sale|bao nhieu san pham)\b/', $folded)) {
             $lines = [];
-            $seen = [];
-            foreach ($offers as $offer) {
-                $productId = (string)($offer['ma_san_pham'] ?? '');
-                if ($productId === '' || isset($seen[$productId]) || empty($products[$productId]) || !$catalog->isProductAvailable($products[$productId])) continue;
-                $seen[$productId] = true;
-                $product = $products[$productId];
-                $price = (float)($offer['gia_uu_dai_live'] ?? 0);
+            foreach ($orderedLiveProducts as $productId => $product) {
+                $price = (float)(($job['live_offer_prices'] ?? [])[$productId] ?? 0);
                 if (count($lines) < 8) {
                     $lines[] = '• ' . (string)($product['ten_san_pham'] ?? 'Sản phẩm') . ' (mã ' . $productId . ')' .
                         ($price > 0 ? ' · ' . number_format($price, 0, ',', '.') . ' đ' : '');
                 }
             }
-            if ($lines) return 'Hiện có ' . count($seen) . ' sản phẩm đang mở bán trong phiên:\n' . implode("\n", $lines) .
+            if ($lines) return 'Hiện có ' . count($orderedLiveProducts) . ' sản phẩm trong phiên live:\n' . implode("\n", $lines) .
                 "\nBạn mở mục Sản phẩm trên màn hình live để xem từng ưu đãi và đặt hàng nhé.";
         }
 
@@ -1353,16 +1372,12 @@ class LiveController {
         preg_match_all('/["“]([^"”]{3,160})["”]/u', $question, $quoted);
         if (!$quoted[1] && preg_match('/\b(serum|kem duong|sua rua mat|kem chong nang|nuoc tay trang)\b/', $folded, $category) &&
             preg_match('/\b(co|nao|goi y|tu van)\b/', $folded)) {
-            $offers = $job['live_offers'] ?? [];
-            $products = $catalog->findManyByIds(array_values(array_unique(array_column($offers, 'ma_san_pham'))));
             $recommendations = [];
-            foreach ($offers as $offer) {
-                $id = (string)($offer['ma_san_pham'] ?? '');
-                if (isset($recommendations[$id]) || empty($products[$id]) || !$catalog->isProductAvailable($products[$id])) continue;
-                $name = (string)$products[$id]['ten_san_pham'];
-                $text = SupportKnowledge::fold($name . ' ' . ($products[$id]['loai_san_pham'] ?? ''));
+            foreach ($orderedLiveProducts as $id => $product) {
+                $name = (string)$product['ten_san_pham'];
+                $text = SupportKnowledge::fold($name . ' ' . ($product['loai_san_pham'] ?? ''));
                 if (!str_contains(' ' . $text . ' ', ' ' . $category[1] . ' ')) continue;
-                $price = (float)($offer['gia_uu_dai_live'] ?? 0);
+                $price = (float)(($job['live_offer_prices'] ?? [])[$id] ?? 0);
                 $recommendations[$id] = '• ' . $name . ($price > 0 ? ' · ' . number_format($price, 0, ',', '.') . ' đ' : '');
                 if (count($recommendations) === 3) break;
             }
@@ -1381,28 +1396,27 @@ class LiveController {
             foreach (array_slice($terms, 0, 2) as $term) {
                 $term = trim(preg_replace('/\s+/u', ' ', $term), " \t\n\r?.,!:;");
                 if (mb_strlen($term) < 3) continue;
-                $items = $catalog->paginate(1, 15, $term, '', '', '', true)['items'] ?? [];
                 $candidates = [];
-                foreach ($items as $item) {
+                foreach ($orderedLiveProducts as $item) {
                     $name = SupportKnowledge::fold((string)($item['ten_san_pham'] ?? ''));
+                    $searchable = SupportKnowledge::fold($name . ' ' . ($item['thuong_hieu'] ?? '') . ' ' . ($item['loai_san_pham'] ?? ''));
                     $target = SupportKnowledge::fold($term);
                     if ($name === $target) {
                         $candidates = [$item];
                         break;
                     }
-                    if ($name !== '' && str_contains(' ' . $name . ' ', ' ' . $target . ' ')) $candidates[] = $item;
+                    if ($searchable !== '' && str_contains(' ' . $searchable . ' ', ' ' . $target . ' ')) $candidates[] = $item;
                 }
                 if (count($candidates) === 1) {
-                    $full = $catalog->findById((string)($candidates[0]['ma_san_pham'] ?? ''), true);
-                    if ($full) $matches[] = $full;
+                    $matches[] = $candidates[0];
                 }
                 elseif ($quoted[1] || count($terms) > 1 || count($candidates) > 1) {
-                    return 'SYNA cần tên chính xác của sản phẩm “' . $term . '” để đối chiếu danh mục. Bạn có thể gửi tên đầy đủ trong dấu ngoặc kép.';
+                    return 'Syna chưa xác định được sản phẩm “' . $term . '” trong phiên live này. Bạn mở mục Sản phẩm và gửi tên đầy đủ nhé.';
                 }
             }
             if (!$matches && !empty($job['ai_pinned_id']) &&
                 preg_match('/\b(ghim|san pham nay|mon nay|gia bao nhieu|con hang khong|co hang khong)\b/', $folded)) {
-                $product = $catalog->findById($job['ai_pinned_id'], true);
+                $product = $orderedLiveProducts[(string)$job['ai_pinned_id']] ?? null;
                 if ($product) $matches[] = $product;
             }
             if ($matches) {
@@ -1438,15 +1452,19 @@ class LiveController {
                 return implode("\n\n", $lines);
             }
             if (preg_match('/\b(gia|sale|ton kho|con hang|het hang|so sanh|xuat xu)\b/', $folded)) {
-                return 'Bạn gửi tên đầy đủ của sản phẩm trong dấu ngoặc kép, hoặc ghi rõ “sản phẩm ghim”, để SYNA tra đúng thông tin.';
+                return 'Bạn gửi tên đầy đủ của sản phẩm trong phiên, hoặc ghi rõ “sản phẩm ghim”, để Syna tra đúng thông tin.';
             }
+            $names = array_map(static fn($item) => (string)($item['ten_san_pham'] ?? ''), array_slice($orderedLiveProducts, 0, 5));
+            return $names
+                ? "Syna chỉ tư vấn sản phẩm có trong phiên live này:\n• " . implode("\n• ", array_filter($names)) .
+                    "\nBạn chọn một tên hoặc hỏi rõ “sản phẩm ghim” nhé."
+                : 'Phiên live này chưa có sản phẩm để Syna tư vấn.';
         }
         if (preg_match('/^(?:(?:tu van|goi y)\s+)?((?:serum|kem duong|sua rua mat|kem chong nang|nuoc tay trang)\b.*?)\s+nao\b/', $folded, $recommend)) {
             $term = trim($recommend[1]);
             $words = explode(' ', $term);
-            $items = $catalog->paginate(1, 12, $term, '', '', '', true)['items'] ?? [];
             $names = [];
-            foreach ($items as $item) {
+            foreach ($orderedLiveProducts as $item) {
                 $name = (string)($item['ten_san_pham'] ?? '');
                 $text = ' ' . SupportKnowledge::fold($name . ' ' . ($item['loai_san_pham'] ?? '')) . ' ';
                 if (!$catalog->isProductAvailable($item) ||
@@ -1454,9 +1472,9 @@ class LiveController {
                 $names[] = $name;
                 if (count($names) >= 3) break;
             }
-            if ($names) return "Danh mục SkinSyntax có các sản phẩm khớp từ khóa bạn hỏi:\n• " . implode("\n• ", $names) .
-                "\nBạn có thể gửi tên cụ thể để SYNA kiểm tra thành phần và tồn kho.";
-            return 'Danh mục hiện chưa có kết quả đủ rõ cho “' . $term . '”. Bạn gửi thêm tên hoặc thương hiệu để SYNA tra tiếp nhé.';
+            if ($names) return "Các sản phẩm trong phiên khớp từ khóa bạn hỏi:\n• " . implode("\n• ", $names) .
+                "\nBạn có thể gửi tên cụ thể để Syna kiểm tra thành phần và tồn kho.";
+            return 'Phiên live này chưa có sản phẩm khớp “' . $term . '”. Bạn mở mục Sản phẩm để xem các món đang có nhé.';
         }
         if (!$quoted[1] && ($guide = LiveSyna::skinGuide($folded)) !== '') return $guide;
         $endpoint = defined('AI_CHAT_ENDPOINT') ? AI_CHAT_ENDPOINT : 'http://127.0.0.1:5001/api/chat/auto';
@@ -1465,8 +1483,8 @@ class LiveController {
             $lines = [];
             foreach (array_slice($response['products'], 0, 6) as $suggestion) {
                 $id = is_array($suggestion) ? (string)($suggestion['id'] ?? '') : '';
-                if ($id === '' || isset($lines[$id])) continue;
-                $item = $catalog->findById($id, true);
+                if ($id === '' || isset($lines[$id]) || !in_array($id, $liveProductIds, true)) continue;
+                $item = $orderedLiveProducts[$id] ?? null;
                 if (!$item || empty($item['ten_san_pham'])) continue;
                 $stock = $catalog->getProductStock($item);
                 if ($stock === 0) continue;
