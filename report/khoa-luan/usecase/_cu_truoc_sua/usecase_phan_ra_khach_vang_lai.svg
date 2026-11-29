@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1018" viewBox="0 20 1540 1018" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#000000" stroke-width="1.2"/></marker><marker id="tri" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="18" markerHeight="18" orient="auto"><path d="M1,1 L15,8 L1,15 Z" fill="#ffffff" stroke="#000000" stroke-width="1.2"/></marker></defs>
+<rect y="20" width="1540" height="1018" fill="#ffffff"/>
+<rect x="230" y="60" width="1250" height="938" fill="#7FCCEF" stroke="#000000" stroke-width="1.5"/>
+<text x="855.0" y="86" text-anchor="middle" font-size="19" fill="#000000">Phân rã use case Khách vãng lai – Hệ thống SkinSyntaxVN</text>
+<polyline points="132.0,499.0 355.0,188.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,499.0 355.0,272.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,499.0 355.0,356.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,499.0 355.0,440.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,499.0 355.0,496.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,499.0 355.0,608.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,499.0 355.0,720.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,499.0 355.0,776.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,499.0 355.0,832.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="603.2,183.7 1166.8,164.3" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1166.8,211.7 603.2,192.3" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1165.0,272.0 605.0,272.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1166.8,332.3 603.2,351.7" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1166.8,379.7 603.2,360.3" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1165.0,440.0 605.0,440.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1171.9,560.2 598.1,599.8" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1165.0,608.0 605.0,608.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1171.9,655.8 598.1,616.2" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<ellipse cx="480" cy="188.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="193.1" text-anchor="middle" font-size="14.5" fill="#000000">Đăng ký tài khoản</text>
+<ellipse cx="1290" cy="160" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="165.1" text-anchor="middle" font-size="14.5" fill="#000000">Xác thực OTP qua email</text>
+<ellipse cx="1290" cy="216" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="213.3" text-anchor="middle" font-size="14.5" fill="#000000">Đăng ký bằng Google /</text>
+<text x="1290" y="228.8" text-anchor="middle" font-size="14.5" fill="#000000">Facebook</text>
+<ellipse cx="480" cy="272.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="277.1" text-anchor="middle" font-size="14.5" fill="#000000">Thực hiện khảo sát da</text>
+<ellipse cx="1290" cy="272" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="269.3" text-anchor="middle" font-size="14.5" fill="#000000">Xem sản phẩm gợi ý theo</text>
+<text x="1290" y="284.8" text-anchor="middle" font-size="14.5" fill="#000000">kết quả khảo sát</text>
+<ellipse cx="480" cy="356.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="353.3" text-anchor="middle" font-size="14.5" fill="#000000">Tìm kiếm sản phẩm thông</text>
+<text x="480" y="368.8" text-anchor="middle" font-size="14.5" fill="#000000">minh</text>
+<ellipse cx="1290" cy="328" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="333.1" text-anchor="middle" font-size="14.5" fill="#000000">Gợi ý tìm kiếm tức thì</text>
+<ellipse cx="1290" cy="384" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="389.1" text-anchor="middle" font-size="14.5" fill="#000000">Xem thêm kết quả tìm kiếm</text>
+<ellipse cx="480" cy="440.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="445.1" text-anchor="middle" font-size="14.5" fill="#000000">Xem sản phẩm theo danh mục</text>
+<ellipse cx="1290" cy="440" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="445.1" text-anchor="middle" font-size="14.5" fill="#000000">Xem bộ sưu tập sản phẩm</text>
+<ellipse cx="480" cy="496.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="493.3" text-anchor="middle" font-size="14.5" fill="#000000">Xem chương trình Flash</text>
+<text x="480" y="508.8" text-anchor="middle" font-size="14.5" fill="#000000">Sale</text>
+<ellipse cx="480" cy="608.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="613.1" text-anchor="middle" font-size="14.5" fill="#000000">Xem chi tiết sản phẩm</text>
+<ellipse cx="1290" cy="552" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="557.1" text-anchor="middle" font-size="14.5" fill="#000000">Xem sản phẩm tương tự</text>
+<ellipse cx="1290" cy="608" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="613.1" text-anchor="middle" font-size="14.5" fill="#000000">Xem video sản phẩm</text>
+<ellipse cx="1290" cy="664" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="661.3" text-anchor="middle" font-size="14.5" fill="#000000">Xem gợi ý chu trình dưỡng</text>
+<text x="1290" y="676.8" text-anchor="middle" font-size="14.5" fill="#000000">da</text>
+<ellipse cx="480" cy="720.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="717.3" text-anchor="middle" font-size="14.5" fill="#000000">Quét nhãn thành phần mỹ</text>
+<text x="480" y="732.8" text-anchor="middle" font-size="14.5" fill="#000000">phẩm</text>
+<ellipse cx="480" cy="776.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="781.1" text-anchor="middle" font-size="14.5" fill="#000000">Xem livestream bán hàng</text>
+<ellipse cx="480" cy="832.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="837.1" text-anchor="middle" font-size="14.5" fill="#000000">Xem hệ thống cửa hàng</text>
+<text x="885.0" y="178.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Include&gt;&gt;</text>
+<text x="885.0" y="206.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="276.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="346.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="374.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="444.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="584.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="612.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="640.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<g stroke="#000000" stroke-width="1.6" fill="none"><circle cx="110" cy="458" r="13" fill="#6CC6EE"/><line x1="110" y1="471" x2="110" y2="524"/><line x1="88" y1="486" x2="132" y2="486"/><line x1="110" y1="524" x2="92" y2="554"/><line x1="110" y1="524" x2="128" y2="554"/></g>
+<text x="110" y="574" text-anchor="middle" font-size="15" fill="#000000">Khách vãng lai</text>
+
+<g font-size="13" fill="#000000"></g>
+</svg>

@@ -29,7 +29,7 @@ P("Về mặt kỹ thuật, hệ thống được thiết kế để chịu lỗ
 H2("2.  Hạn chế")
 P("Dù đạt được các mục tiêu chính, hệ thống vẫn còn một số hạn chế được nhóm ghi nhận qua quá trình đánh giá. "
   "Các hạn chế này được nhóm theo chất lượng AI, dữ liệu và vận hành.")
-B("**Chất lượng truy xuất RAG còn thấp:** với 30 câu thử nghiệm, Hit@5 của cấu hình tốt nhất chỉ đạt 0,233 và Faithfulness khoảng 0,33. Nguyên nhân chính là mô hình nhúng tĩnh xử lý kém tiếng Việt chuyên ngành mỹ phẩm.",
+B("**Chất lượng truy xuất RAG còn hạn chế:** với 30 câu thử nghiệm, cấu hình tốt nhất đạt Hit@5 0,733 nhưng Precision@5 chỉ khoảng 0,45 và Faithfulness khoảng 0,70. Ngữ cảnh truy xuất vẫn lẫn sản phẩm chưa phù hợp, và mô hình nhúng tĩnh còn yếu với truy vấn ngắn như tên hoạt chất.",
   "**Thiếu dữ liệu hành vi thật:** các thuật toán lọc cộng tác mới được đánh giá trên dữ liệu mô phỏng và chưa vượt trội rõ ràng so với gợi ý theo độ phổ biến, nên chưa được đưa vào vận hành.",
   "**Bộ dữ liệu đánh giá còn nhỏ:** bộ định tuyến được đo trên 40 câu, nhãn đúng của bộ RAG được sinh tự động và chưa có người gán.",
   "**Bộ luật xung đột cần chuyên gia duyệt:** các ngưỡng như thứ hạng thành phần và việc hạ mức cho sản phẩm rửa trôi do nhóm tự đặt. Chatbot và trang giỏ hàng còn dùng hai bộ luật khác nhau.",
@@ -40,13 +40,14 @@ H2("3.  Hướng phát triển")
 P("Từ các hạn chế trên, nhóm đề xuất hướng phát triển theo ba mức ưu tiên. "
   "Các hướng ở mức ngắn hạn giải quyết trực tiếp những điểm yếu đã đo được ở chương 4.")
 H3("3.1  Ngắn hạn")
-B("Thay mô hình nhúng tĩnh bằng mô hình nhúng đa ngôn ngữ mạnh hơn như bge-m3 hoặc multilingual-e5, rồi đánh giá lại bằng chính bộ 30 câu hỏi để so sánh công bằng.",
+B("Thử mô hình nhúng đa ngôn ngữ mạnh hơn như bge-m3 hoặc multilingual-e5 để cải thiện nhánh vector với tên hoạt chất, rồi đánh giá lại bằng chính bộ 30 câu hỏi để so sánh công bằng.",
+  "Thêm bước kiểm tra tự động khi đánh chỉ mục, bảo đảm mọi vector đều được chuẩn hóa và nhúng lại đúng văn bản, tránh lặp lại lỗi chỉ mục từng làm tìm kiếm thuần vector cho kết quả sai.",
   "Gán nhãn thủ công một phần bộ câu hỏi RAG và mở rộng bộ câu hỏi của bộ định tuyến, tập trung vào nhãn BUY có Recall thấp nhất.",
   "Hợp nhất kiểm tra xung đột của chatbot về cùng bộ luật với trang giỏ hàng, và mời dược sĩ hoặc chuyên gia da liễu duyệt bộ luật.",
   "Hoàn tất triển khai lên máy chủ thật và đo hiệu năng dưới tải thực tế.")
 H3("3.2  Trung hạn")
 B("Thu thập dữ liệu hành vi thật trong thời gian vận hành, sau đó đánh giá lại lọc cộng tác trên dữ liệu thật trước khi kết hợp vào mô hình lai.",
-  "Bật bước sắp xếp lại bằng cross-encoder khi có máy chủ GPU, vì bước này đã cải thiện MRR nhưng hiện quá chậm trên CPU.",
+  "Chạy cross-encoder trên máy chủ GPU để có thể sắp xếp lại tập ứng viên lớn hơn, vì bước này tăng Precision@5 và Recall@10 nhưng hiện mất khoảng 5 giây trên CPU.",
   "Tích hợp đơn vị vận chuyển để tính phí theo khoảng cách và theo dõi hành trình, cùng cổng thanh toán trực tuyến.",
   "Thử nghiệm phát livestream của Syna lên YouTube và Facebook bằng phần đẩy luồng đã có sẵn trong hệ thống.")
 H3("3.3  Dài hạn")

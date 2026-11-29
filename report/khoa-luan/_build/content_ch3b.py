@@ -66,6 +66,11 @@ T("Bảng 3.12 Các collection chính trong MongoDB",
 F("Hình 3.15 Lược đồ quan hệ giữa các collection chính",
   "Vẽ dạng sơ đồ thực thể: san_pham n–1 danh_muc, thuong_hieu, xuat_xu, loai_da; khach_hang 1–n hoa_don; hoa_don 1–n chi_tiet_hoa_don n–1 san_pham; "
   "khach_hang 1–n skin_profiles; san_pham 1–n danh_gia_san_pham, hoi_dap_san_pham, inventory_batches; hoa_don n–1 voucher; san_pham 1–n ai_product_videos.")
+P("Hình 3.16 là một tài liệu thật trong collection san_pham trên cụm MongoDB Atlas SkinSyntaxVN-DB (cơ sở dữ liệu skinsyntax), xem bằng Data Explorer của Atlas; collection hiện có 2.853 sản phẩm. "
+  "Mỗi sản phẩm lưu giá bán, giá thị trường, mã thương hiệu, mã danh mục, loại da, ba dạng bảng thành phần (thanh_phan, thanh_phan_full, thanh_phan_sach), tồn kho và trạng thái hiển thị. "
+  "Các trường cong_dung_keys, loai_da_keys, van_de_da_keys là nhãn chuẩn hóa phục vụ lọc và gợi ý, có ghi nguồn gán nhãn (tag_source). "
+  "Trường thanh_phan_full là đầu vào để tách thành phần khi đồng bộ sang Neo4j và ChromaDB.")
+F("Hình 3.16 Tài liệu sản phẩm mẫu trong collection san_pham trên MongoDB Atlas", "")
 H3("3.5.2  Đồ thị tri thức Neo4j")
 P("Đồ thị tri thức biểu diễn các quan hệ mà cơ sở dữ liệu dạng tài liệu khó truy vấn hiệu quả, như hai sản phẩm có chung bao nhiêu thành phần. "
   "Mỗi sản phẩm được nối với thương hiệu, danh mục, thành phần, loại da phù hợp, vấn đề da và công dụng. "
@@ -78,11 +83,17 @@ T("Bảng 3.13 Các nút và quan hệ trong đồ thị tri thức",
    ["Quan hệ", "SUITABLE_FOR, TARGETS, HAS_BENEFIT", "Hợp loại da, nhắm vấn đề da, công dụng; có ghi nguồn dữ liệu"],
    ["Quan hệ", "CONFLICTS_WITH {severity, reason}", "Hai thành phần không nên dùng chung"],
    ["Quan hệ", "SIMILAR_TO {score}", "Sản phẩm tương tự, tính trước theo độ trùng thành phần và thuộc tính"],
-   ["Quan hệ", "CO_PURCHASED {count}", "Hai sản phẩm thường được mua cùng đơn"]],
+   ["Quan hệ", "CO_PURCHASED {count}", "Hai sản phẩm thường được mua cùng đơn; do tác vụ định kỳ sinh từ đơn hàng, chưa có cạnh trong dữ liệu hiện tại"]],
   [2.2, 6, 7.3], size=10.5)
-F("Hình 3.16 Lược đồ đồ thị tri thức sản phẩm",
+F("Hình 3.17 Lược đồ đồ thị tri thức sản phẩm",
   "Nút Product ở giữa, nối ra Brand (OF_BRAND), Category (IN_CATEGORY; Category–CHILD_OF→Category), SkinType (SUITABLE_FOR), Concern (TARGETS), Benefit (HAS_BENEFIT), "
   "Ingredient (CONTAINS{rank}); Ingredient–HELPS→Concern; Ingredient–CONFLICTS_WITH–Ingredient; Product–SIMILAR_TO/CO_PURCHASED→Product.")
+P("Hình 3.18 là lược đồ thực tế do Neo4j tự sinh bằng lệnh CALL db.schema.visualization() trên cơ sở dữ liệu của hệ thống, khớp với thiết kế ở Bảng 3.13. "
+  "Tại thời điểm chụp, đồ thị có 7.322 nút và 121.275 quan hệ. "
+  "Hình 3.19 minh họa một truy vấn thật: lấy cặp sản phẩm có điểm SIMILAR_TO cao nhất với lý do shared_ingredients, rồi hiển thị các thành phần chung qua quan hệ CONTAINS, "
+  "cho thấy lý do gợi ý sản phẩm tương tự có thể truy ngược về từng thành phần cụ thể.")
+F("Hình 3.18 Lược đồ đồ thị tri thức trên Neo4j Browser (db.schema.visualization())", "")
+F("Hình 3.19 Truy vấn sản phẩm tương tự theo thành phần chung trên Neo4j (7.322 nút, 121.275 quan hệ)", "")
 H3("3.5.3  Cơ sở dữ liệu vector và bộ nhớ đệm")
 P("ChromaDB lưu vector của từng sản phẩm, được tạo từ tên, thành phần, công dụng và loại da bằng mô hình nhúng đa ngôn ngữ. "
   "Hệ thống dùng hai collection: products phục vụ chatbot và Syna AutoStudio, catalog_products_v1 phục vụ tìm kiếm thông minh. "
@@ -119,7 +130,7 @@ T("Bảng 3.14 Phân loại ý định và nút xử lý",
 P("Nút agent được cấp mười một công cụ, gồm tìm, xem và so sánh sản phẩm, kiểm tra xung đột, xem và sửa giỏ, lấy thông tin giao hàng, lập bản nháp đơn, đặt lại đơn cũ và tra cứu trạng thái đơn. "
   "Mọi công cụ thay đổi dữ liệu đều gọi qua máy chủ PHP để dùng chung quy tắc nghiệp vụ với website. "
   "Agent chỉ được lập bản nháp đơn, còn việc tạo đơn thật luôn cần khách xác nhận bằng OTP.")
-F("Hình 3.17 Đồ thị trạng thái của chatbot",
+F("Hình 3.20 Đồ thị trạng thái của chatbot",
   "START → route → (điều kiện next_node) → legacy | agent | finish; legacy → next_node; agent → next_node; finish → END. "
   "Ghi chú: next_node chọn finish khi bị dừng hoặc hết hàng đợi ý định.")
 H3("3.6.3  Truy xuất và sinh câu trả lời (RAG)")
@@ -174,13 +185,13 @@ T("Bảng 3.16 Các màn hình chính",
    ["Quản lý đơn hàng", "Nhân viên", "Lọc theo trạng thái, cập nhật nhanh, in đơn"],
    ["Syna AutoStudio", "Quản trị viên", "Tạo video, theo dõi tiến độ, duyệt kịch bản, lên lịch chiến dịch"]],
   [4, 3, 8.5], size=10.5)
-F("Hình 3.18 Thiết kế giao diện trang chi tiết sản phẩm",
+F("Hình 3.21 Thiết kế giao diện trang chi tiết sản phẩm",
   "Chèn wireframe: ảnh sản phẩm, giá, nút mua, ô Vì sao phù hợp, khối thành phần, video Syna, sản phẩm tương tự.")
-F("Hình 3.19 Thiết kế giao diện giỏ hàng có cảnh báo xung đột",
+F("Hình 3.22 Thiết kế giao diện giỏ hàng có cảnh báo xung đột",
   "Chèn wireframe: danh sách sản phẩm, khối cảnh báo (mức độ, lời khuyên), gợi ý bước còn thiếu, tổng tiền.")
-F("Hình 3.20 Thiết kế giao diện khung chat Syna",
+F("Hình 3.23 Thiết kế giao diện khung chat Syna",
   "Chèn wireframe: hội thoại, thẻ sản phẩm, thẻ xác nhận đơn và ô nhập OTP, thẻ phân tích ảnh nhãn.")
-F("Hình 3.21 Thiết kế giao diện Syna AutoStudio",
+F("Hình 3.24 Thiết kế giao diện Syna AutoStudio",
   "Chèn wireframe: chọn sản phẩm, chế độ duyệt, tiến độ các bước, xem trước kịch bản và video.")
 
 # ================= 3.8 =================

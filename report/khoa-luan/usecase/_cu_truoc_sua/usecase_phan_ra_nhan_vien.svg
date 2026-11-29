@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1354" viewBox="0 20 1540 1354" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#000000" stroke-width="1.2"/></marker><marker id="tri" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="18" markerHeight="18" orient="auto"><path d="M1,1 L15,8 L1,15 Z" fill="#ffffff" stroke="#000000" stroke-width="1.2"/></marker></defs>
+<rect y="20" width="1540" height="1354" fill="#ffffff"/>
+<rect x="230" y="60" width="1250" height="1274" fill="#7FCCEF" stroke="#000000" stroke-width="1.5"/>
+<text x="855.0" y="86" text-anchor="middle" font-size="19" fill="#000000">Phân rã use case Nhân viên – Hệ thống SkinSyntaxVN</text>
+<polyline points="132.0,614.0 355.0,160.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,614.0 355.0,216.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,614.0 355.0,300.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,614.0 355.0,468.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,614.0 355.0,776.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,614.0 355.0,860.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,614.0 355.0,972.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,614.0 355.0,1112.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="132.0,614.0 775.0,614.0" fill="none" stroke="#000000" stroke-width="1.4"/>
+<polyline points="1166.8,276.3 603.2,295.7" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1166.8,323.7 603.2,304.3" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1179.0,395.5 591.0,456.5" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1166.8,444.3 603.2,463.7" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1166.8,491.7 603.2,472.3" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1179.0,540.5 591.0,479.5" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1165.0,776.0 605.0,776.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1166.8,836.3 603.2,855.7" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1166.8,883.7 603.2,864.3" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1166.8,948.3 603.2,967.7" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1166.8,995.7 603.2,976.3" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1171.9,1064.2 598.1,1103.8" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1165.0,1112.0 605.0,1112.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1171.9,1159.8 598.1,1120.2" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="880.0,689.0 880.0,639.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="605.0,160.0 865.0,589.3" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="605.0,216.0 863.0,589.3" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="605.0,300.0 858.6,589.5" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="605.0,468.0 837.0,591.2" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="605.0,776.0 840.7,637.2" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="605.0,860.0 853.0,638.2" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="605.0,972.0 861.1,638.6" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="605.0,1112.0 866.3,638.8" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<ellipse cx="480" cy="160.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="165.1" text-anchor="middle" font-size="14.5" fill="#000000">Xem dashboard nhân viên</text>
+<ellipse cx="480" cy="216.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="221.1" text-anchor="middle" font-size="14.5" fill="#000000">Xem thông báo</text>
+<ellipse cx="480" cy="300.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="305.1" text-anchor="middle" font-size="14.5" fill="#000000">Quản lý đơn hàng</text>
+<ellipse cx="1290" cy="272" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="277.1" text-anchor="middle" font-size="14.5" fill="#000000">Xem chi tiết đơn hàng</text>
+<ellipse cx="1290" cy="328" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="325.3" text-anchor="middle" font-size="14.5" fill="#000000">Cập nhật trạng thái đơn</text>
+<text x="1290" y="340.8" text-anchor="middle" font-size="14.5" fill="#000000">hàng</text>
+<ellipse cx="480" cy="468.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="473.1" text-anchor="middle" font-size="14.5" fill="#000000">Quản lý sản phẩm</text>
+<ellipse cx="1290" cy="384" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="389.1" text-anchor="middle" font-size="14.5" fill="#000000">Thêm sản phẩm</text>
+<ellipse cx="1290" cy="440" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="445.1" text-anchor="middle" font-size="14.5" fill="#000000">Sửa sản phẩm</text>
+<ellipse cx="1290" cy="496" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="501.1" text-anchor="middle" font-size="14.5" fill="#000000">Xóa sản phẩm</text>
+<ellipse cx="1290" cy="552" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="557.1" text-anchor="middle" font-size="14.5" fill="#000000">Ẩn / hiện sản phẩm</text>
+<ellipse cx="480" cy="776.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="781.1" text-anchor="middle" font-size="14.5" fill="#000000">Quản lý đánh giá</text>
+<ellipse cx="1290" cy="776" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="781.1" text-anchor="middle" font-size="14.5" fill="#000000">Phản hồi đánh giá</text>
+<ellipse cx="480" cy="860.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="865.1" text-anchor="middle" font-size="14.5" fill="#000000">Quản lý hỏi đáp sản phẩm</text>
+<ellipse cx="1290" cy="832" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="837.1" text-anchor="middle" font-size="14.5" fill="#000000">Trả lời câu hỏi</text>
+<ellipse cx="1290" cy="888" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="893.1" text-anchor="middle" font-size="14.5" fill="#000000">Ẩn câu hỏi</text>
+<ellipse cx="480" cy="972.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="977.1" text-anchor="middle" font-size="14.5" fill="#000000">Quản lý chat khách hàng</text>
+<ellipse cx="1290" cy="944" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="941.3" text-anchor="middle" font-size="14.5" fill="#000000">Trả lời tin nhắn khách</text>
+<text x="1290" y="956.8" text-anchor="middle" font-size="14.5" fill="#000000">hàng</text>
+<ellipse cx="1290" cy="1000" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="1005.1" text-anchor="middle" font-size="14.5" fill="#000000">Xem lịch sử hội thoại</text>
+<ellipse cx="480" cy="1112.0" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="480" y="1109.3" text-anchor="middle" font-size="14.5" fill="#000000">Quản lý sản phẩm trong</text>
+<text x="480" y="1124.8" text-anchor="middle" font-size="14.5" fill="#000000">livestream</text>
+<ellipse cx="1290" cy="1056" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="1061.1" text-anchor="middle" font-size="14.5" fill="#000000">Ghim sản phẩm trong live</text>
+<ellipse cx="1290" cy="1112" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="1117.1" text-anchor="middle" font-size="14.5" fill="#000000">Thêm deal trong live</text>
+<ellipse cx="1290" cy="1168" rx="125.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="1290" y="1173.1" text-anchor="middle" font-size="14.5" fill="#000000">Xóa deal trong live</text>
+<ellipse cx="880" cy="614" rx="105.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="880" y="619.1" text-anchor="middle" font-size="14.5" fill="#000000">Đăng nhập</text>
+<ellipse cx="880" cy="714" rx="105.0" ry="25.0" fill="#7FCCEF" stroke="#000000" stroke-width="1.4"/>
+<text x="880" y="719.1" text-anchor="middle" font-size="14.5" fill="#000000">Đăng xuất</text>
+<text x="885.0" y="290.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="318.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="430.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="458.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="486.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="514.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="780.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="850.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="878.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="962.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="990.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="1088.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="1116.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="885.0" y="1144.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Extend&gt;&gt;</text>
+<text x="880.0" y="668.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Include&gt;&gt;</text>
+<text x="714.2" y="344.3" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Include&gt;&gt;</text>
+<text x="713.3" y="376.8" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Include&gt;&gt;</text>
+<text x="711.5" y="425.6" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Include&gt;&gt;</text>
+<text x="702.5" y="523.7" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Include&gt;&gt;</text>
+<text x="704.0" y="721.7" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Include&gt;&gt;</text>
+<text x="709.2" y="770.8" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Include&gt;&gt;</text>
+<text x="712.6" y="836.0" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Include&gt;&gt;</text>
+<text x="714.8" y="917.3" text-anchor="middle" font-size="11" fill="#000000" stroke="#7FCCEF" stroke-width="4" paint-order="stroke">&lt;&lt;Include&gt;&gt;</text>
+<g stroke="#000000" stroke-width="1.6" fill="none"><circle cx="110" cy="573" r="13" fill="#6CC6EE"/><line x1="110" y1="586" x2="110" y2="639"/><line x1="88" y1="601" x2="132" y2="601"/><line x1="110" y1="639" x2="92" y2="669"/><line x1="110" y1="639" x2="128" y2="669"/></g>
+<text x="110" y="689" text-anchor="middle" font-size="15" fill="#000000">Nhân viên</text>
+
+<g font-size="13" fill="#000000"></g>
+</svg>

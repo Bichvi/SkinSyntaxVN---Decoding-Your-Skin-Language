@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="730" viewBox="0 0 1000 730">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="20" y="20" width="960" height="690" fill="white" stroke="#222222" stroke-width="1.5"/>
+<rect x="20" y="20" width="960" height="55" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="500" y="55" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#c62828">Kiểm tra xung đột thành phần</text>
+<text x="48" y="115" font-family="Arial" font-size="18" font-weight="bold" text-anchor="start" fill="#222222">Danh sách / Thông tin</text>
+<rect x="45" y="145" width="225" height="45" fill="#dddddd" stroke="#222222" stroke-width="1.5"/>
+<text x="55" y="173" font-family="Arial" font-size="14" font-weight="bold" text-anchor="start" fill="#222222">Danh sách sản phẩm</text>
+<rect x="270" y="145" width="225" height="45" fill="#dddddd" stroke="#222222" stroke-width="1.5"/>
+<text x="280" y="173" font-family="Arial" font-size="14" font-weight="bold" text-anchor="start" fill="#222222">Cặp thành phần cần lưu ý</text>
+<rect x="495" y="145" width="225" height="45" fill="#dddddd" stroke="#222222" stroke-width="1.5"/>
+<text x="505" y="173" font-family="Arial" font-size="14" font-weight="bold" text-anchor="start" fill="#222222">Mức cảnh báo</text>
+<rect x="720" y="145" width="225" height="45" fill="#dddddd" stroke="#222222" stroke-width="1.5"/>
+<text x="730" y="173" font-family="Arial" font-size="14" font-weight="bold" text-anchor="start" fill="#222222">Hướng dẫn sử dụng</text>
+<rect x="45" y="190" width="225" height="45" fill="#87CEEB" stroke="#222222" stroke-width="1.5"/>
+<text x="55" y="218" font-family="Arial" font-size="14" font-weight="normal" text-anchor="start" fill="#222222">Mục 1</text>
+<rect x="270" y="190" width="225" height="45" fill="#87CEEB" stroke="#222222" stroke-width="1.5"/>
+<text x="280" y="218" font-family="Arial" font-size="14" font-weight="normal" text-anchor="start" fill="#222222">Thông tin mẫu</text>
+<rect x="495" y="190" width="225" height="45" fill="#87CEEB" stroke="#222222" stroke-width="1.5"/>
+<text x="505" y="218" font-family="Arial" font-size="14" font-weight="normal" text-anchor="start" fill="#222222">Thông tin mẫu</text>
+<rect x="720" y="190" width="225" height="45" fill="#87CEEB" stroke="#222222" stroke-width="1.5"/>
+<text x="730" y="218" font-family="Arial" font-size="14" font-weight="normal" text-anchor="start" fill="#222222">Thông tin mẫu</text>
+<rect x="45" y="235" width="225" height="45" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="55" y="263" font-family="Arial" font-size="14" font-weight="normal" text-anchor="start" fill="#222222">Mục 2</text>
+<rect x="270" y="235" width="225" height="45" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="280" y="263" font-family="Arial" font-size="14" font-weight="normal" text-anchor="start" fill="#222222">Thông tin mẫu</text>
+<rect x="495" y="235" width="225" height="45" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="505" y="263" font-family="Arial" font-size="14" font-weight="normal" text-anchor="start" fill="#222222">Thông tin mẫu</text>
+<rect x="720" y="235" width="225" height="45" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="730" y="263" font-family="Arial" font-size="14" font-weight="normal" text-anchor="start" fill="#222222">Thông tin mẫu</text>
+<rect x="45" y="280" width="225" height="45" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="55" y="308" font-family="Arial" font-size="14" font-weight="normal" text-anchor="start" fill="#222222">Mục 3</text>
+<rect x="270" y="280" width="225" height="45" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="280" y="308" font-family="Arial" font-size="14" font-weight="normal" text-anchor="start" fill="#222222">Thông tin mẫu</text>
+<rect x="495" y="280" width="225" height="45" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="505" y="308" font-family="Arial" font-size="14" font-weight="normal" text-anchor="start" fill="#222222">Thông tin mẫu</text>
+<rect x="720" y="280" width="225" height="45" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="730" y="308" font-family="Arial" font-size="14" font-weight="normal" text-anchor="start" fill="#222222">Thông tin mẫu</text>
+<text x="50" y="380" font-family="Arial" font-size="17" font-weight="bold" text-anchor="start" fill="#222222">Chi tiết mục đang chọn</text>
+<rect x="362.5" y="650" width="130" height="32" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="427.5" y="671" font-family="Arial" font-size="14" font-weight="normal" text-anchor="middle" fill="#222222">Tải lại</text>
+<rect x="507.5" y="650" width="130" height="32" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="572.5" y="671" font-family="Arial" font-size="14" font-weight="normal" text-anchor="middle" fill="#222222">Quay lại</text>
+</svg>

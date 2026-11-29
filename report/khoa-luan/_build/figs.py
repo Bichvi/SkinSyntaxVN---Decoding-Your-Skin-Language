@@ -58,8 +58,8 @@ def fig_1_1():
     d.act("h2", ht, 10.2, "Gợi ý sản phẩm\nkèm lý do phù hợp")
     d.act("k2", kh, 10.2, "Thêm sản phẩm\nvào giỏ hàng")
     d.act("h3", ht, 8.9, "Kiểm tra xung đột\nhoạt chất")
-    d.dec("d1", ht, 7.6, "Có xung\nđột?")
-    d.act("h4", ht, 6.3, "Hiển thị cảnh báo\nvà lời khuyên", style=NOTE)
+    d.dec("d1", ht, 7.6, "Có xung\nđột?", style=ACT)
+    d.act("h4", ht, 6.3, "Hiển thị cảnh báo\nvà lời khuyên")
     d.act("k3", kh, 6.3, "Đặt hàng trên web hoặc\nqua chatbot (OTP)")
     d.act("n1", nv, 6.3, "Xác nhận đơn hàng")
     d.act("n2", nv, 5.0, "Giao hàng")
@@ -76,63 +76,73 @@ def fig_1_1():
 
 
 def fig_2_2():
-    d = Diagram(16, 7.4)
-    d.label(0.3, 7.0, "Trực tuyến (mỗi câu hỏi)", size=8.5, style="italic", color="#555555")
-    d.label(0.3, 2.45, "Ngoại tuyến (khi dữ liệu thay đổi)", size=8.5, style="italic", color="#555555")
-    d.ax.plot([0.2, 15.8], [2.75, 2.75], color="#999999", lw=0.8, ls=(0, (5, 3)))
+    # Khớp code: chatbot_flask.get_hybrid_pipeline (BM25 nạp từ ChromaDB, RRF k=60, α=0.5),
+    # HybridSearchPipeline.search (bộ lọc metadata áp cho cả hai nhánh), reranker Cross-Encoder.
+    d = Diagram(19, 7.5)
+    d.label(0.3, 7.15, "Trực tuyến (mỗi câu hỏi)", size=8.5, style="italic", color="#555555")
+    d.label(0.3, 2.45, "Ngoại tuyến (khi dữ liệu thay đổi / khi khởi động dịch vụ)", size=8.5,
+            style="italic", color="#555555")
+    d.ax.plot([0.2, 18.8], [2.75, 2.75], color="#999999", lw=0.8, ls=(0, (5, 3)))
     d.act("q", 1.3, 5.2, "Câu hỏi", w=1.8, style=NOTE)
     d.act("emb", 3.6, 5.2, "Nhúng\ncâu hỏi", w=1.9)
-    d.act("bm", 6.3, 5.95, "Tìm theo từ khóa\n(BM25)", w=2.3)
-    d.act("vec", 6.3, 4.45, "Tìm theo vector", w=2.3)
-    d.act("rrf", 9.0, 5.2, "Hợp nhất RRF\n(k = 60)", w=2.0)
-    d.act("top", 11.3, 5.2, "Top-K\nngữ cảnh", w=1.8)
-    d.act("llm", 13.8, 5.2, "Lời nhắc + LLM", w=2.3)
-    d.act("ans", 13.8, 3.7, "Câu trả lời", w=2.0, style=NOTE)
+    d.act("bm", 6.5, 5.95, "Tìm theo từ khóa\n(BM25)", w=2.4)
+    d.act("vec", 6.5, 4.45, "Tìm theo vector", w=2.4)
+    d.label(2.2, 3.75, "Hai nhánh dùng chung\nbộ lọc metadata", size=7.5, style="italic", color="#555555")
+    d.act("rrf", 9.4, 5.2, "Hợp nhất RRF\n(k = 60, α = 0,5)", w=2.3)
+    d.act("rr", 11.95, 5.2, "Xếp hạng lại\n(Cross-Encoder)", w=2.3)
+    d.act("top", 14.3, 5.2, "Top-K\nngữ cảnh", w=1.8)
+    d.act("llm", 16.7, 5.2, "Lời nhắc + LLM", w=2.2)
+    d.act("ans", 16.7, 3.7, "Câu trả lời", w=2.0, style=NOTE)
     d.act("data", 1.4, 1.3, "Dữ liệu sản phẩm\n(MongoDB)", w=2.2)
     d.act("chunk", 4.0, 1.3, "Tạo văn bản\nmô tả sản phẩm", w=2.2)
-    d.act("emb2", 6.6, 1.3, "Nhúng\n(embedding)", w=2.0)
-    d.db("chroma", 9.2, 1.3, "ChromaDB", w=2.0)
+    d.act("emb2", 6.6, 1.3, "Nhúng + chuẩn hóa\n(vector đơn vị)", w=2.3)
+    d.db("chroma", 9.4, 1.3, "ChromaDB", w=2.0)
+    d.act("bmidx", 13.8, 1.3,"Dựng chỉ mục BM25\n(trong bộ nhớ)", w=2.6)
     d.edge("q", "emb")
-    d.edge("q", "bm", via=[(1.3, 5.95)])
+    d.edge("q", "bm", "văn bản gốc", via=[(1.3, 5.95)], lpos=(2.0, 6.0))
     d.edge("emb", "vec", via=[(4.95, 5.2), (4.95, 4.45)])
-    d.edge("bm", "rrf", via=[(7.8, 5.95), (7.8, 5.2)])
-    d.edge("vec", "rrf", via=[(7.8, 4.45), (7.8, 5.2)])
-    d.edge("rrf", "top"); d.edge("top", "llm"); d.edge("llm", "ans")
+    d.edge("bm", "rrf", via=[(8.0, 5.95), (8.0, 5.2)])
+    d.edge("vec", "rrf", via=[(8.0, 4.45), (8.0, 5.2)])
+    d.edge("rrf", "rr"); d.edge("rr", "top"); d.edge("top", "llm"); d.edge("llm", "ans")
     d.edge("data", "chunk"); d.edge("chunk", "emb2"); d.edge("emb2", "chroma")
-    d.edge("chroma", "vec", via=[(9.2, 3.3), (6.3, 3.3)], dashed=True)
+    d.edge("chroma", "vec", via=[(9.4, 3.3), (6.5, 3.3)], dashed=True)
+    d.edge("chroma", "bmidx", "đọc toàn bộ tài liệu", lpos=(10.75, 1.4), dashed=True)
+    d.edge("bmidx", "bm", via=[(18.3, 1.3), (18.3, 6.7), (6.5, 6.7)], dashed=True)
     d.save(P("2.2"))
 
 
 def fig_chat_graph(key):
-    d = Diagram(14, 9.2)
+    d = Diagram(14, 9.6)
     d.start("s", 0.8, 4.7)
     d.act("route", 3.0, 4.7, "route\n(phân loại ý định,\ntạo hàng đợi)", w=2.5, h=1.1)
     d.act("legacy", 7.0, 7.0, "legacy\n(RAG)", w=2.2, h=0.9)
     d.act("agent", 7.0, 2.4, "agent\n(gọi công cụ)", w=2.2, h=0.9)
     d.act("finish", 11.0, 4.7, "finish", w=1.8, h=0.8)
     d.end("e", 13.0, 4.7)
-    d.box("n1", 7.0, 8.45, "BM25 + ChromaDB, hợp nhất RRF; nhóm LLM dự phòng", w=5.6, h=0.6, style=NOTE)
+    # vòng lặp legacy -> legacy ghi trong chú thích để node legacy bớt rối mũi tên
+    d.box("n1", 7.0, 8.9, "Xử lý từng ý định; ý định kế tiếp vẫn là legacy thì chạy lại.\nBM25 + ChromaDB, hợp nhất RRF; nhóm LLM dự phòng", w=7.2, h=0.85, style=NOTE)
     d.box("n2", 7.0, 0.8, "11 công cụ: tìm, xem, so sánh sản phẩm, kiểm tra xung đột,\ngiỏ hàng, lập nháp đơn, tra cứu đơn (giao dịch cần đăng nhập)", w=7.2, h=0.95, style=NOTE)
     d.edge("s", "route")
     d.edge("route", "legacy", "KNOWLEDGE, STORE_SUPPORT,\nSKIN_SURVEY, SMALLTALK...", via=[(3.0, 7.0)], lpos=(3.1, 7.07))
     d.edge("route", "agent", "ADVISE, PRODUCT_INFO,\nBUY, CART, ORDER_STATUS", via=[(3.0, 2.4)], lpos=(3.1, 2.47))
-    d.edge("route", "finish", "cần làm rõ / dừng", lpos=(4.4, 4.77))
-    d.edge("legacy", "finish", "hết hàng đợi", via=[(11.0, 7.0)], lpos=(8.3, 7.07))
-    d.edge("agent", "finish", "hết hàng đợi", via=[(11.0, 2.4)], lpos=(8.3, 2.47))
-    d.line([(6.6, 6.55), (6.6, 2.85)], dashed=True)
-    d.line([(7.4, 2.85), (7.4, 6.55)], dashed=True)
-    d.label(7.5, 5.5, "ý định kế tiếp\ntrong hàng đợi", style="italic")
-    d.ax.plot([7.0, 7.0], [7.45, 8.15], color="#666666", lw=0.8, ls=(0, (3, 3)))
+    d.edge("route", "finish", "cần làm rõ / cần đăng nhập /\nkhông có ý định / dừng", lpos=(4.3, 4.77))
+    d.edge("legacy", "finish", "hết hàng đợi / dừng", via=[(11.0, 7.0)], lpos=(8.3, 7.07))
+    d.edge("agent", "finish", "hết hàng đợi / dừng", via=[(11.0, 2.4)], lpos=(8.3, 2.47))
+    # chuyển legacy <-> agent: một mũi tên hai chiều thay cho hai mũi tên riêng
+    d.ax.annotate("", xy=(7.0, 2.85), xytext=(7.0, 6.55), arrowprops=dict(
+        arrowstyle="<|-|>,head_length=0.5,head_width=0.25", color="black", lw=0.9, shrinkA=0, shrinkB=0))
+    d.label(7.12, 5.6, "ý định kế tiếp\nthuộc nhánh kia", style="italic")
+    d.ax.plot([7.0, 7.0], [7.45, 8.47], color="#666666", lw=0.8, ls=(0, (3, 3)))
     d.ax.plot([7.0, 7.0], [1.95, 1.28], color="#666666", lw=0.8, ls=(0, (3, 3)))
     d.edge("finish", "e")
     d.save(P(key))
 
 
 def fig_3_6():
-    d = Diagram(12.8, 19.4)
+    d = Diagram(14.4, 19.4)
     kh, cb, php = d.lanes(["Khách hàng", "Chatbot (LangGraph)", "Hệ thống PHP"], bottom=3.5)
     d.ymin = 3.3
-    d.start("s", kh, 18.2)
+    d.start("s", kh, 18.15)
     d.act("k1", kh, 17.3, "Gửi tin nhắn")
     d.act("c1", cb, 17.3, "Phân loại ý định,\ntạo hàng đợi ý định")
     d.dec("dA", cb, 16.0, "Cần\nlàm rõ?")
@@ -156,52 +166,55 @@ def fig_3_6():
     d.edge("dA", "c2", "Không"); d.edge("c2", "dB")
     d.edge("dB", "cK", "Kiến thức,\nhỗ trợ", mode="h", lpos=(cb - 1.0, 12.55))
     d.edge("dB", "cG", "Tư vấn,\ngiao dịch", mode="h", lpos=(cb + 0.8, 13.5))
-    d.edge("cG", "p1"); d.edge("p1", "cG", via=[(php, 11.35), (cb + 1.7, 11.35)], dashed=True)
+    d.edge("cG", "p1"); d.edge("p1", "cG", via=[(php, 11.3), (cb + 1.6, 11.3)], dashed=True)
     d.edge("cG", "dD")
     d.edge("dD", "cH", "Có"); d.edge("cH", "k2")
-    d.edge("k2", "p2", mode="v")
-    d.edge("dD", "dE", "Không", via=[(cb + 1.95, 10.6), (cb + 1.95, 6.6)], lpos=(cb + 1.75, 10.65))
-    d.edge("cK", "dE", via=[(cb - 1.1, 7.45), (cb, 7.45)])
-    d.edge("p2", "dE", via=[(php, 7.45), (cb, 7.45)])
-    d.edge("dE", "c2", "Có", via=[(cb - 1.98, 6.6), (cb - 1.98, 14.7)], lpos=(cb - 1.9, 6.7))
+    d.edge("k2", "p2", via=[(kh, 8.1)])
+    d.edge("dD", "dE", "Không", via=[(cb + 2.2, 10.6), (cb + 2.2, 6.6)], lpos=(cb + 1.75, 10.65))
+    d.edge("cK", "dE", via=[(cb - 1.1, 7.4), (cb, 7.4)])
+    d.edge("p2", "dE", via=[(php, 6.6)])
+    d.edge("dE", "c2", "Có", via=[(cb - 2.15, 6.6), (cb - 2.15, 14.7)], lpos=(cb - 2.05, 6.7))
     d.edge("dE", "cZ", "Không"); d.edge("cZ", "k3"); d.edge("k3", "e")
     d.save(P("3.6"))
 
 
 def fig_3_7():
-    d = Diagram(10, 17.6)
-    x = 3.6
-    d.start("s", x, 17.0)
-    d.act("a1", x, 16.1, "Mở trang giỏ hàng")
+    d = Diagram(13, 17.6)
+    kh, ht = d.lanes(["Khách hàng", "Hệ thống"], bottom=0.3)
+    x = ht - 1.05
+    d.start("s", kh, 16.45)
+    d.act("c1", kh, 15.75, "Mở trang giỏ hàng\nhoặc thay đổi giỏ", w=3.0)
     d.dec("d1", x, 14.9, "Giỏ rỗng?")
-    d.end("e1", 6.4, 14.9)
+    d.end("e1", x + 2.4, 14.9)
     d.act("a2", x, 13.7, "Tạo khóa đệm từ\ndanh sách sản phẩm")
     d.dec("d2", x, 12.5, "Có trong\nbộ đệm?")
     d.act("a3", x, 11.3, "Truy vấn cặp xung đột\ntrong Neo4j")
     d.dec("d3", x, 10.1, "Neo4j lỗi?")
-    d.act("f1", 7.2, 10.1, "Tính lại bằng\nluật YAML dự phòng", w=2.6, style=NOTE)
+    d.act("f1", x + 2.6, 10.1, "Tính lại bằng\nluật YAML dự phòng", w=2.2)
     d.act("a4", x, 8.9, "Lọc theo thứ hạng\nthành phần")
     d.act("a5", x, 7.7, "Gộp mức độ cao nhất\ncho mỗi cặp")
     d.act("a6", x, 6.5, "Xác định bước routine\ncòn thiếu")
     d.act("a7", x, 5.3, "Chọn sản phẩm bổ sung\nkhông xung đột")
     d.act("a8", x, 4.1, "Lưu vào bộ đệm")
-    d.act("a9", x, 2.8, "Hiển thị khối\nphân tích giỏ hàng")
-    d.end("e", x, 1.6)
-    d.edge("s", "a1"); d.edge("a1", "d1"); d.edge("d1", "e1", "Có")
-    d.edge("d1", "a2", "Không"); d.edge("a2", "d2")
+    d.act("a9", x, 2.9, "Trả khối cảnh báo\nvà gợi ý routine")
+    d.act("c2", kh, 1.8, "Xem cảnh báo xung đột\nvà gợi ý bổ sung", w=3.0)
+    d.end("e", kh, 0.8)
+    d.edge("s", "c1"); d.edge("c1", "d1", via=[(x, 15.75)])
+    d.edge("d1", "e1", "Có"); d.edge("d1", "a2", "Không"); d.edge("a2", "d2")
     d.edge("d2", "a3", "Không")
-    d.edge("d2", "a9", "Có", via=[(9.2, 12.5), (9.2, 2.62)], lpos=(4.5, 12.6))
+    d.edge("d2", "a9", "Có", via=[(ht - 2.95, 12.5), (ht - 2.95, 3.05)], lpos=(ht - 2.85, 12.58))
     d.edge("a3", "d3")
     d.edge("d3", "f1", "Có"); d.edge("d3", "a4", "Không")
-    d.edge("f1", "a9", "không gợi ý,\nkhông lưu đệm", via=[(7.2, 2.97)], lpos=(7.3, 6.2))
-    for a, b in [("a4", "a5"), ("a5", "a6"), ("a6", "a7"), ("a7", "a8"), ("a8", "a9"), ("a9", "e")]:
+    d.edge("f1", "a9", "không gợi ý,\nkhông lưu đệm", via=[(x + 2.6, 2.9)], lpos=(x + 1.6, 6.2))
+    for a, b in [("a4", "a5"), ("a5", "a6"), ("a6", "a7"), ("a7", "a8"), ("a8", "a9")]:
         d.edge(a, b)
+    d.edge("a9", "c2", via=[(x, 1.8)]); d.edge("c2", "e")
     d.save(P("3.7"))
 
 
 def fig_3_8():
     d = Diagram(13, 20)
-    qt, sv, wk = d.lanes(["Quản trị viên", "AI Idol Service", "Worker xử lý nền (Celery)"], bottom=3.0)
+    qt, sv, wk = d.lanes(["Quản trị viên", "Dịch vụ Syna - KOC ảo", "Worker xử lý nền (Celery)"], bottom=3.0)
     d.ymin = 2.8
     d.start("s", qt, 18.8)
     d.act("q1", qt, 17.9, "Chọn sản phẩm và\nchế độ duyệt")
@@ -254,7 +267,7 @@ def fig_4_10():
 
 
 FIGS = {"3.5": fig_3_5, "1.1": fig_1_1, "2.2": fig_2_2,
-        "2.4": lambda: fig_chat_graph("2.4"), "3.17": lambda: fig_chat_graph("3.17"),
+        "2.6": lambda: fig_chat_graph("2.6"), "3.17": lambda: fig_chat_graph("3.17"),
         "3.6": fig_3_6, "3.7": fig_3_7, "3.8": fig_3_8, "4.10": fig_4_10}
 
 if __name__ == "__main__":
