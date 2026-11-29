@@ -1,0 +1,127 @@
+% Đoạn chèn vào IEEEtran, UTF-8. Cấu hình font tiếng Việt ở preamble.
+% Chèn sau các phần I--III của bản thảo. Nguồn: run main-20261115.
+\section{Phương pháp nghiên cứu}
+\subsection{Kiến trúc thử nghiệm}
+Nghiên cứu đo tầng truy xuất của SkinSyntaxVN trong container offline, dùng chung corpus, index, embedding và truy vấn gốc. Routing, lọc theo hồ sơ, mạng HTTP và sinh câu trả lời nằm ngoài phép đo.
+
+\subsection{Cấu hình truy xuất}
+E1 lấy 20 ứng viên theo khoảng cách L2 trên embedding chuẩn hóa. E2 bổ sung 20 ứng viên BM25 và hợp nhất bằng RRF, trọng số vector 0,6 và từ khóa 0,4, hằng số 60.\footnote{G.~V. Cormack, C.~L.~A. Clarke và S. B\"uttcher, SIGIR, 2009. DOI 10.1145/1571941.1572114.} E3 tái xếp hạng đúng 20 ứng viên đầu của E2 bằng CrossEncoder. Mỗi cấu hình lưu 10 tài liệu. E2--E1 đo tác động gộp của BM25 và RRF. E3--E2 đo tác động riêng của reranker.
+
+\subsection{Chuẩn bị dữ liệu}
+Corpus là bản CSV lịch sử gồm 6377 SKU, mỗi SKU một tài liệu từ 10 trường, không chia cửa sổ. Trong 50 câu tiếng Việt có 30 câu đóng với 34 nhãn ứng viên đã kiểm tra trường nguồn. Hai mươi câu mở hoặc dự kiến thiếu nguồn chỉ dùng để đo độ trễ. Nhãn chưa được hai tác giả thẩm định. Danh mục Atlas đang dùng có khoảng 2000 sản phẩm theo nhóm tác giả và nằm ngoài snapshot này.
+
+\subsection{Thiết kế và chỉ số}
+Precision@5, Recall@5, MRR@10, nDCG@5 và Hit@5 lấy trung bình theo 30 câu ở lần lặp đầu. Phân tích khám phá tính 0 cho SKU ngoài tập mục tiêu. nDCG dùng gain $2^g-1$ và discount $\log_2(r+1)$. Đồng hồ đơn điệu đo toàn bộ truy xuất trong tiến trình, kể cả embedding và rerank khi áp dụng. p95 nội suy tuyến tính.
+
+\subsection{Môi trường và quy trình}
+Bảng~\ref{tab:ssrc_env} ghi môi trường đo. Ba truy vấn warm-up riêng cho mỗi cấu hình bị loại khi tổng hợp. Các cặp cấu hình và câu được xáo theo seed 20261115 trong từng lần lặp, chạy tuần tự trên cùng process. Model và index nạp trước, embedding query được tính mới mỗi lượt. Nạp model mất 14,01 s và dựng index mất 59,08 s.
+
+\begin{table}[!t]
+\caption{Môi trường thực nghiệm}
+\label{tab:ssrc_env}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{.25\columnwidth}p{.68\columnwidth}@{}}
+\hline
+Tham số & Giá trị \\
+\hline
+CPU, RAM & Core i7-12700H, khoảng 15,7 GiB \\
+Container & Docker 29.6.1, WSL2, giới hạn 4 CPU \\
+Phần mềm & Python 3.11.16, Chroma 1.5.9, PyTorch 2.13.0+cpu, Sentence Transformers 6.0.0 \\
+Mô hình & Static MRL đa ngôn ngữ, mMARCO mMiniLMv2 \\
+Corpus & 6377 SKU, HNSW L2 trong RAM \\
+Lịch đo & 50 câu, ba cấu hình, ba lần lặp \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Kết quả và thảo luận}
+\subsection{Chất lượng truy xuất}
+Bảng~\ref{tab:ssrc_quality} báo cáo kết quả khám phá. Thứ hạng top 10 ổn định qua ba lần lặp. E2 tăng cả năm chỉ số so với E1 trên 30 câu đóng. E3 tăng Recall@5 thêm 0,0167 và giảm MRR@10 0,0128 so với E2.
+
+\begin{table}[!t]
+\caption{Kết quả khám phá trên 30 câu có nhãn SKU ứng viên}
+\label{tab:ssrc_quality}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\hline
+Mã & P@5 & R@5 & MRR@10 & nDCG@5 & Hit@5 \\
+\hline
+E1 & 0,1200 & 0,5500 & 0,3753 & 0,4012 & 0,5667 \\
+E2 & 0,1533 & 0,6833 & 0,4833 & 0,5188 & 0,7000 \\
+E3 & 0,1600 & 0,7000 & 0,4706 & 0,5217 & 0,7333 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Độ trễ và chi phí tính toán}
+Có 450 lượt hoàn chỉnh, 0 lỗi và 0 ngoại lệ timeout. Phép đo không đặt deadline theo câu. Bảng~\ref{tab:ssrc_latency} gộp 150 lượt mỗi cấu hình. Rerank chiếm trung bình 5223,239 ms của E3, gồm một lượt chọn và một lượt chấm lại tài liệu giữ lại. CPU trung bình của E1, E2 và E3 lần lượt là 13,106 / 131,253 / 20321,749 ms. RSS đỉnh cả run là 2185,4 MiB.
+
+\begin{table}[!t]
+\caption{Độ trễ truy xuất tính bằng ms, 150 lượt mỗi cấu hình}
+\label{tab:ssrc_latency}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\hline
+Mã & Mean & p50 & p95 & Min & Max & Lỗi \\
+\hline
+E1 & 4,85 & 4,64 & 6,99 & 2,74 & 9,21 & 0 \\
+E2 & 116,33 & 113,47 & 159,33 & 65,16 & 232,74 & 0 \\
+E3 & 5337,98 & 5364,62 & 6436,27 & 3864,03 & 6751,87 & 0 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Phân tích ablation}
+Ở 150 cặp đo, E2 và E3 nhận cùng thứ tự ứng viên. Bảng~\ref{tab:ssrc_ablation} ghi chênh lệch tuyệt đối. Bài đo chưa kiểm tra BM25 độc lập hay vector kết hợp CrossEncoder.
+
+\begin{table}[!t]
+\caption{Chênh lệch tuyệt đối khi bổ sung từng bước}
+\label{tab:ssrc_ablation}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+So sánh & R@5 & MRR@10 & nDCG@5 & p50 (ms) \\
+\hline
+E2--E1 & +0,1333 & +0,1081 & +0,1176 & +108,82 \\
+E3--E2 & +0,0167 & -0,0128 & +0,0029 & +5251,15 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Phân tích lỗi}
+Q002 thiếu SKU Klairs đích trong cả ba tập ứng viên. Q027 có hai SKU CeraVe ở hạng 6 và 7 trong E2, lên hạng 2 và 1 trong E3. Ở Q028, một SKU Bioderma từ hạng 4 xuống hạng 8. Bảng~\ref{tab:ssrc_errors} ghi số tài liệu đích ở top 5.
+
+\begin{table}[!t]
+\caption{Số SKU đích trong top 5 ở lần lặp đầu}
+\label{tab:ssrc_errors}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Câu & Số đích & E1 & E2 & E3 \\
+\hline
+Q002 & 1 & 0 & 0 & 0 \\
+Q007 & 1 & 0 & 1 & 1 \\
+Q017 & 1 & 0 & 0 & 0 \\
+Q027 & 2 & 0 & 0 & 2 \\
+Q028 & 2 & 2 & 2 & 1 \\
+Q029 & 2 & 0 & 1 & 2 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Đối chiếu câu hỏi nghiên cứu}
+RQ1 ghi nhận lợi ích của BM25/RRF trên câu có SKU đích. RQ2 ghi nhận tác động theo cả hai chiều. Với RQ3, p50 của E3 là 5364,622 ms, so với 113,468 ms ở E2. RQ4 chưa đo vì chưa kiểm chứng đường sinh câu trả lời có nguồn trong môi trường offline.
+
+\subsection{Giới hạn}
+Câu hỏi được tạo có chủ đích, một số dùng chung SKU và chứa cụm gần tên sản phẩm. Chất lượng còn phụ thuộc vào thẩm định nhãn, độ phủ các câu mở và độ đầy đủ của catalog. Độ trễ phụ thuộc tải và phần cứng, chưa bao gồm latency HTTP và LLM. Độ đúng, tính có căn cứ và tải đồng thời nằm ngoài bài đo.
+
+\section{Kết luận}
+Benchmark đã thực thi E1, E2 và E3 trên 6377 tài liệu và lưu 450 phép đo. Trên nhóm câu có nhãn ứng viên, truy xuất lai tăng các chỉ số đích được đo. CrossEncoder cải thiện một số thứ hạng, giảm MRR@10 và tăng độ trễ trên CPU. Cần thẩm định nhãn và đánh giá lại trên snapshot Atlas nếu bài báo hướng tới danh mục đang phục vụ.

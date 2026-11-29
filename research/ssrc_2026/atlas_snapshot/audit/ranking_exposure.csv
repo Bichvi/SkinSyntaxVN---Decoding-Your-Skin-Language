@@ -1,0 +1,7 @@
+﻿method,k,queries,flagged_slots,missing_full_ingredient_slots,slots,queries_with_flagged
+E1,5,50,4,13,250,2
+E1,10,50,6,20,500,3
+E2,5,50,4,10,250,2
+E2,10,50,4,22,500,2
+E3,5,50,3,2,250,2
+E3,10,50,12,9,500,4
