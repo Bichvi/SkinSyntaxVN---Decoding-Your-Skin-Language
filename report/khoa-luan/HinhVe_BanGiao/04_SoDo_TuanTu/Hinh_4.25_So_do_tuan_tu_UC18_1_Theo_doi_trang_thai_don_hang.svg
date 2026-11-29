@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1050" viewBox="0 0 1000 1050">
+<rect width="100%" height="100%" fill="white"/>
+<ellipse cx="95.0" cy="35.0" rx="10.0" ry="10.0" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="95" y1="45" x2="95" y2="73" stroke="#222222" stroke-width="1.2" />
+<line x1="78" y1="55" x2="112" y2="55" stroke="#222222" stroke-width="1.2" />
+<line x1="95" y1="73" x2="80" y2="95" stroke="#222222" stroke-width="1.2" />
+<line x1="95" y1="73" x2="110" y2="95" stroke="#222222" stroke-width="1.2" />
+<ellipse cx="352.0" cy="55.0" rx="19.0" ry="19.0" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="302" y1="34" x2="302" y2="76" stroke="#222222" stroke-width="1.2" />
+<line x1="302" y1="55" x2="333" y2="55" stroke="#222222" stroke-width="1.2" />
+<ellipse cx="625.0" cy="55.0" rx="20.0" ry="25.0" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="619.8236190979496" y1="30.851854342773294" x2="627.1395211529383" y2="22.63738070645229" stroke="#222222" stroke-width="1.4" />
+<line x1="619.8236190979496" y1="30.851854342773294" x2="630.611273706658" y2="33.00278624388344" stroke="#222222" stroke-width="1.4" />
+<ellipse cx="895.0" cy="52.0" rx="18.0" ry="24.0" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="853" y1="76" x2="937" y2="76" stroke="#222222" stroke-width="1.5" />
+<text x="95" y="118" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Khách hàng</text>
+<line x1="95" y1="135" x2="95" y2="950" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="340" y="118" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_UC18.1</text>
+<line x1="340" y1="135" x2="340" y2="950" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="625" y="118" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlDonHang</text>
+<line x1="625" y1="135" x2="625" y2="950" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="895" y="118" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eDonHang</text>
+<line x1="895" y1="135" x2="895" y2="950" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="91" y="150" width="8" height="322" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="336" y="150" width="8" height="322" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="621" y="150" width="8" height="322" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<line x1="95" y1="174" x2="340" y2="174" stroke="#222222" stroke-width="1.2" />
+<polygon points="340,174 332.79642318117857,177.47972427288985 332.79642318117857,170.52027572711015" fill="#222222"/>
+<text x="217.5" y="152" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Chọn “Theo dõi trạng thái đơn hàng”</text>
+<text x="217.5" y="168" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">tại mục cần xem</text>
+<line x1="340" y1="229" x2="625" y2="229" stroke="#222222" stroke-width="1.2" />
+<polygon points="625,229 617.7964231811786,232.47972427288985 617.7964231811786,225.52027572711015" fill="#222222"/>
+<text x="482.5" y="207" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: theoDoiDonHang(ma)</text>
+<line x1="625" y1="284" x2="895" y2="284" stroke="#222222" stroke-width="1.2" />
+<polygon points="895,284 887.7964231811786,287.4797242728898 887.7964231811786,280.5202757271102" fill="#222222"/>
+<text x="760.0" y="262" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.1: theoDoiDonHang(ma)</text>
+<rect x="891" y="284" width="8" height="59" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<line x1="895" y1="339" x2="625" y2="339" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="625,339 632.2035768188214,335.5202757271102 632.2035768188214,342.4797242728898" fill="#222222"/>
+<text x="760.0" y="317" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2: traVeDuLieu(duLieu)</text>
+<line x1="630" y1="394" x2="673" y2="394" stroke="#222222" stroke-width="1.2" />
+<line x1="673" y1="394" x2="673" y2="409" stroke="#222222" stroke-width="1.2" />
+<line x1="673" y1="409" x2="630" y2="409" stroke="#222222" stroke-width="1.2" />
+<polygon points="630,409 637.2035768188214,405.5202757271102 637.2035768188214,412.4797242728898" fill="#222222"/>
+<text x="633" y="372" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">2. xuLyDuLieuDonHang(duLieu)</text>
+<line x1="625" y1="449" x2="340" y2="449" stroke="#222222" stroke-width="1.2" />
+<polygon points="340,449 347.20357681882143,445.5202757271102 347.20357681882143,452.4797242728898" fill="#222222"/>
+<text x="482.5" y="427" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3. hienThiDonHang(duLieu)</text>
+<text x="50" y="1007" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">Luồng chính UC18.1 - Đối tượng giao diện, điều khiển và thực thể theo mô hình thiết kế.</text>
+</svg>
