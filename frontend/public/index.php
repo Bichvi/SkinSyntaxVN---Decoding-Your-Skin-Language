@@ -160,6 +160,9 @@ if ($r === 'mobile_api') {
 if ($r === 'xulydangnhap' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     require_once $backendRoot . '/app/services/AccountCartBridge.php';
     AccountCartBridge::attachLoginMerge($pdo);
+} elseif ($r === 'dangxuat') {
+    require_once $backendRoot . '/app/services/AccountCartBridge.php';
+    AccountCartBridge::forgetSessionCart();
 }
 
 $accountCartSyncRoutes = [
@@ -591,6 +594,9 @@ switch ($r) {
         (new LiveController($pdo))->apiLiveEgressWebhook();
         break;
 
+    case 'api_live_browser_recording':
+        (new LiveController($pdo))->apiLiveBrowserRecording();
+        break;
     case 'api_live_recording_status':
         (new LiveController($pdo))->apiLiveRecordingStatus();
         break;

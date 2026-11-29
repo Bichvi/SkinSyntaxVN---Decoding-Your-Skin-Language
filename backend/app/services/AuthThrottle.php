@@ -11,6 +11,7 @@ final class AuthThrottle
         'login'      => ['email' => [10, 900], 'ip' => [30, 900], 'session' => [20, 900]],
         'reset'      => ['email' => [3, 900],  'ip' => [10, 900], 'session' => [5, 900]],
         'signup_otp' => ['email' => [3, 600],  'ip' => [10, 600], 'session' => [5, 600]],
+        'social_link_otp' => ['email' => [3, 600], 'ip' => [10, 600], 'session' => [5, 600]],
     ];
 
     // Số lần nhập sai OTP tối đa trước khi phải lấy mã mới.

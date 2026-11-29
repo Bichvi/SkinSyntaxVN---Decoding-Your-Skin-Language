@@ -220,6 +220,33 @@ final class CustomerCartStore
         );
     }
 
+    /** Apply a website session delta without overwriting a simultaneous mobile edit. */
+    public function adjustFromSession(int $customerId, string $productId, int $delta, int $stock): bool
+    {
+        $productId = trim($productId);
+        if ($productId === '' || strlen($productId) > 80) return false;
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $snapshot = $this->get($customerId);
+            $items = $snapshot['items'];
+            $current = (int)($items[$productId] ?? 0);
+            $next = max(0, min(max(0, $stock), $current + $delta));
+            if ($current === $next) return true;
+
+            if ($next === 0) unset($items[$productId]);
+            else $items[$productId] = $next;
+            $lines = [];
+            foreach ($items as $id => $quantity) {
+                $lines[] = ['product_id' => (string)$id, 'quantity' => (int)$quantity];
+            }
+            $result = $this->carts->updateOne(
+                ['_id' => $this->cartId($customerId), 'revision' => $snapshot['revision']],
+                ['$set' => ['items' => $lines, 'updated_at' => new \MongoDB\BSON\UTCDateTime()], '$inc' => ['revision' => 1]]
+            );
+            if ($this->matchedCount($result) > 0) return true;
+        }
+        return false;
+    }
+
     /** Merge guest quantities into the account cart, keeping each item within current stock. */
     public function merge(int $customerId, array $guestQuantities, callable $stockForProduct): void
     {
@@ -230,8 +257,9 @@ final class CustomerCartStore
 
             $stock = max(0, (int)$stockForProduct($productId));
             if ($stock <= 0) continue;
-            $current = (int)($this->get($customerId)['items'][$productId] ?? 0);
-            $this->setQuantity($customerId, $productId, min($stock, $current + $guestQuantity), $stock);
+            if (!$this->adjustFromSession($customerId, $productId, $guestQuantity, $stock)) {
+                throw new RuntimeException('The account cart changed while merging guest quantities.');
+            }
         }
     }
 
@@ -256,8 +284,13 @@ final class CustomerCartStore
             $existing = $this->operations->findOne(['_id' => $operationId]);
             if ($existing === null) throw $error;
             $existing = (array)$existing;
-            if (($existing['status'] ?? '') === 'completed' && is_array($existing['outcome'] ?? null)) {
-                return $existing['outcome'] + ['duplicate' => true];
+            $outcome = $existing['outcome'] ?? null;
+            // The default MongoDB type map returns embedded documents as BSONDocument.
+            if ($outcome instanceof \MongoDB\Model\BSONDocument) {
+                $outcome = $outcome->getArrayCopy();
+            }
+            if (($existing['status'] ?? '') === 'completed' && is_array($outcome)) {
+                return $outcome + ['duplicate' => true];
             }
             return ['ok' => false, 'code' => 'request_in_progress', 'message' => 'Yêu cầu trước đang được xử lý. Vui lòng tải lại giỏ hàng.', 'duplicate' => true];
         }

@@ -75,7 +75,7 @@ class QuanTriController {
         }
         $id = preg_replace('/[^A-Za-z0-9_-]+/', '_', (string)($live['id'] ?? ''));
         if ($id === '' || !preg_match('~^live-recordings/live_' . preg_quote(trim($id, '_'), '~') . '_[A-Za-z0-9_-]+\.mp4$~', $relative)) return ['available' => false, 'url' => ''];
-        $check = (new LiveKitEgressService())->verifyObject($relative);
+        $check = LiveKitEgressService::forRecording($live)->verifyObject($relative);
         return !empty($check['ok'])
             ? ['available' => true, 'url' => $this->recordingPlaybackUrl((string)$live['id'])]
             : ['available' => false, 'url' => ''];
@@ -1887,6 +1887,10 @@ class QuanTriController {
             try {
                 if (trim((string)($payload['tieu_de'] ?? '')) === '') {
                     throw new RuntimeException('Vui lòng nhập tiêu đề cho phiên live.');
+                }
+                $publisher = trim((string)($payload['publisher_staff_id'] ?? ''));
+                if ($publisher !== '' && (!ctype_digit($publisher) || !$this->model->isStaffAccountActive((int)$publisher))) {
+                    throw new RuntimeException('Hãy chọn tài khoản người phụ trách phát đang hoạt động.');
                 }
                 $uploadedThumbnail = $this->uploadLiveThumbnail();
                 if ($uploadedThumbnail !== null) $payload['thumbnail'] = $uploadedThumbnail;

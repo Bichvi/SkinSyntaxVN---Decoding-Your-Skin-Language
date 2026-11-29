@@ -556,6 +556,14 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <?php endif; ?>
+<?php
+$storefrontCacheScope = is_logged_in() && current_role() === 'khach_hang'
+    ? hash('sha256', "storefront-tab-v1\0" . session_id() . "\0" . (string)(current_user()['id'] ?? ''))
+    : '';
+?>
+<script src="<?= h(BASE_URL . '/assets/js/storefront-swr-contract.js?v=2') ?>" defer></script>
+<script src="<?= h(BASE_URL . '/assets/js/home-preview.js?v=2') ?>" data-storefront-client
+        data-base="<?= h(BASE_URL . '/index.php') ?>" data-private-scope="<?= h($storefrontCacheScope) ?>" defer></script>
 <script>
   if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost')) {
     window.addEventListener('load', function () {

@@ -11,9 +11,9 @@ $cartCount = 0;
 foreach (($_SESSION['gio_hang'] ?? []) as $qty) {
   $cartCount += (int)$qty;
 }
-$siteLogoPath = dirname(__DIR__, 2) . '/public/assets/images/logo.png';
+$siteLogoPath = dirname(__DIR__, 2) . '/public/assets/images/logo-header.webp';
 $siteLogoVersion = is_file($siteLogoPath) ? (string)@filemtime($siteLogoPath) : '1';
-$siteLogoUrl = BASE_URL . '/assets/images/logo.png?v=' . rawurlencode($siteLogoVersion);
+$siteLogoUrl = BASE_URL . '/assets/images/logo-header.webp?v=' . rawurlencode($siteLogoVersion);
 $styleAssetPath = strpos((string)BASE_URL, '/frontend/public') !== false
     ? dirname(__DIR__, 2) . '/public/assets/css/style.css'
     : dirname(__DIR__, 3) . '/assets/css/style.css';
@@ -61,6 +61,14 @@ $facebookEnabled = defined('FACEBOOK_OAUTH_CLIENT_ID') && defined('FACEBOOK_OAUT
   && trim((string)FACEBOOK_OAUTH_CLIENT_ID) !== ''
   && trim((string)FACEBOOK_OAUTH_CLIENT_SECRET) !== '';
 $authModalMode = strtolower(trim((string)($_GET['auth'] ?? '')));
+$pendingOAuthLogin = $authModalMode === 'login' && !is_logged_in() ? ($_SESSION['oauth_pending_link'] ?? null) : null;
+if (!is_array($pendingOAuthLogin) || ($pendingOAuthLogin['expires'] ?? 0) <= time()
+    || empty($pendingOAuthLogin['form_token'])) {
+  $pendingOAuthLogin = null;
+}
+if ($pendingOAuthLogin !== null && !headers_sent()) {
+  header('Cache-Control: no-store');
+}
 $signupOld = $_SESSION['signup_old'] ?? [];
 $signupCaptchaSeed = strtoupper(substr(bin2hex(random_bytes(4)), 0, 4));
 $_SESSION['signup_captcha'] = strtolower($signupCaptchaSeed);
@@ -109,7 +117,7 @@ $socialLinks = [
     };
   </script>
   <link rel="preload" as="image" href="<?= h($siteLogoUrl) ?>" fetchpriority="high">
-  <link rel="icon" type="image/png" sizes="any" href="<?= h($siteLogoUrl) ?>">
+  <link rel="icon" type="image/webp" sizes="156x156" href="<?= h($siteLogoUrl) ?>">
   <link rel="alternate icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/images/favicon.svg">
   <link rel="alternate icon" href="<?= BASE_URL ?>/favicon.ico">
 
@@ -676,6 +684,28 @@ $socialLinks = [
                     </div>
                   <?php endif; ?>
 
+                  <?php if (isset($pendingOAuthLogin['customer_id'])): ?>
+                    <?php $hasSocialCode = ($pendingOAuthLogin['email_challenge']['expires'] ?? 0) > time(); ?>
+                    <div class="border rounded-3 p-3 mb-3">
+                      <p class="fw-bold mb-1">Xác nhận liên kết <?= h(ucfirst($pendingOAuthLogin['provider'])) ?></p>
+                      <p class="small mb-2">SkinSyntax đã có tài khoản cho <strong class="text-break"><?= h($pendingOAuthLogin['email']) ?></strong>. Xác nhận bằng mã gửi vào hộp thư để dùng nút đăng nhập này.</p>
+                      <?php if ($hasSocialCode): ?>
+                        <form method="post" action="<?= BASE_URL ?>/index.php?r=auth_social" class="mb-2">
+                          <input type="hidden" name="oauth_link_token" value="<?= h($pendingOAuthLogin['form_token']) ?>">
+                          <input type="hidden" name="oauth_link_action" value="verify_code">
+                          <label for="socialLinkCode" class="form-label small">Mã xác nhận 6 số</label>
+                          <input class="form-control mb-2" type="text" id="socialLinkCode" name="oauth_link_code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                          <button class="btn btn-success w-100" type="submit">Xác nhận và đăng nhập</button>
+                        </form>
+                      <?php endif; ?>
+                      <form method="post" action="<?= BASE_URL ?>/index.php?r=auth_social">
+                        <input type="hidden" name="oauth_link_token" value="<?= h($pendingOAuthLogin['form_token']) ?>">
+                        <input type="hidden" name="oauth_link_action" value="send_code">
+                        <button class="btn btn-outline-success w-100" type="submit"><?= $hasSocialCode ? 'Gửi lại mã' : 'Gửi mã xác nhận qua email' ?></button>
+                      </form>
+                    </div>
+                  <?php endif; ?>
+
                   <div class="row g-2 mb-3 auth-social-row">
                     <div class="col-12 col-sm-6">
                       <a class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2 py-2.5 <?= $googleEnabled ? '' : 'disabled' ?>" href="<?= $googleEnabled ? (BASE_URL . '/index.php?r=auth_social&provider=google') : '#' ?>" style="border-radius: 999px; font-weight: 700; border-color: #E2EADF; color: #1A2F1A; background: #FFF;">
@@ -697,10 +727,13 @@ $socialLinks = [
                   </div>
 
                   <form method="post" action="<?= BASE_URL ?>/index.php?r=xulydangnhap">
+                    <?php if ($pendingOAuthLogin !== null): ?>
+                      <input type="hidden" name="oauth_link_token" value="<?= h($pendingOAuthLogin['form_token']) ?>">
+                    <?php endif; ?>
                     <div class="mb-3">
                       <label for="authLoginEmail" class="form-label text-uppercase fw-bold small mb-1" style="color: #1A2F1A; font-size: 0.76rem; letter-spacing: 0.05em;">NHẬP EMAIL</label>
                       <div class="position-relative">
-                        <input class="form-control" type="email" id="authLoginEmail" name="email" placeholder="Nhập email" autocomplete="email" style="border-radius: 999px; padding: 12px 18px 12px 44px; background: #F8FAF8; border-color: #E2EADF;" required>
+                        <input class="form-control" type="email" id="authLoginEmail" name="email" value="<?= h((string)($pendingOAuthLogin['email'] ?? '')) ?>" placeholder="Nhập email" autocomplete="email" style="border-radius: 999px; padding: 12px 18px 12px 44px; background: #F8FAF8; border-color: #E2EADF;" required>
                         <i class="fa-regular fa-envelope position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
                       </div>
                     </div>
@@ -2012,7 +2045,10 @@ $socialLinks = [
 
 <div class="container mt-3 flash-stack">
   <?php if (!$showAuthModalFlash && $flashSuccessMessage): ?>
-    <div class="alert alert-success alert-elevated"><?= h($flashSuccessMessage) ?></div>
+    <div class="alert alert-success alert-elevated alert-dismissible fade show" role="status" aria-live="polite">
+      <?= h($flashSuccessMessage) ?>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
+    </div>
   <?php endif; ?>
   <?php if (!$showAuthModalFlash && $flashErrorMessage): ?>
     <div class="alert alert-danger alert-elevated"><?= h($flashErrorMessage) ?></div>

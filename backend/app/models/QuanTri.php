@@ -1605,6 +1605,10 @@ class QuanTri {
                 return false;
             }
 
+            // The reserved E2E domain is also supported by the authenticated admin form.
+            if (str_ends_with(strtolower($email), '@skinsyntax.test')) {
+                $payload['is_test_account'] = true;
+            }
             $payload['ma_nv'] = $this->getNextNumericId('nhan_vien', 'ma_nv');
             $payload['created_at'] = new \MongoDB\BSON\UTCDateTime();
             $this->db->nhan_vien->insertOne($payload);
