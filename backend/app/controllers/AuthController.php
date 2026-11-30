@@ -5,6 +5,7 @@ require_once __DIR__ . "/../models/NguoiDung.php";
 require_once __DIR__ . "/../models/TaiKhoan.php";
 require_once __DIR__ . "/../services/AuthThrottle.php";
 require_once __DIR__ . "/../services/Mailer.php";
+require_once __DIR__ . "/../services/SocialOAuth.php";
 
 class AuthController {
     private $pdo;
@@ -41,6 +42,10 @@ class AuthController {
     }
 
     private function resolveOAuthRedirectUri(string $provider): string {
+        $canonical = $this->buildRouteUrl('auth_social_callback', ['provider' => $provider]);
+        if (parse_url($canonical, PHP_URL_HOST) === 'skinsyntaxvn.app') {
+            return $canonical;
+        }
         $constantName = strtoupper(trim($provider)) . '_OAUTH_REDIRECT_URI';
         if (defined($constantName)) {
             $configured = trim((string)constant($constantName));
@@ -49,7 +54,7 @@ class AuthController {
             }
         }
 
-        return $this->buildRouteUrl('auth_social_callback', ['provider' => $provider]);
+        return $canonical;
     }
 
     private function issueSignupCaptcha(): string {
@@ -123,8 +128,9 @@ class AuthController {
             $ch = curl_init($url);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 7);
             $caBundle = 'D:\\xampp\\php\\extras\\ssl\\cacert.pem';
             if (!is_file($caBundle)) {
                 $caBundle = 'D:\\xampp\\apache\\bin\\curl-ca-bundle.crt';
@@ -150,7 +156,8 @@ class AuthController {
                 'header' => implode("\r\n", $headers),
                 'content' => $body ?? '',
                 'ignore_errors' => true,
-                'timeout' => 20,
+                'timeout' => 7,
+                'follow_location' => 0,
             ],
         ]);
         $responseBody = @file_get_contents($url, false, $context);
@@ -182,8 +189,9 @@ class AuthController {
                 'provider' => 'facebook',
                 'client_id' => defined('FACEBOOK_OAUTH_CLIENT_ID') ? FACEBOOK_OAUTH_CLIENT_ID : '',
                 'client_secret' => defined('FACEBOOK_OAUTH_CLIENT_SECRET') ? FACEBOOK_OAUTH_CLIENT_SECRET : '',
-                'auth_url' => 'https://www.facebook.com/v19.0/dialog/oauth',
-                'token_url' => 'https://graph.facebook.com/v19.0/oauth/access_token',
+                'auth_url' => 'https://www.facebook.com/v25.0/dialog/oauth',
+                'token_url' => 'https://graph.facebook.com/v25.0/oauth/access_token',
+                'graph_url' => 'https://graph.facebook.com/v25.0',
                 'scope' => 'email,public_profile',
             ];
         }
@@ -291,8 +299,24 @@ class AuthController {
         }
 
         $this->loginCustomerSession($account);
-        set_flash('success', 'Dang nhap local bang ' . ucfirst($provider) . ' thanh cong.');
+        set_flash('success', 'Đăng nhập local bằng ' . ucfirst($provider) . ' thành công.');
         $this->redirectCustomerAfterLogin();
+    }
+
+    private function completeLocalSocialLink(string $provider): never {
+        $current = current_user() ?? [];
+        $email = strtolower(trim((string)($current['email'] ?? '')));
+        $account = $email !== '' ? $this->model->timTheoEmail($email) : null;
+        if (!$account || !isset($account['_id'])) {
+            $this->oauthFail('Không xác định được tài khoản đang đăng nhập để liên kết.');
+        }
+        $subject = 'local:' . hash('sha256', $provider . '|' . $email);
+        if (!$this->model->linkSocialCustomer($provider, $subject, $account['_id'])) {
+            $this->oauthFail('Không thể liên kết tài khoản ' . ucfirst($provider) . ' trong môi trường local.');
+        }
+        set_flash('success', 'Đã liên kết ' . ucfirst($provider) . '.');
+        header('Location: ' . BASE_URL . '/index.php?r=hoso#tab-settings');
+        exit;
     }
 
     public function dangnhap() {
@@ -333,6 +357,10 @@ class AuthController {
             }
 
             $roleName = $this->normalizeStaffRole($staff);
+            unset($_SESSION['oauth_pending_link']);
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_regenerate_id(true);
+            }
 
             $_SESSION['user'] = [
                 'id' => 'staff-' . (int)$staff['ma_nv'],
@@ -341,6 +369,7 @@ class AuthController {
                 'email' => $staff['email'],
                 'role' => $roleName,
                 'vai_tro' => $roleName,
+                'cms_role' => (string)($staff['cms_role'] ?? $staff['content_role'] ?? ''),
                 'avatar_key' => $staff['avatar_key'] ?? '',
                 'avatar_version' => $staff['avatar_version'] ?? '',
             ];
@@ -361,6 +390,7 @@ class AuthController {
             $this->loginCustomerSession($u);
 
             set_flash('success', 'Đăng nhập thành công.');
+            $this->linkPendingSocialLogin($u);
             $this->redirectCustomerAfterLogin();
         }
 
@@ -410,63 +440,68 @@ class AuthController {
         }
 
         $resetUrl = $this->buildRouteUrl('dat_lai_mat_khau', ['token' => $token]);
-        $subject = 'SkinSyntax - Dat lai mat khau';
+        $subject = 'SkinSyntax - Đặt lại mật khẩu';
         $html = '<div style="font-family:Arial,sans-serif;line-height:1.6;color:#1f2937">'
-            . '<h2 style="margin-bottom:12px">Dat lai mat khau</h2>'
-            . '<p>Xin chao ' . h((string)($account['ho_ten'] ?? 'ban')) . ',</p>'
-            . '<p>Ban vua yeu cau dat lai mat khau cho tai khoan SkinSyntax. Nhan vao nut ben duoi de tiep tuc:</p>'
-            . '<p><a href="' . h($resetUrl) . '" style="display:inline-block;padding:12px 20px;background:#0f6b3e;color:#fff;border-radius:999px;text-decoration:none;font-weight:700">Dat lai mat khau</a></p>'
-            . '<p>Hoac mo truc tiep lien ket nay:</p>'
+            . '<h2 style="margin-bottom:12px">Đặt lại mật khẩu</h2>'
+            . '<p>Xin chào ' . h((string)($account['ho_ten'] ?? 'bạn')) . ',</p>'
+            . '<p>Bạn vừa yêu cầu đặt lại mật khẩu cho tài khoản SkinSyntax. Nhấn vào nút bên dưới để tiếp tục:</p>'
+            . '<p><a href="' . h($resetUrl) . '" style="display:inline-block;padding:12px 20px;background:#0f6b3e;color:#fff;border-radius:999px;text-decoration:none;font-weight:700">Đặt lại mật khẩu</a></p>'
+            . '<p>Hoặc mở trực tiếp liên kết này:</p>'
             . '<p><a href="' . h($resetUrl) . '">' . h($resetUrl) . '</a></p>'
-            . '<p>Lien ket co hieu luc trong 30 phut.</p>'
+            . '<p>Liên kết có hiệu lực trong 30 phút.</p>'
             . '</div>';
 
         if (!$this->sendHtmlEmail($email, $subject, $html)) {
-            set_flash('error', 'Khong gui duoc email dat lai mat khau. Vui long cau hinh mail server cho PHP/XAMPP de su dung chuc nang nay.');
+            set_flash('error', 'Không gửi được email đặt lại mật khẩu. Vui lòng cấu hình máy chủ mail cho PHP/XAMPP để sử dụng chức năng này.');
             header('Location: ' . BASE_URL . '/index.php?auth=forgot');
             exit;
         }
 
-        set_flash('success', 'Lien ket dat lai mat khau da duoc gui toi email cua ban.');
+        set_flash('success', 'Liên kết đặt lại mật khẩu đã được gửi tới email của bạn.');
         header('Location: ' . BASE_URL . '/index.php?r=dangnhap');
         exit;
     }
 
     public function datLaiMatKhau(): void {
+        header('Cache-Control: no-store');
+        header('Referrer-Policy: no-referrer');
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $token = trim((string)($_POST['token'] ?? ''));
             $matKhauMoi = (string)($_POST['mat_khau_moi'] ?? '');
             $xacNhan = (string)($_POST['xac_nhan_mat_khau'] ?? '');
-            $tokenRow = $this->model->validatePasswordResetToken($token);
-
-            if (!$tokenRow) {
-                set_flash('error', 'Lien ket dat lai mat khau khong hop le hoac da het han.');
+            if (preg_match('/\A[a-f0-9]{64}\z/', $token) !== 1) {
+                set_flash('error', 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.');
                 header('Location: ' . BASE_URL . '/index.php?auth=forgot');
                 exit;
             }
 
             if (strlen($matKhauMoi) < 6) {
-                set_flash('error', 'Mat khau moi phai co it nhat 6 ky tu.');
+                set_flash('error', 'Mật khẩu mới phải có ít nhất 6 ký tự.');
                 header('Location: ' . BASE_URL . '/index.php?r=dat_lai_mat_khau&token=' . urlencode($token));
                 exit;
             }
 
             if ($matKhauMoi !== $xacNhan) {
-                set_flash('error', 'Xac nhan mat khau khong khop.');
+                set_flash('error', 'Xác nhận mật khẩu không khớp.');
                 header('Location: ' . BASE_URL . '/index.php?r=dat_lai_mat_khau&token=' . urlencode($token));
                 exit;
             }
 
+            $tokenRow = $this->model->consumePasswordResetToken($token);
+            if (!$tokenRow) {
+                set_flash('error', 'Liên kết đặt lại mật khẩu đã hết hạn hoặc đã được sử dụng.');
+                header('Location: ' . BASE_URL . '/index.php?auth=forgot');
+                exit;
+            }
             $result = $this->model->capNhatMatKhauTheoEmail((string)($tokenRow['email'] ?? ''), $matKhauMoi);
             if (!empty($result['ok'])) {
-                $this->model->consumePasswordResetToken((int)($tokenRow['id'] ?? 0));
-                set_flash('success', 'Dat lai mat khau thanh cong. Ban co the dang nhap ngay bay gio.');
+                set_flash('success', 'Đặt lại mật khẩu thành công. Bạn có thể đăng nhập ngay bây giờ.');
                 header('Location: ' . BASE_URL . '/index.php?r=dangnhap');
                 exit;
             }
 
-            set_flash('error', (string)($result['message'] ?? 'Khong the dat lai mat khau.'));
-            header('Location: ' . BASE_URL . '/index.php?r=dat_lai_mat_khau&token=' . urlencode($token));
+            set_flash('error', (string)($result['message'] ?? 'Không thể đặt lại mật khẩu.'));
+            header('Location: ' . BASE_URL . '/index.php?auth=forgot');
             exit;
         }
 
@@ -480,158 +515,325 @@ class AuthController {
     }
 
     public function authSocial(): void {
-        $provider = strtolower(trim((string)($_GET['provider'] ?? '')));
+        header('Cache-Control: no-store');
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $this->confirmSocialEmail();
+        }
+        $provider = is_string($_GET['provider'] ?? null) ? strtolower(trim($_GET['provider'])) : '';
+        $linkIntent = (string)($_GET['intent'] ?? '') === 'link';
         if (in_array($provider, ['google', 'facebook'], true) && $this->shouldUseLocalSocialFallback($provider)) {
+            if ($linkIntent && !empty($_SESSION['user'])) $this->completeLocalSocialLink($provider);
             $this->completeLocalSocialLogin($provider);
         }
-
         $config = $this->getOAuthConfig($provider);
         if (!$config || !$this->socialEnabled($provider)) {
-            set_flash('error', 'Dang nhap bang ' . ucfirst($provider) . ' chua duoc cau hinh. Vui long them client ID va secret trong file cau hinh.');
-            header('Location: ' . BASE_URL . '/index.php?auth=login');
-            exit;
+            $this->oauthFail('Phương thức đăng nhập này chưa được cấu hình.');
+        }
+        if (!empty($_SESSION['user']) && !$linkIntent) {
+            $this->oauthFail('Bạn cần đăng xuất trước khi đăng nhập bằng tài khoản khác.');
+        }
+        if ($linkIntent && (empty($_SESSION['user']) || current_role() !== 'khach_hang')) {
+            $this->oauthFail('Vui lòng đăng nhập tài khoản khách hàng trước khi liên kết mạng xã hội.');
         }
 
-        $state = bin2hex(random_bytes(16));
-        $_SESSION['oauth_state_' . $provider] = $state;
-        $redirectUri = $this->resolveOAuthRedirectUri($provider);
-
+        $flow = SocialOAuth::begin($this->resolveOAuthRedirectUri($provider));
+        if ($linkIntent) {
+            $currentEmail = strtolower(trim((string)($_SESSION['user']['email'] ?? '')));
+            $currentAccount = $this->model->timTheoEmail($currentEmail);
+            if (!$currentAccount || !isset($currentAccount['_id'])) {
+                $this->oauthFail('Không xác định được tài khoản đang đăng nhập để liên kết.');
+            }
+            $flow['intent'] = 'link';
+            $flow['customer_email'] = $currentEmail;
+            $flow['customer_id'] = (string)$currentAccount['_id'];
+            $flow['session_user_id'] = (string)($_SESSION['user']['id'] ?? '');
+        }
+        $_SESSION['oauth_flow_' . $provider] = $flow;
+        unset($_SESSION['oauth_pending_link'], $_SESSION['oauth_exchange_state']);
+        $params = [
+            'client_id' => $config['client_id'],
+            'redirect_uri' => $flow['redirect'],
+            'response_type' => 'code',
+            'scope' => $config['scope'],
+            'state' => $flow['state'],
+        ];
         if ($provider === 'google') {
-            $query = http_build_query([
-                'client_id' => $config['client_id'],
-                'redirect_uri' => $redirectUri,
-                'response_type' => 'code',
-                'scope' => $config['scope'],
-                'state' => $state,
+            $params += [
                 'prompt' => 'select_account',
-            ]);
-        } else {
-            $query = http_build_query([
-                'client_id' => $config['client_id'],
-                'redirect_uri' => $redirectUri,
-                'response_type' => 'code',
-                'scope' => $config['scope'],
-                'state' => $state,
-            ]);
+                'nonce' => $flow['nonce'],
+                'code_challenge' => SocialOAuth::challenge($flow['verifier']),
+                'code_challenge_method' => 'S256',
+            ];
         }
-
-        header('Location: ' . $config['auth_url'] . '?' . $query);
+        header('Location: ' . $config['auth_url'] . '?' . http_build_query($params));
         exit;
     }
 
     public function authSocialCallback(): void {
-        $provider = strtolower(trim((string)($_GET['provider'] ?? '')));
+        header('Cache-Control: no-store');
+        header('Referrer-Policy: no-referrer');
+        $provider = is_string($_GET['provider'] ?? null) ? strtolower(trim($_GET['provider'])) : '';
         $config = $this->getOAuthConfig($provider);
         if (!$config || !$this->socialEnabled($provider)) {
-            set_flash('error', 'Dang nhap bang ' . ucfirst($provider) . ' chua duoc cau hinh.');
-            header('Location: ' . BASE_URL . '/index.php?auth=login');
-            exit;
+            $this->oauthFail('Phiên đăng nhập OAuth hiện không khả dụng.');
         }
 
-        $state = trim((string)($_GET['state'] ?? ''));
-        $code = trim((string)($_GET['code'] ?? ''));
-        if ($state === '' || $code === '' || $state !== (string)($_SESSION['oauth_state_' . $provider] ?? '')) {
-            set_flash('error', 'Phiên đăng nhập ' . ucfirst($provider) . ' không hợp lệ.');
-            header('Location: ' . BASE_URL . '/index.php?auth=login');
-            exit;
+        $state = is_string($_GET['state'] ?? null) ? $_GET['state'] : '';
+        $code = is_string($_GET['code'] ?? null) ? $_GET['code'] : '';
+        $flow = SocialOAuth::consume($_SESSION, $provider, $state);
+        if (!$flow || $code === '' || strlen($code) > 4096 || isset($_GET['error'])) {
+            $this->oauthFail('Yêu cầu đăng nhập đã hết hạn hoặc bị hủy. Vui lòng thử lại.');
         }
-        unset($_SESSION['oauth_state_' . $provider]);
+        $linkIntent = ($flow['intent'] ?? '') === 'link';
+        if ($linkIntent) {
+            $sessionEmail = strtolower(trim((string)($_SESSION['user']['email'] ?? '')));
+            $sessionId = (string)($_SESSION['user']['id'] ?? '');
+            if ($sessionEmail === '' || !hash_equals((string)($flow['customer_email'] ?? ''), $sessionEmail)
+                || !hash_equals((string)($flow['session_user_id'] ?? ''), $sessionId)) {
+                $this->oauthFail('Phiên đăng nhập đã thay đổi. Vui lòng bắt đầu liên kết lại.');
+            }
+        } elseif (!empty($_SESSION['user'])) {
+            $this->oauthFail('Phiên đăng nhập OAuth hiện không khả dụng.');
+        }
 
-        $redirectUri = $this->resolveOAuthRedirectUri($provider);
-        $email = '';
-        $name = '';
-        if ($provider === 'google') {
-            $tokenResponse = $this->httpRequest($config['token_url'], [
-                'method' => 'POST',
-                'headers' => ['Content-Type: application/x-www-form-urlencoded'],
-                'body' => http_build_query([
-                    'code' => $code,
-                    'client_id' => $config['client_id'],
-                    'client_secret' => $config['client_secret'],
-                    'redirect_uri' => $redirectUri,
-                    'grant_type' => 'authorization_code',
-                ]),
-            ]);
-            $tokenPayload = json_decode((string)($tokenResponse['body'] ?? ''), true) ?: [];
-            $accessToken = trim((string)($tokenPayload['access_token'] ?? ''));
-            $idToken = trim((string)($tokenPayload['id_token'] ?? ''));
+        // Commit state consumption before contacting the external provider.
+        $_SESSION['oauth_exchange_state'] = $flow['state'];
+        session_write_close();
+        $identity = $provider === 'google'
+            ? $this->exchangeGoogleIdentity($config, $flow, $code)
+            : $this->exchangeFacebookIdentity($config, $flow, $code);
+        session_start();
+        $exchangeState = $_SESSION['oauth_exchange_state'] ?? '';
+        $sessionChanged = $linkIntent
+            ? !hash_equals((string)($flow['customer_email'] ?? ''), strtolower(trim((string)($_SESSION['user']['email'] ?? ''))))
+                || !hash_equals((string)($flow['session_user_id'] ?? ''), (string)($_SESSION['user']['id'] ?? ''))
+            : !empty($_SESSION['user']);
+        if (!hash_equals($flow['state'], $exchangeState) || $sessionChanged) {
+            $this->oauthFail('Phiên đăng nhập đã thay đổi. Vui lòng thử lại.');
+        }
+        unset($_SESSION['oauth_exchange_state']);
+        if (!$identity) {
+            $this->oauthFail('Không xác minh được tài khoản với nhà cung cấp. Vui lòng thử lại.');
+        }
 
-            if ($idToken !== '') {
-                $parts = explode('.', $idToken);
-                if (count($parts) >= 2) {
-                    $jwtPayload = json_decode(base64_decode(strtr($parts[1], '-_', '+/')), true) ?: [];
-                    if (!empty($jwtPayload['email'])) {
-                        $email = trim((string)$jwtPayload['email']);
-                    }
-                    if (!empty($jwtPayload['name'])) {
-                        $name = trim((string)$jwtPayload['name']);
-                    }
+        if ($linkIntent) {
+            try {
+                $account = $this->model->timTheoEmail((string)$flow['customer_email']);
+                if (!$account || !isset($account['_id'])
+                    || (string)$account['_id'] !== (string)$flow['customer_id']) {
+                    $this->oauthFail('Tài khoản đang đăng nhập không còn khớp với yêu cầu liên kết.');
                 }
+                $linkedAccount = $this->model->findSocialCustomer($provider, $identity['subject']);
+                if ($linkedAccount && (string)($linkedAccount['_id'] ?? '') !== (string)$account['_id']) {
+                    $this->oauthFail('Tài khoản ' . ucfirst($provider) . ' này đã liên kết với một tài khoản SkinSyntax khác.');
+                }
+                if (!$this->model->linkSocialCustomer($provider, $identity['subject'], $account['_id'])) {
+                    $this->oauthFail('Không thể liên kết tài khoản lúc này. Vui lòng thử lại.');
+                }
+                set_flash('success', 'Đã liên kết ' . ucfirst($provider) . '.');
+                header('Location: ' . BASE_URL . '/index.php?r=hoso#tab-settings');
+                exit;
+            } catch (Throwable $error) {
+                error_log('[auth] authenticated social link failed: ' . get_class($error));
+                $this->oauthFail('Không thể liên kết tài khoản lúc này. Vui lòng thử lại.');
+            }
+        }
+
+        try {
+            $account = $this->model->findSocialCustomer($provider, $identity['subject']);
+            if ($account) $this->finishSocialLogin($account, $provider);
+            $email = $identity['email'];
+            if ($email === '' || $this->model->timNhanVienTheoEmail($email)) {
+                $this->oauthFail('Hãy dùng tài khoản cá nhân có địa chỉ email hoặc đăng nhập bằng mật khẩu.');
             }
 
-            if ($email === '' && $accessToken !== '') {
-                $profileResponse = $this->httpRequest('https://www.googleapis.com/oauth2/v3/userinfo', [
-                    'headers' => ['Authorization: Bearer ' . $accessToken],
-                ]);
-                $profile = json_decode((string)($profileResponse['body'] ?? ''), true) ?: [];
-                if (empty($profile['email'])) {
-                    $profileResponse = $this->httpRequest('https://www.googleapis.com/oauth2/v2/userinfo?access_token=' . urlencode($accessToken));
-                    $profile = json_decode((string)($profileResponse['body'] ?? ''), true) ?: [];
-                }
-                $email = trim((string)($profile['email'] ?? ''));
-                if ($name === '') {
-                    $name = trim((string)($profile['name'] ?? ''));
-                }
+            $account = $this->model->createSocialCustomer($provider, $identity['subject'], $email, explode('@', $email, 2)[0]);
+            if ($account) $this->finishSocialLogin($account, $provider);
+            $existing = $this->model->timTheoEmail($email);
+            if (!$existing || !isset($existing['_id'])) {
+                $this->oauthFail('Hãy liên hệ SkinSyntax để xác minh hồ sơ hiện có của email này.');
             }
-        } else {
-            $tokenResponse = $this->httpRequest($config['token_url'] . '?' . http_build_query([
-                'client_id' => $config['client_id'],
-                'client_secret' => $config['client_secret'],
-                'redirect_uri' => $redirectUri,
-                'code' => $code,
-            ]));
-            $tokenPayload = json_decode((string)($tokenResponse['body'] ?? ''), true) ?: [];
-            $accessToken = trim((string)($tokenPayload['access_token'] ?? ''));
-            $profileResponse = $accessToken !== ''
-                ? $this->httpRequest('https://graph.facebook.com/me?' . http_build_query([
-                    'fields' => 'id,name,email',
-                    'access_token' => $accessToken,
-                ]))
-                : ['status' => 0, 'body' => ''];
-            $profile = json_decode((string)($profileResponse['body'] ?? ''), true) ?: [];
-            $email = trim((string)($profile['email'] ?? ''));
-            $name = trim((string)($profile['name'] ?? ''));
+            $_SESSION['oauth_pending_link'] = [
+                'provider' => $provider,
+                'subject' => $identity['subject'],
+                'email' => $email,
+                'customer_id' => (string)$existing['_id'],
+                'form_token' => bin2hex(random_bytes(32)),
+                'expires' => time() + SocialOAuth::FLOW_TTL,
+            ];
+        } catch (Throwable $error) {
+            error_log('[auth] social account lookup failed: ' . get_class($error));
+            $this->oauthFail('Không thể kết nối tài khoản lúc này. Vui lòng thử lại.');
         }
 
-        if ($email === '') {
-            $extraErr = '';
-            if (!empty($tokenPayload['error_description'])) {
-                $extraErr = ' (' . $tokenPayload['error_description'] . ')';
-            } elseif (!empty($tokenPayload['error'])) {
-                $extraErr = ' (' . $tokenPayload['error'] . ')';
-            }
-            set_flash('error', 'Khong lay duoc email tu tai khoan ' . ucfirst($provider) . $extraErr . '. Vui long kiem tra quyen truy cap email.');
-            header('Location: ' . BASE_URL . '/index.php?auth=login');
-            exit;
-        }
+        header('Location: ' . BASE_URL . '/index.php?auth=login');
+        exit;
+    }
 
-        if ($this->model->timNhanVienTheoEmail($email)) {
-            set_flash('error', 'Tai khoan nhan vien khong ho tro dang nhap bang ' . ucfirst($provider) . '. Vui long dang nhap bang email va mat khau.');
-            header('Location: ' . BASE_URL . '/index.php?auth=login');
-            exit;
-        }
-
-        $name = $name !== '' ? $name : (strstr($email, '@', true) ?: $email);
-        $account = $this->model->findOrCreateCustomerAccount($name, $email);
-        if (!$account) {
-            set_flash('error', 'Khong the khoi tao tai khoan tu ' . ucfirst($provider) . ' luc nay.');
-            header('Location: ' . BASE_URL . '/index.php?auth=login');
-            exit;
-        }
-
+    private function finishSocialLogin(array $account, string $provider): never {
+        unset($_SESSION['oauth_pending_link']);
+        require_once __DIR__ . '/../services/AccountCartBridge.php';
+        AccountCartBridge::attachLoginMerge($this->pdo);
         $this->loginCustomerSession($account);
         set_flash('success', 'Đăng nhập bằng ' . ucfirst($provider) . ' thành công.');
         $this->redirectCustomerAfterLogin();
+        exit;
+    }
+
+    private function confirmSocialEmail(): never {
+        $pending = $_SESSION['oauth_pending_link'] ?? null;
+        if (!empty($_SESSION['user']) || !$this->validSocialLinkPost($pending) || empty($pending['customer_id'])) {
+            $this->oauthFail('Phiên xác nhận liên kết không hợp lệ hoặc đã hết hạn. Vui lòng mở lại nút đăng nhập.');
+        }
+        $email = $pending['email'];
+        try {
+            $account = $this->model->timTheoEmail($email);
+            if (!$account || (string)$account['_id'] !== $pending['customer_id'] || $this->model->timNhanVienTheoEmail($email)) {
+                unset($_SESSION['oauth_pending_link']);
+                $this->oauthFail('Tài khoản đã thay đổi. Vui lòng bắt đầu lại.');
+            }
+            $action = $_POST['oauth_link_action'] ?? '';
+            if ($action === 'send_code') {
+                $this->sendSocialLinkCode($pending);
+            }
+            $code = $_POST['oauth_link_code'] ?? '';
+            if ($action !== 'verify_code' || !is_string($code)) {
+                $this->oauthFail('Yêu cầu xác nhận không hợp lệ.');
+            }
+            $valid = SocialOAuth::consumeLinkCode($pending, trim($code));
+            $_SESSION['oauth_pending_link'] = $pending;
+            if (!$valid) {
+                $this->oauthFail('Mã không đúng, đã hết hạn hoặc đã dùng. Hãy thử lại hoặc lấy mã mới.');
+            }
+            if ($this->model->linkSocialCustomer($pending['provider'], $pending['subject'], $account['_id'])) {
+                $this->finishSocialLogin($account, $pending['provider']);
+            }
+        } catch (Throwable $error) {
+            error_log('[auth] social email confirmation failed: ' . get_class($error));
+        }
+        $this->oauthFail('Không thể xác nhận liên kết lúc này. Vui lòng thử lại.');
+    }
+
+    private function sendSocialLinkCode(array $pending): never {
+        $time = time();
+        if (($pending['email_sent_at'] ?? 0) + 60 > $time) {
+            $this->oauthFail('Vui lòng đợi một phút trước khi lấy mã mới.');
+        }
+        $throttle = AuthThrottle::check('social_link_otp', $pending['email']);
+        if (!$throttle['allowed']) $this->oauthFail(AuthThrottle::message($throttle['retry_after']));
+
+        $code = (string)random_int(100000, 999999);
+        $subject = 'SkinSyntax - Mã xác nhận liên kết ' . ucfirst($pending['provider']);
+        $html = '<p>Mã xác nhận liên kết tài khoản SkinSyntax của bạn là <strong>' . $code . '</strong>.</p>'
+            . '<p>Mã có hiệu lực tối đa 5 phút và chỉ dùng được một lần.</p>';
+        if (!$this->sendHtmlEmail($pending['email'], $subject, $html)) {
+            $this->oauthFail('Không gửi được mã qua email. Vui lòng thử lại sau.');
+        }
+        $pending['email_sent_at'] = $time;
+        $pending['email_challenge'] = [
+            'hash' => password_hash($code, PASSWORD_BCRYPT),
+            'expires' => min($pending['expires'], $time + 300),
+            'failed_attempts' => 0,
+        ];
+        $_SESSION['oauth_pending_link'] = $pending;
+        set_flash('success', 'Đã gửi mã xác nhận. Hãy kiểm tra hộp thư của bạn.');
+        header('Location: ' . BASE_URL . '/index.php?auth=login');
+        exit;
+    }
+
+    private function oauthFail(string $message): never {
+        set_flash('error', $message);
+        $target = !empty($_SESSION['user'])
+            ? BASE_URL . '/index.php?r=hoso#tab-settings'
+            : BASE_URL . '/index.php?auth=login';
+        header('Location: ' . $target);
+        exit;
+    }
+
+    private function oauthJson(string $url, array $options = []): array {
+        $result = $this->httpRequest($url, $options);
+        if ($result['status'] !== 200) return [];
+        $payload = json_decode($result['body'], true);
+        return is_array($payload) ? $payload : [];
+    }
+
+    private function exchangeGoogleIdentity(array $config, array $flow, string $code): ?array {
+        $token = $this->oauthJson($config['token_url'], [
+            'method' => 'POST',
+            'headers' => ['Content-Type: application/x-www-form-urlencoded'],
+            'body' => http_build_query([
+                'code' => $code,
+                'client_id' => $config['client_id'],
+                'client_secret' => $config['client_secret'],
+                'redirect_uri' => $flow['redirect'],
+                'grant_type' => 'authorization_code',
+                'code_verifier' => $flow['verifier'],
+            ]),
+        ]);
+        if (!is_string($token['id_token'] ?? null)) return null;
+        return SocialOAuth::googleIdentity(
+            $token['id_token'], $config['client_id'], $flow['nonce'],
+            fn(): array => $this->oauthJson('https://www.googleapis.com/oauth2/v1/certs')
+        );
+    }
+
+    private function exchangeFacebookIdentity(array $config, array $flow, string $code): ?array {
+        $graph = $config['graph_url'];
+        $token = $this->oauthJson($config['token_url'] . '?' . http_build_query([
+            'client_id' => $config['client_id'],
+            'client_secret' => $config['client_secret'],
+            'redirect_uri' => $flow['redirect'],
+            'code' => $code,
+        ]));
+        $access = $token['access_token'] ?? null;
+        if (!is_string($access) || $access === '' || preg_match('/[\x00-\x20\x7f]/', $access)) return null;
+
+        $debug = $this->oauthJson($graph . '/debug_token?' . http_build_query(['input_token' => $access]),
+            ['headers' => ['Authorization: Bearer ' . $config['client_id'] . '|' . $config['client_secret']]]);
+        if (!is_array($debug['data'] ?? null) || ($debug['data']['is_valid'] ?? false) !== true) return null;
+        $profile = $this->oauthJson($graph . '/me?' . http_build_query([
+            'fields' => 'id,email',
+            'appsecret_proof' => hash_hmac('sha256', $access, $config['client_secret']),
+        ]), ['headers' => ['Authorization: Bearer ' . $access]]);
+        return SocialOAuth::facebookIdentity($debug['data'], $profile, $config['client_id']);
+    }
+
+    private function linkPendingSocialLogin(array $account): void {
+        $link = $_SESSION['oauth_pending_link'] ?? null;
+        unset($_SESSION['oauth_pending_link']);
+        if (!is_array($link)) return;
+        if (!$this->validSocialLinkPost($link)) {
+            set_flash('error', 'Phiên xác nhận liên kết đã hết hạn. Hãy mở lại nút đăng nhập Google hoặc Facebook để thử lại.');
+            return;
+        }
+        if (!hash_equals($link['email'], strtolower(trim((string)$account['email']))) || !isset($account['_id'])
+            || (isset($link['customer_id']) && $link['customer_id'] !== (string)$account['_id'])) {
+            set_flash('error', 'Hãy dùng đúng email của tài khoản đã chọn trên Google hoặc Facebook để liên kết.');
+            return;
+        }
+
+        try {
+            if ($this->model->linkSocialCustomer($link['provider'], $link['subject'], $account['_id'])) {
+                set_flash('success', 'Đã liên kết đăng nhập ' . ucfirst($link['provider']) . '.');
+                return;
+            }
+        } catch (Throwable $error) {
+            error_log('[auth] social account link failed: ' . get_class($error));
+        }
+        set_flash('error', 'Không thể liên kết tài khoản này. Bạn vẫn có thể dùng email và mật khẩu.');
+    }
+
+    private function validSocialLinkPost(mixed $link): bool {
+        if (!is_array($link) || ($link['expires'] ?? 0) <= time()) return false;
+        $token = $_POST['oauth_link_token'] ?? '';
+        $expectedToken = $link['form_token'] ?? '';
+        if (!is_string($token) || $expectedToken === '' || !hash_equals($expectedToken, $token)) return false;
+
+        $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+        $base = parse_url($this->appBaseUrl());
+        $expectedOrigin = ($base['scheme'] ?? 'https') . '://' . ($base['host'] ?? '')
+            . (isset($base['port']) ? ':' . $base['port'] : '');
+        return is_string($origin) && ($origin === '' || $origin === 'null' || hash_equals($expectedOrigin, $origin));
     }
 
     public function dangky() {
@@ -678,13 +880,13 @@ class AuthController {
     }
 
     private function sendSignupOtpEmail(string $email, string $otpCode): bool {
-        $subject = 'SkinSyntax - Ma OTP dang ky';
+        $subject = 'SkinSyntax - Mã OTP đăng ký';
         $html = '<div style="font-family:Arial,sans-serif;line-height:1.6;color:#1f2937">'
-            . '<h2 style="margin-bottom:12px">Xac thuc dang ky tai khoan</h2>'
-            . '<p>Chao ban,</p>'
-            . '<p>Day la ma OTP de hoan tat dang ky tai khoan SkinSyntax:</p>'
+            . '<h2 style="margin-bottom:12px">Xác thực đăng ký tài khoản</h2>'
+            . '<p>Chào bạn,</p>'
+            . '<p>Đây là mã OTP để hoàn tất đăng ký tài khoản SkinSyntax:</p>'
             . '<div style="display:inline-block;padding:14px 20px;background:#0f6b3e;color:#fff;border-radius:12px;font-size:28px;font-weight:800;letter-spacing:0.2em">' . h($otpCode) . '</div>'
-            . '<p style="margin-top:16px">Ma co hieu luc trong 10 phut. Vui long khong chia se ma nay cho nguoi khac.</p>'
+            . '<p style="margin-top:16px">Mã có hiệu lực trong 10 phút. Vui lòng không chia sẻ mã này cho người khác.</p>'
             . '</div>';
 
         return $this->sendHtmlEmail($email, $subject, $html);

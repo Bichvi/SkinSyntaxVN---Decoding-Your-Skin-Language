@@ -30,7 +30,15 @@
     let files = [], playlistActive = false, playingIndex = -1, outputMuted = false, visibleDeals = '', closed = false;
     let recordingId, nextRecordingPart = 0, heartbeatPending = false;
     let pinnedEndsAt = 0, liveServerOffsetMs = 0, pinnedUnlimited = false;
-    let currentPinnedProduct = null;
+    const initialProductId = $('livePinnedProductId')?.value;
+    let currentPinnedProduct = initialProductId && !$('livePinnedBody')?.hidden ? {
+        ma_san_pham: initialProductId,
+        ten_san_pham: $('livePinnedName').textContent,
+        thuong_hieu: $('livePinnedBrand').textContent,
+        link_hinh_anh: $('livePinnedImg').getAttribute('src') || '',
+        price: Number($('livePinnedLink').dataset.price),
+        deal_id: 'pinned',
+    } : null;
     let dealsOpen = false;
     let chatIds = new Set();
     let chatLoaded = false;
@@ -198,6 +206,10 @@
             body.append(document.createElement('br'), link);
         }
         element.appendChild(body);
+        if (message.is_ai && message.message.includes('mời bạn mở Chat với Syna')) {
+            const openSyna = button('Chat với Syna', () => window.openSynaChat?.());
+            element.appendChild(openSyna);
+        }
         if (status === 'live' && signedIn) element.appendChild(button('Trả lời', () => setReply(message)));
         if (moderator) {
             const actions = [['Ghim', 'pin'], ['Bỏ ghim', 'unpin'], ['Ẩn', 'hide']];
@@ -440,6 +452,9 @@
         if ($('liveChatGuestHint')) $('liveChatGuestHint').hidden = signedIn || status !== 'live';
         if ($('liveChatOfflineHint')) $('liveChatOfflineHint').hidden = status === 'live';
         if ($('chatConnectionState')) $('chatConnectionState').textContent = status === 'live' ? 'Đang mở' : 'Chưa mở';
+        document.querySelectorAll('#btnModalBuyNow, #btnModalAddToCart').forEach(control => {
+            control.disabled = status !== 'live' || cartRequests.has($('liveProductModal'));
+        });
         document.querySelectorAll('#liveBuyNowForm button, .live-add-to-cart-form button').forEach(control => {
             control.disabled = status !== 'live' || cartRequests.has(control);
         });
@@ -858,7 +873,8 @@
         }
 
         if (voucherCountdownTimer) clearInterval(voucherCountdownTimer);
-        const endTs = v.ket_thuc ? new Date(v.ket_thuc.replace(' ', 'T')).getTime() : Date.now() + (v.duration_minutes || 10) * 60000;
+        const hasEnd = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(v.ket_thuc || '');
+        const endTs = hasEnd ? Date.parse(v.ket_thuc.replace(' ', 'T') + '+07:00') : Date.now() + (v.duration_minutes || 10) * 60000;
         voucherCountdownTimer = setInterval(() => {
             const remain = Math.max(0, Math.floor((endTs - Date.now()) / 1000));
             const m = String(Math.floor(remain / 60)).padStart(2, '0');
@@ -941,9 +957,42 @@
         studioNotice.textContent = result.ok ? 'Đã bỏ ghim sản phẩm.' : 'Không thể bỏ ghim.';
         if (result.ok) refreshRoom();
     });
+    const chatPanel = $('liveChatPanel');
+    const chatExpand = $('liveChatExpand');
+    const chatCollapse = $('liveChatCollapse');
+    function setChatCollapsed(collapsed) {
+        chatPanel.hidden = collapsed;
+        chatExpand.hidden = !collapsed;
+        chatPanel.closest('.ss-live-grid').classList.toggle('is-chat-collapsed', collapsed);
+        (collapsed ? chatExpand : chatCollapse).focus();
+    }
+    chatCollapse?.addEventListener('click', () => setChatCollapsed(true));
+    chatExpand?.addEventListener('click', () => setChatCollapsed(false));
+
     const productModal = $('liveProductModal');
     let activeModalProduct = null;
-    const closeProductModal = () => { if (productModal) productModal.hidden = true; };
+    const closeProductModal = () => productModal?.close();
+    async function loadProductDetails(selection) {
+        const content = $('liveProductDetails');
+        content.textContent = 'Đang tải thông tin sản phẩm…';
+        const id = selection.ma_san_pham || selection.product_id;
+        const result = await json('api_live_products', {room_id: liveId, product_detail: id});
+        if (selection !== activeModalProduct || !productModal.open) return;
+        content.replaceChildren();
+        if (!result.details?.length) {
+            content.textContent = result.ok ? 'Sản phẩm chưa có thông tin bổ sung.' : 'Chưa tải được thông tin sản phẩm.';
+            return;
+        }
+        for (const detail of result.details) {
+            const section = document.createElement('section');
+            const title = document.createElement('h3');
+            const text = document.createElement('p');
+            title.textContent = detail.label;
+            text.textContent = detail.text;
+            section.append(title, text);
+            content.append(section);
+        }
+    }
     function openProductModal(product, dealId = product?.deal_id || 'pinned') {
         if (!productModal || !product) return;
         activeModalProduct = {...product, deal_id: dealId};
@@ -954,23 +1003,73 @@
         const image = $('liveProductModalImage');
         image.src = product.link_hinh_anh || product.image || '';
         image.alt = product.ten_san_pham || product.name || '';
-        productModal.hidden = false;
+        $('liveProductPurchaseStatus').textContent = '';
+        for (const id of ['btnModalAddToCart', 'btnModalBuyNow']) $(id).disabled = status !== 'live' || cartRequests.has(productModal);
+        if (!productModal.open) productModal.showModal();
+        void loadProductDetails(activeModalProduct);
+    }
+    function bindProductPreviewIntent(target, product, dealId) {
+        if (!target || !product) return;
+        let dwellTimer = null;
+        const prepare = () => {
+            dwellTimer = null;
+            target.classList.add('is-preview-ready');
+            target.dataset.previewReady = '1';
+            const image = target.querySelector('img');
+            if (image?.decode) image.decode().catch(() => {});
+        };
+        const schedule = () => {
+            if (target.dataset.previewReady === '1' || dwellTimer !== null) return;
+            dwellTimer = setTimeout(prepare, 2200);
+        };
+        const cancel = () => {
+            if (dwellTimer !== null) clearTimeout(dwellTimer);
+            dwellTimer = null;
+        };
+        target.addEventListener('pointerenter', schedule);
+        target.addEventListener('pointerleave', cancel);
+        target.addEventListener('focusin', prepare);
+        target.addEventListener('click', event => {
+            if (event.target.closest('button, form, a, input')) return;
+            openProductModal(product, dealId);
+        });
+        target.addEventListener('keydown', event => {
+            if (!['Enter', ' '].includes(event.key) || event.target.closest('button, form, a, input')) return;
+            event.preventDefault();
+            openProductModal(product, dealId);
+        });
     }
     $('btnCloseLiveProductModal')?.addEventListener('click', closeProductModal);
-    $('btnCloseLiveProductModal2')?.addEventListener('click', closeProductModal);
     productModal?.addEventListener('click', event => { if (event.target === productModal) closeProductModal(); });
     $('livePinnedLink')?.addEventListener('click', () => {
         openProductModal(currentPinnedProduct);
     });
     $('livePinnedOverlay')?.addEventListener('click', () => openProductModal(currentPinnedProduct));
-    $('btnModalAddToCart')?.addEventListener('click', () => {
-        closeProductModal();
-        if (activeModalProduct) {
-            $('livePinnedProductId').value = activeModalProduct.ma_san_pham || activeModalProduct.product_id || '';
-            $('liveBuyNowForm').querySelector('[name="deal_id"]').value = activeModalProduct.deal_id || 'pinned';
+    async function purchaseModalProduct(quickBuy) {
+        const product = activeModalProduct;
+        if (!product || status !== 'live' || cartRequests.has(productModal)) return;
+        const buttons = [$('btnModalAddToCart'), $('btnModalBuyNow')];
+        const feedback = $('liveProductPurchaseStatus');
+        cartRequests.add(productModal);
+        buttons.forEach(button => button.disabled = true);
+        const result = await json('api_live_add_to_cart', {}, {
+            product_id: product.ma_san_pham || product.product_id,
+            deal_id: product.deal_id, quantity: '1', buy_now: quickBuy ? '1' : '0',
+        });
+        cartRequests.delete(productModal);
+        buttons.forEach(button => button.disabled = status !== 'live');
+        if (result.ok) {
+            updateHeaderCartCount(result.cart_count);
+            if (quickBuy && result.checkout_url) {
+                location.assign(result.checkout_url);
+                return;
+            }
+            showCartToast('Đã thêm vào giỏ hàng');
         }
-        $('liveBuyNowForm')?.requestSubmit();
-    });
+        if (activeModalProduct === product) feedback.textContent = result.ok ? 'Đã thêm vào giỏ hàng.' : (result.message || 'Chưa thể thêm sản phẩm.');
+    }
+    $('btnModalAddToCart')?.addEventListener('click', () => purchaseModalProduct(false));
+    $('btnModalBuyNow')?.addEventListener('click', () => purchaseModalProduct(true));
     document.querySelectorAll('[data-studio-tab]').forEach(control => control.addEventListener('click', () => {
         const panel = $(control.dataset.studioTab);
         if (!panel) return;
@@ -1035,6 +1134,9 @@
         $('liveDealsList')?.replaceChildren(...deals.map(deal => {
             const row = document.createElement('article');
             row.className = 'ss-deal';
+            row.tabIndex = 0;
+            row.setAttribute('role', 'button');
+            row.setAttribute('aria-label', 'Xem nhanh ' + deal.name);
             const image = document.createElement('img');
             if (deal.image) image.src = deal.image;
             else image.hidden = true;
@@ -1082,6 +1184,7 @@
             cart.appendChild(add);
             actions.append(view, cart);
             row.append(image, text, actions);
+            bindProductPreviewIntent(row, deal, deal.id);
             return row;
         }));
         $('liveStudioDeals')?.replaceChildren(...studioDeals.map(deal => {
@@ -1112,7 +1215,9 @@
         if (data.status === 'replay_ready' && !data.recording_available && $('liveWaitingMessage')) $('liveWaitingMessage').textContent = 'Bản ghi không khả dụng.';
         setSynaEnabled(Boolean(data.bat_ai_cohost));
         const queue = data.deals || [];
-        const offers = data.status === 'live' ? queue.filter(deal => deal.available_now !== false && deal.id !== 'pinned') : [];
+        const pinnedProductId = String(data.pinned_product?.ma_san_pham || '');
+        const offers = data.status === 'live' ? queue.filter(deal => deal.available_now !== false && deal.id !== 'pinned'
+            && (!pinnedProductId || String(deal.product_id) !== pinnedProductId)) : [];
         if (data.status === 'live' && data.pinned_product) {
             const pinned = data.pinned_product;
             offers.unshift({
@@ -1166,7 +1271,7 @@
             $('livePinnedDiscountBadge').textContent = '-' + data.discount_percent + '%';
         }
         updatePinnedCountdown();
-        if (data.active_voucher) {
+        if (data.status === 'live' && data.active_voucher) {
             showVoucherPopup(data.active_voucher);
         } else {
             hideVoucherPopup();

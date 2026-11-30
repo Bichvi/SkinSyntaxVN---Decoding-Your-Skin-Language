@@ -66,13 +66,23 @@ checkContract(str_contains($adminView, 'liveThumbnailPreviewImage') && str_conta
 checkContract(str_contains($viewerView, 'ss-live-hero__backdrop') && str_contains($studioView, 'studio-topbar__cover'), 'the selected cover is reused as a contained background in viewer and studio banners');
 checkContract(str_contains($studio, '.catalog-result { display: block; min-width: 0;') && str_contains($studio, 'catalog-result__name { display: block; min-width: 0; overflow-wrap: anywhere;'), 'long catalog names wrap fully within the product result row');
 checkContract(str_contains($controller, "\$job['live_offers'] = LiveOffer::openDeals(") && str_contains($controller, "\$job['live_offer_prices']"), 'SYNA receives every active offer and its matching live price');
-checkContract(str_contains($controller, 'bao nhieu san pham') && str_contains($controller, 'dang gioi thieu') && str_contains($controller, 'findManyByIds'), 'SYNA can list products currently introduced in the live session');
-checkContract(str_contains($viewer, "deal.id !== 'pinned'") && str_contains($viewer, "view.textContent = 'Xem'") && str_contains($viewer, 'openProductModal(deal, deal.id)'), 'live product drawer avoids a duplicate pin and opens a quick-view modal for each offer');
+checkContract(str_contains($controller, "\$job['live_product_ids']") && str_contains($controller, "\$current['danh_sach_deal']"), 'SYNA receives pinned and queued product ids from the current live session');
+checkContract(str_contains($controller, 'bao nhieu san pham') && str_contains($controller, 'dang gioi thieu') && str_contains($controller, '$orderedLiveProducts'), 'SYNA lists only products assigned to the live session');
+checkContract(str_contains($controller, "!in_array(\$id, \$liveProductIds, true)") && str_contains($controller, 'Syna chỉ tư vấn sản phẩm có trong phiên live này'), 'RAG suggestions and catalog answers cannot escape the live product scope');
+checkContract(str_contains($viewer, "String(deal.product_id) !== pinnedProductId") && str_contains($viewer, "view.textContent = 'Xem'") && str_contains($viewer, 'openProductModal(deal, deal.id)'), 'live product drawer avoids a duplicate pinned SKU and opens a quick-view modal for each offer');
+checkContract(str_contains($viewer, 'bindProductPreviewIntent(row, deal, deal.id)') && str_contains($viewer, 'setTimeout(prepare, 2200)') && str_contains($viewer, "row.setAttribute('role', 'button')"), 'hovering a live product primes its quick view and the whole row remains keyboard/click accessible');
 checkContract(str_contains($viewerView, 'id="livePinnedOverlay"') && str_contains($viewer, 'livePinnedOverlayName') && str_contains($viewer, 'const featuredOffer = pinned ?') && str_contains($viewer, ': offers[0] ?'), 'a pinned or currently open deal appears as a compact overlay on the live video');
 checkContract(!str_contains($viewerView, 'Giá và thời gian do quản trị viên thiết lập'), 'customer-facing deal drawer avoids admin-only wording');
 checkContract(str_contains($viewer, "message.reply_to_sender_name || original?.sender_name") && str_contains($controller, "'reply_to_sender_name'"), 'SYNA replies visibly identify the viewer being addressed');
 checkContract(str_contains($viewer, "document.addEventListener('visibilitychange'") && str_contains($viewer, 'refreshPublisherHeartbeat'), 'publisher sends a heartbeat immediately after returning to the tab');
 
+checkContract(str_contains($studio, "writeStudioStreamState('heartbeat')") &&
+    str_contains($studio, 'setInterval(refreshStudioPublisherHeartbeat, 15000)') &&
+    str_contains($studio, 'isPaused || streamActionPending'), 'dedicated Studio refreshes the publisher lease only while streaming');
+checkContract(str_contains($studio, "await writeStudioStreamState('ended')") &&
+    str_contains($studio, 'if (!result.ok) throw new Error'), 'dedicated Studio checks the backend result before announcing a stream transition');
+checkContract(str_contains($studio, 'data-studio-assignment') && str_contains($controller, 'isStaffAccountActive'),
+    'dedicated Studio saves assignment for an active staff account');
 if ($failed > 0) {
     echo "\n{$failed} CONTRACT CHECK(S) FAILED\n";
     exit(1);

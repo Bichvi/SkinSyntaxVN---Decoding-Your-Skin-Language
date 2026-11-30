@@ -1,0 +1,342 @@
+.signup-title,
+.signup-form {
+  color: #1a2f1a;
+}
+
+.signup-title {
+  margin: 0 0 .25rem;
+  font-size: 1.625rem;
+  font-weight: 750;
+}
+
+.signup-intro {
+  margin: 0 0 1rem;
+  color: #536452;
+  font-size: .875rem;
+}
+
+.signup-form {
+  --signup-green: #215427;
+  --signup-surface: #f8faf7;
+  --signup-border: #b6c5b4;
+  --signup-error: #a12b25;
+  display: grid;
+  gap: .875rem;
+  font-size: .875rem;
+}
+
+.signup-section,
+.signup-field {
+  min-width: 0;
+  margin: 0;
+}
+
+.signup-section {
+  display: grid;
+  gap: .625rem;
+  padding: .75rem 0 0;
+  border-top: 1px solid #e2eadf;
+}
+
+.signup-section > legend {
+  float: left;
+  margin: 0 0 .125rem;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.signup-section > legend + * {
+  clear: both;
+}
+
+.signup-field > label,
+.signup-field > legend {
+  display: block;
+  float: none;
+  margin: 0 0 .25rem;
+  font-size: .8125rem;
+  font-weight: 650;
+}
+
+.signup-optional,
+.signup-hint {
+  color: #536452;
+  font-weight: 400;
+}
+
+.signup-hint,
+.signup-error {
+  margin: 0;
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+
+.signup-error {
+  margin-top: .25rem;
+  color: var(--signup-error);
+}
+
+.signup-error:empty {
+  display: none;
+}
+
+.signup-hint[data-state="success"] {
+  color: var(--signup-green);
+}
+
+.signup-hint[data-state="error"] {
+  grid-column: 1 / -1;
+  color: var(--signup-error);
+}
+
+.signup-form-message {
+  margin: 0;
+}
+
+.signup-grid,
+.signup-captcha-row,
+.signup-otp-action {
+  display: grid;
+  align-items: start;
+  gap: .5rem;
+}
+
+.signup-grid--password {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.signup-grid--birthday {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.signup-captcha-row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.signup-otp-action {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.signup-form .form-control,
+.signup-form .form-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: 1px solid var(--signup-border);
+  border-radius: .625rem;
+  background-color: var(--signup-surface);
+  color: #1a2f1a;
+  font-size: 1rem;
+}
+
+.signup-form .form-select {
+  padding-right: 1.75rem;
+  background-position: right .5rem center;
+}
+
+.signup-form [aria-invalid="true"] {
+  border-color: var(--signup-error);
+}
+
+.signup-form :is(input, select, button, a):focus-visible {
+  outline: 2px solid var(--signup-green);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.signup-password {
+  position: relative;
+}
+
+.signup-password .form-control {
+  padding-right: 3rem;
+}
+
+.signup-password-toggle,
+.signup-secondary {
+  min-height: 44px;
+  border: 1px solid var(--signup-border);
+  border-radius: .625rem;
+  background: var(--signup-surface);
+  color: var(--signup-green);
+  font: inherit;
+  font-weight: 700;
+}
+
+.signup-password-toggle {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: grid;
+  min-height: 42px;
+  width: 44px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+}
+
+.signup-secondary {
+  padding: .5rem .75rem;
+}
+
+.signup-refresh {
+  width: 44px;
+  padding: 0;
+}
+
+.signup-password-toggle:hover,
+.signup-secondary:not(:disabled):hover {
+  background: #e8f0e6;
+}
+
+.signup-secondary:disabled {
+  opacity: .75;
+  cursor: default;
+}
+
+.signup-captcha-code {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  padding: .5rem .75rem;
+  border-radius: .625rem;
+  background: var(--signup-green);
+  color: white;
+  font-family: monospace;
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+
+.signup-otp-input {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .16em;
+}
+
+.signup-options {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .875rem;
+}
+
+.signup-choice,
+.signup-consent {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+}
+
+.signup-choice {
+  min-height: 32px;
+  align-items: center;
+}
+
+.signup-form :is([type="radio"], [type="checkbox"]) {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--signup-green);
+}
+
+.signup-consent {
+  align-items: start;
+}
+
+.signup-consent input {
+  margin-top: .2rem !important;
+}
+
+.signup-consent a {
+  color: var(--signup-green);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.signup-form .signup-submit {
+  min-height: 46px;
+  border-radius: 999px;
+  background: var(--signup-green);
+  color: white;
+  font-weight: 750;
+}
+
+.signup-form .signup-submit:hover,
+.signup-form .signup-submit:focus-visible {
+  background: #183e1c;
+  color: white;
+}
+
+@media (min-width: 768px) {
+  #authModal .modal-dialog:has(> .is-register) {
+    --signup-modal-gap: clamp(.75rem, 4dvh, 2rem);
+    min-height: calc(100dvh - 2 * var(--signup-modal-gap));
+    margin-block: var(--signup-modal-gap);
+  }
+
+  #authModal .is-register > .modal-body {
+    overflow: hidden;
+  }
+
+  .auth-modal-shell.is-register .auth-row-container {
+    height: min(35rem, calc(100dvh - 2 * var(--signup-modal-gap)));
+    min-height: 0;
+  }
+
+  .auth-modal-shell.is-register .auth-forms-panel {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-padding-block: 1rem;
+    padding-block: 2rem !important;
+  }
+
+  .auth-modal-shell.is-register .auth-modal-close {
+    z-index: 11 !important;
+    background: rgba(255, 255, 255, .15) !important;
+    color: white !important;
+  }
+}
+
+@media (min-width: 768px) and (max-height: 620px) {
+  .auth-modal-shell.is-register .toggle-panel--register {
+    gap: .5rem;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .toggle-panel--register .auth-visual-panel__main {
+    padding: 0;
+  }
+
+  .toggle-panel--register .auth-visual-panel__eyebrow,
+  .toggle-panel--register .auth-visual-panel__main h3 {
+    margin-bottom: .5rem;
+  }
+
+  .toggle-panel--register .auth-panel-switch {
+    margin-top: .75rem;
+  }
+
+  .toggle-panel--register .auth-visual-panel__footer {
+    padding-top: .625rem;
+  }
+}
+
+@media (min-width: 768px) and (max-height: 460px) {
+  .toggle-panel--register .auth-visual-panel__footer {
+    display: none;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .signup-grid--password,
+  .signup-otp-action {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .signup-otp-action button {
+    justify-self: start;
+  }
+}

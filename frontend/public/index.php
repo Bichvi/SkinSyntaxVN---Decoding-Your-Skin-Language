@@ -136,7 +136,6 @@ if (in_array($r, [
 
 require_once $backendRoot . '/app/controllers/HomeController.php';
 require_once $backendRoot . '/app/controllers/FavoriteController.php';
-require_once $backendRoot . '/app/controllers/FeatureRatingController.php';
 require_once $backendRoot . '/app/controllers/SanPhamController.php';
 require_once $backendRoot . '/app/controllers/AuthController.php';
 require_once $backendRoot . '/app/controllers/TaiKhoanController.php';
@@ -161,6 +160,9 @@ if ($r === 'mobile_api') {
 if ($r === 'xulydangnhap' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     require_once $backendRoot . '/app/services/AccountCartBridge.php';
     AccountCartBridge::attachLoginMerge($pdo);
+} elseif ($r === 'dangxuat') {
+    require_once $backendRoot . '/app/services/AccountCartBridge.php';
+    AccountCartBridge::forgetSessionCart();
 }
 
 $accountCartSyncRoutes = [
@@ -178,18 +180,6 @@ if (in_array($r, $accountCartSyncRoutes, true)) {
 switch ($r) {
     case 'home':
         (new HomeController($pdo))->index();
-        break;
-
-    case 'feature_rating_submit':
-        (new FeatureRatingController($pdo))->submit();
-        break;
-
-    case 'admin_feature_ratings_export':
-        (new FeatureRatingController($pdo))->exportCsv();
-        break;
-
-    case 'admin_feature_ratings_summary':
-        (new FeatureRatingController($pdo))->summary();
         break;
 
     case 'favorite_toggle':
@@ -499,6 +489,14 @@ switch ($r) {
         (new TaiKhoanController($pdo))->doiMatKhau();
         break;
 
+    case 'gui_otp_dien_thoai':
+        (new TaiKhoanController($pdo))->guiOtpDienThoai();
+        break;
+
+    case 'xac_minh_otp_dien_thoai':
+        (new TaiKhoanController($pdo))->xacMinhOtpDienThoai();
+        break;
+
     case 'dangnhap':
         (new AuthController($pdo))->dangnhap();
         break;
@@ -525,6 +523,33 @@ switch ($r) {
         break;
     case 'admin_feature_feedback':
         (new TaiKhoanController($pdo))->featureFeedbackSummary();
+        break;
+    case 'admin_content_articles':
+        (new QuanTriController($pdo))->adminContentArticles();
+        break;
+    case 'admin_content_article_save':
+        (new QuanTriController($pdo))->adminContentArticleSave();
+        break;
+    case 'admin_content_article_transition':
+        (new QuanTriController($pdo))->adminContentArticleTransition();
+        break;
+    case 'admin_content_article_publish':
+        (new QuanTriController($pdo))->adminContentArticlePublish();
+        break;
+    case 'admin_content_article_archive':
+        (new QuanTriController($pdo))->adminContentArticleArchive();
+        break;
+    case 'admin_content_article_restore_draft':
+        (new QuanTriController($pdo))->adminContentArticleRestoreDraft();
+        break;
+    case 'admin_content_category_save':
+        (new QuanTriController($pdo))->adminContentCategorySave();
+        break;
+    case 'admin_content_article_preview':
+        (new QuanTriController($pdo))->adminContentArticlePreview();
+        break;
+    case 'admin_content_article_upload':
+        (new QuanTriController($pdo))->adminContentArticleUpload();
         break;
 
     case 'capnhatthongtin':
@@ -604,6 +629,9 @@ switch ($r) {
         (new LiveController($pdo))->apiLiveEgressWebhook();
         break;
 
+    case 'api_live_browser_recording':
+        (new LiveController($pdo))->apiLiveBrowserRecording();
+        break;
     case 'api_live_recording_status':
         (new LiveController($pdo))->apiLiveRecordingStatus();
         break;

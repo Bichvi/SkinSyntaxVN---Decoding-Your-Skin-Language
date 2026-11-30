@@ -4,43 +4,12 @@
 <script src="<?= BASE_URL ?>/assets/js/live-filter.js?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/js/live-filter.js') ?: '1' ?>"></script>
 <script>
   window.SkinSyntaxFavoriteConfig = {
-    loggedIn: <?= !empty($_SESSION['user']['email']) ? 'true' : 'false' ?>,
+    loggedIn: <?= is_logged_in() ? 'true' : 'false' ?>,
     endpoint: <?= json_encode(BASE_URL . '/index.php?r=favorite_toggle', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>,
     loginUrl: <?= json_encode(BASE_URL . '/index.php?r=dangnhap', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
   };
 </script>
-<script src="<?= BASE_URL ?>/assets/js/favorites.js?v=1"></script>
-<?php
-// Đánh giá nhanh tính năng AI: chỉ khách hàng đã đăng nhập (không phải admin/nhân viên); tắt bằng FEATURE_RATING_ENABLED=0.
-$featureRatingConfig = null;
-try {
-    if (!class_exists('FeatureRatingController')) {
-        foreach ([dirname(__DIR__, 3) . '/backend/app/controllers/FeatureRatingController.php', dirname(__DIR__, 2) . '/app/controllers/FeatureRatingController.php', '/var/www/html/app/controllers/FeatureRatingController.php'] as $frFile) {
-            if (is_file($frFile)) { require_once $frFile; break; }
-        }
-    }
-    if (class_exists('FeatureRatingController') && FeatureRatingController::enabled()
-        && function_exists('is_logged_in') && is_logged_in()
-        && function_exists('current_role') && current_role() === 'khach_hang') {
-        $frAccountKey = FeatureRatingController::accountKey();
-        if ($frAccountKey !== '') {
-            $featureRatingConfig = [
-                'endpoint' => BASE_URL . '/index.php?r=feature_rating_submit',
-                'csrf' => FeatureRatingController::csrfToken(),
-                'userHash' => FeatureRatingController::userHash($frAccountKey),
-            ];
-        }
-    }
-} catch (Throwable $frError) {
-    $featureRatingConfig = null;
-}
-if ($featureRatingConfig !== null): ?>
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/feature-rating.css?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/css/feature-rating.css') ?: '1' ?>">
-<script>
-  window.SkinSyntaxFeatureRatingConfig = <?= json_encode($featureRatingConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-</script>
-<script src="<?= BASE_URL ?>/assets/js/feature-rating.js?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/js/feature-rating.js') ?: '1' ?>"></script>
-<?php endif; ?>
+<script src="<?= BASE_URL ?>/assets/js/favorites.js?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/js/favorites.js') ?: '2' ?>"></script>
 <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/chat-purchase.css?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/css/chat-purchase.css') ?: '1' ?>">
 </main>
 
@@ -168,6 +137,11 @@ if ($pdo !== null) {
           if (other !== dropdown) other.open = false;
         });
       });
+      dropdown.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape' || !dropdown.open) return;
+        dropdown.open = false;
+        dropdown.querySelector('summary').focus();
+      });
     });
     document.addEventListener('click', function (event) {
       if (event.target.closest('.utility-dropdown')) return;
@@ -179,6 +153,8 @@ if ($pdo !== null) {
       if (!toast) {
         toast = document.createElement('div');
         toast.setAttribute('data-cart-toast', 'true');
+        toast.setAttribute('role', 'status');
+        toast.style.pointerEvents = 'none';
         const isMobileScreen = window.innerWidth < 576;
         toast.style.position = 'fixed';
         if (isMobileScreen) {
@@ -292,6 +268,7 @@ if ($pdo !== null) {
       }, 760);
     }
 
+    let detailCartPending = false;
     document.addEventListener('submit', function (event) {
       const form = event.target;
       if (event.defaultPrevented || !(form instanceof HTMLFormElement)) return;
@@ -310,6 +287,8 @@ if ($pdo !== null) {
       event.preventDefault();
       const button = (event.submitter && event.submitter.matches('button, input[type="submit"]')) ? event.submitter : form.querySelector('button[type="submit"]');
       if (button && button.disabled) return;
+      const detailAction = form.dataset.detailCart;
+      if (detailAction && detailCartPending) return;
 
       const data = new FormData(form);
       if (event.submitter && event.submitter.name && !data.has(event.submitter.name)) {
@@ -324,7 +303,12 @@ if ($pdo !== null) {
       }
 
       if (button) button.disabled = true;
+      if (detailAction) {
+        detailCartPending = true;
+        document.dispatchEvent(new CustomEvent('skinsyntax:detail-cart-pending', {detail: detailAction}));
+      }
 
+      let redirecting = false;
       fetch(targetUrl, {
         method: 'POST',
         body: data,
@@ -361,6 +345,12 @@ if ($pdo !== null) {
             }));
           }
           if (json.ok && (json.redirect_url || isBuyNow)) {
+            redirecting = true;
+            if (detailAction) {
+              window.addEventListener('pageshow', (event) => {
+                if (event.persisted) resetDetailCart();
+              }, {once: true});
+            }
             window.location.href = json.redirect_url || ('<?= BASE_URL ?>/index.php?r=giohang');
             return;
           }
@@ -374,8 +364,15 @@ if ($pdo !== null) {
           showCartToast('Không thể gửi yêu cầu: ' + (error.message || error), false);
         })
         .finally(function () {
-          if (button) button.disabled = false;
+          if (button && (!redirecting || !detailAction)) button.disabled = false;
+          if (detailAction && !redirecting) resetDetailCart();
         });
+
+      function resetDetailCart() {
+        if (button) button.disabled = false;
+        detailCartPending = false;
+        document.dispatchEvent(new CustomEvent('skinsyntax:detail-cart-pending', {detail: ''}));
+      }
     });
 
     if (!document.querySelector('[data-support-chat-widget]')) {
@@ -465,7 +462,7 @@ $salePopupProducts = function_exists('get_top_10_sale_products') ? get_top_10_sa
 </style>
 
 <?php if (!empty($salePopupProducts)): ?>
-<div id="topSalesToast" class="top-sales-toast shadow-lg rounded-4 p-3 d-flex align-items-center gap-3" style="position: fixed; bottom: 24px; left: 24px; z-index: 1040; background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(14px); border: 1.5px solid #C5DAC8; box-shadow: 0 16px 36px rgba(33, 84, 39, 0.2); width: 380px; max-width: calc(100vw - 48px); transform: translateY(160px); opacity: 0; transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: auto;">
+<div id="topSalesToast" class="top-sales-toast shadow-lg rounded-4 p-3 d-flex align-items-center gap-3" inert style="position: fixed; bottom: 24px; left: 24px; z-index: 1040; background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(14px); border: 1.5px solid #C5DAC8; box-shadow: 0 16px 36px rgba(33, 84, 39, 0.2); width: 380px; max-width: calc(100vw - 48px); transform: translateY(160px); opacity: 0; transition: opacity 0.25s ease, transform 0.35s ease; pointer-events: auto;">
   <a id="topSalesToastLink" href="#" class="d-block flex-shrink-0 position-relative" style="width: 64px; height: 64px; border-radius: 12px; overflow: hidden; background: #F8FAF8; border: 1px solid #E2EADF;">
     <img id="topSalesToastImg" src="<?= h(default_placeholder_image()) ?>" alt="Sản phẩm ưu đãi" data-image-placeholder="<?= h(default_placeholder_image()) ?>" onerror="this.onerror=null; this.src=this.dataset.imagePlaceholder;" style="width: 100%; height: 100%; object-fit: cover;">
     <span id="topSalesToastBadge" class="position-absolute" style="top: 2px; left: 2px; background: linear-gradient(135deg, #E11D48 0%, #F43F5E 100%); color: #FFF; font-weight: 800; font-size: 0.65rem; padding: 2px 6px; border-radius: 999px;">-0%</span>
@@ -486,7 +483,7 @@ $salePopupProducts = function_exists('get_top_10_sale_products') ? get_top_10_sa
       <button type="button" class="btn btn-sm btn-link text-muted p-0 text-decoration-none extra-small" onclick="muteSalesToast10Min()" style="font-size: 0.68rem; white-space: nowrap;" title="Tắt thông báo popup trong 10 phút">
         <i class="fa-solid fa-bell-slash me-1"></i>Tắt 10p
       </button>
-      <button type="button" class="btn-close" onclick="document.getElementById('topSalesToast').style.transform='translateY(160px)'" style="font-size: 0.65rem;" title="Đóng"></button>
+      <button type="button" class="btn-close" data-sale-toast-dismiss style="font-size: 0.65rem;" aria-label="Đóng ưu đãi"></button>
     </div>
     <form id="topSalesToastForm" method="post" action="<?= BASE_URL ?>/index.php?r=them_gio_hang_ajax" class="m-0">
       <input type="hidden" name="action" value="add_to_cart">
@@ -495,10 +492,17 @@ $salePopupProducts = function_exists('get_top_10_sale_products') ? get_top_10_sa
       <input type="hidden" name="quantity" value="1">
       <button type="submit" class="btn btn-sm text-white fw-bold btn-buy-now-pulse" style="background: linear-gradient(135deg, #215427 0%, #162F18 100%); border-radius: 999px; font-size: 0.72rem; padding: 5px 10px; border: none; white-space: nowrap;"> Mua Ngay</button>
     </form>
+    <a id="topSalesToastAll" class="top-sales-toast__all" href="<?= BASE_URL ?>/index.php?r=product_collection&amp;type=discount">Xem tất cả</a>
   </div>
 </div>
 
 <script>
+function setSalesToastVisible(toast, visible) {
+  toast.style.transform = visible ? 'translateY(0)' : 'translateY(160px)';
+  toast.style.opacity = visible ? '1' : '0';
+  toast.inert = !visible;
+}
+
 window.isSalesToastMuted = function() {
   const mutedUntil = localStorage.getItem('hideSalesToastUntil');
   if (!mutedUntil) return false;
@@ -514,8 +518,7 @@ window.muteSalesToast10Min = function() {
   localStorage.setItem('hideSalesToastUntil', String(Date.now() + tenMinutesMs));
   const toast = document.getElementById('topSalesToast');
   if (toast) {
-    toast.style.transform = 'translateY(160px)';
-    toast.style.opacity = '0';
+    setSalesToastVisible(toast, false);
   }
   window.dispatchEvent(new Event('salesToastMuteChanged'));
 };
@@ -537,8 +540,11 @@ document.addEventListener('DOMContentLoaded', function () {
   const labelEl = document.getElementById('topSalesToastLabel');
   const linkEl = document.getElementById('topSalesToastLink');
   const inputId = document.getElementById('topSalesToastInputId');
+  const allLink = document.getElementById('topSalesToastAll');
 
   if (!toast || !topSalesData || !topSalesData.length) return;
+  setSalesToastVisible(toast, false);
+  toast.querySelector('[data-sale-toast-dismiss]').addEventListener('click', () => setSalesToastVisible(toast, false));
 
   let index = 0;
   function formatVnd(amount) {
@@ -553,6 +559,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (priceEl) priceEl.textContent = formatVnd(item.price || 0);
     if (marketEl) marketEl.textContent = item.market_price > item.price ? formatVnd(item.market_price) : '';
     const personalized = item.personalized === true;
+    if (allLink) {
+      allLink.href = personalized ? '<?= BASE_URL ?>/index.php?r=goiy' : '<?= BASE_URL ?>/index.php?r=product_collection&type=discount';
+    }
     if (labelEl) {
       labelEl.lastChild.textContent = personalized ? 'GỢI Ý CHO BẠN' : 'ƯU ĐÃI ĐANG CÓ';
     }
@@ -566,17 +575,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function showNextSaleProduct() {
     if (window.isSalesToastMuted && window.isSalesToastMuted()) return;
+    if (toast.contains(document.activeElement)) return;
     const item = topSalesData[index % topSalesData.length];
     if (!item) return;
 
     populateToastData(item, index % topSalesData.length);
 
-    toast.style.transform = 'translateY(0)';
-    toast.style.opacity = '1';
+    setSalesToastVisible(toast, true);
 
     setTimeout(() => {
-      toast.style.transform = 'translateY(160px)';
-      toast.style.opacity = '0';
+      if (!toast.contains(document.activeElement)) setSalesToastVisible(toast, false);
     }, 6000);
 
     index++;
@@ -587,6 +595,14 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <?php endif; ?>
+<?php
+$storefrontCacheScope = is_logged_in() && current_role() === 'khach_hang'
+    ? hash('sha256', "storefront-tab-v1\0" . session_id() . "\0" . (string)(current_user()['id'] ?? ''))
+    : '';
+?>
+<script src="<?= h(BASE_URL . '/assets/js/storefront-swr-contract.js?v=2') ?>" defer></script>
+<script src="<?= h(BASE_URL . '/assets/js/home-preview.js?v=2') ?>" data-storefront-client
+        data-base="<?= h(BASE_URL . '/index.php') ?>" data-private-scope="<?= h($storefrontCacheScope) ?>" defer></script>
 <script>
   // Tải trước (prefetch) khi rê chuột ~200 ms / chạm vào link xem: chỉ các route đọc, không tác dụng phụ.
   // Trình duyệt không hỗ trợ Speculation Rules: không làm gì.

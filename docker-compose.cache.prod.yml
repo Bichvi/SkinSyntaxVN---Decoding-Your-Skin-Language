@@ -1,0 +1,5 @@
+# Apply after the production web and SMTP overlays.
+services:
+  php-backend:
+    environment:
+      VALKEY_URL: redis://redis:6379/0

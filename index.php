@@ -137,7 +137,6 @@ if (in_array($r, [
 
 require_once $backendRoot . '/app/controllers/HomeController.php';
 require_once $backendRoot . '/app/controllers/FavoriteController.php';
-require_once $backendRoot . '/app/controllers/FeatureRatingController.php';
 require_once $backendRoot . '/app/controllers/SanPhamController.php';
 require_once $backendRoot . '/app/controllers/AuthController.php';
 require_once $backendRoot . '/app/controllers/TaiKhoanController.php';
@@ -187,21 +186,28 @@ if (ss_is_html_navigation() && class_exists('AtlasBreaker')) {
 }
 
 
+if ($r === 'xulydangnhap' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    require_once $backendRoot . '/app/services/AccountCartBridge.php';
+    AccountCartBridge::attachLoginMerge($pdo);
+} elseif ($r === 'dangxuat') {
+    require_once $backendRoot . '/app/services/AccountCartBridge.php';
+    AccountCartBridge::forgetSessionCart();
+} elseif (in_array($r, [
+    'giohang', 'them_gio_hang_ajax', 'themgiohang', 'them_gio_hang', 'capnhat_sl_giohang', 'xoa_gio_hang',
+    'chuandaithanhtoan', 'thanhtoan', 'dathang', 'xulydathang', 'hoso', 'api_live_add_to_cart',
+], true)) {
+    require_once $backendRoot . '/app/services/AccountCartBridge.php';
+    AccountCartBridge::begin($pdo);
+}
+
 switch ($r) {
+    case 'mobile_api':
+        require_once $backendRoot . '/app/controllers/MobileApiController.php';
+        (new MobileApiController($pdo))->dispatch();
+        break;
+
     case 'home':
         (new HomeController($pdo))->index();
-        break;
-
-    case 'feature_rating_submit':
-        (new FeatureRatingController($pdo))->submit();
-        break;
-
-    case 'admin_feature_ratings_export':
-        (new FeatureRatingController($pdo))->exportCsv();
-        break;
-
-    case 'admin_feature_ratings_summary':
-        (new FeatureRatingController($pdo))->summary();
         break;
 
     case 'favorite_toggle':
@@ -639,6 +645,9 @@ switch ($r) {
         (new LiveController($pdo))->apiLiveEgressWebhook();
         break;
 
+    case 'api_live_browser_recording':
+        (new LiveController($pdo))->apiLiveBrowserRecording();
+        break;
     case 'api_live_recording_status':
         (new LiveController($pdo))->apiLiveRecordingStatus();
         break;

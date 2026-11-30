@@ -642,6 +642,23 @@ class SanPham {
         return $map;
     }
 
+    public function findReviewProductsBySkus(array $ids): array {
+        $ids = array_values(array_unique($ids));
+        if (!$ids) return [];
+        $products = [];
+        foreach ($this->db->san_pham->find(['$and' => [
+            ['$or' => array_map(fn($id) => $this->buildProductIdQuery($id), $ids)],
+            $this->visibleProductFilter(),
+        ]], ['projection' => [
+            '_id' => 0, 'ma_san_pham' => 1, 'id' => 1, 'ten_san_pham' => 1,
+            'dung_tich' => 1, 'link_hinh_anh' => 1, 'hinh_anh' => 1,
+        ]]) as $document) {
+            $product = (array)$document;
+            $sku = (string)($product['ma_san_pham'] ?? $product['id'] ?? '');
+            $products[$sku] ??= $product;
+        }
+        return $products;
+    }
 
     /**
      * Smart Search Bước 06: lấy SP đang bán theo danh sách mã (1 truy vấn $in), trả về ĐÚNG thứ tự $ids,

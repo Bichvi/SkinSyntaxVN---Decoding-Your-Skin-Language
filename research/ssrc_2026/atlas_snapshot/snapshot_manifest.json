@@ -1,0 +1,21 @@
+{
+  "source_file": "atlas_san_pham.json",
+  "source_sha256": "083badbef7b4374e060876c3a3d0aaf3814cf45c77f7df994caefeb25422067f",
+  "normalized_catalog_sha256": "e8fe017f8e0e7490bd6911f162663b725691eb62d5b285c677995a8ec55cc9e9",
+  "preparation_script_sha256": "4770d0783cc2ba7e583d5b765791244648b47da470f7687bc2610fb48f8f6216",
+  "source_documents": 2853,
+  "indexed_documents": 2853,
+  "statuses": {
+    "active": 2853
+  },
+  "test_dataset_marked": 380,
+  "needs_verification_marked": 380,
+  "questions": 50,
+  "scored_questions": 26,
+  "usable_positive_labels": 30,
+  "label_recheck": {
+    "retained": 30,
+    "sku_absent": 1,
+    "missing_source_field": 3
+  }
+}

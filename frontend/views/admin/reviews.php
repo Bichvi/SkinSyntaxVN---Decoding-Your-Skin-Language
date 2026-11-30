@@ -4,6 +4,10 @@ use MongoDB\BSON\UTCDateTime;
 $reviews = $reviews ?? [];
 $selectedReview = $selectedReview ?? null;
 $selectedReviewId = (int)($selectedReviewId ?? 0);
+$selectedReviewRef = (string)($selectedReviewRef ?? '');
+$reviewSummary = $reviewSummary ?? ['total' => 0, 'pending' => 0, 'replied' => 0];
+$reviewSku = (string)($filters['review_sku'] ?? '');
+$reviewStatus = (string)($filters['review_status'] ?? '');
 $q = trim((string)($q ?? ''));
 $filters = $filters ?? [];
 $filterOptions = $filterOptions ?? [];
@@ -30,6 +34,8 @@ $baseQuery = [
     'r' => 'staff_reviews',
     'q' => $q,
     'so_sao' => $soSao > 0 ? (string)$soSao : '',
+    'review_sku' => $reviewSku,
+    'review_status' => $reviewStatus,
     'trang_thai_phan_hoi' => $trangThaiPhanHoi,
     'trang_thai_don' => $trangThaiDon,
     'khoang_ngay' => $khoangNgay,
@@ -40,6 +46,7 @@ $baseQuery = [
 ];
 $returnQuery = $baseQuery;
 $returnQuery['detail'] = (string)$selectedReviewId;
+$returnQuery['review_ref'] = $selectedReviewRef;
 unset($returnQuery['r']);
 $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) => (string)$v !== ''));
 ?>
@@ -49,7 +56,17 @@ $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) =
         <div>
             <h1 class="h4 fw-bold mb-0" style="color: var(--admin-text);">Đánh giá sản phẩm</h1>
         </div>
+        <a class="btn btn-sm btn-outline-secondary" href="index.php?r=staff_reviews&amp;invite_metrics=1#review-invitations">Báo cáo lời mời đánh giá</a>
     </div>
+    <p class="small text-muted mb-3">
+        Tổng: <strong><?= (int)$reviewSummary['total'] ?></strong>
+        <span class="ms-3">Chờ duyệt: <strong><?= (int)$reviewSummary['pending'] ?></strong></span>
+        <span class="ms-3">Đã phản hồi: <strong><?= (int)$reviewSummary['replied'] ?></strong></span>
+    </p>
+
+    <?php if (isset($invitationReport)): ?>
+        <?php require __DIR__ . '/review_invitation_metrics.php'; ?>
+    <?php endif; ?>
 
     <div class="admin-card mb-3 p-3" style="border-radius: 8px !important;">
         <form class="row g-2" method="get" action="index.php" data-live-filter="true" data-live-target="#reviewList" data-live-also="#reviewDetail">
@@ -77,6 +94,16 @@ $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) =
                 <button type="submit" class="btn text-white fw-semibold px-3" style="background: #183B2B; border-radius: 6px; font-size: 0.85rem;">Lọc</button>
                 <a href="index.php?r=staff_reviews" class="btn btn-outline-secondary text-nowrap px-3" style="border-radius: 6px; font-size: 0.85rem;">Đặt lại</a>
             </div>
+            <div class="col-md-4">
+                <input class="form-control" name="review_sku" aria-label="Mã sản phẩm" placeholder="Mã sản phẩm" value="<?= h($reviewSku) ?>">
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" name="review_status" aria-label="Trạng thái hiển thị">
+                    <?php foreach (['' => 'Tất cả trạng thái', 'cho_duyet' => 'Chờ duyệt', 'hien_thi' => 'Đang hiển thị', 'an' => 'Đã ẩn'] as $value => $label): ?>
+                        <option value="<?= h($value) ?>" <?= $reviewStatus === $value ? 'selected' : '' ?>><?= h($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
         </form>
     </div>
 
@@ -98,10 +125,12 @@ $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) =
                                     $itemId = (int)($review['ma_danh_gia'] ?? 0);
                                     $query = $baseQuery;
                                     $query['detail'] = (string)$itemId;
+                                    $query['review_ref'] = (string)($review['review_ref'] ?? '');
                                     $detailUrl = 'index.php?' . http_build_query(array_filter($query, static fn($v) => (string)$v !== ''));
-                                    $isActive = $itemId > 0 && $itemId === $selectedReviewId;
+                                    $isActive = $query['review_ref'] !== '' ? $query['review_ref'] === $selectedReviewRef
+                                        : $itemId > 0 && $itemId === $selectedReviewId && $selectedReviewRef === '';
                                     $hasReply = trim((string)($review['phan_hoi'] ?? '')) !== '';
-                                    $starCount = (int)($review['so_sao'] ?? 5);
+                                    $starCount = max(0, min(5, (int)($review['so_sao'] ?? 0)));
                                 ?>
                                 <a class="list-group-item list-group-item-action p-3 border-bottom <?= $isActive ? 'bg-light border-start border-3 border-dark' : '' ?>" href="<?= h($detailUrl) ?>">
                                     <div class="d-flex gap-2.5 gap-2 align-items-start">
@@ -136,7 +165,7 @@ $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) =
                     <?php $selectedProductId = (string)($selectedReview['ma_san_pham'] ?? ''); $productUrl = $selectedProductId !== '' ? 'index.php?r=chitiet&id=' . rawurlencode($selectedProductId) : '#'; ?>
                     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3 pb-2 border-bottom">
                         <div>
-                            <h5 class="fw-bold mb-1" style="color: var(--admin-text);">Đánh giá #<?= h((string)($selectedReview['ma_danh_gia'] ?? '')) ?></h5>
+                            <h5 class="fw-bold mb-1 text-break" style="color: var(--admin-text);"><?= h($selectedReview['tieu_de'] ?? ('Đánh giá #' . ($selectedReview['ma_danh_gia'] ?? ''))) ?></h5>
                             <div class="small text-muted"><?= h((string)($selectedReview['ten_khach_hang'] ?? 'Khách hàng')) ?> · <span class="text-warning fw-bold"><?= (int)($selectedReview['so_sao'] ?? 0) ?>/5 sao</span></div>
                         </div>
                         <span class="status-pill <?= trim((string)($selectedReview['phan_hoi'] ?? '')) !== '' ? 'status-pill-completed' : 'status-pill-pending' ?>">
@@ -165,6 +194,11 @@ $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) =
                         <div class="mb-3 p-3 bg-light rounded-3 border">
                             <div class="fw-semibold mb-1">Nội dung</div>
                             <div><?= nl2br_safe((string)($selectedReview['noi_dung'] ?? '')) ?></div>
+                            <?php foreach ((array)($selectedReview['hinh_anh'] ?? []) as $image): ?>
+                                <?php if (is_string($image) && trim($image) !== ''): ?>
+                                    <img class="mt-2 me-1 rounded object-fit-cover" src="<?= h(resolve_image_url($image)) ?>" alt="Ảnh đính kèm đánh giá" loading="lazy" width="80" height="80">
+                                <?php endif; ?>
+                            <?php endforeach; ?>
                         </div>
 
                         <?php if (!empty($selectedReview['phan_hoi'])): ?>
@@ -178,21 +212,26 @@ $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) =
                         <?php if (current_role() === 'admin'): ?>
                             <?php
                             $moderationStatus = (string)($selectedReview['trang_thai'] ?? 'hien_thi');
-                            $moderationLabel = $moderationStatus === 'an' ? 'Đang ẩn' : 'Đang hiển thị';
-                            $moderationFields = '<input type="hidden" name="ma_danh_gia" value="' . h((string)($selectedReview['ma_danh_gia'] ?? '')) . '">'
+                            $moderationHidden = in_array($moderationStatus, ['an', 'hidden'], true);
+                            $moderationPending = in_array($moderationStatus, ['cho_duyet', 'pending'], true);
+                            $moderationLabel = $moderationHidden ? 'Đang ẩn' : ($moderationPending ? 'Chờ duyệt' : 'Đang hiển thị');
+                            $moderationFields = '<input type="hidden" name="review_csrf" value="' . h($reviewCsrf ?? '') . '">'
+                                . '<input type="hidden" name="review_ref" value="' . h($selectedReviewRef) . '">'
+                                . '<input type="hidden" name="ma_danh_gia" value="' . h((string)($selectedReview['ma_danh_gia'] ?? '')) . '">'
                                 . '<input type="hidden" name="row_ref" value="' . h((string)($selectedReview['_source'] ?? 'danh_gia_san_pham')) . '">';
                             ?>
                             <div class="mb-3 p-3 border rounded-3 bg-white">
                                 <div class="d-flex flex-wrap align-items-center gap-2">
                                     <span class="fw-semibold me-1">Kiểm duyệt:</span>
-                                    <span class="badge <?= $moderationStatus === 'an' ? 'text-bg-secondary' : 'text-bg-success' ?>"><?= h($moderationLabel) ?></span>
+                                    <span class="badge <?= $moderationHidden ? 'text-bg-secondary' : ($moderationPending ? 'text-bg-warning' : 'text-bg-success') ?>"><?= h($moderationLabel) ?></span>
                                     <div class="ms-auto d-flex flex-wrap gap-2">
-                                        <?php if ($moderationStatus === 'an'): ?>
+                                        <?php if ($moderationHidden || $moderationPending): ?>
                                             <form method="post" action="index.php?r=admin_review_duyet" class="d-inline">
                                                 <?= $moderationFields ?>
                                                 <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-check2-circle me-1"></i>Duyệt</button>
                                             </form>
-                                        <?php else: ?>
+                                        <?php endif; ?>
+                                        <?php if (!$moderationHidden): ?>
                                             <form method="post" action="index.php?r=admin_review_an" class="d-inline">
                                                 <?= $moderationFields ?>
                                                 <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye-slash me-1"></i>Ẩn</button>
@@ -208,6 +247,8 @@ $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) =
                         <?php endif; ?>
 
                         <form method="post" action="index.php?r=staff_review_reply" class="row g-2">
+                            <input type="hidden" name="review_csrf" value="<?= h($reviewCsrf ?? '') ?>">
+                            <input type="hidden" name="review_ref" value="<?= h($selectedReviewRef) ?>">
                             <input type="hidden" name="ma_danh_gia" value="<?= h((string)($selectedReview['ma_danh_gia'] ?? '')) ?>">
                             <input type="hidden" name="row_ref" value="<?= h((string)($selectedReview['_source'] ?? 'danh_gia_san_pham')) ?>">
                             <input type="hidden" name="return_query" value="<?= h($returnQueryString) ?>">

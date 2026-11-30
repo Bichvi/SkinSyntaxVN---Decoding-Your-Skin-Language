@@ -2016,9 +2016,77 @@ body.site-body{
 .header-nav__inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  gap: 12px;
   padding: 0 24px;
+}
+
+.storefront-nav-link {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #183b2b;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+summary.storefront-nav-link {
+  display: list-item;
+}
+
+.storefront-nav-link:hover,
+.storefront-nav-link[aria-current="page"],
+.storefront-nav-link.is-current,
+.storefront-nav-link[aria-expanded="true"] {
+  background: #e8f2eb;
+  color: #183b2b;
+}
+
+.storefront-nav-link:focus-visible {
+  outline: 2px solid #236747;
+  outline-offset: 2px;
+}
+
+.header-secondary-mega {
+  min-width: 250px;
+  border: 1px solid #e2e8e0;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(24, 59, 43, .14);
+  padding: 10px;
+}
+
+.header-secondary-mega .storefront-nav-link {
+  width: 100%;
+  border-radius: 8px;
+}
+
+@media (min-width: 992px) {
+  .header-nav__inner { justify-content: flex-start; }
+  .header-nav__inner > .dropdown,
+  .header-nav__inner > .storefront-nav-link { flex: 0 0 auto; }
+}
+
+.storefront-nav-product-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+#headerCatalogMenu {
+  width: min(1020px, calc(100vw - 48px));
+}
+
+#headerCatalogMenu .col-title a {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+#headerCatalogMenu .dropdown-item {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .header-catalog__toggle {
