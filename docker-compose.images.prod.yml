@@ -1,0 +1,88 @@
+# Immutable-image production overlay. Always load this file last.
+# It intentionally removes every application build and source-code bind mount.
+# Named data volumes are preserved.
+services:
+  caddy:
+    image: ${EDGE_IMAGE:?EDGE_IMAGE must reference a tested GHCR image}
+    volumes: !override
+      - caddy_data:/data
+      - caddy_config:/config
+
+  ai-service:
+    image: ${AI_IMAGE:?AI_IMAGE must reference a tested GHCR image}
+    build: !reset null
+    volumes: !override
+      - ./database:/app/database:ro
+
+  search-worker:
+    image: ${AI_IMAGE:?AI_IMAGE must reference a tested GHCR image}
+    build: !reset null
+    volumes: !override []
+
+  catalog-worker:
+    image: ${AI_IMAGE:?AI_IMAGE must reference a tested GHCR image}
+    build: !reset null
+    volumes: !override
+      - ./database:/app/database:ro
+      - ./backend/app/data:/export
+      - ./report/search-metrics:/reports/search-metrics
+
+  ai-idol-agent-service:
+    image: ${AI_IDOL_AGENT_IMAGE:?AI_IDOL_AGENT_IMAGE must reference a tested GHCR image}
+    build: !reset null
+
+  ai-idol-service:
+    image: ${AI_IDOL_IMAGE:?AI_IDOL_IMAGE must reference a tested GHCR image}
+    build: !reset null
+    volumes: !override
+      - ai_idol_storage:/app/storage
+
+  ai-idol-worker:
+    image: ${AI_IDOL_IMAGE:?AI_IDOL_IMAGE must reference a tested GHCR image}
+    build: !reset null
+    volumes: !override
+      - ai_idol_storage:/app/storage
+
+  ai-idol-control-worker:
+    image: ${AI_IDOL_IMAGE:?AI_IDOL_IMAGE must reference a tested GHCR image}
+    build: !reset null
+    volumes: !override
+      - ai_idol_storage:/app/storage
+
+  ai-idol-broadcast-worker:
+    image: ${AI_IDOL_IMAGE:?AI_IDOL_IMAGE must reference a tested GHCR image}
+    build: !reset null
+    volumes: !override
+      - ai_idol_storage:/app/storage
+
+  ai-idol-beat:
+    image: ${AI_IDOL_IMAGE:?AI_IDOL_IMAGE must reference a tested GHCR image}
+    build: !reset null
+    volumes: !override
+      - ai_idol_storage:/app/storage
+
+  php-backend:
+    image: ${PHP_IMAGE:?PHP_IMAGE must reference a tested GHCR image}
+    build: !reset null
+    volumes: !override
+      - uploads_data:/var/www/html/public/uploads
+      - php_sessions:/var/lib/php/sessions
+    healthcheck:
+      test: ["CMD", "php-fpm", "-t"]
+      interval: 20s
+      timeout: 8s
+      retries: 5
+      start_period: 20s
+
+  nginx:
+    image: ${WEB_IMAGE:?WEB_IMAGE must reference a tested GHCR image}
+    volumes: !override
+      - uploads_data:/var/www/html/public/uploads:ro
+
+  voice-service:
+    image: ${VOICE_IMAGE:?VOICE_IMAGE must reference a tested GHCR image}
+    build: !reset null
+
+  livekit-voice-agent:
+    image: ${LIVEKIT_IMAGE:?LIVEKIT_IMAGE must reference a tested GHCR image}
+    build: !reset null

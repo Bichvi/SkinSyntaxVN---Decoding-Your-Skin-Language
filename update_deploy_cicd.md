@@ -1,5 +1,9 @@
 # Deploy SkinSyntaxVN lên VPS kèm CI/CD tự động (GitHub Actions)
 
+> **Legacy:** nội dung bên dưới còn mô tả build trực tiếp trên VPS và yêu cầu ổ
+> đĩa lớn. Runbook chuẩn cho EC2 30 GB, GHCR, GitHub Actions, SSM, health gate và
+> rollback là `docs/ops/production-cicd.md`.
+
 Cập nhật 2026-11-09. Chưa commit. Chưa deploy thật lần nào: các file đã được kiểm tra trên máy dev (xem mục 8), còn bước chạy trên VPS và GitHub Actions thật thì chưa.
 
 ## 0. Toàn cảnh
