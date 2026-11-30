@@ -1,6 +1,14 @@
 <?php
 // Khối mua kèm/routine dùng chung cho PDP và endpoint đổi gợi ý.
-$routineItems = is_array($frequentlyBought ?? null) ? $frequentlyBought : [];
+$routineItems = array_values(array_filter(
+    is_array($frequentlyBought ?? null) ? $frequentlyBought : [],
+    static function ($item): bool {
+        if (!is_array($item)) return false;
+        $itemId = trim((string)($item['ma_san_pham'] ?? $item['id'] ?? ''));
+        $itemName = trim((string)($item['ten_san_pham'] ?? ''));
+        return $itemId !== '' && $itemName !== '' && (int)($item['gia_ban'] ?? 0) > 0;
+    }
+));
 if ($routineItems === []) {
     return;
 }

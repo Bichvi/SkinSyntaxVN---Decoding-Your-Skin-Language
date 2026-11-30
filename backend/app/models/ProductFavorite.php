@@ -14,6 +14,15 @@ class ProductFavorite {
     private $db;
     private static bool $indexesEnsured = false;
 
+    public static function accountKey(array $user): string {
+        $email = trim((string)($user['email'] ?? ''));
+        if ($email !== '') {
+            return 'email:' . strtolower($email);
+        }
+        $id = trim((string)($user['id'] ?? $user['ma_nd'] ?? $user['ma_kh'] ?? ''));
+        return $id !== '' ? 'user:' . $id : '';
+    }
+
     public function __construct($db) {
         $this->db = $db;
     }
@@ -66,6 +75,13 @@ class ProductFavorite {
             }
         }
         return $ids;
+    }
+
+    public function contains(string $accountKey, string $productId): bool {
+        return $accountKey !== '' && $productId !== '' && $this->collection()->findOne(
+            ['account_key' => $accountKey, 'product_id' => $productId],
+            ['projection' => ['_id' => 1]]
+        ) !== null;
     }
 
     /** @return array{favorite: bool, product_id: string} */

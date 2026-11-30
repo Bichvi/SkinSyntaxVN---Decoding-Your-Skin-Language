@@ -13,10 +13,22 @@ $hasActiveCampaign = !empty($campaign) && $totalDeals > 0;
   <nav aria-label="breadcrumb" class="mb-3">
     <ol class="breadcrumb small" style="background: transparent; padding: 0;">
       <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/index.php?r=home" class="text-decoration-none text-muted"><i class="fas fa-home me-1"></i>Trang chủ</a></li>
-      <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Flash Sale</li>
+      <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Ưu đãi &amp; Khuyến mãi</li>
     </ol>
   </nav>
 
+  <section class="mb-4" aria-labelledby="promotion-title">
+    <h1 id="promotion-title" class="h2 fw-bold">Ưu đãi &amp; Khuyến mãi</h1>
+    <p class="text-muted">Xem Flash Sale, kiểm tra voucher và theo dõi điểm thưởng của bạn.</p>
+    <ul class="list-unstyled d-grid gap-2 mb-0">
+      <li><a class="link-success fw-semibold" href="<?= h(BASE_URL . '/index.php?r=product_collection&type=discount') ?>">Sản phẩm đang giảm giá</a></li>
+      <li><a class="link-success fw-semibold" href="<?= h(BASE_URL . '/index.php?r=hoso#tab-vouchers') ?>">Ví voucher của tôi</a> <span class="text-muted">· Mã được cấp cho tài khoản</span></li>
+      <li><a class="link-success fw-semibold" href="<?= h(BASE_URL . '/index.php?r=giohang') ?>">Dùng voucher khi thanh toán</a></li>
+      <li><a class="link-success fw-semibold" href="<?= h(BASE_URL . '/index.php?r=hoso#tab-overview') ?>">Xem số dư Xu trong tài khoản</a></li>
+    </ul>
+  </section>
+
+  <h2 class="h4 fw-bold mb-3">Flash Sale</h2>
   <?php if ($hasActiveCampaign): ?>
     <!-- Campaign Header & Hero Banner -->
     <div class="p-4 p-md-5 mb-4 text-white position-relative overflow-hidden" style="background: linear-gradient(135deg, #11281D 0%, #183B2B 55%, #1B4332 100%); border-radius: 20px; border: 1px solid #2D6A4F; box-shadow: 0 12px 36px rgba(24, 59, 43, 0.18);">
@@ -25,9 +37,9 @@ $hasActiveCampaign = !empty($campaign) && $totalDeals > 0;
           <span class="badge mb-2 px-3 py-1.5 fw-bold text-uppercase" style="background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.3); font-size: 0.72rem; letter-spacing: 0.08em; border-radius: 999px;">
             <i class="fas fa-bolt text-warning me-1"></i> ƯU ĐÃI CHỚP NHOÁNG
           </span>
-          <h1 class="fw-bold mb-2 text-white" style="font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.25;">
+          <h3 class="fw-bold mb-2 text-white" style="font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.25;">
             <?= h($campaign['ten_campaign']) ?>
-          </h1>
+          </h3>
           <?php if (!empty($campaign['mo_ta'])): ?>
             <p class="text-white-80 mb-3" style="font-size: 0.95rem; line-height: 1.6; max-width: 580px; color: rgba(255, 255, 255, 0.88);">
               <?= h($campaign['mo_ta']) ?>

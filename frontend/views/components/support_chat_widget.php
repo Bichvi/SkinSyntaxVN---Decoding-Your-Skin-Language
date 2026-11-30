@@ -47,7 +47,7 @@ if (is_logged_in() && current_role() === 'khach_hang') {
       <span class="support-chat-widget__trigger-icon"><i class="fa-regular fa-comments"></i></span>
       <span class="support-chat-widget__trigger-text">
         <strong>Chat hỗ trợ</strong>
-        <small>Trao đổi ngay với chúng tôi!</small>
+        <small>Nhắn cho SkinSyntax</small>
       </span>
     </button>
 
@@ -55,7 +55,7 @@ if (is_logged_in() && current_role() === 'khach_hang') {
       <header class="support-chat-widget__panel-head">
         <div>
           <div class="support-chat-widget__panel-title">Hỗ trợ khách hàng</div>
-          <div class="support-chat-widget__panel-subtitle">Hỏi về đơn hàng, sản phẩm hoặc routine chăm da.</div>
+          <div class="support-chat-widget__panel-subtitle">Đơn hàng, sản phẩm và chăm sóc da</div>
         </div>
         <div class="support-chat-widget__panel-actions">
           <button class="support-chat-widget__expand" type="button" data-support-chat-expand aria-pressed="false" aria-label="Phóng to chat hỗ trợ">
@@ -91,9 +91,9 @@ if (is_logged_in() && current_role() === 'khach_hang') {
         <label class="form-label visually-hidden" for="supportChatInput">Nội dung cần hỗ trợ</label>
         <div class="support-chat-widget__composer">
           <button class="support-chat-widget__icon-btn" type="button" data-support-chat-sticker-toggle aria-expanded="false" aria-controls="supportChatStickerTray" title="Chèn sticker">
-            <i class="fa-regular fa-face-smile"></i>
+            <i class="fa-regular fa-face-smile" aria-hidden="true"></i>
           </button>
-          <textarea class="form-control support-chat-widget__textarea" id="supportChatInput" name="noi_dung" rows="2" placeholder="Nhập câu hỏi bạn đang gặp..." required></textarea>
+          <textarea class="form-control support-chat-widget__textarea" id="supportChatInput" name="noi_dung" rows="2" placeholder="Nhập tin nhắn…" required></textarea>
           <button type="submit" class="btn support-chat-widget__submit">Gửi</button>
         </div>
         <div class="support-chat-widget__sticker-tray" id="supportChatStickerTray" data-support-chat-sticker-tray hidden>
@@ -107,7 +107,7 @@ if (is_logged_in() && current_role() === 'khach_hang') {
           <button type="button" class="support-chat-widget__sticker" data-support-chat-sticker="🔥">🔥</button>
         </div>
         <div class="support-chat-widget__form-row">
-          <span>Hãy đợi chúng mình một chút nhé!!!.</span>
+          <span>Nhân viên hỗ trợ sẽ phản hồi tại đây.</span>
         </div>
       </form>
     </section>
@@ -225,19 +225,19 @@ if (is_logged_in() && current_role() === 'khach_hang') {
       gap: 12px;
       align-items: flex-start;
       padding: 18px 20px;
-      background: linear-gradient(135deg, #effcf3 0%, #ffffff 100%);
-      border-bottom: 1px solid #d8efe0;
+      background: #F3F7F4;
+      border-bottom: 1px solid var(--border);
     }
 
     .support-chat-widget__panel-title {
       font-size: 16px;
       font-weight: 800;
-      color: #111827;
+      color: #183B2B;
     }
 
     .support-chat-widget__panel-subtitle {
       margin-top: 4px;
-      color: #6b7280;
+      color: #52675D;
       font-size: 13px;
       line-height: 1.5;
     }
@@ -253,15 +253,16 @@ if (is_logged_in() && current_role() === 'khach_hang') {
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      border: 1px solid #d8efe0;
+      border: 1px solid var(--border);
       background: #fff;
-      color: #166534;
+      color: #183B2B;
     }
 
-    .support-chat-widget__expand[aria-pressed='true'] {
-      background: #ecfdf3;
-      border-color: #bde4ca;
-      color: #14532d;
+    .support-chat-widget__expand[aria-pressed='true'],
+    .support-chat-widget__expand:hover,
+    .support-chat-widget__close:hover {
+      background: #E5EEE8;
+      color: #183B2B;
     }
 
     .support-chat-widget__stream {
@@ -270,7 +271,7 @@ if (is_logged_in() && current_role() === 'khach_hang') {
       max-height: 520px;
       overflow-y: auto;
       padding: 18px;
-      background: linear-gradient(180deg, #f6fdf8 0%, #ffffff 100%);
+      background: #F8FAF8;
     }
 
     .support-chat-widget.is-expanded .support-chat-widget__stream {
@@ -291,7 +292,7 @@ if (is_logged_in() && current_role() === 'khach_hang') {
 
     .support-chat-widget__empty i {
       font-size: 30px;
-      color: #22c55e;
+      color: var(--brand);
     }
 
     .support-chat-widget__bubble-row {
@@ -309,21 +310,22 @@ if (is_logged_in() && current_role() === 'khach_hang') {
 
     .support-chat-widget__bubble {
       max-width: 82%;
-      border-radius: 18px;
+      border-radius: 14px;
       padding: 12px 14px;
-      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
     }
 
     .support-chat-widget__bubble--customer {
-      background: #dcfce7;
-      color: #14532d;
-      border: 1px solid #bbf7d0;
+      background: #E5EEE8;
+      color: #183B2B;
+      border: 1px solid #CFDED4;
+      border-bottom-right-radius: 5px;
     }
 
     .support-chat-widget__bubble--staff {
       background: #fff;
-      color: #111827;
-      border: 1px solid #e5e7eb;
+      color: #203329;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
     }
 
     .support-chat-widget__bubble-author {
@@ -344,7 +346,7 @@ if (is_logged_in() && current_role() === 'khach_hang') {
     }
 
     .support-chat-widget__form {
-      border-top: 1px solid #edf1f6;
+      border-top: 1px solid var(--border);
       padding: 16px 18px 18px;
       background: #fff;
     }
@@ -360,49 +362,48 @@ if (is_logged_in() && current_role() === 'khach_hang') {
       width: 46px;
       height: 46px;
       border-radius: 14px;
-      border: 1px solid #cfe8d6;
-      background: #f4fcf6;
-      color: #15803d;
+      border: 1px solid var(--border);
+      background: #F3F7F4;
+      color: #183B2B;
       font-size: 18px;
-      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      transition: background 0.15s ease;
     }
 
     .support-chat-widget__icon-btn:hover,
     .support-chat-widget__icon-btn[aria-expanded='true'] {
-      background: #dcfce7;
-      transform: translateY(-1px);
-      box-shadow: 0 10px 20px rgba(34, 197, 94, 0.14);
+      background: #E5EEE8;
     }
 
     .support-chat-widget__textarea {
       resize: none;
       min-height: 46px;
       max-height: 120px;
-      border-color: #cfe8d6;
-      background: #fbfffc;
-      border-radius: 18px;
+      border-color: var(--border);
+      background: #F8FAF8;
+      border-radius: 12px;
       padding: 12px 14px;
       line-height: 1.5;
     }
 
     .support-chat-widget__textarea:focus {
-      border-color: #86d39a;
-      box-shadow: 0 0 0 0.2rem rgba(34, 197, 94, 0.14);
+      border-color: var(--brand);
+      box-shadow: 0 0 0 .2rem rgba(45, 90, 39, .14);
     }
 
     .support-chat-widget__submit {
       border: 0;
-      background: #22c55e;
+      background: var(--brand);
       color: #fff;
       font-weight: 700;
-      border-radius: 16px;
+      border-radius: 12px;
       min-width: 74px;
       height: 46px;
       padding-inline: 18px;
     }
 
-    .support-chat-widget__submit:hover {
-      background: #16a34a;
+    .support-chat-widget__submit:hover,
+    .support-chat-widget__submit:focus-visible {
+      background: var(--brand-2);
       color: #fff;
     }
 
@@ -413,8 +414,12 @@ if (is_logged_in() && current_role() === 'khach_hang') {
       gap: 8px;
       padding: 10px;
       border-radius: 16px;
-      background: #f4fcf6;
-      border: 1px solid #d8efe0;
+      background: #F3F7F4;
+      border: 1px solid var(--border);
+    }
+
+    .support-chat-widget__sticker-tray[hidden] {
+      display: none;
     }
 
     .support-chat-widget__sticker {
@@ -425,14 +430,10 @@ if (is_logged_in() && current_role() === 'khach_hang') {
       background: #fff;
       font-size: 20px;
       line-height: 1;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
     }
 
     .support-chat-widget__sticker:hover {
-      transform: translateY(-1px) scale(1.04);
-      background: #ecfdf3;
-      box-shadow: 0 12px 20px rgba(34, 197, 94, 0.12);
+      background: #E5EEE8;
     }
 
     .support-chat-widget__form-row {

@@ -236,6 +236,12 @@ switch ($r) {
     case 'home':
         (new HomeController($pdo))->index();
         break;
+    case 'cam_nang':
+        (new HomeController($pdo))->skincareGuide();
+        break;
+    case 'cam_nang_bai_viet':
+        (new HomeController($pdo))->skincareArticle();
+        break;
 
     case 'favorite_toggle':
         (new FavoriteController($pdo))->toggle();
@@ -597,6 +603,14 @@ switch ($r) {
         (new TaiKhoanController($pdo))->doiMatKhau();
         break;
 
+    case 'gui_otp_dien_thoai':
+        (new TaiKhoanController($pdo))->guiOtpDienThoai();
+        break;
+
+    case 'xac_minh_otp_dien_thoai':
+        (new TaiKhoanController($pdo))->xacMinhOtpDienThoai();
+        break;
+
     case 'dangnhap':
         (new AuthController($pdo))->dangnhap();
         break;
@@ -623,6 +637,33 @@ switch ($r) {
         break;
     case 'admin_feature_feedback':
         (new TaiKhoanController($pdo))->featureFeedbackSummary();
+        break;
+    case 'admin_content_articles':
+        (new QuanTriController($pdo))->adminContentArticles();
+        break;
+    case 'admin_content_article_save':
+        (new QuanTriController($pdo))->adminContentArticleSave();
+        break;
+    case 'admin_content_article_transition':
+        (new QuanTriController($pdo))->adminContentArticleTransition();
+        break;
+    case 'admin_content_article_publish':
+        (new QuanTriController($pdo))->adminContentArticlePublish();
+        break;
+    case 'admin_content_article_archive':
+        (new QuanTriController($pdo))->adminContentArticleArchive();
+        break;
+    case 'admin_content_article_restore_draft':
+        (new QuanTriController($pdo))->adminContentArticleRestoreDraft();
+        break;
+    case 'admin_content_category_save':
+        (new QuanTriController($pdo))->adminContentCategorySave();
+        break;
+    case 'admin_content_article_preview':
+        (new QuanTriController($pdo))->adminContentArticlePreview();
+        break;
+    case 'admin_content_article_upload':
+        (new QuanTriController($pdo))->adminContentArticleUpload();
         break;
 
     case 'capnhatthongtin':

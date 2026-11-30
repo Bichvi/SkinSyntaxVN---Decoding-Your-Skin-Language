@@ -39,7 +39,30 @@ class AssociationRuleRecommender {
 
         if (isset($rules['product_rules'][$pid]) && !empty($rules['product_rules'][$pid])) {
             $candidates = array_slice($rules['product_rules'][$pid], 0, $limit);
-            return $this->populateProductDetails($candidates);
+            $products = $this->populateProductDetails($candidates);
+            if (count($products) >= $limit) {
+                return array_slice($products, 0, $limit);
+            }
+
+            // Luật có thể còn tham chiếu SKU đã bị xóa/ẩn khỏi catalog. Bù bằng
+            // fallback thật thay vì trả bản ghi luật thô làm card rỗng, link 404.
+            $seen = [$pid => true];
+            foreach ($products as $product) {
+                $seen[(string)($product['ma_san_pham'] ?? '')] = true;
+            }
+            foreach ($this->getRoutineComplementFallback($pid, $limit) as $fallback) {
+                $fallbackId = (string)($fallback['ma_san_pham'] ?? '');
+                if ($fallbackId === '' || isset($seen[$fallbackId])) {
+                    continue;
+                }
+                $seen[$fallbackId] = true;
+                $products[] = $fallback;
+                if (count($products) >= $limit) {
+                    break;
+                }
+            }
+
+            return $products;
         }
 
         // Routine complement fallback: if item has no co-purchase rules, find high-rated complement from same brand/routine
@@ -50,7 +73,7 @@ class AssociationRuleRecommender {
      * Enrich rule items with product name, price, image from database
      */
     private function populateProductDetails(array $items): array {
-        if (!$this->db || empty($items)) return $items;
+        if (!$this->db || empty($items)) return [];
         $pids = [];
         foreach ($items as $it) {
             $pids[] = is_numeric($it['ma_san_pham']) ? (int)$it['ma_san_pham'] : (string)$it['ma_san_pham'];
@@ -67,8 +90,14 @@ class AssociationRuleRecommender {
                 $idStr = (string)$it['ma_san_pham'];
                 if (isset($docMap[$idStr])) {
                     $doc = $docMap[$idStr];
-                    $it['ten_san_pham'] = (string)($doc['ten_san_pham'] ?? '');
-                    $it['gia_ban'] = (int)($doc['gia_ban'] ?? 0);
+                    $name = trim((string)($doc['ten_san_pham'] ?? ''));
+                    $price = (int)($doc['gia_ban'] ?? 0);
+                    $status = strtolower(trim((string)($doc['trang_thai'] ?? $doc['status'] ?? 'active')));
+                    if ($name === '' || $price <= 0 || in_array($status, ['inactive', 'hidden', 'tam_an', 'taman', 'disabled', 'off', '0'], true)) {
+                        continue;
+                    }
+                    $it['ten_san_pham'] = $name;
+                    $it['gia_ban'] = $price;
                     $it['gia_thi_truong'] = (int)($doc['gia_thi_truong'] ?? 0);
                     $it['hinh_anh'] = (string)($doc['link_hinh_anh'] ?? $doc['hinh_anh'] ?? '');
                     $it['diem_danh_gia'] = (float)($doc['diem_danh_gia'] ?? 5.0);
@@ -76,10 +105,10 @@ class AssociationRuleRecommender {
                     $enriched[] = $it;
                 }
             }
-            return !empty($enriched) ? $enriched : $items;
+            return $enriched;
         } catch (\Throwable $e) {
             error_log('populateProductDetails error: ' . $e->getMessage());
-            return $items;
+            return [];
         }
     }
 

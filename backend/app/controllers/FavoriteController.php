@@ -40,12 +40,7 @@ class FavoriteController {
 
     private function accountKey(): string {
         $user = function_exists('current_user') ? (current_user() ?? []) : ($_SESSION['user'] ?? []);
-        $email = trim((string)($user['email'] ?? ''));
-        if ($email !== '') {
-            return 'email:' . strtolower($email);
-        }
-        $id = trim((string)($user['id'] ?? $user['ma_nd'] ?? $user['ma_kh'] ?? ''));
-        return $id !== '' ? 'user:' . $id : '';
+        return ProductFavorite::accountKey($user);
     }
 
     public function toggle(): void {

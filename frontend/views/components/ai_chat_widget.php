@@ -1904,9 +1904,14 @@ $aiLabelScanOn = function_exists('ss_env')
       var form = widget.querySelector('[data-ai-chat-form]');
       var input = widget.querySelector('[data-ai-chat-input]');
       var submit = widget.querySelector('[data-ai-chat-submit]');
-      var showSynaSurvey = function () {
-        var invitation = widget.querySelector('[data-syna-survey]');
-        if (invitation) invitation.hidden = false;
+      var synaSurvey = widget.querySelector('[data-syna-survey]');
+      var surveyConversation = 0;
+      var resetSynaSurvey = function () {
+        surveyConversation++;
+        if (synaSurvey) synaSurvey.hidden = true;
+      };
+      var showSynaSurvey = function (conversation) {
+        if (synaSurvey && conversation === surveyConversation) synaSurvey.hidden = false;
       };
       var status = widget.querySelector('[data-ai-chat-status]');
       var quickPrompts = widget.querySelectorAll('[data-ai-chat-prompt]');
@@ -2045,6 +2050,7 @@ $aiLabelScanOn = function_exists('ss_env')
       };
 
       var selectConversation = function (convId) {
+        resetSynaSurvey();
         activeConversationId = convId;
         try {
           window.sessionStorage.setItem('aiChatActiveConversationIdV4:' + storageScope, convId);
@@ -2093,6 +2099,7 @@ $aiLabelScanOn = function_exists('ss_env')
           .then(function(data) {
             if (data.ok) {
               if (activeConversationId === convId) {
+                resetSynaSurvey();
                 activeConversationId = null;
                 messages = [];
                 renderMessages();
@@ -2628,6 +2635,7 @@ $aiLabelScanOn = function_exists('ss_env')
           }
         }, 4000);
 
+        var surveyConversationAtSend = surveyConversation;
         if (!skipAgent && widget.dataset.agentV2 === '1' && window.SkinSyntaxAgent) {
           var agentSendId = ++agentSendGeneration;
           var handedOffToLegacy = false;
@@ -2680,8 +2688,8 @@ $aiLabelScanOn = function_exists('ss_env')
               if (!isCurrentAgentSend()) return;
               window.updateSkinSyntaxCartCount?.(payload.count);
             },
-            onDone: function () {
-              agentCompleted = true;
+            onDone: function (payload) {
+              agentCompleted = payload && payload.survey_eligible === true;
               finishAgent();
             },
             onError: function (payload) {
@@ -2693,9 +2701,9 @@ $aiLabelScanOn = function_exists('ss_env')
           }).then(function (result) {
             if (!isCurrentAgentSend()) return;
             if (result && !result.aborted && !result.fallback && agentCompleted && !agentFailed && !agentNonAdviceUi && agentText.trim()) {
-              showSynaSurvey();
+              showSynaSurvey(surveyConversationAtSend);
             }
-            if (result && result.fallback === true) {
+            if (result && result.fallback === true && surveyConversationAtSend === surveyConversation) {
               handedOffToLegacy = true;
               messages = messages.filter(function (item) { return item.id !== typingId; });
               if (messages.length && messages[messages.length - 1].role === 'user' && messages[messages.length - 1].content === content) {
@@ -2748,7 +2756,9 @@ $aiLabelScanOn = function_exists('ss_env')
           })
         })
           .then(function (response) {
-            return response.json().catch(function () {
+            return response.json().then(function (payload) {
+              return response.ok ? payload : { ok: false, message: payload && payload.message };
+            }).catch(function () {
               return { ok: false, message: 'Phản hồi AI không hợp lệ.' };
             });
           })
@@ -2794,9 +2804,10 @@ $aiLabelScanOn = function_exists('ss_env')
               latency: payload.latency
             });
 
+            var adviceIntents = ['PERSONALIZED', 'PERSONALIZED_PRODUCT', 'COSMETIC_KNOWLEDGE', 'PRODUCT_INQUIRY'];
             if (String(payload.answer || '').trim() && payload.fallback !== true &&
-                !payload.support_topic && !payload.commerce) {
-              showSynaSurvey();
+                adviceIntents.includes(payload.intent_mode) && !payload.support_topic && !payload.commerce) {
+              showSynaSurvey(surveyConversationAtSend);
             }
 
             if (userLoggedIn) {
@@ -2857,6 +2868,7 @@ $aiLabelScanOn = function_exists('ss_env')
       }
 
       var startNewChat = function () {
+        resetSynaSurvey();
         activeConversationId = null;
         try {
           window.sessionStorage.removeItem('aiChatActiveConversationIdV4:' + storageScope);
@@ -3033,6 +3045,16 @@ $aiLabelScanOn = function_exists('ss_env')
       });
 
       document.addEventListener('click', function (event) {
+        var productFitTrigger = event.target.closest('[data-ai-product-fit]');
+        if (productFitTrigger) {
+          event.preventDefault();
+          var fitProductName = (productFitTrigger.getAttribute('data-product-name') || 'sản phẩm này').trim();
+          var fitProductId = (productFitTrigger.getAttribute('data-product-id') || '').trim();
+          var fitProductLabel = fitProductId !== '' ? fitProductName + ' (mã ' + fitProductId + ')' : fitProductName;
+          sendMessage('Sản phẩm ' + fitProductLabel + ' có phù hợp với da của tôi không? Nếu chưa đủ thông tin về da của tôi, hãy hỏi thêm trước khi kết luận.');
+          return;
+        }
+
         var quickSendLink = event.target.closest('a');
         if (quickSendLink) {
           var href = quickSendLink.getAttribute('href') || '';

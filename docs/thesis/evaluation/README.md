@@ -44,7 +44,9 @@ Với một câu hỏi (q), (n_q) câu trả lời hợp lệ và rating (r_i \i
 - Lượt khảo sát: số document response hợp lệ.
 - Số câu trả lời: tổng số phần tử `answers`; dữ liệu v1 chỉ đóng góp một câu trả lời tổng hợp.
 
-Dashboard mặc định lọc v2. KPI trung bình và phần trăm mức 4–5 mô tả tập câu trả lời đang lọc. Tỷ lệ mức 4–5 lấy số câu có điểm 4 hoặc 5 chia tổng câu hợp lệ, vì vậy mẫu số là câu trả lời. Kết quả nghiên cứu theo từng câu giữ nguyên `template_id + template_version + role + question_id`. Trung vị dùng điểm giữa của dãy đã sắp xếp, lấy trung bình hai điểm giữa nếu n chẵn.
+Dashboard mặc định hiển thị mọi phiên bản để theo dõi đồng thời ba bộ khách hàng v3 và các bộ Staff/Admin v2. Kết quả theo từng câu giữ nguyên `template_id + template_version + role + question_id`. Cỡ mẫu `n` là số câu trả lời có điểm 1–5 của câu đó. Điểm trung bình, trung vị, phân bố và tỷ lệ 4–5 chỉ dùng các điểm trong mẫu này. Tỷ lệ 4–5 là số điểm 4 hoặc 5 chia cho `n`. Trung vị lấy trung bình hai điểm giữa nếu `n` chẵn. Khi `n = 0`, điểm và tỷ lệ được để trống. Lựa chọn “Chưa sử dụng / Không áp dụng” có bộ đếm riêng. JSON chỉ trả điểm và phân bố chung khi bộ lọc có đúng một câu hỏi để tránh gộp thang đo.
+
+Ba bộ khách hàng v3 đo kết quả người dùng tự báo cáo sau khi sử dụng, gồm khả năng quản lý mua sắm, mức độ đáp ứng của tư vấn và độ phù hợp của routine. Giữ nguyên bộ câu hỏi v2 và các bản ghi đã thu. Khi báo cáo, ghi mã bộ câu hỏi, phiên bản, `n` và số lượt Không áp dụng theo từng câu.
 
 ## Xuất dữ liệu
 

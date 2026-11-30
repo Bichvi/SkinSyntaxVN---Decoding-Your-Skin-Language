@@ -312,7 +312,16 @@
             const y = (height - h) / 2;
 
             try {
-                this.context.drawImage(video, x, y, w, h);
+                const backdrop = this.source.kind === 'camera' ? this.cameraBackdrop : null;
+                if (!backdrop) {
+                    this.context.drawImage(video, x, y, w, h);
+                    return;
+                }
+                const coverScale = Math.max(width / backdrop.naturalWidth, height / backdrop.naturalHeight);
+                const coverWidth = backdrop.naturalWidth * coverScale;
+                const coverHeight = backdrop.naturalHeight * coverScale;
+                this.context.drawImage(backdrop, (width - coverWidth) / 2, (height - coverHeight) / 2, coverWidth, coverHeight);
+                this.context.drawImage(video, (width - w * .74) / 2, (height - h * .74) / 2, w * .74, h * .74);
             } catch (e) {}
         }
 

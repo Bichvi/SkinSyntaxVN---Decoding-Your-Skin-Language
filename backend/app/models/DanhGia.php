@@ -1,9 +1,7 @@
 <?php
-require_once __DIR__ . '/RewardLedger.php';
-require_once __DIR__ . '/../services/RewardRules.php';
+require_once __DIR__ . '/../services/ProductReviewReward.php';
 
 class DanhGia {
-    private const REVIEW_REWARD_XU = 100;
     private $db;
 
     public function __construct($db) {
@@ -16,12 +14,7 @@ class DanhGia {
     }
 
     private function productIdCandidates(string $productId): array {
-        $productId = trim((string)$productId);
-        $ids = [$productId];
-        if ($productId !== '' && is_numeric($productId)) {
-            $ids[] = (int)$productId;
-        }
-        return array_values(array_unique($ids, SORT_REGULAR));
+        return $this->scalarIdCandidates($productId);
     }
 
     private function productFilter(string $productId): array {
@@ -45,10 +38,14 @@ class DanhGia {
         $value = trim((string)($value ?? ''));
         if ($value === '') return [];
         $ids = [$value];
-        if (is_numeric($value)) {
-            $ids[] = (int)$value;
+        if (ctype_digit($value)) {
+            $numericId = (int)$value;
+            // Keep both BSON types, without truncating decimal or out-of-range IDs.
+            if ((string)$numericId === (ltrim($value, '0') ?: '0')) {
+                $ids[] = $numericId;
+            }
         }
-        return array_values(array_unique($ids, SORT_REGULAR));
+        return $ids;
     }
 
     private function orderItemIdFromDetail(array $detail): string {
@@ -78,24 +75,36 @@ class DanhGia {
         return '';
     }
 
-    private function reviewPurchaseKey(string $orderId, string $orderItemId, string $productId): string {
-        if ($orderItemId !== '') {
-            return 'item:' . $orderItemId;
-        }
-        return 'order:' . $orderId . '|product:' . $productId;
+    public function reviewPurchaseKey(string $orderId, string $orderItemId): string {
+        return $orderId !== '' && $orderItemId !== ''
+            ? 'purchase:' . hash('sha256', json_encode([$orderId, $orderItemId], JSON_THROW_ON_ERROR))
+            : '';
     }
 
     private function visibleFilter(string $productId): array {
         return [
             '$and' => [
                 $this->productFilter($productId),
-                ['$or' => [
-                    ['trang_thai' => ['$exists' => false]],
-                    ['trang_thai' => 'hien_thi'],
-                    ['trang_thai' => 'active'],
-                ]],
+                $this->visibleStatusClause(),
             ],
         ];
+    }
+
+    private function visibleStatusClause(): array {
+        return ['$or' => [
+            ['trang_thai' => ['$exists' => false]],
+            ['trang_thai' => 'hien_thi'],
+            ['trang_thai' => 'active'],
+        ]];
+    }
+
+    private function normalizeReviewImages($images): array {
+        if ($images instanceof Traversable) {
+            $images = iterator_to_array($images, false);
+        }
+        return is_array($images)
+            ? array_values(array_filter($images, static fn($path): bool => is_string($path) && trim($path) !== ''))
+            : [];
     }
 
     private function normalizeOrderStatus($status): string {
@@ -156,29 +165,70 @@ class DanhGia {
         ];
     }
 
-    private function approximateBreakdown(float $average, int $count): array {
-        $breakdown = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
-        if ($count <= 0 || $average <= 0) {
-            return $breakdown;
+    /**
+     * Badge "Đã mua hàng" chỉ được bật khi review liên kết được tới đúng khách,
+     * đơn hoàn thành và đúng dòng sản phẩm. Không tin cờ da_mua_hang lưu sẵn.
+     */
+    private function isVerifiedPurchaseReview(array $review, string $productId): bool {
+        $customerId = $review['ma_khach_hang'] ?? $review['ma_kh'] ?? null;
+        $orderId = $this->orderIdFromReview($review);
+        $orderItemId = $this->orderItemIdFromReview($review);
+        $customerIds = $this->scalarIdCandidates($customerId);
+        $orderIds = $this->scalarIdCandidates($orderId);
+        $orderItemIds = $this->scalarIdCandidates($orderItemId);
+        if ($customerIds === [] || $orderIds === [] || $orderItemIds === []) {
+            return false;
         }
-        $baseStar = max(1, min(5, (int)floor($average)));
-        $nextStar = min(5, $baseStar + 1);
-        $nextRatio = max(0, min(1, $average - $baseStar));
-        $nextCount = (int)round($count * $nextRatio);
-        $breakdown[$baseStar] = max(0, $count - $nextCount);
-        if ($nextStar !== $baseStar) {
-            $breakdown[$nextStar] += $nextCount;
+
+        $order = $this->db->hoa_don->findOne([
+            '$and' => [
+                ['ma_hoa_don' => ['$in' => $orderIds]],
+                ['$or' => [
+                    ['ma_kh' => ['$in' => $customerIds]],
+                    ['ma_khach_hang' => ['$in' => $customerIds]],
+                ]],
+            ],
+        ], ['projection' => ['ma_hoa_don' => 1, 'trang_thai' => 1, 'trang_thai_normalized' => 1]]);
+        if (!$order) {
+            return false;
         }
-        return $breakdown;
+        if (!$this->isCompletedOrder((array)$order)) {
+            return false;
+        }
+
+        $orderItem = $this->db->chi_tiet_hoa_don->findOne([
+            '$and' => [
+                ['$or' => [
+                    ['ma_chi_tiet_hoa_don' => ['$in' => $orderItemIds]],
+                    ['id_chi_tiet_hoa_don' => ['$in' => $orderItemIds]],
+                    ['idChiTietHoaDon' => ['$in' => $orderItemIds]],
+                    ['order_item_id' => ['$in' => $orderItemIds]],
+                    ['id' => ['$in' => $orderItemIds]],
+                ]],
+                ['ma_hoa_don' => ['$in' => $orderIds]],
+                $this->orderItemProductFilter($productId),
+            ],
+        ], ['projection' => ['ma_san_pham' => 1, 'id_san_pham' => 1, 'product_id' => 1]]);
+
+        return $orderItem !== null && $this->matchesIdCandidates(
+            $orderItem['ma_san_pham'] ?? $orderItem['id_san_pham'] ?? $orderItem['product_id'] ?? null,
+            $this->productIdCandidates($productId)
+        );
     }
 
-    public function resolveCustomerByEmail(string $email, string $defaultName = 'Khách hàng'): ?array {
+    private function isCompletedOrder(array $order): bool {
+        $status = trim((string)($order['trang_thai'] ?? ''));
+        return $this->normalizeOrderStatus($status !== '' ? $status : ($order['trang_thai_normalized'] ?? '')) === 'completed';
+    }
+
+    public function resolveCustomerByEmail(string $email, string $defaultName = 'Khách hàng', bool $createIfMissing = true): ?array {
         $email = trim($email);
         if ($email === '') return null;
 
         $regex = new \MongoDB\BSON\Regex('^' . preg_quote($email) . '$', 'i');
         $customer = $this->db->khach_hang->findOne(['email' => $regex]);
         if ($customer) return (array)$customer;
+        if (!$createIfMissing) return null;
 
         $id = $this->getNextNumericId('khach_hang', 'ma_kh');
         $payload = [
@@ -193,7 +243,7 @@ class DanhGia {
         return $payload;
     }
 
-    public function getReviewsByProduct(string $productId, array $filters = [], int $page = 1, int $limit = 5): array {
+    private function collectReviewsByProduct(string $productId, array $filters = []): array {
         $productId = trim((string)$productId);
         if ($productId === '') return [];
 
@@ -214,97 +264,119 @@ class DanhGia {
             $this->normalizeReviewDate($review);
             $review['ma_khach_hang'] = $review['ma_khach_hang'] ?? ($review['ma_kh'] ?? null);
             $review['ten_khach_hang'] = $review['ten_khach_hang'] ?? 'Khách hàng';
-            $review['hinh_anh'] = is_array($review['hinh_anh'] ?? null) ? $review['hinh_anh'] : [];
-            $review['da_mua_hang'] = !empty($review['da_mua_hang']);
+            $review['hinh_anh'] = $this->normalizeReviewImages($review['hinh_anh'] ?? null);
+            if ($hasImage && $review['hinh_anh'] === []) continue;
             $review['phan_hoi_shop'] = $this->normalizeShopReply($review['phan_hoi_shop'] ?? null);
             $review['_source'] = 'danh_gia_san_pham';
             $items[] = $review;
         }
 
-        if (!$hasImage) {
-            $legacyFilter = $this->productFilter($productId);
-            if ($star >= 1 && $star <= 5) {
-                $legacyFilter['so_sao'] = $star;
+        $legacyFilter = [
+            '$and' => [
+                $this->productFilter($productId),
+                $this->visibleStatusClause(),
+            ],
+        ];
+        if ($star >= 1 && $star <= 5) {
+            $legacyFilter['$and'][] = ['so_sao' => $star];
+        }
+        if ($hasImage) {
+            $legacyFilter['$and'][] = ['hinh_anh.0' => ['$exists' => true]];
+        }
+        foreach ($this->db->danh_gia->find($legacyFilter, ['sort' => ['ngay_danh_gia' => -1, 'ma_danh_gia' => -1]]) as $doc) {
+            $legacy = (array)$doc;
+            $legacyId = (int)($legacy['ma_danh_gia'] ?? 0);
+            if ($legacyId > 0 && $this->db->danh_gia_san_pham->findOne(['legacy_ma_danh_gia' => $legacyId])) {
+                continue;
             }
-            foreach ($this->db->danh_gia->find($legacyFilter, ['sort' => ['ngay_danh_gia' => -1, 'ma_danh_gia' => -1]]) as $doc) {
-                $legacy = (array)$doc;
-                $legacyId = (int)($legacy['ma_danh_gia'] ?? 0);
-                if ($legacyId > 0 && $this->db->danh_gia_san_pham->findOne(['legacy_ma_danh_gia' => $legacyId])) {
-                    continue;
-                }
-                $this->normalizeReviewDate($legacy);
-                $items[] = [
-                    'ma_danh_gia' => $legacy['ma_danh_gia'] ?? null,
-                    'ma_san_pham' => (string)($legacy['ma_san_pham'] ?? $productId),
-                    'ma_khach_hang' => $legacy['ma_kh'] ?? null,
-                    'ten_khach_hang' => $legacy['ten_khach_hang'] ?? 'Khách hàng',
-                    'so_sao' => (int)($legacy['so_sao'] ?? 0),
-                    'noi_dung' => (string)($legacy['noi_dung'] ?? ''),
-                    'hinh_anh' => [],
-                    'ngay_danh_gia' => $legacy['ngay_danh_gia'] ?? '',
-                    'da_mua_hang' => true,
-                    'phan_hoi_shop' => $this->normalizeShopReply(null, $legacy),
-                    'trang_thai' => 'hien_thi',
-                    '_source' => 'danh_gia',
-                ];
-            }
+            $this->normalizeReviewDate($legacy);
+            $mapped = [
+                'ma_danh_gia' => $legacy['ma_danh_gia'] ?? null,
+                'ma_san_pham' => (string)($legacy['ma_san_pham'] ?? $productId),
+                'ma_khach_hang' => $legacy['ma_khach_hang'] ?? $legacy['ma_kh'] ?? null,
+                'ten_khach_hang' => $legacy['ten_khach_hang'] ?? 'Khách hàng',
+                'ma_hoa_don' => $legacy['ma_hoa_don'] ?? $legacy['idHoaDon'] ?? $legacy['order_id'] ?? null,
+                'ma_chi_tiet_hoa_don' => $legacy['ma_chi_tiet_hoa_don'] ?? $legacy['idChiTietHoaDon'] ?? $legacy['order_item_id'] ?? null,
+                'so_sao' => $legacy['so_sao'] ?? 0,
+                'tieu_de' => (string)($legacy['tieu_de'] ?? ''),
+                'noi_dung' => (string)($legacy['noi_dung'] ?? ''),
+                'hinh_anh' => $this->normalizeReviewImages($legacy['hinh_anh'] ?? null),
+                'ngay_danh_gia' => $legacy['ngay_danh_gia'] ?? '',
+                'da_mua_hang' => false,
+                'phan_hoi_shop' => $this->normalizeShopReply(null, $legacy),
+                'trang_thai' => $legacy['trang_thai'] ?? 'hien_thi',
+                '_source' => 'danh_gia',
+            ];
+            if ($hasImage && $mapped['hinh_anh'] === []) continue;
+            $items[] = $mapped;
         }
 
-        usort($items, function ($a, $b) {
-            return strtotime((string)($b['ngay_danh_gia'] ?? '')) <=> strtotime((string)($a['ngay_danh_gia'] ?? ''));
+        usort($items, static function ($a, $b) {
+            return (strtotime((string)($b['ngay_danh_gia'] ?? '')) <=> strtotime((string)($a['ngay_danh_gia'] ?? '')))
+                ?: ((int)($b['ma_danh_gia'] ?? 0) <=> (int)($a['ma_danh_gia'] ?? 0))
+                ?: strcmp($a['_source'], $b['_source']);
         });
 
-        $page = max(1, $page);
+        return $items;
+    }
+
+    public function getReviewPage(string $productId, array $filters = [], int $page = 1, int $limit = 5): array {
+        $items = $this->collectReviewsByProduct($productId, $filters);
         $limit = max(1, min(30, $limit));
-        return array_slice($items, ($page - 1) * $limit, $limit);
+        $total = count($items);
+        $totalPages = max(1, (int)ceil($total / $limit));
+        $page = min(max(1, $page), $totalPages);
+        $pageItems = array_slice($items, ($page - 1) * $limit, $limit);
+        foreach ($pageItems as &$review) {
+            $review['da_mua_hang'] = $this->isVerifiedPurchaseReview($review, $productId);
+        }
+        unset($review);
+        return [
+            'items' => $pageItems,
+            'page' => $page,
+            'limit' => $limit,
+            'total' => $total,
+            'total_pages' => $totalPages,
+        ];
+    }
+
+    public function getReviewsByProduct(string $productId, array $filters = [], int $page = 1, int $limit = 5): array {
+        return $this->getReviewPage($productId, $filters, $page, $limit)['items'];
     }
 
     public function getReviewStats(string $productId, array $product = []): array {
         $productId = trim((string)$productId);
-        $crawlAverage = (float)($product['diem_danh_gia'] ?? 0);
-        $crawlCount = max(0, (int)($product['so_luong_danh_gia'] ?? 0));
-        $breakdown = $this->approximateBreakdown($crawlAverage, $crawlCount);
-        $userCount = 0;
-        $userSum = 0;
+        $aggregateAverage = (float)($product['diem_danh_gia'] ?? 0);
+        $aggregateCount = max(0, (int)($product['so_luong_danh_gia'] ?? 0));
+        $stars = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        $detailedReviews = $productId !== '' ? $this->collectReviewsByProduct($productId) : [];
+        $distributionTotal = 0;
+        $starTotal = 0;
         $withImages = 0;
 
-        if ($productId !== '') {
-            foreach ($this->db->danh_gia_san_pham->find($this->visibleFilter($productId)) as $doc) {
-                $review = (array)$doc;
-                $star = max(1, min(5, (int)($review['so_sao'] ?? 0)));
-                $breakdown[$star]++;
-                $userCount++;
-                $userSum += $star;
-                if (!empty($review['hinh_anh'])) {
-                    $withImages++;
-                }
+        foreach ($detailedReviews as $review) {
+            $star = filter_var($review['so_sao'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
+            if ($star !== false) {
+                $stars[$star]++;
+                $distributionTotal++;
+                $starTotal += $star;
             }
-
-            foreach ($this->db->danh_gia->find($this->productFilter($productId)) as $doc) {
-                $review = (array)$doc;
-                $legacyId = (int)($review['ma_danh_gia'] ?? 0);
-                if ($legacyId > 0 && $this->db->danh_gia_san_pham->findOne(['legacy_ma_danh_gia' => $legacyId])) {
-                    continue;
-                }
-                $star = max(1, min(5, (int)($review['so_sao'] ?? 0)));
-                $breakdown[$star]++;
-                $userCount++;
-                $userSum += $star;
+            if (!empty($review['hinh_anh'])) {
+                $withImages++;
             }
         }
 
-        $total = $crawlCount + $userCount;
-        $average = $total > 0
-            ? round((($crawlAverage * $crawlCount) + $userSum) / $total, 1)
-            : 0.0;
-
         return [
-            'average' => $average,
-            'total' => $total,
-            'breakdown' => $breakdown,
-            'stars' => $breakdown,
-            'user_review_count' => $userCount,
-            'crawl_review_count' => $crawlCount,
+            'average' => $aggregateAverage,
+            'total' => $aggregateCount,
+            'breakdown' => $stars,
+            'stars' => $stars,
+            'has_star_distribution' => $distributionTotal > 0,
+            'distribution_total' => $distributionTotal,
+            'detail_average' => $distributionTotal > 0 ? round($starTotal / $distributionTotal, 1) : null,
+            'detailed_review_count' => count($detailedReviews),
+            'user_review_count' => count($detailedReviews),
+            'crawl_review_count' => $aggregateCount,
             'with_images' => $withImages,
         ];
     }
@@ -316,15 +388,15 @@ class DanhGia {
         $orders = [];
         $orderIds = [];
         foreach ($this->db->hoa_don->find(
-            ['ma_kh' => $customerId],
+            ['ma_kh' => ['$in' => $this->scalarIdCandidates($customerId)]],
             ['sort' => ['ngay_dat' => 1, 'ma_hoa_don' => 1], 'projection' => ['ma_hoa_don' => 1, 'trang_thai' => 1, 'trang_thai_normalized' => 1, 'ngay_dat' => 1]]
         ) as $orderDoc) {
             $order = (array)$orderDoc;
-            if (($order['trang_thai_normalized'] ?? '') === 'completed' || $this->normalizeOrderStatus($order['trang_thai'] ?? '') === 'completed') {
+            if ($this->isCompletedOrder($order)) {
                 $orderId = trim((string)($order['ma_hoa_don'] ?? ''));
                 if ($orderId !== '') {
                     $orders[$orderId] = $order;
-                    $orderIds[] = is_numeric($orderId) ? (int)$orderId : $orderId;
+                    array_push($orderIds, ...$this->scalarIdCandidates($orderId));
                 }
             }
         }
@@ -343,13 +415,17 @@ class DanhGia {
             $orderId = trim((string)($detail['ma_hoa_don'] ?? ''));
             $itemId = $this->orderItemIdFromDetail($detail);
             $purchaseProductId = trim((string)($detail['ma_san_pham'] ?? $productId));
+            if ($itemId === '' || !isset($orders[$orderId]) || !$this->matchesIdCandidates(
+                $detail['ma_san_pham'] ?? $detail['id_san_pham'] ?? $detail['product_id'] ?? null,
+                $this->productIdCandidates($productId)
+            )) continue;
             $purchases[] = [
                 'order_id' => $orderId,
                 'ma_hoa_don' => $orderId,
                 'order_item_id' => $itemId,
                 'ma_chi_tiet_hoa_don' => $itemId,
                 'product_id' => $purchaseProductId,
-                'key' => $this->reviewPurchaseKey($orderId, $itemId, $purchaseProductId),
+                'key' => $this->reviewPurchaseKey($orderId, $itemId),
                 'order_date' => $orders[$orderId]['ngay_dat'] ?? null,
             ];
         }
@@ -357,31 +433,21 @@ class DanhGia {
         return $purchases;
     }
 
-    private function reviewedPurchaseKeys(int $customerId, string $productId, array $purchases): array {
+    private function reviewedPurchaseKeys(int $customerId, string $productId): array {
         $consumed = [];
-        $legacyReviews = 0;
-        $visibleReviewClause = ['$or' => [
-            ['trang_thai' => ['$exists' => false]],
-            ['trang_thai' => 'hien_thi'],
-            ['trang_thai' => 'active'],
-        ]];
 
         $newFilter = [
             '$and' => [
-                ['ma_khach_hang' => $customerId],
+                ['$or' => [['ma_khach_hang' => ['$in' => $this->scalarIdCandidates($customerId)]], ['ma_kh' => ['$in' => $this->scalarIdCandidates($customerId)]]]],
                 $this->productFilter($productId),
-                $visibleReviewClause,
             ],
         ];
         foreach ($this->db->danh_gia_san_pham->find($newFilter) as $doc) {
             $review = (array)$doc;
             $orderId = $this->orderIdFromReview($review);
             $itemId = $this->orderItemIdFromReview($review);
-            if ($orderId !== '' || $itemId !== '') {
-                $reviewProductId = trim((string)($review['ma_san_pham'] ?? $productId));
-                $consumed[$this->reviewPurchaseKey($orderId, $itemId, $reviewProductId)] = true;
-            } else {
-                $legacyReviews++;
+            if ($orderId !== '' && $itemId !== '') {
+                $consumed[$this->reviewPurchaseKey($orderId, $itemId)] = true;
             }
         }
 
@@ -394,21 +460,8 @@ class DanhGia {
             $review = (array)$doc;
             $orderId = $this->orderIdFromReview($review);
             $itemId = $this->orderItemIdFromReview($review);
-            if ($orderId !== '' || $itemId !== '') {
-                $reviewProductId = trim((string)($review['ma_san_pham'] ?? $productId));
-                $consumed[$this->reviewPurchaseKey($orderId, $itemId, $reviewProductId)] = true;
-            } else {
-                $legacyReviews++;
-            }
-        }
-
-        // Reviews written before order linkage existed consume the oldest completed purchases first.
-        foreach ($purchases as $purchase) {
-            if ($legacyReviews <= 0) break;
-            $key = (string)($purchase['key'] ?? '');
-            if ($key !== '' && empty($consumed[$key])) {
-                $consumed[$key] = true;
-                $legacyReviews--;
+            if ($orderId !== '' && $itemId !== '') {
+                $consumed[$this->reviewPurchaseKey($orderId, $itemId)] = true;
             }
         }
 
@@ -432,7 +485,7 @@ class DanhGia {
             return $result;
         }
 
-        $consumed = $this->reviewedPurchaseKeys($customerId, $productId, $purchases);
+        $consumed = $this->reviewedPurchaseKeys($customerId, $productId);
         $preferredOrderId = trim((string)($preferredOrderId ?? ''));
         $preferredOrderItemId = trim((string)($preferredOrderItemId ?? ''));
         $hasPreferredPurchase = $preferredOrderId !== '' || $preferredOrderItemId !== '';
@@ -455,8 +508,12 @@ class DanhGia {
         }
 
         if ($eligible === null) {
-            $result['has_reviewed'] = true;
-            $result['message'] = 'Bạn đã đánh giá tất cả các lần mua của sản phẩm này.';
+            $matched = array_filter($purchases, static fn($purchase) =>
+                ($preferredOrderId === '' || $preferredOrderId === $purchase['order_id'])
+                && ($preferredOrderItemId === '' || $preferredOrderItemId === $purchase['order_item_id']));
+            $result['has_purchased'] = $matched !== [];
+            $result['has_reviewed'] = $matched !== [];
+            $result['message'] = $matched ? 'Bạn đã đánh giá lần mua này.' : 'Không tìm thấy dòng đơn hoàn tất của sản phẩm này.';
             return $result;
         }
 
@@ -505,21 +562,27 @@ class DanhGia {
         if ($customerId <= 0 || !$candidatesByProduct) {
             return array_map(fn() => $base, $requests);
         }
-        $allCandidates = array_values(array_unique(array_merge(...array_values($candidatesByProduct)), SORT_REGULAR));
+        $allCandidatesByType = [];
+        foreach ($candidatesByProduct as $candidates) {
+            foreach ($candidates as $candidate) {
+                $allCandidatesByType[(is_int($candidate) ? 'int:' : 'string:') . $candidate] = $candidate;
+            }
+        }
+        $allCandidates = array_values($allCandidatesByType);
 
         // 1) Đơn hoàn thành của khách (giống completedPurchasesForProduct).
         $orders = [];
         $orderIds = [];
         foreach ($this->db->hoa_don->find(
-            ['ma_kh' => $customerId],
+            ['ma_kh' => ['$in' => $this->scalarIdCandidates($customerId)]],
             ['sort' => ['ngay_dat' => 1, 'ma_hoa_don' => 1], 'projection' => ['ma_hoa_don' => 1, 'trang_thai' => 1, 'trang_thai_normalized' => 1, 'ngay_dat' => 1]]
         ) as $orderDoc) {
             $order = (array)$orderDoc;
-            if (($order['trang_thai_normalized'] ?? '') === 'completed' || $this->normalizeOrderStatus($order['trang_thai'] ?? '') === 'completed') {
+            if ($this->isCompletedOrder($order)) {
                 $orderId = trim((string)($order['ma_hoa_don'] ?? ''));
                 if ($orderId !== '') {
                     $orders[$orderId] = $order;
-                    $orderIds[] = is_numeric($orderId) ? (int)$orderId : $orderId;
+                    array_push($orderIds, ...$this->scalarIdCandidates($orderId));
                 }
             }
         }
@@ -543,8 +606,7 @@ class DanhGia {
         if ($details) {
             $productClause = ['$or' => [['ma_san_pham' => ['$in' => $allCandidates]], ['id' => ['$in' => $allCandidates]]]];
             foreach ($this->db->danh_gia_san_pham->find(['$and' => [
-                ['ma_khach_hang' => $customerId], $productClause,
-                ['$or' => [['trang_thai' => ['$exists' => false]], ['trang_thai' => 'hien_thi'], ['trang_thai' => 'active']]],
+                ['$or' => [['ma_khach_hang' => ['$in' => $this->scalarIdCandidates($customerId)]], ['ma_kh' => ['$in' => $this->scalarIdCandidates($customerId)]]]], $productClause,
             ]]) as $doc) {
                 $reviewsNew[] = (array)$doc;
             }
@@ -563,27 +625,19 @@ class DanhGia {
                 if (!$this->docMatchesProduct($detail, ['ma_san_pham', 'id_san_pham', 'product_id'], $candidates)) continue;
                 $orderId = trim((string)($detail['ma_hoa_don'] ?? ''));
                 $itemId = $this->orderItemIdFromDetail($detail);
-                $purchaseProductId = trim((string)($detail['ma_san_pham'] ?? $productId));
+                if ($itemId === '' || !isset($orders[$orderId]) || !$this->matchesIdCandidates(
+                    $detail['ma_san_pham'] ?? $detail['id_san_pham'] ?? $detail['product_id'] ?? null, $candidates
+                )) continue;
                 $purchases[] = ['order_id' => $orderId, 'order_item_id' => $itemId,
-                                'key' => $this->reviewPurchaseKey($orderId, $itemId, $purchaseProductId)];
+                                'key' => $this->reviewPurchaseKey($orderId, $itemId)];
             }
             $consumed = [];
-            $legacyReviews = 0;
             foreach (array_merge($reviewsNew, $reviewsLegacy) as $review) {
                 if (!$this->docMatchesProduct($review, ['ma_san_pham', 'id'], $candidates)) continue;
                 $orderId = $this->orderIdFromReview($review);
                 $itemId = $this->orderItemIdFromReview($review);
-                if ($orderId !== '' || $itemId !== '') {
-                    $consumed[$this->reviewPurchaseKey($orderId, $itemId, trim((string)($review['ma_san_pham'] ?? $productId)))] = true;
-                } else {
-                    $legacyReviews++;
-                }
-            }
-            foreach ($purchases as $purchase) {
-                if ($legacyReviews <= 0) break;
-                if ($purchase['key'] !== '' && empty($consumed[$purchase['key']])) {
-                    $consumed[$purchase['key']] = true;
-                    $legacyReviews--;
+                if ($orderId !== '' && $itemId !== '') {
+                    $consumed[$this->reviewPurchaseKey($orderId, $itemId)] = true;
                 }
             }
             $perProduct[$productId] = [$purchases, $consumed];
@@ -616,8 +670,12 @@ class DanhGia {
                 }
             }
             if ($eligible === null) {
-                $result['has_reviewed'] = true;
-                $result['message'] = 'Bạn đã đánh giá tất cả các lần mua của sản phẩm này.';
+                $matched = array_filter($purchases, static fn($purchase) =>
+                    ($preferredOrderId === '' || $preferredOrderId === $purchase['order_id'])
+                    && ($preferredOrderItemId === '' || $preferredOrderItemId === $purchase['order_item_id']));
+                $result['has_purchased'] = $matched !== [];
+                $result['has_reviewed'] = $matched !== [];
+                $result['message'] = $matched ? 'Bạn đã đánh giá lần mua này.' : 'Không tìm thấy dòng đơn hoàn tất của sản phẩm này.';
             } else {
                 $result['order_id'] = $eligible['order_id'];
                 $result['ma_hoa_don'] = $result['order_id'];
@@ -630,81 +688,192 @@ class DanhGia {
         return $results;
     }
 
-    public function addReview(string $productId, int $customerId, array $data): array {
+    /** Load exact purchase lines for a batch of orders without querying once per customer or line. */
+    public function reviewPurchaseRows(array $orders, string $productId = ''): array {
+        $completed = [];
+        $orderIds = [];
+        foreach ($orders as $orderDoc) {
+            $order = (array)$orderDoc;
+            $orderId = trim((string)($order['ma_hoa_don'] ?? ''));
+            $owner = $order['ma_kh'] ?? null;
+            $customerId = (int)$owner;
+            if ($orderId === '' || $customerId <= 0 || !$this->matchesIdCandidates($owner, $this->scalarIdCandidates($customerId))
+                || !$this->isCompletedOrder($order)) continue;
+            $completed[$orderId] = $order;
+            array_push($orderIds, ...$this->scalarIdCandidates($orderId));
+        }
+        if (!$orderIds) return [];
+
+        $detailFilter = ['ma_hoa_don' => ['$in' => $orderIds]];
+        if ($productId !== '') $detailFilter += $this->orderItemProductFilter($productId);
+        $rows = [];
+        $detailProjection = array_fill_keys([
+            'ma_hoa_don', 'ma_chi_tiet_hoa_don', 'id_chi_tiet_hoa_don', 'idChiTietHoaDon', 'order_item_id', 'id',
+            'ma_san_pham', 'id_san_pham', 'product_id', 'phan_loai', 'dung_tich',
+        ], 1);
+        foreach ($this->db->chi_tiet_hoa_don->find($detailFilter, ['sort' => ['id' => 1], 'projection' => $detailProjection]) as $detailDoc) {
+            $detail = (array)$detailDoc;
+            $orderId = trim((string)($detail['ma_hoa_don'] ?? ''));
+            $itemId = $this->orderItemIdFromDetail($detail);
+            $itemSku = $detail['ma_san_pham'] ?? $detail['id_san_pham'] ?? $detail['product_id'] ?? null;
+            $sku = trim((string)$itemSku);
+            if ($itemId === '' || $sku === '' || !isset($completed[$orderId])) continue;
+            if (!$this->matchesIdCandidates($itemSku, $this->productIdCandidates($productId !== '' ? $productId : $sku))) continue;
+            $key = $this->reviewPurchaseKey($orderId, $itemId);
+            $rows[$key] = [
+                'customer_id' => (int)$completed[$orderId]['ma_kh'],
+                'order_id' => $orderId,
+                'order_item_id' => $itemId,
+                'product_id' => $sku,
+                'order_date' => $completed[$orderId]['ngay_dat'] ?? null,
+                'completed_date' => $completed[$orderId]['ngay_hoan_thanh'] ?? $completed[$orderId]['thoi_gian_hoan_thanh'] ?? null,
+                'variant' => $detail['phan_loai'] ?? $detail['dung_tich'] ?? '',
+                'reviewed' => false,
+            ];
+        }
+        if (!$rows) return [];
+
+        $orderFilter = ['$or' => array_map(
+            static fn(string $field) => [$field => ['$in' => $orderIds]],
+            ['ma_hoa_don', 'idHoaDon', 'order_id']
+        )];
+        $projection = array_fill_keys([
+            'ma_khach_hang', 'ma_kh', 'ma_san_pham', 'id', 'ma_hoa_don', 'idHoaDon', 'order_id',
+            'ma_chi_tiet_hoa_don', 'idChiTietHoaDon', 'order_item_id',
+        ], 1);
+        foreach (['danh_gia_san_pham', 'danh_gia'] as $collection) {
+            foreach ($this->db->{$collection}->find($orderFilter, ['projection' => $projection]) as $reviewDoc) {
+                $review = (array)$reviewDoc;
+                $key = $this->reviewPurchaseKey($this->orderIdFromReview($review), $this->orderItemIdFromReview($review));
+                if (!isset($rows[$key])) continue;
+                $row = $rows[$key];
+                $customerIds = $collection === 'danh_gia' ? [$row['customer_id']] : $this->scalarIdCandidates($row['customer_id']);
+                if ($this->docMatchesProduct($review, ['ma_khach_hang', 'ma_kh'], $customerIds)
+                    && $this->docMatchesProduct($review, ['ma_san_pham', 'id'], $this->productIdCandidates($row['product_id']))) {
+                    $rows[$key]['reviewed'] = true;
+                }
+            }
+        }
+        return $rows;
+    }
+
+    public function addReview(string $productId, int $customerId, array $data, ?callable $storeMedia = null): array {
         $productId = trim((string)$productId);
-        $content = trim((string)($data['noi_dung'] ?? ''));
-        $stars = max(1, min(5, (int)($data['so_sao'] ?? 5)));
-        if ($productId === '' || $customerId <= 0 || $content === '') {
-            return ['ok' => false, 'message' => 'Vui lòng nhập đầy đủ nội dung đánh giá.'];
+        $content = is_string($data['noi_dung'] ?? null) ? trim($data['noi_dung']) : '';
+        $title = is_string($data['tieu_de'] ?? null) ? trim($data['tieu_de']) : '';
+        $stars = $data['so_sao'] ?? null;
+        if ((!is_int($stars) && !is_string($stars)) || !preg_match('/^[1-5]$/D', (string)$stars)
+            || $productId === '' || $customerId <= 0 || mb_strlen($title) > 120
+            || $content === '' || mb_strlen($content) > 2000) {
+            return ['ok' => false, 'message' => 'Chọn 1–5 sao và viết nhận xét tối đa 2.000 ký tự.'];
         }
 
         $preferredOrderId = trim((string)($data['ma_hoa_don'] ?? $data['order_id'] ?? ''));
         $preferredOrderItemId = trim((string)($data['ma_chi_tiet_hoa_don'] ?? $data['order_item_id'] ?? ''));
+        if ($preferredOrderId === '' || $preferredOrderItemId === '') {
+            return ['ok' => false, 'message' => 'Hãy chọn một sản phẩm trong đơn đã hoàn tất để đánh giá.'];
+        }
+        if (!$this->db->san_pham->findOne($this->productFilter($productId), ['projection' => ['_id' => 1]])) {
+            return ['ok' => false, 'message' => 'Không tìm thấy sản phẩm cần đánh giá.'];
+        }
         $eligibility = $this->canUserReviewProduct($customerId, $productId, $preferredOrderId, $preferredOrderItemId);
         if (empty($eligibility['has_purchased'])) {
-            return ['ok' => false, 'message' => 'Chỉ đơn Hoàn thành mới được đánh giá.'];
-            return ['ok' => false, 'message' => 'Bạn chỉ có thể đánh giá sản phẩm sau khi đơn hàng đã hoàn thành.'];
+            return ['ok' => false, 'message' => 'Không tìm thấy dòng sản phẩm trong đơn đã hoàn tất của bạn.'];
         }
         if (!empty($eligibility['has_reviewed'])) {
-            return ['ok' => false, 'message' => 'Bạn đã đánh giá tất cả các lần mua của sản phẩm này.'];
-            return ['ok' => false, 'message' => 'Bạn đã đánh giá sản phẩm này rồi.'];
+            $this->settleReviewReward($this->reviewPurchaseKey($preferredOrderId, $preferredOrderItemId), $customerId);
+            return ['ok' => false, 'message' => 'Bạn đã đánh giá dòng sản phẩm này.'];
         }
 
         $customer = $this->db->khach_hang->findOne(['ma_kh' => $customerId]);
+        if (!$customer) return ['ok' => false, 'message' => 'Không tìm thấy hồ sơ khách hàng.'];
         $orderId = trim((string)($eligibility['order_id'] ?? $eligibility['ma_hoa_don'] ?? ''));
         $orderItemId = trim((string)($eligibility['order_item_id'] ?? $eligibility['ma_chi_tiet_hoa_don'] ?? ''));
+        $purchaseKey = $this->reviewPurchaseKey($orderId, $orderItemId);
+        if ($purchaseKey === '') return ['ok' => false, 'message' => 'Không xác định được dòng đơn.'];
+        $reviewId = $this->allocateReviewId();
+        $attemptId = new \MongoDB\BSON\ObjectId();
+        $reviewImages = $storeMedia ? $storeMedia() : [];
         $payload = [
-            'ma_danh_gia' => $this->getNextNumericId('danh_gia_san_pham', 'ma_danh_gia'),
+            '_id' => $purchaseKey,
+            'ma_danh_gia' => $reviewId,
+            'write_attempt_id' => $attemptId,
+            'review_source' => 'customer_order',
             'ma_san_pham' => (string)$productId,
             'ma_khach_hang' => $customerId,
-            'ten_khach_hang' => $customer['ho_ten'] ?? 'Khách hàng',
-            'ma_hoa_don' => is_numeric($orderId) ? (int)$orderId : $orderId,
-            'order_id' => is_numeric($orderId) ? (int)$orderId : $orderId,
-            'ma_chi_tiet_hoa_don' => ($orderItemId !== '' && is_numeric($orderItemId)) ? (int)$orderItemId : $orderItemId,
-            'order_item_id' => ($orderItemId !== '' && is_numeric($orderItemId)) ? (int)$orderItemId : $orderItemId,
-            'so_sao' => $stars,
+            'ten_khach_hang' => !empty($data['an_danh']) ? 'Khách hàng ẩn danh' : ($customer['ho_ten'] ?? 'Khách hàng'),
+            'ma_hoa_don' => (string)(int)$orderId === $orderId ? (int)$orderId : $orderId,
+            'order_id' => (string)(int)$orderId === $orderId ? (int)$orderId : $orderId,
+            'ma_chi_tiet_hoa_don' => (string)(int)$orderItemId === $orderItemId ? (int)$orderItemId : $orderItemId,
+            'order_item_id' => (string)(int)$orderItemId === $orderItemId ? (int)$orderItemId : $orderItemId,
+            'so_sao' => (int)$stars,
+            'tieu_de' => $title,
             'noi_dung' => $content,
-            'hinh_anh' => array_values(array_filter((array)($data['hinh_anh'] ?? []))),
+            'hinh_anh' => $reviewImages,
             'ngay_danh_gia' => new \MongoDB\BSON\UTCDateTime(),
             'da_mua_hang' => true,
             'phan_hoi_shop' => null,
             'trang_thai' => 'hien_thi',
+            'xu_reward_status' => ProductReviewReward::enabled() ? 'pending' : 'disabled',
+            'xu_reward_amount' => ProductReviewReward::amount($content, $reviewImages),
         ];
 
         try {
-            $this->db->danh_gia_san_pham->createIndex(
-                ['ma_khach_hang' => 1, 'ma_chi_tiet_hoa_don' => 1, 'ma_san_pham' => 1],
-                ['unique' => true, 'sparse' => true, 'name' => 'uniq_customer_order_item_product_review']
-            );
-            $this->db->danh_gia_san_pham->createIndex(
-                ['ma_khach_hang' => 1, 'ma_hoa_don' => 1, 'ma_san_pham' => 1],
-                ['unique' => true, 'sparse' => true, 'name' => 'uniq_customer_order_product_review']
-            );
+            require_once __DIR__ . '/../services/ProductReviewInvitations.php';
+            if (ProductReviewInvitations::enabled()) {
+                (new ReviewInvitationDelivery($this->db))->locked($customerId, function ($options) use ($payload, $purchaseKey, $customerId) {
+                    $this->db->danh_gia_san_pham->insertOne($payload,$options);
+                    $this->db->review_invitations->updateOne(['_id'=>$purchaseKey,'customer_id'=>$customerId,'product_id'=>$payload['ma_san_pham']],
+                        ['$set'=>['reviewed_at'=>$payload['ngay_danh_gia']]],$options);
+                });
+            } else {
+                $this->db->danh_gia_san_pham->insertOne($payload);
+            }
         } catch (Throwable $e) {
-            error_log('review unique index warning: ' . $e->getMessage());
+            if ((int)$e->getCode() === 11000) {
+                return ['ok' => false, 'message' => 'Dòng sản phẩm này đã có đánh giá.'];
+            }
+            // On an ambiguous acknowledgement, keep media only if the outcome
+            // cannot safely be determined. A later read must reconcile that attempt.
+            try {
+                $stored = $this->db->danh_gia_san_pham->findOne(
+                    ['_id' => $purchaseKey, 'write_attempt_id' => $attemptId], ['projection' => ['_id' => 1]]
+                );
+            } catch (Throwable $lookupError) {
+                error_log('Review insert outcome unknown for attempt ' . $attemptId);
+                return ['ok' => false, 'keep_media' => true, 'message' => 'Chưa xác nhận được kết quả. Hãy tải lại trang để kiểm tra.'];
+            }
+            if (!$stored) throw $e;
         }
 
-        // Chi tiet review nam trong danh_gia_san_pham; san_pham giu rating crawl goc.
-        $this->db->danh_gia_san_pham->insertOne($payload);
+        // Only the acknowledged winner emits the shop notification.
         $this->createReviewNotification($payload);
-        $rewardXu = 0;
-        try {
-            $reward = (new RewardLedger($this->db))->award([
-                'customer_id' => (string)$customerId,
-                'ma_kh' => $customerId,
-                'source' => 'review',
-                'source_key' => 'review:' . (string)$payload['ma_danh_gia'],
-                'amount_xu' => self::REVIEW_REWARD_XU,
-                'date_vn' => RewardRules::dateVn(time()),
-                'meta' => ['review_id' => $payload['ma_danh_gia'], 'product_id' => $productId],
-            ]);
-            if (($reward['code'] ?? '') === 'OK') $rewardXu = (int)($reward['xu_awarded'] ?? 0);
-        } catch (Throwable $error) {
-            error_log('review xu reward failed: ' . get_class($error));
-        }
+        $rewardXu = $this->settleReviewReward($purchaseKey, $customerId);
         $message = 'Đã gửi đánh giá sản phẩm.';
         if ($rewardXu > 0) $message .= ' Bạn nhận được +' . $rewardXu . ' xu.';
         return ['ok' => true, 'message' => $message, 'xu_awarded' => $rewardXu];
+    }
+
+    private function settleReviewReward(string $purchaseKey, int $customerId): int {
+        try {
+            return (new ProductReviewReward($this->db))->settle($purchaseKey, $customerId);
+        } catch (Throwable $error) {
+            error_log('review xu reward failed: ' . get_class($error));
+            return 0;
+        }
+    }
+
+    private function allocateReviewId(): int {
+        $last = $this->db->danh_gia_san_pham->findOne([], [
+            'sort' => ['ma_danh_gia' => -1], 'projection' => ['ma_danh_gia' => 1],
+        ]);
+        $floor = max(0, (int)($last['ma_danh_gia'] ?? 0));
+        $sequence = $this->db->review_sequences->findOneAndUpdate(
+            ['_id' => 'product_review'],
+            [['$set' => ['value' => ['$add' => [['$max' => [['$ifNull' => ['$value', 0]], $floor]], 1]]]]],
+            ['upsert' => true, 'returnDocument' => \MongoDB\Operation\FindOneAndUpdate::RETURN_DOCUMENT_AFTER]
+        );
+        return (int)$sequence['value'];
     }
 
     private function createReviewNotification(array $review): void {
@@ -726,7 +895,7 @@ class DanhGia {
                 'updated_at' => $now,
             ]);
         } catch (Throwable $e) {
-            error_log('review notification error: ' . $e->getMessage());
+            error_log('review notification error: ' . get_class($e));
         }
     }
 }

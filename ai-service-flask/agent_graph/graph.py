@@ -919,7 +919,12 @@ def run_turn(
         terminal: Event = ("done", {})
         base_exception: BaseException | None = None
         try:
-            graph.invoke(input_state)
+            result = graph.invoke(input_state)
+            if isinstance(result, dict) and not result.get("halted") and not result.get("timeout_emitted"):
+                routed = result.get("router_output")
+                labels = {intent.label for intent in routed.intents} if routed else set()
+                if labels == {"ADVISE"}:
+                    terminal = ("done", {"survey_eligible": True})
         except Exception as exc:
             logger.warning("turn worker failed: %s", type(exc).__name__)
             terminal = _failure_terminal()

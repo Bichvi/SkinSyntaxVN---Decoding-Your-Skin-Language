@@ -1,5 +1,20 @@
 # Bằng chứng kiểm thử và giới hạn nghiệm thu
 
+## Kiểm chứng phiên bản câu hỏi v3
+
+Ngày 30/11/2026, trên nhánh `dev` từ commit `7350169`.
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| `php backend/tests/unit/SurveyServiceTest.php` | PASS. Kiểm tra 5 câu mỗi bộ, ID duy nhất, lịch sử v1/v2, mẫu số và thống kê từng câu, kể cả câu chỉ có Không áp dụng. |
+| `node scripts/e2e/feature-survey.e2e.cjs` | PASS tại 390, 820 và 1440 px. Kiểm tra đủ các vai trò, không chọn sẵn, lỗi và thành công SYNA qua cả JSON/SSE fixture, lưu thật qua endpoint khảo sát, lọc và đối chiếu MongoDB với Dashboard, CSV và JSON. |
+| `python -m pytest tests/agent_graph/test_graph.py tests/agent_graph/test_routes.py -q` (trong `ai-service-flask`) | 140 PASS. Kiểm tra nhận diện lượt tư vấn hoàn tất và hồi quy hợp đồng stream. |
+| `php backend/tests/unit/ChatSseRelayTest.php` và `node --test frontend/public/assets/js/tests/chat-agent-stream.test.js` | 32/32 PHP và 22/22 JavaScript PASS. |
+
+Trình duyệt chạy ứng dụng PHP thật ở loopback với database fixture `skinsyntax_survey_test_v3r04` riêng biệt. Sau bài kiểm tra có 6 lượt hợp lệ (1 lượt v1, 2 lượt v2, 3 lượt v3), 23 câu có điểm và 3 lựa chọn Không áp dụng. Đây là số liệu fixture. Ảnh nằm trong `output/playwright/survey-v3/`. Không dùng phản hồi khảo sát thật hay dịch vụ mô hình thật trong lần kiểm tra trình duyệt này.
+
+## Kiểm chứng phiên bản khảo sát ban đầu
+
 Ngày kiểm tra: 25/11/2026 (Asia/Bangkok). Baseline: `39a548a28f5c015f056b5b4e03281d16bdd7fa39`.
 
 ## Kết quả đã có

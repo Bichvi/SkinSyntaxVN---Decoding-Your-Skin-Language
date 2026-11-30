@@ -3,6 +3,7 @@
 ## Kiểm tra trước khi phát hành
 
 - Đưa phần thay đổi web qua luồng review và phát hành web đã được phê duyệt. Workflow production hiện tại đóng gói riêng file recommendation, nên đợt phát hành đó không mang theo module khảo sát.
+- Phát hành phần web và dịch vụ SYNA cùng phiên bản. Với luồng streaming, lời mời khảo sát chỉ hiện sau sự kiện `done` có `survey_eligible: true` từ dịch vụ AI và câu trả lời tư vấn có nội dung.
 - Kiểm tra biến `SURVEY_PARTICIPANT_SECRET` có cấu hình trong PHP runtime. Compose nạp `.env` cho `php-backend`. Có thể dùng `php -r 'exit(strlen((string)getenv("SURVEY_PARTICIPANT_SECRET")) >= 32 ? 0 : 1);'` trong container, chỉ đọc mã thoát. Khóa cần được sinh ngẫu nhiên và giữ ổn định suốt kỳ lấy mẫu.
 - Đối chiếu database đích và các index hiện tại. Dùng URI cấp quyền tối thiểu qua biến `SURVEY_INDEX_URI`, chạy `php scripts/survey-indexes.php --database TEN_DB` để kiểm tra. Sau khi được duyệt, dùng thêm `--apply` để tạo index. Script dừng nếu phát hiện dữ liệu v2 thiếu khóa hoặc có khóa trùng và không ghi đè dữ liệu.
 - Lặp smoke test với staging đã tách biệt. Fixture sử dụng namespace database và tài khoản riêng. Trước khi mời người dùng thật, xác nhận danh mục, kết nối AI, phân quyền admin và export.

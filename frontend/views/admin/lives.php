@@ -279,7 +279,7 @@ foreach ($sessions as $ls) {
                       $statusLabel = $liveStatus === 'ready' ? 'Sẵn sàng' : 'Đã lên lịch';
                   }
 
-                  $thumbImg = !empty($live['thumbnail']) ? resolve_image_url($live['thumbnail']) : (!empty($pinnedProduct['link_hinh_anh']) ? resolve_image_url($pinnedProduct['link_hinh_anh']) : BASE_URL . '/assets/images/logo.png');
+                  $thumbImg = !empty($live['thumbnail']) ? live_cover_url((string)$live['id'], (string)$live['thumbnail']) : (!empty($pinnedProduct['link_hinh_anh']) ? resolve_image_url($pinnedProduct['link_hinh_anh']) : BASE_URL . '/assets/images/logo.png');
                   $recStatus = (string)($live['recording_status'] ?? 'not_started');
                   $hasRec = !empty($live['recording_available']);
                   $dealsCount = count($live['danh_sach_deal'] ?? []);
@@ -843,10 +843,11 @@ foreach ($allProducts as $p) {
           <h5 class="modal-title fw-bold text-dark"><i class="bi bi-pencil-square text-warning me-2"></i>Chỉnh sửa phiên phát #<?= h($live['id']) ?></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
-        <form method="post" action="<?= BASE_URL ?>/index.php?r=admin_live_edit">
+        <form method="post" enctype="multipart/form-data" action="<?= BASE_URL ?>/index.php?r=admin_live_edit">
           <input type="hidden" name="csrf" value="<?= h($_SESSION['live_csrf']) ?>">
           <input type="hidden" name="live_id" value="<?= h($live['id']) ?>">
           <div class="modal-body p-4">
+            <label class="form-label fw-bold small d-block">Đổi ảnh bìa <input class="form-control mt-1" type="file" name="thumbnail_file" accept="image/jpeg,image/png,image/webp"></label>
             <div class="row g-3">
               <div class="col-12">
                 <label class="form-label fw-bold small">Tiêu đề phiên phát <span class="text-danger">*</span></label>

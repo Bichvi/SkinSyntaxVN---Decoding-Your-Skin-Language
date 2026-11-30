@@ -54,6 +54,81 @@ foreach ($menuGroups as $grp) {
   $quickCategories[] = $grp['name'];
 }
 $quickCategories = array_slice($quickCategories, 0, 6);
+$storefrontRoute = is_string($_GET['r'] ?? null) ? $_GET['r'] : 'home';
+$storefrontCollection = is_string($_GET['type'] ?? null) ? $_GET['type'] : '';
+$productLinks = [
+  ['Tất cả sản phẩm', 'tatca', []],
+  ['Danh mục sản phẩm', 'danhmuc', []],
+  ['Sản phẩm mới', 'product_collection', ['type' => 'new']],
+  ['Sản phẩm bán chạy', 'product_collection', ['type' => 'best_seller']],
+  ['Được đánh giá cao', 'product_collection', ['type' => 'top_rated']],
+  ['Sản phẩm giảm giá', 'product_collection', ['type' => 'discount']],
+];
+$brandDirectoryLink = ['Tất cả thương hiệu', 'danhmuc', ['view' => 'brands']];
+global $pdo, $backendRoot;
+$canonicalEntry = isset($backendRoot) ? realpath($backendRoot . '/public/index.php') : false;
+$isCanonicalStorefront = $canonicalEntry && $canonicalEntry === realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
+$showHeaderNotifications = $isCanonicalStorefront && is_logged_in() && $currentRole === 'khach_hang';
+$notificationAccountId = (string)($currentUser['id'] ?? '');
+$notificationKey = $showHeaderNotifications && $notificationAccountId !== '' && class_exists('RewardRules')
+  ? hash('sha256', $notificationAccountId . ':' . RewardRules::dateVn(time())) : '';
+$offerLinks = [
+  ['Flash Sale', 'flash_sale', [], '', 'Xem chương trình và thời gian áp dụng'],
+  ['Sản phẩm giảm giá', 'product_collection', ['type' => 'discount'], '', 'Duyệt sản phẩm đang có giá ưu đãi'],
+  ['Voucher của tôi', 'hoso', [], 'tab-vouchers', 'Xem mã đã được cấp cho tài khoản'],
+  $isCanonicalStorefront
+    ? ['Xu & Phần thưởng', 'phan_thuong', [], '', 'Xem số dư Xu và cách tích lũy']
+    : ['Xu của tôi', 'hoso', [], 'tab-overview', 'Xem số dư Xu trong tài khoản'],
+];
+$storefrontUrl = static fn(array $link): string => BASE_URL . '/index.php?' . http_build_query(['r' => $link[1]] + $link[2])
+  . (empty($link[3]) ? '' : '#' . $link[3]);
+$storefrontView = is_string($_GET['view'] ?? null) ? $_GET['view'] : '';
+$storefrontCurrent = static fn(array $link): bool => $storefrontRoute === $link[1]
+  && ($link[1] !== 'danhmuc' || ($link[2]['view'] ?? '') === $storefrontView)
+  && (!isset($link[2]['type']) || $storefrontCollection === $link[2]['type'])
+  && (!isset($link[2]['category']) || $link[2]['category'] === ($_GET['category'] ?? ''))
+  && empty($link[3]);
+$brandSectionActive = ($storefrontRoute === 'danhmuc' && $storefrontView === 'brands')
+  || ($storefrontRoute === 'tatca' && !empty($_GET['thuong_hieu']));
+$offerSectionActive = in_array($storefrontRoute, ['flash_sale', 'phan_thuong'], true)
+  || ($storefrontRoute === 'product_collection' && $storefrontCollection === 'discount');
+$productSectionActive = in_array($storefrontRoute, ['tatca', 'danhmuc', 'danhsach', 'timkiem', 'chitiet', 'product_collection'], true)
+  && !$brandSectionActive && !$offerSectionActive;
+$guideSectionActive = in_array($storefrontRoute, ['cam_nang', 'cam_nang_bai_viet'], true);
+$topBrands = [];
+$guideLinks = [];
+if (is_object($pdo)) {
+  try {
+    if (class_exists('SanPham')) {
+      $topBrands = array_slice((new SanPham($pdo))->catalogFacets('', '', '', [])['brands'] ?? [], 0, 9);
+    }
+  } catch (Throwable $e) {
+    error_log('Navigation brand lookup failed: ' . get_class($e));
+  }
+  // The CMS currently has public routes on the canonical entry point only.
+  if ($isCanonicalStorefront && is_file($backendRoot . '/app/models/ContentArticle.php')) {
+    try {
+      require_once $backendRoot . '/app/models/ContentArticle.php';
+      $articleMenuModel = new ContentArticle($pdo);
+      if ($guideHasPublished ?? $articleMenuModel->hasPublished()) {
+        $guideLinks[] = ['Bài viết mới nhất', 'cam_nang', []];
+        foreach (($guideTopics ?? $articleMenuModel->publicTopics()) as $slug => $label) {
+          $guideLinks[] = [$label, 'cam_nang', ['category' => $slug]];
+        }
+      }
+    } catch (Throwable $e) {
+      error_log('Navigation guide lookup failed: ' . get_class($e));
+    }
+  }
+}
+$navSections = [
+  'Products' => ['Sản phẩm', $productSectionActive, 'Khám phá sản phẩm', $productLinks[0], [...$productLinks, ['Mua theo thương hiệu', 'danhmuc', ['view' => 'brands']]]],
+  'Brands' => ['Thương hiệu', $brandSectionActive, 'Khám phá thương hiệu', $brandDirectoryLink, [$brandDirectoryLink]],
+  'Offers' => ['Ưu đãi', $offerSectionActive, 'Ưu đãi & khuyến mãi', ['Xem tất cả ưu đãi', 'flash_sale', []], $offerLinks],
+];
+if ($guideLinks) {
+  $navSections['Guide'] = ['Cẩm nang & Tin tức', $guideSectionActive, 'Cẩm nang & Tin tức', ['Xem tất cả bài viết', 'cam_nang', []], $guideLinks];
+}
 $googleEnabled = defined('GOOGLE_OAUTH_CLIENT_ID') && defined('GOOGLE_OAUTH_CLIENT_SECRET')
   && trim((string)GOOGLE_OAUTH_CLIENT_ID) !== ''
   && trim((string)GOOGLE_OAUTH_CLIENT_SECRET) !== '';
@@ -70,15 +145,21 @@ if ($pendingOAuthLogin !== null && !headers_sent()) {
   header('Cache-Control: no-store');
 }
 $signupOld = $_SESSION['signup_old'] ?? [];
-$signupCaptchaSeed = strtoupper(substr(bin2hex(random_bytes(4)), 0, 4));
-$_SESSION['signup_captcha'] = strtolower($signupCaptchaSeed);
+// A background registration submit follows the same redirects as a normal form post.
+$signupBackgroundRequest = ($_SERVER['HTTP_X_SKINSYNTAX_SIGNUP'] ?? '') === '1';
+$signupSurveyRedirect = $signupBackgroundRequest && ($_GET['r'] ?? '') === 'khaosat';
+$flashSuccessMessage = $signupSurveyRedirect ? null : get_flash('success');
+$flashErrorMessage = get_flash('error');
+$signupCaptchaSeed = (string)($_SESSION['signup_captcha'] ?? '');
+if (!$signupBackgroundRequest || $authModalMode !== 'register' || $signupCaptchaSeed === ''
+    || str_starts_with((string)$flashErrorMessage, 'Captcha')) {
+  $signupCaptchaSeed = substr(bin2hex(random_bytes(4)), 0, 4);
+  $_SESSION['signup_captcha'] = $signupCaptchaSeed;
+}
 $signupDayOptions = range(1, 31);
 $signupMonthOptions = range(1, 12);
 $signupCurrentYear = (int)date('Y');
 $signupYearOptions = range($signupCurrentYear, max(1950, $signupCurrentYear - 70));
-$hasSignupOld = !empty($signupOld);
-$flashSuccessMessage = get_flash('success');
-$flashErrorMessage = get_flash('error');
 $showAuthModalFlash = !is_logged_in() && in_array($authModalMode, ['login', 'register', 'forgot'], true);
 $socialLinks = [
   ['label' => 'Facebook', 'icon' => 'fa-facebook-f', 'url' => 'https://www.facebook.com/conmeosuagaugauuu/'],
@@ -96,7 +177,10 @@ $socialLinks = [
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="<?= h(BASE_URL . '/index.php?r=pwa_manifest') ?>">
-  <title>SkinSyntax | DECODING YOUR SKIN LANGUAGE</title>
+  <title><?= h((string)($pageTitle ?? 'SkinSyntax | DECODING YOUR SKIN LANGUAGE')) ?></title>
+  <?php if (!empty($seoDescription)): ?><meta name="description" content="<?= h((string)$seoDescription) ?>"><?php endif; ?>
+  <?php if (!empty($seoOgTitle)): ?><meta property="og:type" content="article"><meta property="og:title" content="<?= h((string)$seoOgTitle) ?>"><meta property="og:description" content="<?= h((string)($seoOgDescription ?? '')) ?>"><meta property="og:url" content="<?= h((string)($seoOgUrl ?? '')) ?>"><?php if (!empty($seoOgImage)): ?><meta property="og:image" content="<?= h((string)$seoOgImage) ?>"><?php endif; ?><?php endif; ?>
+  <?php if (!empty($seoJsonLd) && is_array($seoJsonLd)): ?><script type="application/ld+json"><?= json_encode($seoJsonLd, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP) ?></script><?php endif; ?>
   <script>
     window.SkinSyntaxImageFallback = function (image) {
       if (!image) return;
@@ -147,23 +231,91 @@ $socialLinks = [
   <noscript><link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap-icons.min.css"></noscript>
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/fontawesome.min.css">
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=<?= h((string)$styleAssetVersion) ?>">
+  <link rel="stylesheet" href="<?= h(BASE_URL . '/assets/css/storefront-purchase.css?v=' . (@filemtime(dirname(__DIR__, 2) . '/public/assets/css/storefront-purchase.css') ?: '1')) ?>">
+  <script src="<?= h(BASE_URL . '/assets/js/storefront-navigation.js?v=' . (@filemtime(dirname(__DIR__, 2) . '/public/assets/js/storefront-navigation.js') ?: '1')) ?>" defer></script>
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/account-menu.css?v=<?= h((string)(@filemtime(dirname(__DIR__, 2) . '/public/assets/css/account-menu.css') ?: '1')) ?>">
+  <?php if ($showHeaderNotifications): ?>
+    <link rel="stylesheet" href="<?= h(BASE_URL . '/assets/css/header-notifications.css?v=' . filemtime(dirname(__DIR__, 2) . '/public/assets/css/header-notifications.css')) ?>">
+    <script src="<?= h(BASE_URL . '/assets/js/header-notifications.js?v=' . filemtime(dirname(__DIR__, 2) . '/public/assets/js/header-notifications.js')) ?>" defer></script>
+  <?php endif; ?>
+  <?php if (!is_logged_in()): ?>
+    <link rel="stylesheet" href="<?= h(BASE_URL . '/assets/css/signup-form.css?v=' . (filemtime(dirname(__DIR__, 2) . '/public/assets/css/signup-form.css') ?: '1')) ?>">
+    <script src="<?= h(BASE_URL . '/assets/js/signup-form.js?v=' . (filemtime(dirname(__DIR__, 2) . '/public/assets/js/signup-form.js') ?: '1')) ?>" defer></script>
+  <?php endif; ?>
 </head>
 <body class="site-body">
 
 <!-- TIER 1: UTILITY BAR -->
-  <div class="utility-strip">
+  <nav class="utility-strip" aria-label="Điều hướng nhanh" data-storefront-nav>
     <div class="header-container utility-strip__inner">
       <div class="utility-links">
-        <?php if ($supportPhone !== ''): ?><span class="utility-contact"><i class="fas fa-headset me-1 text-success"></i> Hỗ trợ khách hàng: <strong><?= h($supportPhone) ?></strong></span>
-        <span class="utility-sep">·</span><?php endif; ?>
-        <a href="<?= BASE_URL ?>/index.php?r=tatca">Tra cứu sản phẩm</a>
-        <span class="utility-sep">·</span>
+        <?php if ($supportPhone !== ''): ?>
+          <span class="utility-contact">
+            <i class="fas fa-headset me-1 text-success" aria-hidden="true"></i>
+            <span class="utility-contact__label">Hỗ trợ:</span>
+            <a href="tel:<?= h(preg_replace('/[^+0-9]/', '', $supportPhone)) ?>" aria-label="Hotline <?= h($supportPhone) ?>"><strong><?= h($supportPhone) ?></strong></a>
+          </span>
+          <span class="utility-sep" aria-hidden="true">·</span>
+        <?php endif; ?>
+        <a href="<?= BASE_URL ?>/index.php?r=tatca">Tra cứu</a>
+        <span class="utility-sep" aria-hidden="true">·</span>
+        <?php foreach ($navSections as $key => [$label, $active, $heading, $destination, $links]): ?>
+          <div class="storefront-nav-section utility-nav-section" data-nav-section>
+            <button type="button" class="utility-nav-trigger<?= $active ? ' is-current' : '' ?>" id="header<?= $key ?>Dropdown"
+                    aria-expanded="false" aria-controls="header<?= $key ?>Menu" data-nav-trigger>
+              <?= h($label) ?> <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="storefront-mega" id="header<?= $key ?>Menu" aria-labelledby="header<?= $key ?>Dropdown" data-nav-panel hidden>
+              <div class="storefront-mega__intro">
+                <strong><?= h($heading) ?></strong>
+                <a class="storefront-mega__cta" href="<?= h($storefrontUrl($destination)) ?>">
+                  <?= h($destination[0]) ?> <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+                <?php if ($key === 'Brands'): ?>
+                  <form class="storefront-mega__search" action="<?= BASE_URL ?>/index.php" method="get">
+                    <input type="hidden" name="r" value="danhmuc">
+                    <input type="hidden" name="view" value="brands">
+                    <label for="megaBrandQuery">Tìm thương hiệu</label>
+                    <div>
+                      <input id="megaBrandQuery" name="q" type="search" placeholder="Tên thương hiệu" maxlength="100" required>
+                      <button type="submit" aria-label="Tìm thương hiệu"><i class="fas fa-search" aria-hidden="true"></i></button>
+                    </div>
+                  </form>
+                <?php endif; ?>
+              </div>
+              <div class="storefront-mega__main">
+                <?php if ($key === 'Brands'): ?>
+                  <?php if ($topBrands): ?>
+                    <h2 class="storefront-mega__heading">Thương hiệu nổi bật</h2>
+                    <ul class="storefront-mega__grid storefront-mega__grid--links">
+                      <?php foreach ($topBrands as $brand): ?>
+                        <li><a class="storefront-mega__card" href="<?= h($storefrontUrl([$brand['name'], 'tatca', ['thuong_hieu' => [$brand['name']]]])) ?>">
+                          <strong><?= h($brand['name']) ?></strong>
+                          <small><?= number_format((int)$brand['count'], 0, ',', '.') ?> sản phẩm</small>
+                        </a></li>
+                      <?php endforeach; ?>
+                    </ul>
+                  <?php endif; ?>
+                <?php else: ?>
+                  <ul class="storefront-mega__grid storefront-mega__grid--links">
+                    <?php foreach ($key === 'Products' ? array_slice($links, 1) : $links as $link): ?>
+                      <li><a class="storefront-mega__card" href="<?= h($storefrontUrl($link)) ?>"<?= $storefrontCurrent($link) ? ' aria-current="page"' : '' ?>>
+                        <strong><?= h($link[0]) ?></strong>
+                        <?php if (!empty($link[4])): ?><small><?= h($link[4]) ?></small><?php endif; ?>
+                      </a></li>
+                    <?php endforeach; ?>
+                  </ul>
+                <?php endif; ?>
+              </div>
+            </div>
+          </div>
+          <span class="utility-sep" aria-hidden="true">·</span>
+        <?php endforeach; ?>
         <a href="<?= BASE_URL ?>/index.php?r=he_thong_cua_hang">Hệ thống cửa hàng</a>
         <span class="utility-sep">·</span>
-        <details class="utility-dropdown">
-          <summary class="utility-dropdown__summary">Bảo hành <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-          <div class="utility-dropdown__menu" role="menu">
+        <details class="utility-dropdown" data-nav-section>
+          <summary class="utility-dropdown__summary" aria-controls="headerWarrantyMenu" data-nav-trigger>Bảo hành <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+          <div class="utility-dropdown__menu" id="headerWarrantyMenu" data-nav-panel>
             <a href="<?= BASE_URL ?>/index.php?r=bao_hanh" role="menuitem"><strong>Chính sách bảo hành</strong><small>Điều kiện và thời hạn hỗ trợ</small></a>
             <a href="<?= BASE_URL ?>/index.php?r=doi_tra_hoan_tien" role="menuitem"><strong>Đổi trả &amp; hoàn tiền</strong><small>Cách gửi yêu cầu và thời gian xử lý</small></a>
             <a href="<?= BASE_URL ?>/index.php?r=chinh_sach_van_chuyen" role="menuitem"><strong>Vận chuyển &amp; nhận hàng</strong><small>Phí, thời gian và theo dõi đơn</small></a>
@@ -171,9 +323,9 @@ $socialLinks = [
           </div>
         </details>
         <span class="utility-sep">·</span>
-        <details class="utility-dropdown">
-          <summary class="utility-dropdown__summary">Hỗ trợ khách hàng <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-          <div class="utility-dropdown__menu" role="menu">
+        <details class="utility-dropdown" data-nav-section>
+          <summary class="utility-dropdown__summary" aria-controls="headerSupportMenu" data-nav-trigger>Hỗ trợ <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+          <div class="utility-dropdown__menu" id="headerSupportMenu" data-nav-panel>
             <a href="<?= BASE_URL ?>/index.php?r=ho_tro_khach_hang" role="menuitem"><strong>Trung tâm trợ giúp</strong><small>Tìm nhanh câu trả lời theo chủ đề</small></a>
             <a href="<?= BASE_URL ?>/index.php?r=huong_dan_nhan_otp" role="menuitem"><strong>Tài khoản &amp; OTP</strong><small>Đăng ký, đăng nhập và xác thực</small></a>
             <a href="<?= BASE_URL ?>/index.php?r=chinh_sach_bao_mat" role="menuitem"><strong>Bảo mật &amp; dữ liệu</strong><small>Thông tin về quyền riêng tư</small></a>
@@ -194,13 +346,13 @@ $socialLinks = [
           <?php if ($currentRole === 'khach_hang'): ?><a class="text-white-50 ms-2" href="<?= BASE_URL ?>/index.php?r=phan_thuong" title="Phần thưởng"><i class="fas fa-gift me-1"></i>Phần thưởng<?php if ($rewardDot): ?><span class="ms-1 d-inline-block rounded-circle align-middle" style="width:8px;height:8px;background:#C9A24A" aria-hidden="true"></span><span class="visually-hidden"> Điểm danh</span><?php endif; ?></a><?php endif; ?>
           <a class="text-white-50 ms-2" href="<?= BASE_URL ?>/index.php?r=dangxuat" title="Đăng xuất"><i class="fas fa-arrow-right-from-bracket me-1"></i>Đăng xuất</a>
         <?php else: ?>
-          <a class="text-white-50" href="#" data-bs-toggle="modal" data-bs-target="#authModal" data-auth-tab="login"><i class="fas fa-arrow-right-to-bracket me-1"></i>Đăng nhập</a>
+          <a class="text-white-50" href="#" data-bs-toggle="modal" data-bs-target="#authModal" data-auth-tab="login" data-auth-hover><i class="fas fa-arrow-right-to-bracket me-1"></i>Đăng nhập</a>
           <span class="utility-sep mx-1">/</span>
-          <a class="text-white-50" href="#" data-bs-toggle="modal" data-bs-target="#authModal" data-auth-tab="register">Đăng ký</a>
+          <a class="text-white-50" href="#" data-bs-toggle="modal" data-bs-target="#authModal" data-auth-tab="register" data-auth-hover>Đăng ký</a>
         <?php endif; ?>
       </div>
     </div>
-  </div>
+  </nav>
 
   <!-- TIER 2: MAIN ACTION HEADER (STICKY) -->
   <header class="site-header">
@@ -250,8 +402,23 @@ $socialLinks = [
           </div>
         </a>
 
+        <?php if ($showHeaderNotifications): ?>
+          <div class="dropdown header-notice-desktop d-none d-lg-block">
+            <button class="header-action-btn--neutral header-notice-toggle" type="button" id="headerNoticeToggle"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-controls="headerNoticeMenu"
+                    aria-label="Thông báo" title="Thông báo">
+              <i class="far fa-bell" aria-hidden="true"></i>
+              <span class="header-notice-dot" data-notice-dot aria-hidden="true" hidden></span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end header-notice-menu" id="headerNoticeMenu" aria-labelledby="headerNoticeToggle">
+              <p class="header-notice-title">Thông báo</p>
+              <?php require __DIR__ . '/../partials/header_notifications.php'; ?>
+            </div>
+          </div>
+        <?php endif; ?>
+
         <!-- Account dropdown -->
-        <div class="dropdown header-account-dropdown" data-live-region="header-account">
+        <div class="dropdown header-account-dropdown" data-live-region="header-account"<?= is_logged_in() ? '' : ' data-guest-account-hover' ?>>
           <button
             class="header-action-btn--neutral header-account-toggle"
             type="button"
@@ -287,6 +454,12 @@ $socialLinks = [
               </a>
 
               <?php if ($currentRole === 'khach_hang'): ?>
+                <?php if ($showHeaderNotifications): ?>
+                  <details class="header-notice-mobile d-lg-none">
+                    <summary class="header-account-menu__item"><i class="far fa-bell" aria-hidden="true"></i><span>Thông báo</span><span class="header-notice-dot" data-notice-dot aria-hidden="true" hidden></span><i class="fas fa-chevron-down header-notice-chevron" aria-hidden="true"></i></summary>
+                    <?php require __DIR__ . '/../partials/header_notifications.php'; ?>
+                  </details>
+                <?php endif; ?>
                 <a class="header-account-menu__item" href="<?= BASE_URL ?>/index.php?r=hoso#tab-settings">
                   <i class="far fa-id-card" aria-hidden="true"></i><span>Tài khoản của bạn</span>
                 </a>
@@ -372,104 +545,85 @@ $socialLinks = [
   </div>
   </header>
 
-  <!-- TIER 3: CATEGORY + TRUST BAR -->
-  <div class="header-nav-shell">
+  <nav class="header-nav-shell" aria-label="Danh mục và tiện ích mua sắm" data-storefront-nav>
     <div class="header-container header-nav__inner">
-      <!-- Left: Category Mega Menu Trigger -->
-      <div class="dropdown header-catalog">
-        <a class="header-catalog__toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="headerCatalogDropdown">
-          <i class="fas fa-bars"></i>
-          <span>Danh mục sản phẩm</span>
-        </a>
-
-        <!-- Canonical 28-node Mega Menu (Phase 2 Source of Truth) -->
-        <div class="dropdown-menu mega-menu header-mega-menu p-3" aria-labelledby="headerCatalogDropdown" style="min-width: 1100px; max-width: 1200px; border-radius: 14px; box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12); border: 1px solid #E2E8F0;">
-          <div class="d-flex gap-3 align-items-stretch">
-            <div style="width: 215px; flex: 0 0 215px;">
-              <div class="mega-menu-highlight h-100 p-3 d-flex flex-column justify-content-between" style="background: linear-gradient(135deg, #183B2B 0%, #2D6A4F 100%); border-radius: 12px; color: #FFFFFF;">
-                <div>
-                  <span class="mega-menu-highlight__eyebrow text-uppercase fw-bold text-white-50" style="font-size: 0.7rem; letter-spacing: 0.05em;">DANH MỤC NỔI BẬT</span>
-                  <h5 class="fw-bold mt-2 mb-2 text-white" style="font-size: 1.1rem; line-height: 1.35;">Khám phá từng nhóm skincare theo đúng nhu cầu da.</h5>
-                  <p class="small mb-3" style="color: rgba(255,255,255,0.85); font-size: 0.8rem; line-height: 1.45;">Mọi sản phẩm đều được chuẩn hóa theo danh mục khoa học.</p>
-                </div>
-                <div>
-                  <a href="<?= BASE_URL ?>/index.php?r=goiy" class="btn btn-sm btn-light fw-bold w-100 py-2 text-decoration-none" style="color: #183B2B; border-radius: 8px; font-size: 0.82rem;">
-                    <i class="fas fa-wand-magic-sparkles me-1 text-warning"></i> Mở gợi ý routine
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div style="flex: 1 1 0; min-width: 0;">
-              <div class="row g-2 row-cols-1 row-cols-sm-2 row-cols-lg-4">
-                <?php foreach ($menuGroups as $grp): ?>
+      <div class="storefront-nav-section" data-nav-section>
+        <button type="button" class="header-catalog__toggle" id="headerCatalogDropdown"
+                aria-expanded="false" aria-controls="headerCatalogMenu" data-nav-trigger>
+          <i class="fas fa-bars" aria-hidden="true"></i> Danh mục sản phẩm
+        </button>
+        <div class="storefront-mega storefront-mega--catalog" id="headerCatalogMenu"
+             aria-labelledby="headerCatalogDropdown" data-nav-panel hidden>
+          <div class="storefront-mega__intro">
+            <strong>Khám phá skincare theo nhu cầu da</strong>
+            <a class="storefront-mega__cta" href="<?= h($storefrontUrl($productLinks[0])) ?>">
+              Tất cả sản phẩm <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+            <a class="storefront-mega__routine" href="<?= BASE_URL ?>/index.php?r=goiy">
+              <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Mở gợi ý routine
+            </a>
+          </div>
+          <div class="storefront-mega__main">
+            <?php if ($menuGroups): ?>
+              <div class="storefront-mega__grid storefront-mega__grid--categories">
+                <?php foreach ($menuGroups as $group): ?>
                   <?php
-                    $grpName = $grp['name'] ?? '';
-                    $grpCount = (int)($grp['recursive_count'] ?? $grp['direct_count'] ?? 0);
-                    $isLeaf = !empty($grp['is_leaf']);
-                    $children = $grp['children'] ?? [];
+                    $groupName = $group['name'] ?? '';
+                    if ($groupName === '') continue;
+                    $groupParams = ['cap1' => $groupName];
+                    if (!empty($group['id'])) $groupParams['ma_danh_muc'] = (int)$group['id'];
+                    $groupLink = [$groupName, 'tatca', $groupParams];
                   ?>
-                  <div class="col">
-                    <div class="p-2 h-100 d-flex flex-column justify-content-between" style="background: #F8FAF8; border-radius: 10px; border: 1px solid #EBF2EE;">
-                      <div>
-                        <div class="col-title d-flex align-items-center justify-content-between mb-1 pb-1 border-bottom" style="border-color: #E2E8F0 !important;">
-                          <a href="<?= BASE_URL ?>/index.php?r=tatca&cap1=<?= urlencode($grpName) ?>&ma_danh_muc=<?= (int)($grp['id'] ?? 0) ?>" class="text-decoration-none fw-bold text-dark text-nowrap" style="color: #183B2B; font-size: 0.85rem;" title="<?= h($grpName) ?>">
-                            <?= h($grpName) ?>
-                          </a>
-                          <span class="badge rounded-pill fw-semibold ms-1 flex-shrink-0" style="background: #EBF2EE; color: #183B2B; font-size: 0.68rem; padding: 3px 6px;"><?= number_format($grpCount, 0, ',', '.') ?></span>
-                        </div>
-                        <?php if (!empty($children)): ?>
-                          <ul class="list-unstyled mb-0 d-grid gap-0.5">
-                            <?php foreach ($children as $ch): ?>
-                              <li>
-                                <a class="dropdown-item py-1 px-1 rounded d-flex align-items-center justify-content-between" href="<?= BASE_URL ?>/index.php?r=tatca&cap1=<?= urlencode($grpName) ?>&cap2=<?= urlencode($ch['name']) ?>&ma_danh_muc=<?= (int)$ch['id'] ?>" style="font-size: 0.78rem; color: #475569; white-space: normal;" title="<?= h($ch['name']) ?>">
-                                  <span class="text-truncate me-1" style="flex: 1 1 auto; min-width: 0; font-size: 0.78rem;"><?= h($ch['name']) ?></span>
-                                  <small class="text-muted flex-shrink-0" style="font-size: 0.7rem;">(<?= (int)$ch['count'] ?>)</small>
-                                </a>
-                              </li>
-                            <?php endforeach; ?>
-                          </ul>
-                        <?php endif; ?>
-                      </div>
-                      <?php if (empty($children)): ?>
-                        <div class="pt-2">
-                          <a href="<?= BASE_URL ?>/index.php?r=tatca&cap1=<?= urlencode($grpName) ?>&ma_danh_muc=<?= (int)($grp['id'] ?? 0) ?>" class="text-success small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1" style="font-size: 0.78rem;">
-                            <span>Khám phá ngay</span> <i class="fas fa-arrow-right" style="font-size: 0.65rem;"></i>
-                          </a>
-                        </div>
-                      <?php endif; ?>
-                    </div>
-                  </div>
+                  <section class="storefront-mega__card">
+                    <a class="storefront-mega__card-title" href="<?= h($storefrontUrl($groupLink)) ?>">
+                      <span><?= h($groupName) ?></span>
+                      <small><?= number_format((int)($group['recursive_count'] ?? $group['direct_count'] ?? 0), 0, ',', '.') ?></small>
+                    </a>
+                    <?php if (!empty($group['children'])): ?>
+                      <ul>
+                        <?php foreach ($group['children'] as $child): ?>
+                          <li><a href="<?= h($storefrontUrl([$child['name'], 'tatca', ['cap1' => $groupName, 'cap2' => $child['name'], 'ma_danh_muc' => (int)$child['id']]])) ?>">
+                            <span><?= h($child['name']) ?></span>
+                            <?php if (isset($child['count'])): ?><small><?= number_format((int)$child['count'], 0, ',', '.') ?></small><?php endif; ?>
+                          </a></li>
+                        <?php endforeach; ?>
+                      </ul>
+                    <?php else: ?>
+                      <a class="storefront-mega__explore" href="<?= h($storefrontUrl($groupLink)) ?>">Khám phá ngay <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    <?php endif; ?>
+                  </section>
                 <?php endforeach; ?>
               </div>
-            </div>
+            <?php endif; ?>
           </div>
         </div>
       </div>
-
-      <!-- Right: Authentic Trust Benefits Bar (Evidence-based) -->
-      <div class="header-trust-bar d-none d-lg-flex">
-        <div class="header-trust-item">
-          <i class="fas fa-shield-check"></i>
-          <span><strong>Sản phẩm chính hãng</strong><span class="text-muted"> · An tâm mua sắm</span></span>
-        </div>
-        <span class="header-trust-divider"></span>
-        <div class="header-trust-item">
-          <i class="fas fa-truck-fast"></i>
-          <span><strong>Giao hàng toàn quốc</strong><span class="text-muted"> · Nhanh chóng & an toàn</span></span>
-        </div>
-        <span class="header-trust-divider"></span>
-        <div class="header-trust-item">
-          <i class="fas fa-wand-magic-sparkles"></i>
-          <span><strong>Cá nhân hóa routine</strong><span class="text-muted"> · Chuẩn nhu cầu da</span></span>
-        </div>
-        <span class="header-trust-divider"></span>
-        <div class="header-trust-item">
-          <i class="fas fa-headset"></i>
-          <span><strong>Hỗ trợ tận tâm</strong><span class="text-muted"> · Đồng hành cùng bạn</span></span>
-        </div>
+      <div class="header-trust-bar">
+        <a class="header-trust-item" href="<?= BASE_URL ?>/index.php?r=chinh_sach_van_chuyen">
+          <i class="fas fa-truck-fast" aria-hidden="true"></i> <strong>Giao hàng toàn quốc</strong><small>Xem chính sách</small>
+        </a>
+        <a class="header-trust-item" href="<?= BASE_URL ?>/index.php?r=ho_tro_khach_hang" data-header-syna>
+          <i class="fas fa-comments" aria-hidden="true"></i> <strong>Chat với SYNA</strong><small>Hỏi về skincare</small>
+        </a>
+        <a class="header-trust-item" href="<?= BASE_URL ?>/index.php?r=goiy">
+          <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> <strong>Gợi ý routine</strong><small>Theo nhu cầu da</small>
+        </a>
       </div>
     </div>
+  </nav>
+
+<?php if ($showHeaderNotifications): ?>
+  <div class="offcanvas offcanvas-end header-notice-inbox" id="headerNoticeInbox" tabindex="-1" aria-labelledby="headerNoticeInboxTitle">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="headerNoticeInboxTitle">Thông báo</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Đóng danh sách thông báo"></button>
+    </div>
+    <div class="offcanvas-body">
+      <?php $fullNotificationList = true; ?>
+      <?php require __DIR__ . '/../partials/header_notifications.php'; ?>
+    </div>
   </div>
+<?php endif; ?>
 
 <!-- Mobile Navigation Offcanvas Drawer -->
 <div class="offcanvas offcanvas-end mobile-nav-offcanvas" tabindex="-1" id="mobileNavOffcanvas" aria-labelledby="mobileNavOffcanvasLabel">
@@ -477,7 +631,7 @@ $socialLinks = [
     <a class="brand-lockup me-auto text-decoration-none" href="<?= BASE_URL ?>/index.php">
       <img class="brand-lockup__logo" src="<?= h($siteLogoUrl) ?>" alt="" width="44" height="44" decoding="async" aria-hidden="true">
       <span class="brand-lockup__copy">
-        <strong>SkinSyntax</strong>
+        <strong id="mobileNavOffcanvasLabel">Menu SkinSyntax</strong>
         </span>
     </a>
     <button type="button" class="btn-close text-reset ms-2" data-bs-dismiss="offcanvas" aria-label="Đóng"></button>
@@ -508,6 +662,23 @@ $socialLinks = [
         </div>
       <?php endif; ?>
     </div>
+
+    <nav class="p-3 border-bottom" aria-label="Điều hướng cửa hàng">
+      <ul class="list-unstyled mb-0 d-grid gap-2.5">
+        <?php foreach ($navSections as $key => [$label, $active, $heading, $destination, $links]): ?>
+          <li>
+            <details name="storefront-mobile-section"<?= $active ? ' open' : '' ?>>
+              <summary class="storefront-nav-link<?= $active ? ' is-current' : '' ?>"><?= h($label) ?></summary>
+              <ul class="list-unstyled ps-3 mb-1">
+                <?php foreach ($links as $link): ?>
+                  <li><a class="storefront-nav-link" href="<?= h($storefrontUrl($link)) ?>"<?= $storefrontCurrent($link) ? ' aria-current="page"' : '' ?>><?= h($link[0]) ?></a></li>
+                <?php endforeach; ?>
+              </ul>
+            </details>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    </nav>
 
     <!-- Routine AI Highlight Card -->
     <div class="p-3 border-bottom" style="background: linear-gradient(135deg, #EBF2EE 0%, #F4FAF6 100%);">
@@ -567,19 +738,15 @@ $socialLinks = [
       </div>
     </div>
 
-    <!-- Quick Navigation Links -->
-    <div class="p-3 border-bottom">
-      <h6 class="text-uppercase text-muted fw-bold small mb-2" style="letter-spacing: 0.05em;">Liên kết hệ thống</h6>
+    <!-- Shopping and support links -->
+    <nav class="p-3 border-bottom" aria-label="Mua hàng và hỗ trợ">
       <ul class="list-unstyled mb-0 d-grid gap-2.5">
-        <li><a href="<?= BASE_URL ?>/index.php?r=home" class="text-decoration-none text-dark fw-semibold d-flex align-items-center gap-2"><i class="fas fa-house text-success"></i> Trang chủ</a></li>
-        <li><a href="<?= BASE_URL ?>/index.php?r=tatca" class="text-decoration-none text-dark fw-semibold d-flex align-items-center gap-2"><i class="fas fa-layer-group text-success"></i> Tất cả sản phẩm</a></li>
-        <li><a href="<?= BASE_URL ?>/index.php?r=live" class="text-decoration-none text-danger fw-bold d-flex align-items-center gap-2"><i class="fa-solid fa-video"></i> Tư vấn trực tiếp</a></li>
         <li><a href="<?= BASE_URL ?>/index.php?r=giohang" class="text-decoration-none text-dark fw-semibold d-flex align-items-center gap-2"><i class="fas fa-bag-shopping text-success"></i> Giỏ hàng (<span id="mobileCartCount"><?= $cartCount ?></span>)</a></li>
         <li><a href="<?= BASE_URL ?>/index.php?r=he_thong_cua_hang" class="text-decoration-none text-muted small d-flex align-items-center gap-2"><i class="fas fa-store"></i> Hệ thống cửa hàng</a></li>
         <li><a href="<?= BASE_URL ?>/index.php?r=bao_hanh" class="text-decoration-none text-muted small d-flex align-items-center gap-2"><i class="fas fa-shield-check"></i> Chính sách bảo hành</a></li>
         <li><a href="<?= BASE_URL ?>/index.php?r=ho_tro_khach_hang" class="text-decoration-none text-muted small d-flex align-items-center gap-2"><i class="fas fa-headset"></i> Hỗ trợ khách hàng</a></li>
       </ul>
-    </div>
+    </nav>
 
     <!-- Footer / Social in Offcanvas -->
     <div class="p-3 bg-light">
@@ -764,114 +931,7 @@ $socialLinks = [
 
                 <!-- REGISTER FORM -->
                 <div class="auth-modal-panel <?= $authModalMode === 'register' ? '' : 'd-none' ?>" data-auth-panel="register">
-                  <h3 class="fw-bold mb-1" style="font-size: 1.8rem; color: #1A2F1A;">Đăng Ký Tài Khoản</h3>
-                  <p style="color: #5C705E; font-size: 0.88rem; margin-bottom: 20px;">Tạo tài khoản SkinSyntax để lưu đơn hàng, routine và nhận gợi ý cá nhân hóa.</p>
-                  
-                  <?php if ($showAuthModalFlash && $authModalMode === 'register' && ($flashErrorMessage || $flashSuccessMessage)): ?>
-                    <div class="alert alert-<?= $flashErrorMessage ? 'danger' : 'success' ?> auth-modal-alert mb-3" role="alert">
-                      <?= h($flashErrorMessage ?: $flashSuccessMessage) ?>
-                    </div>
-                  <?php endif; ?>
-
-                  <form method="post" action="<?= BASE_URL ?>/index.php?r=xulydangky" id="authRegisterForm" novalidate>
-                    <div class="mb-2">
-                      <label for="authRegisterEmail" class="visually-hidden">Nhập email</label>
-                      <input class="form-control" type="email" id="authRegisterEmail" name="email" value="<?= h((string)($signupOld['email'] ?? '')) ?>" placeholder="Nhập email" autocomplete="email" style="border-radius: 999px; padding: 12px 18px; background: #F8FAF8; border-color: #E2EADF;" required>
-                    </div>
-
-                    <div class="alert alert-danger auth-modal-alert d-none mb-2" id="authRegisterFeedback" role="alert"></div>
-
-                    <div class="d-flex gap-2 mb-2 auth-register-control-row auth-register-control-row--captcha">
-                      <label for="authRegisterCaptchaInput" class="visually-hidden">Nhập captcha</label>
-                      <input class="form-control" type="text" id="authRegisterCaptchaInput" name="captcha" placeholder="Nhập captcha" autocomplete="off" style="border-radius: 999px; padding: 12px 18px; background: #F8FAF8; border-color: #E2EADF;" required>
-                      <div class="d-flex align-items-center justify-content-center text-white fw-bold px-3" id="authRegisterCaptchaCode" data-captcha="<?= h(strtolower($signupCaptchaSeed)) ?>" style="background: #215427; border-radius: 999px; font-family: monospace; letter-spacing: 2px; min-width: 90px;"><?= h(strtolower($signupCaptchaSeed)) ?></div>
-                      <button class="btn btn-outline-secondary px-3" id="authRegisterCaptchaRefresh" type="button" aria-label="Làm mới captcha" style="border-radius: 50%; width: 44px; height: 44px; display: grid; place-items: center; border-color: #E2EADF;">
-                        <i class="fa-solid fa-rotate-right"></i>
-                      </button>
-                    </div>
-
-                    <div class="d-flex gap-2 mb-2 auth-register-control-row auth-register-control-row--otp">
-                      <label for="authRegisterOtpInput" class="visually-hidden">Nhập mã xác thực 6 số</label>
-                      <input class="form-control" type="text" id="authRegisterOtpInput" name="otp" inputmode="numeric" maxlength="6" placeholder="Nhập mã xác thực 6 số" autocomplete="one-time-code" style="border-radius: 999px; padding: 12px 18px; background: #F8FAF8; border-color: #E2EADF;" required>
-                      <button class="btn fw-bold text-white px-4" id="authRegisterOtpButton" type="button" style="background: #215427; border-radius: 999px; white-space: nowrap;">Lấy mã</button>
-                    </div>
-                    <div class="auth-register-note mb-2" id="authRegisterOtpHint" style="font-size: 0.78rem; color: #5C705E;">Nhập đúng email, captcha rồi bấm Lấy mã.</div>
-
-                    <div class="row g-2 mb-2">
-                      <div class="col-12 col-sm-6">
-                        <label for="authRegisterPassword" class="visually-hidden">Mật khẩu</label>
-                        <input class="form-control" type="password" id="authRegisterPassword" name="mat_khau" placeholder="Mật khẩu 8 - 32 ký tự" minlength="8" maxlength="32" autocomplete="new-password" style="border-radius: 999px; padding: 12px 18px; background: #F8FAF8; border-color: #E2EADF;" required>
-                      </div>
-                      <div class="col-12 col-sm-6">
-                        <label for="authRegisterPasswordConfirm" class="visually-hidden">Nhập lại mật khẩu</label>
-                        <input class="form-control" type="password" id="authRegisterPasswordConfirm" name="mat_khau2" placeholder="Nhập lại mật khẩu" minlength="8" maxlength="32" autocomplete="new-password" style="border-radius: 999px; padding: 12px 18px; background: #F8FAF8; border-color: #E2EADF;" required>
-                      </div>
-                    </div>
-
-                    <div class="mb-2">
-                      <label for="authRegisterFullName" class="visually-hidden">Họ tên</label>
-                      <input class="form-control" type="text" id="authRegisterFullName" name="ho_ten" value="<?= h((string)($signupOld['ho_ten'] ?? '')) ?>" placeholder="Họ tên" autocomplete="name" style="border-radius: 999px; padding: 12px 18px; background: #F8FAF8; border-color: #E2EADF;" required>
-                    </div>
-
-                    <div class="d-flex align-items-center gap-3 mb-2 small" style="color: #5C705E;">
-                      <label class="form-check mb-0">
-                        <input class="form-check-input" type="radio" name="gioi_tinh" value="Khong xac dinh" <?= (($signupOld['gioi_tinh'] ?? '') === 'Khong xac dinh' || empty($signupOld['gioi_tinh'])) ? 'checked' : '' ?>>
-                        <span>Không xác định</span>
-                      </label>
-                      <label class="form-check mb-0">
-                        <input class="form-check-input" type="radio" name="gioi_tinh" value="Nam" <?= (($signupOld['gioi_tinh'] ?? '') === 'Nam') ? 'checked' : '' ?>>
-                        <span>Nam</span>
-                      </label>
-                      <label class="form-check mb-0">
-                        <input class="form-check-input" type="radio" name="gioi_tinh" value="Nữ" <?= (($signupOld['gioi_tinh'] ?? '') === 'Nữ') ? 'checked' : '' ?>>
-                        <span>Nữ</span>
-                      </label>
-                    </div>
-
-                    <div class="row g-2 mb-3">
-                      <div class="col-4">
-                        <select class="form-select" name="ngay_sinh" style="border-radius: 999px; padding: 10px 14px; background: #F8FAF8; border-color: #E2EADF; font-size: 0.85rem;">
-                          <option value="">Ngày</option>
-                          <?php foreach ($signupDayOptions as $day): ?>
-                            <option value="<?= $day ?>" <?= ((string)($signupOld['ngay_sinh'] ?? '') === (string)$day) ? 'selected' : '' ?>><?= $day ?></option>
-                          <?php endforeach; ?>
-                        </select>
-                      </div>
-                      <div class="col-4">
-                        <select class="form-select" name="thang_sinh" style="border-radius: 999px; padding: 10px 14px; background: #F8FAF8; border-color: #E2EADF; font-size: 0.85rem;">
-                          <option value="">Tháng</option>
-                          <?php foreach ($signupMonthOptions as $month): ?>
-                            <option value="<?= $month ?>" <?= ((string)($signupOld['thang_sinh'] ?? '') === (string)$month) ? 'selected' : '' ?>><?= $month ?></option>
-                          <?php endforeach; ?>
-                        </select>
-                      </div>
-                      <div class="col-4">
-                        <select class="form-select" name="nam_sinh" style="border-radius: 999px; padding: 10px 14px; background: #F8FAF8; border-color: #E2EADF; font-size: 0.85rem;">
-                          <option value="">Năm</option>
-                          <?php foreach ($signupYearOptions as $year): ?>
-                            <option value="<?= $year ?>" <?= ((string)($signupOld['nam_sinh'] ?? '') === (string)$year) ? 'selected' : '' ?>><?= $year ?></option>
-                          <?php endforeach; ?>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div class="mb-3 small" style="color: #5C705E;">
-                      <label class="form-check mb-1">
-                        <input class="form-check-input" type="checkbox" name="terms_agree" value="1" <?= (($signupOld['terms_agree'] ?? '') === '1') ? 'checked' : '' ?> required>
-                        <span>Tôi đã đọc và đồng ý với <strong>Điều kiện giao dịch chung</strong> và <strong>Chính sách bảo mật thông tin</strong>.</span>
-                      </label>
-                      <label class="form-check mb-1">
-                        <input class="form-check-input" type="checkbox" name="email_opt_in" value="1" <?= !isset($signupOld['email_opt_in']) || ($signupOld['email_opt_in'] ?? '') === '1' ? 'checked' : '' ?>>
-                        <span>Nhận thông tin khuyến mãi qua e-mail</span>
-                      </label>
-                      <label class="form-check mb-0">
-                        <input class="form-check-input" type="checkbox" name="privacy_consent" value="1" <?= (($signupOld['privacy_consent'] ?? '') === '1') ? 'checked' : '' ?> required>
-                        <span>Tôi đồng ý với <strong>chính sách xử lý dữ liệu cá nhân</strong> của SkinSyntax.</span>
-                      </label>
-                    </div>
-
-                    <button class="btn w-100 py-3 fw-bold" type="submit" style="background: #215427; color: #fff; border-radius: 999px; font-size: 1rem; border: none;">Đăng ký</button>
-                  </form>
+                  <?php require __DIR__ . '/../partials/signup-form.php'; ?>
                 </div>
 
                 <!-- FORGOT PASSWORD FORM -->
@@ -1243,10 +1303,6 @@ $socialLinks = [
       background: #fff;
     }
 
-    #authRegisterForm {
-      max-width: 560px;
-      margin-inline: auto;
-    }
 
     [data-auth-panel="login"] {
       max-width: 510px;
@@ -1257,13 +1313,6 @@ $socialLinks = [
       margin-top: .25rem;
     }
 
-    .auth-register-control-row {
-      min-width: 0;
-    }
-
-    .auth-register-control-row > * {
-      min-width: 0;
-    }
 
     .auth-modal-title {
       font-size: 1.95rem;
@@ -1379,158 +1428,6 @@ $socialLinks = [
       border-radius: 16px;
     }
 
-    .auth-register-field {
-      position: relative;
-    }
-
-    .auth-register-icon {
-      position: absolute;
-      top: 50%;
-      right: 18px;
-      transform: translateY(-50%);
-      color: #64748b;
-      pointer-events: none;
-    }
-
-    .auth-password-field .auth-modal-input {
-      padding-right: 52px;
-    }
-
-    .auth-password-toggle {
-      position: absolute;
-      top: 50%;
-      right: 12px;
-      transform: translateY(-50%);
-      width: 36px;
-      height: 36px;
-      border: 0;
-      border-radius: 999px;
-      background: transparent;
-      color: #475569;
-      z-index: 1;
-    }
-
-    .auth-password-toggle:hover {
-      background: rgba(148, 163, 184, 0.14);
-    }
-
-    .auth-register-inline {
-      display: grid;
-      grid-template-columns: 1fr 118px;
-      gap: 0;
-      margin-bottom: 8px;
-    }
-
-    .auth-register-inline--captcha {
-      grid-template-columns: 1fr 118px 54px;
-    }
-
-    .auth-register-inline .auth-modal-input {
-      border-top-right-radius: 0;
-      border-bottom-right-radius: 0;
-    }
-
-    .auth-register-inline--captcha .auth-register-captcha {
-      border-right: 1px solid #d7deea;
-    }
-
-    .auth-register-captcha,
-    .auth-register-otp-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 54px;
-      padding: 0 14px;
-      font-weight: 800;
-    }
-
-    .auth-register-captcha {
-      background: #2f7b54;
-      color: #fff;
-      letter-spacing: .28em;
-      text-transform: lowercase;
-    }
-
-    .auth-register-otp-button {
-      border: 0;
-      background: #d1d5db;
-      color: #475569;
-    }
-
-    .auth-register-captcha-refresh {
-      border: 1px solid #d7deea;
-      border-left: 0;
-      background: #f8fafc;
-      color: #475569;
-    }
-
-    .auth-register-captcha-refresh:disabled,
-    .auth-register-otp-button:disabled {
-      opacity: .72;
-      cursor: not-allowed;
-    }
-
-    .auth-register-helper-link {
-      display: inline-block;
-      margin-bottom: 6px;
-    }
-
-    .auth-register-note {
-      margin-bottom: 14px;
-      color: #64748b;
-      font-size: .86rem;
-      line-height: 1.5;
-    }
-
-    .auth-register-note--password {
-      margin-top: 0;
-    }
-
-    .auth-register-note--error {
-      color: #b42318;
-    }
-
-    .auth-register-gender {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      margin-bottom: 16px;
-      color: #334155;
-    }
-
-    .auth-register-gender__item {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: .96rem;
-    }
-
-    .auth-register-birthday {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .auth-register-birthday .auth-modal-input {
-      border-radius: 14px;
-      padding-right: 14px;
-    }
-
-    .auth-register-checks {
-      display: grid;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .auth-register-check {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      color: #334155;
-      font-size: .92rem;
-      line-height: 1.6;
-    }
 
     @media (min-width: 768px) and (max-width: 991.98px) {
       .auth-forms-panel {
@@ -1568,28 +1465,6 @@ $socialLinks = [
         padding: 0 !important;
       }
 
-      .auth-register-control-row {
-        display: grid !important;
-        gap: 8px !important;
-      }
-
-      .auth-register-control-row--captcha {
-        grid-template-columns: minmax(0, 1fr) auto auto;
-      }
-
-      .auth-register-control-row--otp {
-        grid-template-columns: minmax(0, 1fr) auto;
-      }
-
-      .auth-register-control-row .form-control,
-      .auth-register-control-row button,
-      .auth-register-control-row > div {
-        min-width: 0;
-      }
-
-      .auth-register-control-row--captcha .form-control {
-        width: auto;
-      }
     }
 
     @media (max-width: 575.98px) {
@@ -1606,14 +1481,6 @@ $socialLinks = [
         align-items: flex-start;
       }
 
-      .auth-register-inline,
-      .auth-register-birthday {
-        grid-template-columns: 1fr;
-      }
-
-      .auth-register-inline .auth-modal-input {
-        border-radius: 999px;
-      }
     }
   </style>
 
@@ -1629,236 +1496,7 @@ $socialLinks = [
       var switchers = authModalElement.querySelectorAll('[data-auth-switch]');
       var triggers = document.querySelectorAll('[data-auth-tab]');
       var initialMode = <?= json_encode($authModalMode) ?>;
-      var registerForm = document.getElementById('authRegisterForm');
-      var registerCaptchaElement = document.getElementById('authRegisterCaptchaCode');
-      var registerCaptchaInput = document.getElementById('authRegisterCaptchaInput');
-      var registerOtpInput = document.getElementById('authRegisterOtpInput');
-      var registerOtpButton = document.getElementById('authRegisterOtpButton');
-      var registerOtpHint = document.getElementById('authRegisterOtpHint');
-      var registerEmailInput = registerForm ? registerForm.querySelector('input[name="email"]') : null;
-      var registerFeedback = document.getElementById('authRegisterFeedback');
-      var registerCaptchaRefreshButton = document.getElementById('authRegisterCaptchaRefresh');
-      var registerPasswordInput = document.getElementById('authRegisterPassword');
-      var registerPasswordConfirmInput = document.getElementById('authRegisterPasswordConfirm');
-      var registerPasswordHint = document.getElementById('authRegisterPasswordHint');
       var passwordToggles = authModalElement.querySelectorAll('[data-password-toggle]');
-      var registerDraftKey = 'skinsyntaxRegisterDraft';
-      var registerPasswordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,32}$/;
-      var hasServerRegisterState = <?= $hasSignupOld ? 'true' : 'false' ?>;
-      var signupOtpUrl = <?= json_encode(BASE_URL . '/index.php?r=gui_otp_dang_ky') ?>;
-      var signupCaptchaUrl = <?= json_encode(BASE_URL . '/index.php?r=gui_captcha_dang_ky') ?>;
-      var otpCooldownSeconds = 0;
-      var otpCooldownTimer = null;
-
-      var setRegisterFeedback = function (message, type) {
-        if (!registerFeedback) {
-          return;
-        }
-
-        registerFeedback.textContent = message || '';
-        registerFeedback.classList.remove('d-none', 'alert-success', 'alert-danger');
-        registerFeedback.classList.add(type === 'success' ? 'alert-success' : 'alert-danger');
-
-        if (!message) {
-          registerFeedback.classList.add('d-none');
-        }
-      };
-
-      var updateCaptcha = function (captcha) {
-        if (!registerCaptchaElement || typeof captcha !== 'string' || captcha.trim() === '') {
-          return;
-        }
-
-        var normalizedCaptcha = captcha.trim().toLowerCase();
-        registerCaptchaElement.setAttribute('data-captcha', normalizedCaptcha);
-        registerCaptchaElement.textContent = normalizedCaptcha;
-        if (registerCaptchaInput) {
-          registerCaptchaInput.value = '';
-        }
-      };
-
-      var updateOtpButtonState = function () {
-        if (!registerOtpButton) {
-          return;
-        }
-
-        if (otpCooldownSeconds > 0) {
-          registerOtpButton.disabled = true;
-          registerOtpButton.textContent = otpCooldownSeconds + 's';
-          return;
-        }
-
-        registerOtpButton.disabled = false;
-        registerOtpButton.textContent = 'Lấy mã';
-      };
-
-      var startOtpCooldown = function (seconds) {
-        otpCooldownSeconds = Math.max(0, parseInt(seconds, 10) || 0);
-        updateOtpButtonState();
-
-        if (otpCooldownTimer) {
-          window.clearInterval(otpCooldownTimer);
-          otpCooldownTimer = null;
-        }
-
-        if (otpCooldownSeconds <= 0) {
-          return;
-        }
-
-        otpCooldownTimer = window.setInterval(function () {
-          otpCooldownSeconds -= 1;
-          if (otpCooldownSeconds <= 0) {
-            otpCooldownSeconds = 0;
-            window.clearInterval(otpCooldownTimer);
-            otpCooldownTimer = null;
-          }
-          updateOtpButtonState();
-        }, 1000);
-      };
-
-      var requestSignupCaptcha = function () {
-        if (!registerCaptchaRefreshButton) {
-          return Promise.resolve();
-        }
-
-        registerCaptchaRefreshButton.disabled = true;
-        return window.fetch(signupCaptchaUrl, {
-          credentials: 'same-origin',
-          headers: {
-            'Accept': 'application/json'
-          }
-        })
-          .then(function (response) { return response.json(); })
-          .then(function (payload) {
-            if (payload && payload.ok && payload.captcha) {
-              updateCaptcha(payload.captcha);
-            }
-          })
-          .catch(function () {
-            setRegisterFeedback('Không thể làm mới captcha lúc này. Vui lòng thử lại.', 'danger');
-          })
-          .finally(function () {
-            registerCaptchaRefreshButton.disabled = false;
-          });
-      };
-
-      var persistRegisterDraft = function () {
-        if (!registerForm || typeof sessionStorage === 'undefined') {
-          return;
-        }
-
-        var draft = {
-          fields: {}
-        };
-
-        Array.prototype.forEach.call(registerForm.elements, function (field) {
-          if (!field || field.type === 'submit' || field.type === 'button' || field.type === 'fieldset') {
-            return;
-          }
-
-          if (field.type === 'password' || field.name === 'captcha' || field.name === 'otp') {
-            return;
-          }
-
-          var fieldKey = field.name || field.id;
-          if (!fieldKey) {
-            return;
-          }
-
-          if (field.type === 'checkbox') {
-            draft.fields[fieldKey] = field.checked ? '1' : '0';
-            return;
-          }
-
-          if (field.type === 'radio') {
-            if (field.checked) {
-              draft.fields[field.name] = field.value;
-            }
-            return;
-          }
-
-          draft.fields[fieldKey] = field.value;
-        });
-
-        sessionStorage.setItem(registerDraftKey, JSON.stringify(draft));
-      };
-
-      var restoreRegisterDraft = function () {
-        if (!registerForm || typeof sessionStorage === 'undefined') {
-          return;
-        }
-
-        var rawDraft = sessionStorage.getItem(registerDraftKey);
-        if (!rawDraft) {
-          return;
-        }
-
-        try {
-          var draft = JSON.parse(rawDraft);
-          var fields = draft.fields || {};
-
-          Array.prototype.forEach.call(registerForm.elements, function (field) {
-            if (!field || field.type === 'submit' || field.type === 'button' || field.type === 'fieldset') {
-              return;
-            }
-
-            var fieldKey = field.name || field.id;
-            if (!fieldKey || typeof fields[fieldKey] === 'undefined') {
-              return;
-            }
-
-            if (field.type === 'checkbox') {
-              field.checked = fields[fieldKey] === '1';
-              return;
-            }
-
-            if (field.type === 'radio') {
-              field.checked = fields[field.name] === field.value;
-              return;
-            }
-
-            field.value = fields[fieldKey];
-          });
-        } catch (error) {
-          sessionStorage.removeItem(registerDraftKey);
-        }
-      };
-
-      var syncPasswordHint = function () {
-        if (!registerPasswordInput || !registerPasswordHint) {
-          return true;
-        }
-
-        var passwordValue = registerPasswordInput.value || '';
-        var isValid = passwordValue === '' || registerPasswordPattern.test(passwordValue);
-        registerPasswordInput.setCustomValidity(isValid ? '' : 'Mật khẩu chưa đủ mạnh.');
-
-        if (passwordValue === '') {
-          registerPasswordHint.textContent = 'Mật khẩu phải có chữ in hoa, chữ in thường, số và ký tự đặc biệt.';
-          registerPasswordHint.classList.remove('auth-register-note--error');
-          return true;
-        }
-
-        if (!isValid) {
-          registerPasswordHint.textContent = 'Mật khẩu cần 8-32 ký tự và phải có chữ in hoa, chữ in thường, số, ký tự đặc biệt.';
-          registerPasswordHint.classList.add('auth-register-note--error');
-          return false;
-        }
-
-        registerPasswordHint.textContent = 'Mật khẩu đạt yêu cầu bảo mật.';
-        registerPasswordHint.classList.remove('auth-register-note--error');
-        return true;
-      };
-
-      var syncPasswordConfirmation = function () {
-        if (!registerPasswordInput || !registerPasswordConfirmInput) {
-          return true;
-        }
-
-        var matches = registerPasswordConfirmInput.value === '' || registerPasswordInput.value === registerPasswordConfirmInput.value;
-        registerPasswordConfirmInput.setCustomValidity(matches ? '' : 'Mật khẩu nhập lại không khớp.');
-        return matches;
-      };
 
       var authModalShell = authModalElement.querySelector('.auth-modal-shell');
       var setPanel = function (mode) {
@@ -1903,130 +1541,6 @@ $socialLinks = [
         });
       });
 
-      if (registerCaptchaRefreshButton) {
-        registerCaptchaRefreshButton.addEventListener('click', function () {
-          setRegisterFeedback('', 'danger');
-          requestSignupCaptcha();
-        });
-      }
-
-      if (registerOtpButton && registerOtpInput && registerOtpHint && registerEmailInput && registerCaptchaInput) {
-        registerOtpButton.addEventListener('click', function () {
-          var emailValue = (registerEmailInput.value || '').trim();
-          var captchaValue = (registerCaptchaInput.value || '').trim();
-
-          setRegisterFeedback('', 'danger');
-
-          if (emailValue === '') {
-            setRegisterFeedback('Vui lòng nhập email trước khi lấy OTP.', 'danger');
-            registerEmailInput.focus();
-            return;
-          }
-
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
-            setRegisterFeedback('Email chưa hợp lệ. Vui lòng kiểm tra lại.', 'danger');
-            registerEmailInput.focus();
-            return;
-          }
-
-          if (captchaValue === '') {
-            setRegisterFeedback('Vui lòng nhập captcha trước khi lấy OTP.', 'danger');
-            registerCaptchaInput.focus();
-            return;
-          }
-
-          registerOtpButton.disabled = true;
-          registerOtpButton.textContent = 'Đang gửi...';
-
-          window.fetch(signupOtpUrl, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
-            },
-            body: JSON.stringify({
-              email: emailValue,
-              captcha: captchaValue
-            })
-          })
-            .then(function (response) {
-              return response.json().catch(function () {
-                return {};
-              }).then(function (payload) {
-                return { status: response.status, payload: payload };
-              });
-            })
-            .then(function (result) {
-              var payload = result.payload || {};
-
-              if (payload.captcha) {
-                updateCaptcha(payload.captcha);
-              }
-
-              if (payload.ok) {
-                registerOtpHint.textContent = payload.message || 'OTP đã được gửi tới email của bạn.';
-                setRegisterFeedback(payload.message || 'OTP đã được gửi tới email của bạn.', 'success');
-                startOtpCooldown(60);
-                registerOtpInput.focus();
-                persistRegisterDraft();
-                return;
-              }
-
-              setRegisterFeedback(payload.message || 'Không gửi được OTP. Vui lòng thử lại.', 'danger');
-              if (result.status === 429 && payload.retry_after) {
-                startOtpCooldown(payload.retry_after);
-              } else {
-                updateOtpButtonState();
-              }
-            })
-            .catch(function () {
-              setRegisterFeedback('Không thể kết nối tới máy chủ để gửi OTP. Vui lòng thử lại.', 'danger');
-              updateOtpButtonState();
-            });
-        });
-      }
-
-      if (registerForm) {
-        registerForm.addEventListener('input', function () {
-          syncPasswordHint();
-          syncPasswordConfirmation();
-          persistRegisterDraft();
-        });
-
-        registerForm.addEventListener('change', function () {
-          syncPasswordHint();
-          syncPasswordConfirmation();
-          persistRegisterDraft();
-        });
-      }
-
-      if (registerForm && registerCaptchaElement && registerCaptchaInput && registerOtpInput && registerOtpHint) {
-        registerForm.addEventListener('submit', function (event) {
-          syncPasswordHint();
-          syncPasswordConfirmation();
-          setRegisterFeedback('', 'danger');
-
-          if (!registerForm.reportValidity()) {
-            event.preventDefault();
-            persistRegisterDraft();
-            return;
-          }
-
-          if (typeof sessionStorage !== 'undefined') {
-            sessionStorage.removeItem(registerDraftKey);
-          }
-        });
-      }
-
-      restoreRegisterDraft();
-      syncPasswordHint();
-      syncPasswordConfirmation();
-      updateOtpButtonState();
-
-      if (registerForm && hasServerRegisterState && typeof sessionStorage !== 'undefined' && !sessionStorage.getItem(registerDraftKey)) {
-        persistRegisterDraft();
-      }
 
       if (initialMode === 'login' || initialMode === 'forgot' || initialMode === 'register') {
         setPanel(initialMode);

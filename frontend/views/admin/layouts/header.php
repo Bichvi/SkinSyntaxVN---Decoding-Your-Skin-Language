@@ -213,6 +213,13 @@ $menuGroups = [
                 'label' => 'Khảo sát & đánh giá',
                 'meta' => 'Likert & góp ý người dùng',
                 'active' => $currentRoute === 'admin_feature_feedback',
+            ],
+            [
+                'route' => 'admin_content_articles',
+                'icon' => 'bi bi-journal-text',
+                'label' => 'Cẩm nang Skincare',
+                'meta' => 'Bài viết & xuất bản',
+                'active' => strpos($currentRoute, 'admin_content_') === 0,
             ]
         ]
     ]

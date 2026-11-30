@@ -384,6 +384,13 @@ function resolve_image_url(?string $raw): string {
     return BASE_URL . '/uploads/products/' . str_replace('%2F', '/', rawurlencode($normalized));
 }
 
+function live_cover_url(string $roomId, string $cover): string {
+    if (preg_match('~^uploads/live_thumbnails/[a-f0-9]{32}\.(?:jpg|png|webp)$~D', $cover)) {
+        return BASE_URL . '/index.php?' . http_build_query(['r' => 'api_live_products', 'id' => $roomId, 'cover' => basename($cover)]);
+    }
+    return resolve_image_url($cover);
+}
+
 function nl2br_safe(?string $text): string {
     return nl2br(h($text ?? ''));
 }
@@ -720,6 +727,15 @@ function current_role(): string {
 function route_access_map(): array {
     return [
         'admin_dashboard' => ['admin'],
+        'admin_content_articles' => ['admin', 'nhanvien'],
+        'admin_content_article_save' => ['admin', 'nhanvien'],
+        'admin_content_article_transition' => ['admin', 'nhanvien'],
+        'admin_content_article_publish' => ['admin', 'nhanvien'],
+        'admin_content_article_archive' => ['admin', 'nhanvien'],
+        'admin_content_article_restore_draft' => ['admin', 'nhanvien'],
+        'admin_content_article_preview' => ['admin', 'nhanvien'],
+        'admin_content_article_upload' => ['admin', 'nhanvien'],
+        'admin_content_category_save' => ['admin'],
         'admin_sp' => ['admin'],
         'admin_sp_create' => ['admin'],
         'admin_sp_edit' => ['admin'],

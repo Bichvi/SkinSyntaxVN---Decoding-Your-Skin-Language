@@ -5,10 +5,12 @@ require_once __DIR__ . '/../models/TaiKhoan.php';
 require_once __DIR__ . '/../models/QuanTri.php';
 require_once __DIR__ . '/../models/DanhGia.php';
 require_once __DIR__ . '/../models/HoiDap.php';
+require_once __DIR__ . '/../models/ProductFavorite.php';
 require_once __DIR__ . '/../services/ProductEventTracker.php';
 require_once __DIR__ . '/../services/LabelScanMetrics.php';
 require_once __DIR__ . '/../services/SearchSuggestService.php';
 require_once __DIR__ . '/../services/RewardCsrf.php';
+require_once __DIR__ . '/../services/ProductReviewCsrf.php';
 
 class SanPhamController {
     private const SEARCH_KEYWORD_MAX_LEN = 250;
@@ -698,7 +700,20 @@ class SanPhamController {
         ]);
     }
 
+    private function filteredReviewPage(DanhGia $model, string $productId): array {
+        $filter = [];
+        $star = (int)($_GET['review_star'] ?? 0);
+        if ($star >= 1 && $star <= 5) $filter['star'] = $star;
+        if (($_GET['review_filter'] ?? '') === 'images') $filter['has_image'] = true;
+        return $model->getReviewPage($productId, $filter, max(1, (int)($_GET['review_page'] ?? 1)), 8);
+    }
+
     public function chitiet() {
+        $reviewFragment = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
+            && ($_GET['review_fragment'] ?? '') === '1';
+        if (($_GET['tab'] ?? '') === 'danh-gia' || isset($_GET['review_order'], $_GET['review_item'])) {
+            header('Cache-Control: private, no-store');
+        }
         $q = $this->normalizeKeyword($_GET['q'] ?? '');
 
         // Xử lý thêm vào giỏ hàng.
@@ -728,6 +743,10 @@ class SanPhamController {
             $p = $this->model->find($id, true);
         } catch (Throwable $e) {
             error_log('product detail MongoDB error: ' . $e->getMessage());
+            if ($reviewFragment) {
+                http_response_code(503);
+                return;
+            }
             $this->render('chitiet', [
                 'p' => [],
                 'reviews' => [],
@@ -740,6 +759,23 @@ class SanPhamController {
         }
         if (!$p) {
             $this->render('404');
+            return;
+        }
+
+        if ($reviewFragment) {
+            header('Cache-Control: private, no-store');
+            $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? $id);
+            $reviewCountDisplay = max(0, (int)($p['so_luong_danh_gia'] ?? 0));
+            $reviewErrorMessage = '';
+            try {
+                $reviewPagination = $this->filteredReviewPage(new DanhGia($this->pdo), $productIdForForms);
+                $reviews = $reviewPagination['items'];
+            } catch (Throwable $e) {
+                error_log('product review filter failed: ' . get_class($e));
+                http_response_code(503);
+                return;
+            }
+            require VIEW_DIR . '/partials/product_review_results.php';
             return;
         }
 
@@ -777,9 +813,18 @@ class SanPhamController {
             'total' => (int)($p['so_luong_danh_gia'] ?? 0),
             'breakdown' => [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0],
             'stars' => [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0],
+            'has_star_distribution' => false,
+            'distribution_total' => 0,
+            'detailed_review_count' => 0,
             'user_review_count' => 0,
             'crawl_review_count' => (int)($p['so_luong_danh_gia'] ?? 0),
             'with_images' => 0,
+        ];
+        $reviewPagination = [
+            'page' => 1,
+            'limit' => 8,
+            'total' => 0,
+            'total_pages' => 1,
         ];
         $reviewErrorMessage = '';
         $questions = [];
@@ -787,26 +832,31 @@ class SanPhamController {
         $questionErrorMessage = '';
 
         try {
+            $reviewProductId = (string)($p['ma_san_pham'] ?? $p['id'] ?? $id);
             if (is_logged_in()) {
                 $user = current_user() ?? [];
                 $email = trim((string)($user['email'] ?? ''));
                 if ($email !== '') {
-                    $customer = $reviewModel->resolveCustomerByEmail($email, trim((string)($user['ho_ten'] ?? '')) ?: 'Khách hàng');
+                    $customer = $reviewModel->resolveCustomerByEmail($email, createIfMissing: false);
                     if ($customer && !empty($customer['ma_kh'])) {
-                        $reviewPermission = $reviewModel->canUserReviewProduct((int)$customer['ma_kh'], $id);
+                        $reviewPermission = $reviewModel->canUserReviewProduct(
+                            (int)$customer['ma_kh'],
+                            $reviewProductId,
+                            is_string($_GET['review_order'] ?? null) ? $_GET['review_order'] : null,
+                            is_string($_GET['review_item'] ?? null) ? $_GET['review_item'] : null
+                        );
                     }
                 }
             }
-            $reviewFilter = [];
-            $reviewStar = (int)($_GET['review_star'] ?? 0);
-            if ($reviewStar >= 1 && $reviewStar <= 5) {
-                $reviewFilter['star'] = $reviewStar;
-            }
-            if ((string)($_GET['review_filter'] ?? '') === 'images') {
-                $reviewFilter['has_image'] = true;
-            }
-            $reviews = $reviewModel->getReviewsByProduct($id, $reviewFilter, 1, 8);
-            $reviewStats = $reviewModel->getReviewStats($id, $p);
+            $reviewResult = $this->filteredReviewPage($reviewModel, $reviewProductId);
+            $reviews = $reviewResult['items'];
+            $reviewPagination = [
+                'page' => (int)$reviewResult['page'],
+                'limit' => (int)$reviewResult['limit'],
+                'total' => (int)$reviewResult['total'],
+                'total_pages' => (int)$reviewResult['total_pages'],
+            ];
+            $reviewStats = $reviewModel->getReviewStats($reviewProductId, $p);
         } catch (Throwable $e) {
             error_log('product reviews MongoDB error: ' . $e->getMessage());
             $reviewErrorMessage = 'Hiện chưa thể tải đánh giá sản phẩm. Vui lòng thử lại sau.';
@@ -826,7 +876,7 @@ class SanPhamController {
         }
 
         $prodKeySuffix = (string)($p['ma_san_pham'] ?? $id);
-        $freqKey = 'product:freq_bought:' . $prodKeySuffix;
+        $freqKey = 'product:freq_bought:v2:' . $prodKeySuffix;
         $videoKey = 'product:videos:' . $prodKeySuffix;
         $menuKey = 'menu:tree:14';
         $cachedBatch = [];
@@ -916,10 +966,25 @@ class SanPhamController {
             }
         }
 
+        $isFavorite = false;
+        if (is_logged_in()) {
+            try {
+                $isFavorite = (new ProductFavorite($this->pdo))->contains(
+                    ProductFavorite::accountKey(current_user() ?? []),
+                    (string)($p['ma_san_pham'] ?? $p['id'] ?? '')
+                );
+            } catch (Throwable $e) {
+                error_log('Product detail favorite lookup failed: ' . get_class($e));
+            }
+        }
+
         $this->render('chitiet', [
             'p' => $p,
+            'isFavorite' => $isFavorite,
             'reviews' => $reviews,
             'reviewStats' => $reviewStats,
+            'reviewPagination' => $reviewPagination,
+            'reviewCsrf' => !empty($reviewPermission['order_item_id']) ? ProductReviewCsrf::token() : '',
             'reviewPermission' => $reviewPermission,
             'questions' => $questions,
             'questionCount' => $questionCount,
