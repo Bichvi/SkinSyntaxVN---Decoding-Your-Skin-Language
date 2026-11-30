@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 25
     env:
       DOMAIN: example.invalid
+      # Compose interpolation only; CI never connects to a database.
+      MONGO_URI: mongodb://127.0.0.1:27017/ci
       NEO4J_PASSWORD: ci-only
       CHAT_AGENT_INTERNAL_SECRET: ci-only-internal
       CHAT_AGENT_TOKEN_SECRET: ci-only-token
