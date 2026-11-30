@@ -2,15 +2,21 @@
 // backend/app/controllers/TaiKhoanController.php
 
 require_once __DIR__ . '/../models/TaiKhoan.php';
+require_once __DIR__ . '/../models/NguoiDung.php';
 require_once __DIR__ . '/../models/SanPham.php';
 require_once __DIR__ . '/../models/QuanTri.php';
 require_once __DIR__ . '/../models/HoaDon.php';
 require_once __DIR__ . '/../models/DanhGia.php';
 require_once __DIR__ . '/../services/ProductEventTracker.php';
 require_once __DIR__ . '/../services/OrderTabs.php';
+require_once __DIR__ . '/../services/TierVoucher.php';
 require_once __DIR__ . '/../services/SkinConsultationSession.php';
 require_once __DIR__ . '/../services/SurveyService.php';
 require_once __DIR__ . '/../models/RewardLedger.php';
+require_once __DIR__ . '/../services/ProductReviewCsrf.php';
+require_once __DIR__ . '/../services/ProductReviewInvitations.php';
+require_once __DIR__ . '/../services/AuthThrottle.php';
+require_once __DIR__ . '/../services/PhoneVerificationService.php';
 
 class TaiKhoanController {
     private  $pdo;
@@ -78,6 +84,21 @@ class TaiKhoanController {
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($payload, JSON_UNESCAPED_UNICODE);
         exit;
+    }
+
+    private function accountSecurityToken(): string {
+        $token = $_SESSION['account_security_csrf'] ?? '';
+        if (!is_string($token) || preg_match('/^[a-f0-9]{64}$/D', $token) !== 1) {
+            $token = bin2hex(random_bytes(32));
+            $_SESSION['account_security_csrf'] = $token;
+        }
+        return $token;
+    }
+
+    private function validAccountSecurityPost(): bool {
+        $submitted = $_POST['security_token'] ?? '';
+        $expected = $_SESSION['account_security_csrf'] ?? '';
+        return is_string($submitted) && is_string($expected) && $expected !== '' && hash_equals($expected, $submitted);
     }
 
     private function hasRecommendationConsent(array $khachHang, array $account = []): bool {
@@ -221,10 +242,10 @@ class TaiKhoanController {
         return $items;
     }
 
-    private function handleReorder(int $maKh, string $email, int $orderId): void {
-        if ($maKh <= 0 || $orderId <= 0) {
-            set_flash('error', 'Không thể mua lại đơn hàng này.');
-            redirect(BASE_URL . '/index.php?r=hoso');
+    private function handleReorder(int $maKh, int $orderId, string $selectedProduct, string $ordersUrl): void {
+        if ($maKh <= 0 || $orderId <= 0 || !$this->validAccountSecurityPost()) {
+            set_flash('reorder_error', 'Không thể thêm sản phẩm. Hãy tải lại lịch sử đơn hàng rồi thử lại.');
+            redirect($ordersUrl);
         }
 
         $targetOrder = null;
@@ -236,9 +257,8 @@ class TaiKhoanController {
         }
 
         if (!$targetOrder) {
-            error_log('reorder blocked: customer=' . $maKh . ', email=' . $email . ', order=' . $orderId);
-            set_flash('error', 'Không thể mua lại đơn hàng này.');
-            redirect(BASE_URL . '/index.php?r=hoso');
+            set_flash('reorder_error', 'Không thể thêm sản phẩm từ đơn hàng này.');
+            redirect($ordersUrl);
         }
 
         $added = 0;
@@ -247,7 +267,8 @@ class TaiKhoanController {
 
         foreach (($targetOrder['items'] ?? []) as $item) {
             $productId = trim((string)($item['ma_san_pham'] ?? ''));
-            $oldQty = max(1, (int)($item['so_luong'] ?? 1));
+            if ($selectedProduct !== '' && $productId !== $selectedProduct) continue;
+            $oldQty = $selectedProduct !== '' ? 1 : max(1, (int)($item['so_luong'] ?? 1));
             if ($productId === '') {
                 $skipped++;
                 continue;
@@ -277,24 +298,27 @@ class TaiKhoanController {
             if ($qtyToAdd < $oldQty) {
                 $skipped++;
             }
+            if ($selectedProduct !== '') break;
         }
 
         if ($added <= 0) {
-            set_flash('error', 'Không có sản phẩm nào trong đơn hàng này còn khả dụng để mua lại.');
-            redirect(BASE_URL . '/index.php?r=hoso');
+            set_flash('reorder_error', 'Không thêm được sản phẩm đã chọn. Sản phẩm có thể đã hết hàng hoặc giỏ đã đạt giới hạn tồn kho.');
+            redirect($ordersUrl);
         }
 
-        set_flash('success', 'Đã thêm sản phẩm từ đơn hàng cũ vào giỏ hàng.');
-        if ($skipped > 0) {
-            set_flash('warning', 'Một số sản phẩm không còn khả dụng và chưa được thêm vào giỏ hàng.');
-        }
-        redirect(BASE_URL . '/index.php?r=giohang');
+        $message = 'Đã thêm ' . $added . ' sản phẩm vào giỏ hàng.';
+        if ($skipped > 0) $message .= ' Một số món không còn đủ số lượng để thêm.';
+        set_flash('reorder_success', $message);
+        redirect($ordersUrl);
     }
 
     public function hoso(): void {
         $user = $this->requireLogin();
-        $this->hoaDonModel->cancelExpiredQrOrders(24);
-        $this->hoaDonModel->cancelExpiredVnpayOrders(15);
+        $pendingReviewTab = ($_GET['tab'] ?? '') === 'review-pending';
+        if (!$pendingReviewTab) {
+            $this->hoaDonModel->cancelExpiredQrOrders(24);
+            $this->hoaDonModel->cancelExpiredVnpayOrders(15);
+        }
         $nguoiDungId = (int)($user['id'] ?? 0);
         $email = trim((string)($user['email'] ?? ''));
 
@@ -321,6 +345,61 @@ class TaiKhoanController {
         $_SESSION['user']['ho_ten'] = (string)($account['ho_ten'] ?? ($user['ho_ten'] ?? ''));
 
         $khachHang = $this->model->getKhachHangByEmail((string)$account['email']);
+        $socialLinks = (new NguoiDung($this->pdo))->socialProvidersForCustomer($account['_id'] ?? $account['id'] ?? null);
+        $phoneOtpConfigured = (new PhoneVerificationService())->isConfigured();
+        $reviewPending = null;
+        $reviewHistory = $customerReviews = [];
+        $invitePreference = true;
+        $noticeCount = 0;
+        $reviewInvitationsEnabled = ProductReviewInvitations::enabled();
+        if ($pendingReviewTab) {
+            $customerId = (int)($khachHang['ma_kh'] ?? 0);
+            $invitations = new ProductReviewInvitations($this->pdo);
+            $identity = ['email'=>new \MongoDB\BSON\Regex('^'.preg_quote(trim((string)$account['email']),'/').'$','i')];
+            if (!$customerId || $this->pdo->khach_hang->countDocuments($identity) !== 1 || $this->pdo->nguoidung->countDocuments($identity) !== 1 ||
+                $this->pdo->nhan_vien->findOne($identity,['projection'=>['_id'=>1]])) {
+                if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') { http_response_code(403); return; }
+                $customerId = 0;
+            }
+            $delivery = new ReviewInvitationDelivery($this->pdo);
+            if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['review_action'])) {
+                if (!$reviewInvitationsEnabled || !$customerId || !ProductReviewCsrf::valid($_POST['review_csrf'] ?? null)) {
+                    http_response_code(403); return;
+                }
+                $action = $_POST['review_action'];
+                if ($action === 'preference' && in_array($_POST['enabled'] ?? null,['1','0'],true)) {
+                    $delivery->setPreference($customerId,$_POST['enabled'] === '1');
+                } elseif (in_array($action,['dismiss','display'],true)) {
+                    $key = (new DanhGia($this->pdo))->reviewPurchaseKey((string)($_POST['order_id'] ?? ''),(string)($_POST['order_item_id'] ?? ''));
+                    $ok = $delivery->action($customerId,$key,(string)($_POST['product_id'] ?? ''),$action);
+                    if (!$ok) { http_response_code(409); return; }
+                    if ($action === 'display') { http_response_code(204); return; }
+                } else { http_response_code(400); return; }
+                redirect(BASE_URL . '/index.php?r=hoso&tab=review-pending#tab-review-pending');
+            }
+            if ($customerId > 0) {
+                $invitePreference = $delivery->preference($customerId);
+                if ($reviewInvitationsEnabled && $invitePreference) {
+                    $latest = $this->pdo->review_invitation_events->findOne(['customer_id'=>$customerId],['sort'=>['published_at'=>-1]]);
+                    if ($latest && $delivery->activeBatch((string)$latest['batch_id'])) {
+                        $noticeCount = $this->pdo->review_invitations->countDocuments(['batch_id'=>$latest['batch_id'],'customer_id'=>$customerId,
+                            'account_seen_at'=>null,'dismissed_at'=>null,'reviewed_at'=>null,
+                            '$or'=>[['account_sent_at'=>$latest['published_at']],['reminded_at'=>$latest['published_at']]]]);
+                    }
+                }
+                $reviewHistory = $this->pdo->review_invitations->find(['customer_id'=>$customerId],['sort'=>['created_at'=>-1]])->toArray();
+                $customerReviews = $this->pdo->danh_gia_san_pham->find(['ma_khach_hang'=>$customerId,'review_source'=>'customer_order'],
+                    ['sort'=>['ngay_danh_gia'=>-1],'projection'=>['tieu_de'=>1,'so_sao'=>1,'ma_san_pham'=>1]])->toArray();
+            }
+            if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['open_review_invitation'])) {
+                $this->openReviewInvitation($invitations, $customerId);
+            }
+            try {
+                $reviewPending = OrderTabs::paginate($invitations->pendingItems($customerId), (int)($_GET['review_pending_page'] ?? 1), 12);
+            } catch (Throwable $error) {
+                error_log('Account pending reviews unavailable: ' . get_class($error));
+            }
+        }
         $orders = [];
         $cartItems = [];
         $orderTab = OrderTabs::normalizeTab($_GET['don'] ?? 'all');
@@ -331,13 +410,40 @@ class TaiKhoanController {
         $completedOrderCount = 0;
         $completedOrderSpend = 0;
         $xuBalance = 0;
+        $tierVouchers = [];
+        $tierEarnedAt = [];
+        $tierVoucherNow = time();
+        $claimTier = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? ($_POST['claim_tier_voucher'] ?? null) : null;
 
         if ($khachHang && !empty($khachHang['ma_kh'])) {
             $maKh = (int)$khachHang['ma_kh'];
-            if (isset($_GET['reorder'])) {
-                $this->handleReorder($maKh, (string)$account['email'], max(0, (int)$_GET['reorder']));
+            if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['reorder'])) {
+                $params = ['r' => 'hoso', 'tab' => 'orders', 'don' => $orderTab];
+                if ($orderQuery !== '') $params['q_don'] = $orderQuery;
+                $page = max(1, (int)($_GET['trang_don'] ?? 1));
+                if ($page > 1) $params['trang_don'] = $page;
+                $this->handleReorder($maKh, (int)$_POST['reorder'], trim((string)($_POST['reorder_product'] ?? '')),
+                    BASE_URL . '/index.php?' . http_build_query($params) . '#tab-orders');
             }
             $orders = $this->model->getOrderHistory($maKh);
+            if (current_role() === 'khach_hang' && !$this->isLiveFilterRequest()) {
+                $tierEarnedAt = TierVoucher::earnedAt($orders, $tierVoucherNow);
+                $tierService = new TierVoucher($this->pdo);
+                try {
+                    if ($claimTier !== null) {
+                        $saved = is_string($claimTier) && $this->validAccountSecurityPost()
+                            && $tierService->claim($maKh, $claimTier, $tierEarnedAt, $tierVoucherNow);
+                        set_flash($saved ? 'success' : 'error', $saved
+                            ? 'Voucher đã có trong Ví Voucher.' : 'Chưa thể lưu voucher. Hãy kiểm tra điều kiện và hạn lưu.');
+                    } else {
+                        $tierVouchers = $tierService->wallet($maKh, $tierVoucherNow);
+                    }
+                } catch (Throwable $error) {
+                    error_log('Membership voucher unavailable: ' . get_class($error));
+                    if ($claimTier !== null) set_flash('error', 'Chưa lưu được voucher. Vui lòng thử lại.');
+                }
+                if ($claimTier !== null) redirect(BASE_URL . '/index.php?r=hoso#tab-vouchers');
+            }
             foreach ($orders as $order) {
                 if (OrderTabs::tabOf($order) !== 'hoan_thanh') continue;
                 $completedOrderCount++;
@@ -381,13 +487,15 @@ class TaiKhoanController {
                 $order['order_tab'] = OrderTabs::tabOf($order);
                 $order['order_actions'] = OrderTabs::actions($order);
                 $order['payment_state'] = OrderTabs::paymentState($order);
-                $orderAllowsReview = (($order['trang_thai_normalized'] ?? '') === 'completed') || $this->isOrderEligibleForReview((string)($order['trang_thai'] ?? ''));
-                foreach (($order['items'] ?? []) as $itemIndex => &$item) {
+                if (!is_array($order['items'] ?? null)) continue;
+                foreach ($order['items'] as $itemIndex => &$item) {
                     $productId = trim((string)($item['ma_san_pham'] ?? ''));
                     $eligibility = $reviewEligibility["$orderIndex:$itemIndex"] ?? ['has_purchased' => false, 'has_reviewed' => false];
                     $item['detail_url'] = 'index.php?r=chitiet&id=' . rawurlencode($productId) . '&tab=danh-gia';
-                    $item['has_purchased'] = !empty($eligibility['has_purchased']) || ($orderAllowsReview && $productId !== '');
+                    $item['has_purchased'] = !empty($eligibility['has_purchased']);
                     $item['has_reviewed'] = !empty($eligibility['has_reviewed']);
+                    $item['review_order_id'] = (string)($eligibility['order_id'] ?? '');
+                    $item['review_order_item_id'] = (string)($eligibility['order_item_id'] ?? '');
 
                     $rawImage = trim((string)($item['link_hinh_anh'] ?? ''));
                     if ($rawImage === '' && $productId !== '') {
@@ -418,6 +526,7 @@ class TaiKhoanController {
         $customerVoucherModel = new CustomerVoucher($this->pdo);
         $customerIdStr = (string)($khachHang['ma_kh'] ?? $account['id'] ?? $user['id'] ?? '');
         $customerVouchers = $customerIdStr !== '' ? $customerVoucherModel->getCustomerVouchers($customerIdStr) : [];
+        $customerVouchers = array_merge(array_values($tierVouchers), $customerVouchers);
 
         $this->render('hoso', [
             'account' => $account,
@@ -428,8 +537,18 @@ class TaiKhoanController {
             'orderCounts' => $orderCounts,
             'orderPage' => $orderPage,
             'reviewSentCount' => $reviewSentCount,
+            'pendingReviewTab' => $pendingReviewTab,
+            'reviewPending' => $reviewPending,
+            'noticeCount' => $noticeCount,
+            'invitePreference' => $invitePreference, 'reviewHistory' => $reviewHistory, 'customerReviews' => $customerReviews,
+            'reviewInvitationCsrf' => $pendingReviewTab && !empty($customerId) && $reviewInvitationsEnabled ? ProductReviewCsrf::token() : '',
             'completedOrderCount' => $completedOrderCount,
             'completedOrderSpend' => $completedOrderSpend,
+            'tierVouchers' => $tierVouchers,
+            'tierEarnedAt' => $tierEarnedAt,
+            'tierVoucherNow' => $tierVoucherNow,
+            'tierVoucherRules' => TierVoucher::TIERS,
+            'tierVoucherClaimWindow' => TierVoucher::CLAIM_WINDOW,
             'xuBalance' => $xuBalance,
             'cartItems' => $cartItems,
             'customerVouchers' => $customerVouchers,
@@ -440,7 +559,32 @@ class TaiKhoanController {
             'quickSkinHistory' => $quickSkinHistory,
             'loaiDaOptions' => $loaiDaOptions,
             'cancelReasonOptions' => $this->cancellationReasonOptions(),
+            'socialLinks' => $socialLinks,
+            'phoneOtpConfigured' => $phoneOtpConfigured,
+            'accountSecurityToken' => $this->accountSecurityToken(),
         ]);
+    }
+
+    private function openReviewInvitation(ProductReviewInvitations $invitations, int $customerId): void {
+        $accountUrl = BASE_URL . '/index.php?r=hoso&tab=review-pending#tab-review-pending';
+        if (!ProductReviewCsrf::valid($_POST['review_csrf'] ?? null)) {
+            set_flash('error', 'Phiên đánh giá đã hết hạn. Vui lòng thử lại.');
+            redirect($accountUrl);
+        }
+        $sku = is_string($_POST['product_id'] ?? null) ? trim($_POST['product_id']) : '';
+        $orderId = is_string($_POST['order_id'] ?? null) ? trim($_POST['order_id']) : '';
+        $itemId = is_string($_POST['order_item_id'] ?? null) ? trim($_POST['order_item_id']) : '';
+        try {
+            if ($invitations->markSeen($customerId, $orderId, $itemId, $sku)) {
+                redirect(BASE_URL . '/index.php?' . http_build_query([
+                    'r' => 'chitiet', 'id' => $sku, 'tab' => 'danh-gia', 'review_order' => $orderId, 'review_item' => $itemId,
+                ]) . '#tab-danh-gia');
+            }
+        } catch (Throwable $error) {
+            error_log('Review invitation open failed: ' . get_class($error));
+        }
+        set_flash('error', 'Không thể mở lời mời đánh giá. Vui lòng tải lại trang.');
+        redirect($accountUrl);
     }
 
     public function khaosatNhanh(): void {
@@ -827,9 +971,9 @@ class TaiKhoanController {
             'to' => trim((string)($input['to'] ?? '')),
             'feature' => trim((string)($input['feature'] ?? '')),
             'role' => trim((string)($input['role'] ?? '')),
-            'version' => is_string($input['version'] ?? null) ? trim($input['version']) : '2',
+            'version' => is_string($input['version'] ?? null) ? trim($input['version']) : 'all',
         ];
-        if (!in_array($values['version'], ['1', '2', 'all'], true)) $values['version'] = '2';
+        if (!in_array($values['version'], ['1', '2', '3', 'all'], true)) $values['version'] = 'all';
         $allowedFeatures = array_values(array_unique(array_column(SurveyService::templates(), 'feature')));
         if (in_array($values['feature'], $allowedFeatures, true)) {
             $query['feature'] = $values['feature'];
@@ -871,17 +1015,17 @@ class TaiKhoanController {
         echo "\xEF\xBB\xBF";
         $output = fopen('php://output', 'wb');
         if ($scope === 'summary') {
-            fputcsv($output, ['template_id', 'version', 'feature', 'role', 'question_id', 'criterion', 'question_text', 'answer_count', 'average', 'satisfaction_rate', 'rating_1', 'rating_2', 'rating_3', 'rating_4', 'rating_5', 'median', 'positive_count']);
+            fputcsv($output, ['template_id', 'version', 'feature', 'role', 'question_id', 'criterion', 'question_text', 'answer_count', 'average', 'satisfaction_rate', 'rating_1', 'rating_2', 'rating_3', 'rating_4', 'rating_5', 'median', 'positive_count', 'not_applicable_count']);
             foreach ($summary['criteria'] as $row) {
                 fputcsv($output, array_map([$this, 'surveyCsvValue'], [
                     $row['template_id'], $row['version'], $row['feature'], $row['role'], $row['question_id'],
                     $row['criterion_label'], $row['question_text'], $row['count'], $row['average'], $row['satisfaction_rate'],
                     ...array_values($row['distribution']),
-                    $row['median'], $row['positive_count'],
+                    $row['median'], $row['positive_count'], $row['not_applicable_count'],
                 ]));
             }
         } else {
-            fputcsv($output, ['participant_code', 'feature', 'role', 'template_id', 'template_version', 'question_id', 'criterion', 'question_text', 'rating', 'submitted_at', 'legacy']);
+            fputcsv($output, ['participant_code', 'feature', 'role', 'template_id', 'template_version', 'question_id', 'criterion', 'question_text', 'rating', 'submitted_at', 'legacy', 'answer_status']);
             foreach (SurveyService::exportRows($documents) as $row) {
                 fputcsv($output, array_map([$this, 'surveyCsvValue'], array_values($row)));
             }
@@ -941,7 +1085,9 @@ class TaiKhoanController {
 
         $hoTen = trim((string)($_POST['ho_ten'] ?? ''));
         $gioiTinh = trim((string)($_POST['gioi_tinh'] ?? ''));
-        $soDienThoai = trim((string)($_POST['so_dien_thoai'] ?? ''));
+        // Số điện thoại chỉ được thay đổi qua luồng OTP riêng.
+        $currentCustomer = $this->model->getKhachHangByEmail($email) ?? [];
+        $soDienThoai = trim((string)($currentCustomer['so_dien_thoai'] ?? ''));
         $diaChi = trim((string)($_POST['dia_chi'] ?? ''));
         $namSinhRaw = trim((string)($_POST['nam_sinh'] ?? ''));
 
@@ -977,6 +1123,120 @@ class TaiKhoanController {
         $_SESSION['user']['ho_ten'] = $hoTen;
 
         $this->json(['ok' => true, 'message' => 'Đã cập nhật thông tin tài khoản.']);
+    }
+
+    public function guiOtpDienThoai(): void {
+        $user = $this->requireLogin();
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            $this->json(['ok' => false, 'message' => 'Method not allowed'], 405);
+        }
+        if (!$this->validAccountSecurityPost()) {
+            $this->json(['ok' => false, 'message' => 'Phiên bảo mật đã hết hạn. Vui lòng tải lại trang.'], 403);
+        }
+
+        $email = strtolower(trim((string)($user['email'] ?? '')));
+        $phone = $_POST['phone'] ?? null;
+        $e164 = is_string($phone) ? PhoneVerificationService::normalizeVietnamPhone($phone) : null;
+        $channel = $_POST['channel'] ?? 'sms';
+        if (!in_array($channel, ['auto', 'sms'], true)) {
+            $this->json(['ok' => false, 'message' => 'Kênh nhận mã không hợp lệ.'], 422);
+        }
+        if ($email === '' || $e164 === null) {
+            $this->json(['ok' => false, 'message' => 'Vui lòng nhập số di động Việt Nam hợp lệ.'], 422);
+        }
+        if ($this->model->phoneUsedByAnotherCustomer($email, $e164)) {
+            $this->json(['ok' => false, 'message' => 'Số điện thoại này đã được dùng cho tài khoản khác.'], 409);
+        }
+
+        $state = $_SESSION['phone_change_otp'] ?? [];
+        $now = time();
+        if (is_array($state) && ($state['resend_at'] ?? 0) > $now && hash_equals((string)($state['phone'] ?? ''), $e164)) {
+            $this->json([
+                'ok' => false,
+                'message' => 'Vui lòng chờ trước khi yêu cầu mã mới.',
+                'retry_after' => max(1, (int)$state['resend_at'] - $now),
+            ], 429);
+        }
+
+        $service = new PhoneVerificationService();
+        if (!$service->isConfigured()) {
+            $this->json(['ok' => false, 'message' => 'Dịch vụ gửi SMS hiện chưa sẵn sàng.'], 503);
+        }
+        $throttle = AuthThrottle::check('phone_change_otp', $email);
+        if (!$throttle['allowed']) {
+            $this->json(['ok' => false, 'message' => AuthThrottle::message($throttle['retry_after'])], 429);
+        }
+
+        $delivery = $service->send($e164);
+        if (!$delivery['ok']) {
+            $this->json(['ok' => false, 'message' => $delivery['message']], 502);
+        }
+        $now = time();
+        $_SESSION['phone_change_otp'] = [
+            'phone' => $e164,
+            'account' => hash('sha256', $email),
+            'expires_at' => $now + 600,
+            'resend_at' => $now + 60,
+            'failed_attempts' => 0,
+        ];
+        $this->json([
+            'ok' => true,
+            'message' => $delivery['message'],
+            'masked_phone' => PhoneVerificationService::mask($e164),
+            'channel' => 'sms',
+            'retry_after' => 60,
+        ]);
+    }
+
+    public function xacMinhOtpDienThoai(): void {
+        $user = $this->requireLogin();
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            $this->json(['ok' => false, 'message' => 'Method not allowed'], 405);
+        }
+        if (!$this->validAccountSecurityPost()) {
+            $this->json(['ok' => false, 'message' => 'Phiên bảo mật đã hết hạn. Vui lòng tải lại trang.'], 403);
+        }
+
+        $email = strtolower(trim((string)($user['email'] ?? '')));
+        $state = $_SESSION['phone_change_otp'] ?? null;
+        $validState = is_array($state)
+            && ($state['channel'] ?? 'sms') === 'sms'
+            && ($state['expires_at'] ?? 0) >= time()
+            && hash_equals((string)($state['account'] ?? ''), hash('sha256', $email));
+        if (!$validState) {
+            unset($_SESSION['phone_change_otp']);
+            $this->json(['ok' => false, 'message' => 'Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.'], 410);
+        }
+        if (AuthThrottle::otpLocked($state)) {
+            $this->json(['ok' => false, 'message' => 'Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.'], 429);
+        }
+
+        $submittedCode = $_POST['otp'] ?? null;
+        $code = is_string($submittedCode) ? (preg_replace('/\s+/', '', $submittedCode) ?? '') : '';
+        $verification = (new PhoneVerificationService())->check((string)$state['phone'], $code);
+        if (!$verification['ok']) {
+            $failed = AuthThrottle::otpFailed($state);
+            if (in_array($verification['status'], ['expired', 'max_attempts_reached', 'canceled'], true)) {
+                $failed['state']['failed_attempts'] = AuthThrottle::OTP_MAX_FAILS;
+            }
+            $_SESSION['phone_change_otp'] = $failed['state'];
+            $this->json(['ok' => false, 'message' => $failed['locked']
+                ? 'Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.'
+                : $verification['message']], $failed['locked'] ? 429 : 422);
+        }
+
+        $e164 = (string)$state['phone'];
+        if (!$this->model->updateVerifiedPhoneByEmail($email, $e164)) {
+            unset($_SESSION['phone_change_otp']);
+            $this->json(['ok' => false, 'message' => 'Không thể lưu số điện thoại. Số này có thể đã thuộc tài khoản khác.'], 409);
+        }
+        unset($_SESSION['phone_change_otp']);
+        $this->json([
+            'ok' => true,
+            'message' => 'Đã xác minh và cập nhật số điện thoại.',
+            'phone' => PhoneVerificationService::localVietnamPhone($e164),
+            'masked_phone' => PhoneVerificationService::mask($e164),
+        ]);
     }
 
     public function doiMatKhau(): void {

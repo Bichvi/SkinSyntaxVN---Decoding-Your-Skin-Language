@@ -124,6 +124,7 @@ class PhienLive {
                 'thumbnail' => trim((string)($data['thumbnail'] ?? $data['hinh_anh'] ?? '')),
                 'tom_tat_phien_live' => trim((string)($data['tom_tat_phien_live'] ?? $data['mo_ta'] ?? '')),
                 'publisher_staff_id' => trim((string)($data['publisher_staff_id'] ?? '')),
+                'quyen_xem' => ($data['quyen_xem'] ?? '') === 'private' ? 'private' : 'public',
                 'live_staff' => (array)($data['live_staff'] ?? []),
                 'cho_phep_guest_chat' => !isset($data['cho_phep_guest_chat']) || !empty($data['cho_phep_guest_chat']),
                 'cho_phep_tha_tim' => !isset($data['cho_phep_tha_tim']) || !empty($data['cho_phep_tha_tim']),
@@ -252,12 +253,17 @@ class PhienLive {
             $set['trang_thai'] = 'interrupted';
         } elseif ($state === 'ended') {
             $set['trang_thai'] = 'ended';
-            $set['recording_status'] = 'processing';
         } else {
             $set['trang_thai'] = 'ready';
         }
         try {
-            $res = $this->db->phien_live->updateOne($this->idFilter($id), ['$set' => $set]);
+            $filter = $this->idFilter($id) + ['trang_thai' => ['$nin' => ['ended', 'ketthuc', 'cancelled', 'replay_ready', 'recording_failed']]];
+            $res = $this->db->phien_live->updateOne($filter, ['$set' => $set]);
+            if ($state === 'ended' && $res->getMatchedCount() > 0) {
+                $this->db->phien_live->updateOne($this->idFilter($id) + [
+                    'recording_status' => ['$nin' => ['recording_failed', 'replay_ready']],
+                ], ['$set' => ['recording_status' => 'processing']]);
+            }
             return $res->getModifiedCount() > 0 || $res->getMatchedCount() > 0;
         } catch (Throwable $e) {
             return false;
@@ -342,16 +348,71 @@ class PhienLive {
         }
     }
 
-    public function markRecordingStarted($id, string $egressId, string $filePath, string $storage = 'r2'): bool {
+    public function reserveRecordingStart($id): bool {
+        try {
+            $result = $this->db->phien_live->updateOne($this->idFilter($id) + [
+                'trang_thai' => 'live',
+                'egress_id' => ['$in' => [null, '']],
+                'recording_status' => ['$in' => [null, '', 'not_started']],
+                'recording_start_requested_at' => null,
+            ], ['$set' => ['recording_start_requested_at' => time()]]);
+            return $result->getModifiedCount() === 1;
+        } catch (Throwable $error) {
+            return false;
+        }
+    }
+
+    public function reserveBrowserRecording(string $id, string $owner, string $key, bool $afterQuotaRejection, string $target): bool {
+        $filter = $this->idFilter($id) + [
+            'trang_thai' => 'live',
+            'egress_id' => ['$in' => [null, '']],
+            'recording_status' => 'not_started',
+            'browser_recording_owner' => null,
+            'recording_start_requested_at' => $afterQuotaRejection ? ['$gt' => 0] : null,
+        ];
+        try {
+            return $this->db->phien_live->updateOne($filter, ['$set' => [
+                'browser_recording_owner' => $owner,
+                'recording_start_requested_at' => time(),
+                'recording_file_path' => $key,
+                'recording_storage' => 'r2_browser',
+                'recording_storage_target' => $target,
+                'recording_status' => 'recording',
+                'recording_started_at' => time(),
+            ]])->getModifiedCount() === 1;
+        } catch (Throwable $error) {
+            return false;
+        }
+    }
+
+    public function prepareBrowserUpload(string $id, string $owner, int $size): bool {
+        try {
+            return $this->db->phien_live->updateOne($this->idFilter($id) + [
+                'trang_thai' => 'ended',
+                'recording_storage' => 'r2_browser',
+                'browser_recording_owner' => $owner,
+                'recording_status' => 'processing',
+                'browser_upload_size' => ['$in' => [null, $size]],
+            ], ['$set' => ['browser_upload_size' => $size]])->getMatchedCount() === 1;
+        } catch (Throwable $error) {
+            return false;
+        }
+    }
+
+    public function markRecordingStarted($id, string $egressId, string $filePath, string $storage = 'r2', string $target = ''): bool {
         $egressId = trim($egressId);
         $filePath = trim($filePath);
         if ($egressId === '' || $filePath === '') return false;
         try {
-            $res = $this->db->phien_live->updateOne($this->idFilter($id) + ['recording_status' => ['$ne' => 'replay_ready']], ['$set' => [
+            $res = $this->db->phien_live->updateOne($this->idFilter($id) + [
+                'recording_status' => ['$ne' => 'replay_ready'],
+                'egress_id' => ['$in' => [null, '', $egressId]],
+            ], ['$set' => [
                 'egress_id' => $egressId,
                 'recording_status' => 'recording',
                 'recording_file_path' => $filePath,
                 'recording_storage' => trim($storage),
+                'recording_storage_target' => $target,
                 'recording_started_at' => time(),
                 'recording_ended_at' => 0,
                 'recording_duration' => 0,
@@ -404,9 +465,9 @@ class PhienLive {
 
     public function failRecording($id, string $message): bool {
         try {
-            $res = $this->db->phien_live->updateOne($this->idFilter($id), ['$set' => [
+            $res = $this->db->phien_live->updateOne($this->idFilter($id) + ['recording_status' => ['$ne' => 'replay_ready']], ['$set' => [
                 'recording_status' => 'recording_failed', 'recording_error' => mb_substr(trim($message), 0, 500),
-                'trang_thai' => 'recording_failed', 'updated_at' => date('Y-m-d H:i:s')
+                'updated_at' => date('Y-m-d H:i:s')
             ]]);
             return $res->getModifiedCount() > 0 || $res->getMatchedCount() > 0;
         } catch (Throwable $e) {
@@ -588,7 +649,13 @@ class PhienLive {
         $recording = strtolower(trim((string)($arr['recording_status'] ?? '')));
         if (in_array($raw, ['danglive', 'live'], true)) return $streamState === 'live' && $lastSeen >= (time() - self::STREAM_FRESH_SECONDS) ? 'live' : 'ready';
         if (in_array($raw, ['chuamoi', 'upcoming'], true)) return 'scheduled';
-        if (in_array($raw, ['ketthuc', 'cancelled', 'ended'], true)) return $recording === 'replay_ready' ? 'replay_ready' : 'ended';
+        if (in_array($raw, ['ketthuc', 'cancelled', 'ended'], true)) {
+            return match ($recording) {
+                'replay_ready' => 'replay_ready',
+                'recording_failed' => 'recording_failed',
+                default => 'ended',
+            };
+        }
         if (in_array($raw, self::ALLOWED_STATUSES, true)) return $raw === 'live' && !($streamState === 'live' && $lastSeen >= (time() - self::STREAM_FRESH_SECONDS)) ? 'ready' : $raw;
         return 'scheduled';
     }
@@ -625,8 +692,8 @@ class PhienLive {
         $arr['cho_phep_voucher'] = !isset($arr['cho_phep_voucher']) || !empty($arr['cho_phep_voucher']);
         $arr['tu_dong_recording'] = !empty($arr['tu_dong_recording']);
         $activeVoucher = $arr['active_voucher'] ?? null;
-        if ($activeVoucher instanceof Traversable) $activeVoucher = iterator_to_array($activeVoucher, false);
-        $arr['active_voucher'] = is_array($activeVoucher) ? (array)json_decode(json_encode($activeVoucher), true) : null;
+        if ($activeVoucher instanceof Traversable) $activeVoucher = iterator_to_array($activeVoucher);
+        $arr['active_voucher'] = is_array($activeVoucher) ? $activeVoucher : null;
         $arr['egress_id'] = (string)($arr['egress_id'] ?? '');
         $arr['recording_file_path'] = (string)($arr['recording_file_path'] ?? '');
         $arr['recording_storage'] = (string)($arr['recording_storage'] ?? '');

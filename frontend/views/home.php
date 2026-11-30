@@ -368,7 +368,7 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
           </div>
 
           <div class="syna-mascot-img-wrap">
-            <button type="button" class="syna-mascot-button" id="synaMascotButton" aria-label="Tương tác với SYNA">
+            <button type="button" class="syna-mascot-button" id="synaMascotButton" data-syna-open-chat aria-label="Mở chatbot SYNA">
               <img src="<?= BASE_URL ?>/assets/images/syna_talking_2.png" alt="SYNA, trợ lý chăm sóc da của SkinSyntax" class="syna-mascot-img state-idle" id="synaMascotImg" width="270" height="275" decoding="async" fetchpriority="high">
             </button>
           </div>

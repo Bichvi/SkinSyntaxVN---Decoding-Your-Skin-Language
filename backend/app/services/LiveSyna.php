@@ -11,10 +11,8 @@ final class LiveSyna {
         $question = trim(preg_replace(self::MENTION, '', $message));
         if (!preg_match('/\p{L}/u', $question)) return '';
         $folded = trim(SupportKnowledge::fold($question), ' .,');
-        if ($folded === 'oi') return '';
-        return str_contains($question, '?') ||
-            preg_match('/\b(nao|gi|sao|khong|bao nhieu|gia|con hang|ton kho|het hang|tu van|goi y|giup|cho biet|routine|thanh phan|cach|cong dung|huong dan|so sanh|what|how|which|compare)\b/', $folded)
-            ? $question : null;
+        if (preg_match('/^(?:(?:oi|hi+|hello|hey|chao|xin chao|alo)(?:\s+(?:syna|ban|a|nhe|oi))*)$/', trim($folded, ' !?.'))) return '';
+        return $question;
     }
 
     public static function queued(string $room): ?int {

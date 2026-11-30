@@ -32,11 +32,11 @@ class HomeController {
     private const POINT_VALUE_VND = 1000;
     private const VIP_THRESHOLD = 500;
     private const DIAMOND_THRESHOLD = 1500;
-    private const AI_CHAT_CACHE_TTL = 604800;
+    private const AI_CHAT_CACHE_TTL = 900;
     private const AI_CHAT_CACHE_MAX_ITEMS = 300;
     // Bump when retrieval/filtering or answer-grounding rules change so old
     // answers cannot survive a chatbot fix.
-    private const AI_CHAT_CACHE_VERSION = 'catalog-grounding-v5';
+    private const AI_CHAT_CACHE_VERSION = 'public-ingredient-v6';
 
     public function __construct($pdo) {
         $this->pdo = $pdo;
@@ -80,7 +80,9 @@ class HomeController {
     }
 
     private function shouldUseAiResponseCache(string $message): bool {
-        return in_array($this->detectAiIntent($message), ['ingredient_analysis', 'general'], true);
+        // Free-form prompts can contain private information. Share only a short,
+        // context-free ingredient lookup with a known ingredient name.
+        return preg_match('/\A(?:tác dụng của|công dụng của)\s+(?:niacinamide|retinol|azelaic acid|salicylic acid|hyaluronic acid|vitamin c)\s*\??\z/iu', trim($message)) === 1;
     }
 
     private function getCachedAiResponsePayload(string $message, string $currentProductId = ''): ?array {
@@ -475,7 +477,7 @@ class HomeController {
         // label an arbitrary product or an empty room as "live".
         try {
             $liveModel = new PhienLive($this->pdo);
-            $allLives = $liveModel->getAllLives();
+            $allLives = array_filter($liveModel->getAllLives(), static fn(array $live): bool => ($live['quyen_xem'] ?? 'public') !== 'private');
             foreach ($allLives as $candidateLive) {
                 if (($candidateLive['status'] ?? '') === 'live') {
                     $homeLiveSession = $candidateLive;
@@ -1238,6 +1240,17 @@ class HomeController {
                     $isStale = true;
                 }
                 if (!$isStale) {
+                    if (is_int($cached['__refresh_after'] ?? null) && $now >= $cached['__refresh_after']
+                        && function_exists('fastcgi_finish_request')) {
+                        require_once __DIR__ . '/../services/AfterResponse.php';
+                        AfterResponse::defer(function () use ($cacheKey, $cached): void {
+                            CacheService::getInstance()->refreshIfCurrent(
+                                $cacheKey,
+                                $cached,
+                                fn(): array => $this->buildHomepagePublicData()
+                            );
+                        });
+                    }
                     if (!empty($cached['menu_tree']) && method_exists('SanPham', 'setMenuTreeCache')) {
                         SanPham::setMenuTreeCache($cached['menu_tree']);
                     }
@@ -1247,9 +1260,18 @@ class HomeController {
             }
         }
 
+        [$composite, $ttl] = $this->buildHomepagePublicData();
+        if (class_exists('CacheService')) {
+            CacheService::getInstance()->set($cacheKey, $composite, $ttl);
+        }
+        return $composite;
+    }
+
+    private function buildHomepagePublicData(): array {
         require_once __DIR__ . '/../models/FlashSaleCampaign.php';
         $flashSaleModel = new FlashSaleCampaign($this->pdo);
 
+        $startedAt = time();
         $menuTree = $this->model->menuTree();
         $latest = $this->model->latest(24, true, true);
         $recentTopSellers = method_exists($this->model, 'recentTopSellers')
@@ -1287,23 +1309,14 @@ class HomeController {
             'primary_campaign' => $primaryCampaign,
         ];
 
-        if (class_exists('CacheService')) {
-            $defaultTtl = 300;
-            $nextTransitionTs = $flashSaleModel->getNextCampaignTransitionTimestamp();
-            $effectiveTtl = $defaultTtl;
-            if ($nextTransitionTs !== null) {
-                $diff = $nextTransitionTs - time();
-                if ($diff <= 0) {
-                    $effectiveTtl = 1;
-                } elseif ($diff < $defaultTtl) {
-                    $effectiveTtl = max(1, $diff);
-                }
-            }
-            $composite['__next_transition_ts'] = $nextTransitionTs;
-            CacheService::getInstance()->set($cacheKey, $composite, $effectiveTtl);
-        }
-
-        return $composite;
+        // Anchor the boundary to the start of this build so a transition during
+        // the queries still invalidates the result on the next request.
+        $nextTransitionTs = class_exists('CacheService') ? $flashSaleModel->getNextCampaignTransitionTimestamp($startedAt) : null;
+        $now = time();
+        $ttl = $nextTransitionTs === null ? 300 : max(1, min(300, $nextTransitionTs - $now));
+        $composite['__next_transition_ts'] = $nextTransitionTs;
+        $composite['__refresh_after'] = $now + 120;
+        return [$composite, $ttl];
     }
 
     /**
@@ -1499,6 +1512,7 @@ class HomeController {
                 'publicFilters' => $filters,
                 'publicProducts' => $publicData['products'],
                 'totalFiltered' => $publicData['totalFiltered'] ?? 0,
+                'publicPagination' => $publicData['pagination'] ?? [],
                 'publicSections' => $publicData['sections'],
                 'brandOptions' => $publicData['brands'],
                 'categoryOptions' => $publicData['categories'],
@@ -1532,6 +1546,7 @@ class HomeController {
                     'publicFilters' => $filters,
                     'publicProducts' => $publicData['products'],
                     'totalFiltered' => $publicData['totalFiltered'] ?? 0,
+                    'publicPagination' => $publicData['pagination'] ?? [],
                     'publicSections' => $publicData['sections'],
                     'brandOptions' => $publicData['brands'],
                     'categoryOptions' => $publicData['categories'],
@@ -1579,6 +1594,7 @@ class HomeController {
             'publicFilters' => $filters,
             'publicProducts' => $publicData['products'] ?? [],
             'totalFiltered' => $publicData['totalFiltered'] ?? 0,
+            'publicPagination' => $publicData['pagination'] ?? [],
             'brandOptions' => $publicData['brands'] ?? [],
             'categoryOptions' => $publicData['categories'] ?? [],
             'facets' => $publicData['facets'] ?? null,
@@ -1811,13 +1827,22 @@ class HomeController {
                 // Dùng cùng bộ tìm của trang tất cả (tách từ khóa, không phân biệt dấu, xếp hạng) thay vì regex nguyên cụm
                 // Cache 120 s như trang tất cả: đổi qua lại bộ lọc trả về tức thì
                 $goiySort = $sortKey !== '' ? $sortKey : 'default';
-                $searchResult = ProductQueryCache::remember(
-                    'goiyFilter:' . md5(json_encode([$filters['keyword'], $filters['danh_muc'], $goiySort, $extra, 'v' => 1], JSON_UNESCAPED_UNICODE)),
+                $perPage = 24;
+                $page = max(1, min(10000, filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT) ?: 1));
+                $loadPage = fn(int $number): array => ProductQueryCache::remember(
+                    'goiyFilter:' . md5(json_encode([$filters['keyword'], $filters['danh_muc'], $goiySort, $extra, $number, 'v' => 2], JSON_UNESCAPED_UNICODE)),
                     120,
-                    fn() => $this->model->paginate(1, 24, $filters['keyword'], '', $filters['danh_muc'], '', true, '', $goiySort, $extra)
+                    fn() => $this->model->paginate($number, $perPage, $filters['keyword'], '', $filters['danh_muc'], '', true, '', $goiySort, $extra)
                 );
+                $searchResult = $loadPage($page);
+                $lastPage = max(1, (int)ceil(($searchResult['total'] ?? 0) / $perPage));
+                if ($page > $lastPage) {
+                    $page = $lastPage;
+                    $searchResult = $loadPage($page);
+                }
                 $data['products'] = $searchResult['items'] ?? [];
                 $data['totalFiltered'] = (int)($searchResult['total'] ?? 0);
+                $data['pagination'] = ['page' => $page, 'lastPage' => $lastPage];
             } else {
                 // Các khối gợi ý chỉ hiện khi chưa lọc
                 $data['sections'] = $this->model->publicRecommendationSections(6, $filters, $sortKey);
@@ -1843,6 +1868,11 @@ class HomeController {
      * mỗi liên kết dẫn tới tatca lọc theo loai[].
      */
     public function danhmuc(): void {
+        if (($_GET['view'] ?? null) === 'brands') {
+            $this->brandDirectory();
+            return;
+        }
+
         $groups = [];
         $message = '';
         try {
@@ -1885,6 +1915,61 @@ class HomeController {
             $message = 'Hiện chưa thể tải danh mục sản phẩm. Vui lòng thử lại sau.';
         }
         $this->render('danhmuc', ['categoryGroups' => $groups, 'categoryMessage' => $message]);
+    }
+
+    public function skincareGuide(): void {
+        require_once __DIR__ . '/../models/ContentArticle.php';
+        $model = new ContentArticle($this->pdo);
+        $topics = $model->publicTopics();
+        $category = is_string($_GET['category'] ?? null) ? $_GET['category'] : '';
+        if (!isset($topics[$category])) $category = '';
+        $this->render('skincare_guide', [
+            'result' => $model->publicList(max(1, (int)($_GET['page'] ?? 1)), 12, $category),
+            'guideTopics' => $topics,
+            'guideHasPublished' => $category !== '' || $model->hasPublished(),
+            'guideCategory' => $category,
+        ]);
+    }
+
+    public function skincareArticle(): void {
+        require_once __DIR__ . '/../models/ContentArticle.php';
+        $articleModel=new ContentArticle($this->pdo);
+        $article=$articleModel->findBySlug(trim((string)($_GET['slug']??'')), true);
+        if(!$article){http_response_code(404);$this->render('404');return;}
+        $ids=array_values(array_filter(array_map('strval',(array)($article['related_product_ids']??[]))));
+        $related=[];
+        if($ids){$values=array_map(static fn(string $id)=>ctype_digit($id)?(int)$id:$id,$ids);foreach($this->pdo->san_pham->find(['ma_san_pham'=>['$in'=>$values]],['projection'=>['_id'=>0,'ma_san_pham'=>1,'ten_san_pham'=>1,'gia_ban'=>1,'link_hinh_anh'=>1,'hinh_anh'=>1]]) as $product)$related[]=(array)$product;}
+        $article['body_html']=ContentCmsDomain::sanitizeHtml((string)($article['body_html']??''));
+        $title=(string)($article['seo']['title']??$article['title']);$description=(string)($article['seo']['description']??$article['excerpt']??'');$url=BASE_URL.'/index.php?r=cam_nang_bai_viet&slug='.rawurlencode((string)$article['slug']);$this->render('skincare_article',['article'=>$article,'relatedProducts'=>$related,'pageTitle'=>$title,'seoDescription'=>$description,'seoOgTitle'=>$title,'seoOgDescription'=>$description,'seoOgUrl'=>$url,'seoOgImage'=>(string)($article['cover_media']['url']??''),'seoJsonLd'=>['@context'=>'https://schema.org','@type'=>'Article','headline'=>(string)$article['title'],'description'=>$description,'datePublished'=>(string)($article['published_at']??''),'dateModified'=>(string)($article['updated_at']??''),'mainEntityOfPage'=>['@type'=>'WebPage','@id'=>$url]]]);
+    }
+
+    private function brandDirectory(): void {
+        $query = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 100) : '';
+        $brands = [];
+        $loadFailed = false;
+        try {
+            $brands = $this->model->catalogFacets('', '', '', [])['brands'] ?? [];
+            if ($query !== '') {
+                $brands = array_values(array_filter($brands, static fn(array $brand): bool =>
+                    mb_stripos($brand['name'], $query, 0, 'UTF-8') !== false));
+            }
+        } catch (Throwable $e) {
+            error_log('Brand directory: unable to load catalog facets');
+            $loadFailed = true;
+        }
+
+        $pageSize = 48;
+        $lastPage = max(1, (int)ceil(count($brands) / $pageSize));
+        $requestedPage = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT) ?: 1;
+        $page = max(1, min($lastPage, $requestedPage));
+        $this->render('brand_directory', [
+            'brands' => array_slice($brands, ($page - 1) * $pageSize, $pageSize),
+            'totalBrands' => count($brands),
+            'query' => $query,
+            'page' => $page,
+            'lastPage' => $lastPage,
+            'loadFailed' => $loadFailed,
+        ]);
     }
 
     public function productCollection(): void {
@@ -2225,7 +2310,7 @@ class HomeController {
             return null;
         }
 
-        $result = $this->voucherModel->validateForCheckout($voucherCode, $subtotal);
+        $result = $this->validateWebVoucher($voucherCode, $subtotal);
         if (empty($result['ok'])) {
             unset($_SESSION['checkout_voucher']);
             if ($flashWhenInvalid && !empty($result['message'])) {
@@ -2239,6 +2324,15 @@ class HomeController {
         ];
 
         return $result;
+    }
+
+    private function validateWebVoucher(string $code, int $subtotal): array {
+        require_once __DIR__ . '/../services/TierVoucher.php';
+        if (TierVoucher::isCode($code)) {
+            $customer = current_role() === 'khach_hang' ? $this->getCurrentCheckoutCustomer() : null;
+            return (new TierVoucher($this->pdo))->validate($code, $subtotal, (int)($customer['ma_kh'] ?? 0));
+        }
+        return $this->voucherModel->validateForCheckout($code, $subtotal);
     }
 
     private function getCurrentCheckoutCustomer(): ?array {
@@ -4221,8 +4315,9 @@ class HomeController {
             $supportArticles = [];
         }
 
-        // Câu chính sách: không đọc cũng không ghi cache phản hồi (đáp án phải theo bài hiện hành). Câu khác giữ nguyên.
-        $bypassAiCache = SupportKnowledge::shouldBypassChatCache($supportRanked);
+        $bypassAiCache = $email !== '' || $history !== [] || $conversationId !== '' || $currentProductId !== ''
+            || !empty($_SESSION['gio_hang']) || $isRoutineRequest
+            || SupportKnowledge::shouldBypassChatCache($supportRanked);
         if (!$bypassAiCache) {
             $cachedPayload = $this->getCachedAiResponsePayload($message, $currentProductId);
             if ($cachedPayload !== null) {
@@ -4458,7 +4553,8 @@ class HomeController {
             return;
         }
 
-        if (!$bypassAiCache && $answer !== 'Tôi đề xuất những sản phẩm này') {
+        if (!$bypassAiCache && !$isFallback && $products === [] && $conflicts === []
+            && empty($payload['conversation_id']) && $answer !== 'Tôi đề xuất những sản phẩm này') {
             $this->storeAiResponsePayload($message, $payload, $currentProductId);
         }
 
@@ -5702,7 +5798,7 @@ class HomeController {
         }
 
         $voucherCode = trim((string)($_POST['voucher_code'] ?? ''));
-        $result = $this->voucherModel->validateForCheckout($voucherCode, (int)($preview['subtotal'] ?? 0));
+        $result = $this->validateWebVoucher($voucherCode, (int)($preview['subtotal'] ?? 0));
         if (empty($result['ok'])) {
             unset($_SESSION['checkout_voucher']);
             set_flash('error', (string)($result['message'] ?? 'Không thể áp dụng mã giảm giá.'));
@@ -5885,9 +5981,10 @@ class HomeController {
     $_SESSION['checkout_payment_method'] = $hinhThucThanhToan;
         $email = (string)($user['email'] ?? '');
 
+        $requestedVoucherCode = trim((string)($_SESSION['checkout_voucher']['code'] ?? ''));
         $appliedVoucher = $this->getAppliedVoucher($subtotal, false);
         $voucherDiscountAmount = 0;
-        if (trim((string)(($_SESSION['checkout_voucher']['code'] ?? ''))) !== '' && $appliedVoucher === null) {
+        if ($requestedVoucherCode !== '' && $appliedVoucher === null) {
             set_flash('error', 'Mã giảm giá không còn hợp lệ. Vui lòng kiểm tra lại đơn hàng.');
             redirect(BASE_URL . '/index.php?r=thanhtoan');
         }

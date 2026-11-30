@@ -15,6 +15,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
     && session_status() === PHP_SESSION_ACTIVE) {
     session_write_close();
 }
+// Trình duyệt tải trước (Speculation Rules, header Sec-Purpose: prefetch): chỉ đọc session rồi nhả khóa ngay,
+// để request tải trước không chặn trang người dùng thực sự bấm; mọi thay đổi $_SESSION của nó bị bỏ qua.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
+    && (stripos((string)($_SERVER['HTTP_SEC_PURPOSE'] ?? ''), 'prefetch') !== false
+        || ($_SERVER['HTTP_X_SS_REVALIDATE'] ?? '') === '1')
+    && session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
 
 $backendRoot = is_dir(__DIR__ . '/backend/app')
     ? realpath(__DIR__ . '/backend')
@@ -60,6 +68,9 @@ $helpersFile = defined('VIEW_DIR') && is_file(VIEW_DIR . '/helpers.php')
 if (is_file($helpersFile)) {
     require_once $helpersFile;
 }
+if (function_exists('ss_emit_page_headers')) {
+    ss_emit_page_headers();
+}
 
 require_once $backendRoot . '/app/services/ProductEventTracker.php';
 require_once $backendRoot . '/app/services/RewardRules.php';
@@ -76,12 +87,8 @@ ob_start(static function ($buffer) {
 // happen on the first query rather than while constructing the client. Keep
 // that infrastructure error user-facing and actionable instead of exposing a
 // PHP stack trace or logging the user out of a valid admin session.
-set_exception_handler(static function (Throwable $exception): void {
-    if (!is_a($exception, 'MongoDB\\Driver\\Exception\\ConnectionException')) {
-        throw $exception;
-    }
-
-    error_log('MongoDB connection unavailable: ' . $exception->getMessage());
+function ss_render_db_unavailable(): void
+{
     while (ob_get_level() > 0) {
         ob_end_clean();
     }
@@ -89,7 +96,33 @@ set_exception_handler(static function (Throwable $exception): void {
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
     header('Retry-After: 5');
+    header('X-SS-No-Store-Page: 1');
     echo '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SkinSyntaxVN - Tạm thời gián đoạn</title><style>body{font-family:Arial,sans-serif;background:#f7faf8;color:#183b2b;margin:0;display:grid;place-items:center;min-height:100vh}.box{max-width:560px;margin:24px;padding:32px;border:1px solid #c8dacf;border-radius:14px;background:#fff;box-shadow:0 8px 30px rgba(24,59,43,.08)}h1{font-size:22px;margin:0 0 12px}p{line-height:1.6;color:#52645b}.btn{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:8px;background:#183b2b;color:#fff;text-decoration:none;font-weight:700}</style></head><body><main class="box"><h1>Dữ liệu đang tạm thời chưa kết nối được</h1><p>Hệ thống không lấy được dữ liệu từ máy chủ MongoDB trong lúc này. Vui lòng đợi vài giây rồi thử tải lại trang.</p><a class="btn" href="javascript:location.reload()">Thử lại</a></main></body></html>';
+}
+
+function ss_is_html_navigation(): bool
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+        return false;
+    }
+    $dest = (string)($_SERVER['HTTP_SEC_FETCH_DEST'] ?? '');
+    if ($dest !== '') {
+        return $dest === 'document';
+    }
+    if (isset($_SERVER['HTTP_SEC_FETCH_MODE']) || isset($_SERVER['HTTP_SEC_FETCH_SITE'])) {
+        return false;
+    }
+    return stripos((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'text/html') !== false
+        && !isset($_SERVER['HTTP_X_REQUESTED_WITH']);
+}
+
+set_exception_handler(static function (Throwable $exception): void {
+    if (!is_a($exception, 'MongoDB\\Driver\\Exception\\ConnectionException')) {
+        throw $exception;
+    }
+
+    error_log('MongoDB connection unavailable: ' . $exception->getMessage());
+    ss_render_db_unavailable();
     exit;
 });
 
@@ -116,6 +149,19 @@ if ($r === 'pwa_manifest' || $r === 'pwa_sw') {
         readfile($pwaRoot . '/sw.js');
     }
     exit;
+}
+
+// Atlas circuit breaker: serve the 503 page right away for page navigations instead of waiting on a dead database.
+if (ss_is_html_navigation() && class_exists('AtlasBreaker')) {
+    if (AtlasBreaker::isOpen()) {
+        ss_render_db_unavailable();
+        exit;
+    }
+    register_shutdown_function(static function (): void {
+        if (AtlasBreaker::trippedThisRequest() && !headers_sent()) {
+            ss_render_db_unavailable();
+        }
+    });
 }
 
 require_once $backendRoot . '/app/services/ChatAgentToken.php';
@@ -167,9 +213,34 @@ if (is_file($backendRoot . '/app/services/VnpayService.php')) {
     require_once $backendRoot . '/app/services/VnpayService.php';
 }
 
+if ($r === 'xulydangnhap' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    require_once $backendRoot . '/app/services/AccountCartBridge.php';
+    AccountCartBridge::attachLoginMerge($pdo);
+} elseif ($r === 'dangxuat') {
+    require_once $backendRoot . '/app/services/AccountCartBridge.php';
+    AccountCartBridge::forgetSessionCart();
+} elseif (in_array($r, [
+    'giohang', 'them_gio_hang_ajax', 'themgiohang', 'them_gio_hang', 'capnhat_sl_giohang', 'xoa_gio_hang',
+    'chuandaithanhtoan', 'thanhtoan', 'dathang', 'xulydathang', 'hoso', 'api_live_add_to_cart',
+], true)) {
+    require_once $backendRoot . '/app/services/AccountCartBridge.php';
+    AccountCartBridge::begin($pdo);
+}
+
 switch ($r) {
+    case 'mobile_api':
+        require_once $backendRoot . '/app/controllers/MobileApiController.php';
+        (new MobileApiController($pdo))->dispatch();
+        break;
+
     case 'home':
         (new HomeController($pdo))->index();
+        break;
+    case 'cam_nang':
+        (new HomeController($pdo))->skincareGuide();
+        break;
+    case 'cam_nang_bai_viet':
+        (new HomeController($pdo))->skincareArticle();
         break;
 
     case 'favorite_toggle':
@@ -229,6 +300,10 @@ switch ($r) {
 
     case 'chitiet':
         (new SanPhamController($pdo))->chitiet();
+        break;
+
+    case 'product_view_activate':
+        (new SanPhamController($pdo))->productViewActivate();
         break;
 
     case 'routine_recommendations':
@@ -528,6 +603,14 @@ switch ($r) {
         (new TaiKhoanController($pdo))->doiMatKhau();
         break;
 
+    case 'gui_otp_dien_thoai':
+        (new TaiKhoanController($pdo))->guiOtpDienThoai();
+        break;
+
+    case 'xac_minh_otp_dien_thoai':
+        (new TaiKhoanController($pdo))->xacMinhOtpDienThoai();
+        break;
+
     case 'dangnhap':
         (new AuthController($pdo))->dangnhap();
         break;
@@ -554,6 +637,33 @@ switch ($r) {
         break;
     case 'admin_feature_feedback':
         (new TaiKhoanController($pdo))->featureFeedbackSummary();
+        break;
+    case 'admin_content_articles':
+        (new QuanTriController($pdo))->adminContentArticles();
+        break;
+    case 'admin_content_article_save':
+        (new QuanTriController($pdo))->adminContentArticleSave();
+        break;
+    case 'admin_content_article_transition':
+        (new QuanTriController($pdo))->adminContentArticleTransition();
+        break;
+    case 'admin_content_article_publish':
+        (new QuanTriController($pdo))->adminContentArticlePublish();
+        break;
+    case 'admin_content_article_archive':
+        (new QuanTriController($pdo))->adminContentArticleArchive();
+        break;
+    case 'admin_content_article_restore_draft':
+        (new QuanTriController($pdo))->adminContentArticleRestoreDraft();
+        break;
+    case 'admin_content_category_save':
+        (new QuanTriController($pdo))->adminContentCategorySave();
+        break;
+    case 'admin_content_article_preview':
+        (new QuanTriController($pdo))->adminContentArticlePreview();
+        break;
+    case 'admin_content_article_upload':
+        (new QuanTriController($pdo))->adminContentArticleUpload();
         break;
 
     case 'capnhatthongtin':
@@ -633,6 +743,9 @@ switch ($r) {
         (new LiveController($pdo))->apiLiveEgressWebhook();
         break;
 
+    case 'api_live_browser_recording':
+        (new LiveController($pdo))->apiLiveBrowserRecording();
+        break;
     case 'api_live_recording_status':
         (new LiveController($pdo))->apiLiveRecordingStatus();
         break;

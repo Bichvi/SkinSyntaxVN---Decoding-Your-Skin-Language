@@ -1,0 +1,6 @@
+__pycache__/
+*.aux
+*.log.tmp
+*.synctex.gz
+/atlas_san_pham.json
+/atlas_snapshot/catalog.csv

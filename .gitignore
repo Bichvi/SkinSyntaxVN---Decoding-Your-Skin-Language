@@ -68,3 +68,32 @@ neo4j/logs/
 
 # Playwright MCP tool output (page snapshots, console logs)
 .playwright-mcp/
+
+# Local browser/test tooling and generated workspace reports
+/output/
+/.playwright-cli/
+/.npm-cache-mobile-task/
+/.chart-data-*/
+/assets/images/* - Copy.png
+
+# Generated thesis previews, exports, evidence bundles, and imported source files
+/docs/thesis/**/output/
+/docs/thesis/**/build/
+/docs/thesis/**/previews*/
+/docs/thesis/**/pdf-previews*/
+/docs/thesis/**/reference-analysis/
+/docs/thesis/**/evidence/
+/docs/thesis/source/
+/docs/thesis/presentation/canva-preview-*.png
+/docs/thesis/presentation/canva-previews/
+/docs/thesis/diagrams/**/*.png
+/docs/thesis/diagrams/**/*.svg
+/docs/thesis/diagrams/**/*.pdf
+
+# Generated research packages and benchmark outputs
+/research/*.zip
+/research/*.rar
+/research/*.pdf
+/research/**/results/
+/research/**/submission/
+/research/**/annotation/*.xlsx

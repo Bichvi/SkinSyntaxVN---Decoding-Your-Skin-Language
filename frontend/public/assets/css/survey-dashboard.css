@@ -107,7 +107,7 @@
   .survey-dashboard__exports a { flex: 1 1 45%; justify-content: center; }
   .survey-comments__list article > div { display: grid; }
 }
-.survey-dashboard .survey-kpi-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.survey-dashboard .survey-kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .survey-dashboard .survey-dashboard__grid { grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr); }
 .survey-dashboard .survey-criterion { grid-template-columns: minmax(0, 1fr) minmax(75px, auto); gap: .5rem .75rem; }
 .survey-question-group + .survey-question-group { border-top: 1px solid var(--admin-border); }

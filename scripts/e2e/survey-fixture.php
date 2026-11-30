@@ -23,6 +23,13 @@ if (in_array('--count', $argv, true)) {
             ['$unwind' => '$answers'],
             ['$group' => ['_id' => '$answers.rating', 'count' => ['$sum' => 1]]],
         ])),
+        'by_question' => iterator_to_array($db->feature_feedback->aggregate([
+            ['$unwind' => '$answers'],
+            ['$group' => ['_id' => [
+                'template' => '$template_id', 'version' => '$template_version',
+                'question' => '$answers.question_id', 'rating' => '$answers.rating',
+            ], 'count' => ['$sum' => 1]]],
+        ])),
     ]);
     return;
 }

@@ -13,8 +13,13 @@ from redis_store import get_redis
 
 logger = logging.getLogger(__name__)
 
-_KEY_PREFIX = "skinsyntax:chat:resp:"
-_DEFAULT_TTL = int(os.getenv("REDIS_CACHE_TTL", "604800"))
+_KEY_PREFIX = "skinsyntax:chat:resp:public-v2:"
+_DEFAULT_TTL = min(900, max(0, int(os.getenv("REDIS_CACHE_TTL", "900"))))
+_PUBLIC_QUESTION = re.compile(
+    r"(?:tác dụng của|công dụng của) (?:niacinamide|retinol|azelaic acid|"
+    r"salicylic acid|hyaluronic acid|vitamin c) ?\??"
+)
+_QUESTION_FIELDS = {"message", "customer_question"}
 
 
 def normalize_message(message: str) -> str:
@@ -44,25 +49,17 @@ def build_cache_key(message: str, msg_data: dict | None) -> str:
 
 
 def should_cache_request(message: str, msg_data: dict | None, *, use_agent: bool = False) -> bool:
-    if use_agent:
+    if _DEFAULT_TTL <= 0 or use_agent or not _PUBLIC_QUESTION.fullmatch(normalize_message(message)):
         return False
-    if not message.strip():
+    if msg_data is not None and not isinstance(msg_data, dict):
         return False
-    data = msg_data or {}
-    if data.get("cart_items"):
-        return False
-    if data.get("cart_conflicts"):
-        return False
-    history = data.get("conversation_history") or []
-    if isinstance(history, list) and len(history) > 0:
-        return False
-    from router import should_use_agent
-    if should_use_agent(message):
-        return False
-    return True
+    # A populated field beyond the question can carry account or session context.
+    return not any(value for name, value in (msg_data or {}).items() if name not in _QUESTION_FIELDS)
 
 
 def get_cached_response(message: str, msg_data: dict | None) -> dict | None:
+    if not should_cache_request(message, msg_data):
+        return None
     client = get_redis()
     if client is None:
         return None
@@ -81,7 +78,9 @@ def store_response(message: str, msg_data: dict | None, payload: dict) -> None:
     if not should_cache_request(message, msg_data):
         return
     answer = str(payload.get("answer") or "").strip()
-    if not answer or payload.get("ok") is False:
+    if not answer or payload.get("ok") is False or any(
+        payload.get(field) for field in ("products", "conflicts", "cart_actions", "conversation_id", "fallback")
+    ):
         return
     client = get_redis()
     if client is None:

@@ -82,7 +82,7 @@
       const firstMissing = questions.find(question => !question.querySelector('input:checked'));
       if (firstMissing) {
         errorBox.dataset.validationError = '1';
-        errorBox.textContent = 'Vui lòng chọn một mức cho tất cả câu hỏi trước khi gửi.';
+        errorBox.textContent = 'Vui lòng trả lời tất cả câu hỏi trước khi gửi.';
         errorBox.hidden = false;
         firstMissing.querySelector('input')?.focus();
         return;

@@ -1,0 +1,25 @@
+<mxGraphModel adaptiveColors="auto" dx="1200" dy="700" grid="1" gridSize="10" page="1" pageWidth="1280" pageHeight="720">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="browser" value="Web / Mobile client" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3EB;strokeColor=#254637;fontColor=#254637;fontSize=16;" vertex="1" parent="1"><mxGeometry x="40" y="240" width="170" height="70" as="geometry"/></mxCell>
+    <mxCell id="nginx" value="Nginx" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#B8CBB0;strokeColor=#254637;fontColor=#254637;fontSize=16;" vertex="1" parent="1"><mxGeometry x="260" y="240" width="130" height="70" as="geometry"/></mxCell>
+    <mxCell id="php" value="PHP MVC / BFF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#254637;strokeColor=#254637;fontColor=#FFFFFF;fontSize=16;" vertex="1" parent="1"><mxGeometry x="450" y="160" width="170" height="70" as="geometry"/></mxCell>
+    <mxCell id="flask" value="Flask AI Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#254637;strokeColor=#254637;fontColor=#FFFFFF;fontSize=16;" vertex="1" parent="1"><mxGeometry x="450" y="320" width="170" height="70" as="geometry"/></mxCell>
+    <mxCell id="idol" value="AI Idol + Celery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BAA981;strokeColor=#705F37;fontColor=#254637;fontSize=16;" vertex="1" parent="1"><mxGeometry x="690" y="60" width="180" height="70" as="geometry"/></mxCell>
+    <mxCell id="live" value="LiveKit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BAA981;strokeColor=#705F37;fontColor=#254637;fontSize=16;" vertex="1" parent="1"><mxGeometry x="690" y="160" width="180" height="70" as="geometry"/></mxCell>
+    <mxCell id="mongo" value="MongoDB\nOperational" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#F5F3EB;strokeColor=#254637;fontColor=#254637;fontSize=15;" vertex="1" parent="1"><mxGeometry x="690" y="280" width="180" height="80" as="geometry"/></mxCell>
+    <mxCell id="redis" value="Redis\nCache / Queue" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#F5F3EB;strokeColor=#254637;fontColor=#254637;fontSize=15;" vertex="1" parent="1"><mxGeometry x="920" y="80" width="180" height="80" as="geometry"/></mxCell>
+    <mxCell id="neo" value="Neo4j\nKnowledge Graph" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#F5F3EB;strokeColor=#254637;fontColor=#254637;fontSize=15;" vertex="1" parent="1"><mxGeometry x="920" y="230" width="180" height="80" as="geometry"/></mxCell>
+    <mxCell id="chroma" value="ChromaDB\nVectors" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#F5F3EB;strokeColor=#254637;fontColor=#254637;fontSize=15;" vertex="1" parent="1"><mxGeometry x="920" y="380" width="180" height="80" as="geometry"/></mxCell>
+    <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;strokeColor=#254637;" edge="1" parent="1" source="browser" target="nginx"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;strokeColor=#254637;" edge="1" parent="1" source="nginx" target="php"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;strokeColor=#254637;" edge="1" parent="1" source="php" target="flask"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;strokeColor=#254637;" edge="1" parent="1" source="php" target="mongo"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;strokeColor=#254637;" edge="1" parent="1" source="php" target="live"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;strokeColor=#254637;" edge="1" parent="1" source="php" target="idol"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;strokeColor=#254637;" edge="1" parent="1" source="flask" target="neo"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;strokeColor=#254637;" edge="1" parent="1" source="flask" target="chroma"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;strokeColor=#254637;" edge="1" parent="1" source="flask" target="redis"><mxGeometry relative="1" as="geometry"/></mxCell>
+  </root>
+</mxGraphModel>

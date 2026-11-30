@@ -1,0 +1,153 @@
+{
+  "raw_sha256": {
+    "corpus.json": "a0857e4e9ecc171a56428260991189f2745d6bbbe76c9fb8e1252748720bdc2f",
+    "manifest.json": "9108611b8d273f947e6795c25f064c619bdfb165607415e9ee66a2dd8f8890a0",
+    "observations.jsonl": "29992d4ef3249ffc18640455e6df6a3186e00e6036dc6e84571c66a886d2d43f"
+  },
+  "checked_manifest_hashes": {
+    "research/ssrc_2026/atlas_snapshot/evaluation_questions.csv": "c3185a909370f66af310c84afbd378dd4bf6c262bbc050b8827db7113977ce9b",
+    "research/ssrc_2026/atlas_snapshot/configs/benchmark.json": "7793f2bbe5fd3a44040fff69148991a2b202a6ec7256b54e77a0a0e674e4a092",
+    "research/ssrc_2026/scripts/benchmark.py": "1dd298b359578f6192bd6c40b3d6c1c7450f3cbe308e5bcf1259a1cd766a64e1",
+    "ai-service-flask/chatbot_service/hybrid_search.py": "fb2caaab474dfa1d047c4f90333048947b8d8bbe74605320cdf45b4bb928c0e4",
+    "ai-service-flask/shared/model_config.py": "69c63850023fe6078c1efb4dc515fb1441b344c7c2908592ab418d9edd4a471a"
+  },
+  "source_export_sha256": "083badbef7b4374e060876c3a3d0aaf3814cf45c77f7df994caefeb25422067f",
+  "catalog_sha256": "e8fe017f8e0e7490bd6911f162663b725691eb62d5b285c677995a8ec55cc9e9",
+  "observations": 450,
+  "rank_rows": 4500,
+  "query_count": 50,
+  "candidate_queries": 26,
+  "candidate_positive_count": 30,
+  "candidate_distinct_sku": 25,
+  "reused_positive_sku": 5,
+  "group_counts": {
+    "INCI": 12,
+    "Đặc điểm": 7,
+    "Loại da": 3,
+    "Diễn đạt khác": 4,
+    "So sánh": 2,
+    "Nhiều tài liệu": 2,
+    "INCI mở": 3,
+    "Công dụng": 2,
+    "Loại da mở": 3,
+    "So sánh mở": 2,
+    "Nhiều tài liệu mở": 3,
+    "Diễn đạt khác mở": 2,
+    "Thiếu nguồn dự kiến": 5
+  },
+  "scored_group_counts": {
+    "INCI": 12,
+    "Đặc điểm": 5,
+    "Loại da": 3,
+    "Diễn đạt khác": 2,
+    "So sánh": 2,
+    "Nhiều tài liệu": 2
+  },
+  "paired_equal_candidate_lists": 150,
+  "repeat_rank_changes": 0,
+  "matching_published_resources": [
+    "ablation.csv",
+    "annotation_pool.csv",
+    "error_cases.csv",
+    "latency.csv",
+    "latency_by_repeat.csv",
+    "latency_observations.csv",
+    "matched_historical_comparison.csv",
+    "paper_tables.md",
+    "quality.csv",
+    "quality_by_question.csv",
+    "retrieved_rankings.csv"
+  ],
+  "matching_published_presentation": [
+    "REPORT_atlas-20261115.md",
+    "EXPERIMENT_atlas-20261115.tex",
+    "01_retrieval_quality.png",
+    "02_latency_summary.png",
+    "03_latency_ecdf.png",
+    "04_quality_latency_tradeoff.png",
+    "01_retrieval_quality.pdf",
+    "02_latency_summary.pdf",
+    "03_latency_ecdf.pdf",
+    "04_quality_latency_tradeoff.pdf"
+  ],
+  "matching_prepared_resources": [
+    "catalog.csv",
+    "evaluation_questions.csv",
+    "relevance_judgments.csv",
+    "label_recheck.csv",
+    "snapshot_manifest.json",
+    "configs/benchmark.json"
+  ],
+  "strict_pool_pairs": 728,
+  "old_pool_pairs": 731,
+  "old_pool_extras": [
+    [
+      "Q010",
+      "product_2359"
+    ],
+    [
+      "Q014",
+      "product_4456"
+    ],
+    [
+      "Q019",
+      "product_12"
+    ]
+  ],
+  "flagged_count": 380,
+  "dataset": {
+    "groups": {
+      "all": {
+        "products": 2853,
+        "missing_full_ingredients": 157,
+        "missing_key_ingredients": 653,
+        "missing_both_ingredient_fields": 36,
+        "missing_skin_type": 517,
+        "missing_volume": 58,
+        "category_count": 41
+      },
+      "flagged": {
+        "products": 380,
+        "missing_full_ingredients": 23,
+        "missing_key_ingredients": 173,
+        "missing_both_ingredient_fields": 9,
+        "missing_skin_type": 232,
+        "missing_volume": 6,
+        "category_count": 20
+      },
+      "unflagged": {
+        "products": 2473,
+        "missing_full_ingredients": 134,
+        "missing_key_ingredients": 480,
+        "missing_both_ingredient_fields": 27,
+        "missing_skin_type": 285,
+        "missing_volume": 52,
+        "category_count": 21
+      }
+    },
+    "duplicate_checks": {
+      "ten_san_pham": {
+        "repeated_groups": 0,
+        "sku_in_groups": 0
+      },
+      "mo_ta": {
+        "repeated_groups": 459,
+        "sku_in_groups": 1663
+      },
+      "thanh_phan_day_du": {
+        "repeated_groups": 468,
+        "sku_in_groups": 1717
+      },
+      "title_ignoring_size": {
+        "repeated_groups": 146,
+        "sku_in_groups": 320
+      }
+    },
+    "raw_status": {
+      "active": 2853
+    },
+    "no_brand_name": 2853,
+    "no_origin_name": 2853,
+    "no_manufacture_name": 2853
+  }
+}
