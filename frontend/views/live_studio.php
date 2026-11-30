@@ -123,14 +123,10 @@ $_SESSION['live_csrf'] = $csrfToken;
     .chat-msg-row:hover {
       background: #f1f6f2;
     }
-    .chat-msg-row:hover .chat-msg-actions {
-      display: flex !important;
-    }
     .chat-msg-actions {
-      display: none;
-      position: absolute;
-      right: 6px;
-      top: 4px;
+      display: flex;
+      flex-shrink: 0;
+      align-self: flex-start;
       gap: 4px;
       background: var(--studio-card);
       padding: 2px 4px;
@@ -341,7 +337,7 @@ $_SESSION['live_csrf'] = $csrfToken;
 
   <!-- ==================== TOP NAVIGATION ==================== -->
   <header class="studio-topbar d-flex align-items-center justify-content-between flex-wrap gap-2">
-    <?php if (!empty($live['thumbnail'])): ?><div class="studio-topbar__cover" aria-hidden="true"><img src="<?= h(resolve_image_url((string)$live['thumbnail'])) ?>" alt=""></div><?php endif; ?>
+    <?php if (!empty($live['thumbnail'])): ?><div class="studio-topbar__cover" aria-hidden="true"><img src="<?= h(live_cover_url((string)$live['id'], (string)$live['thumbnail'])) ?>" alt=""></div><?php endif; ?>
     <div class="d-flex align-items-center gap-3">
       <a href="<?= BASE_URL ?>/index.php?r=admin_lives" class="btn btn-sm btn-outline-light rounded-pill px-3">
         <i class="bi bi-chevron-left me-1"></i>Về Admin Live
@@ -466,6 +462,9 @@ $_SESSION['live_csrf'] = $csrfToken;
                   <li><a class="dropdown-item" href="javascript:void(0)" onclick="openFilePickerForSource('video')"><i class="bi bi-file-play me-2"></i>Tải video MP4/WebM...</a></li>
                 </ul>
               </div>
+              <label class="btn btn-sm btn-outline-secondary rounded-pill mb-0" for="studioCameraBackdrop">Chọn ảnh nền khung camera</label>
+              <input type="file" id="studioCameraBackdrop" accept="image/jpeg,image/png,image/webp" class="visually-hidden" onchange="setStudioCameraBackdrop(this)">
+              <button type="button" id="studioClearBackdrop" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="setStudioCameraBackdrop()" hidden>Bỏ nền</button>
               <input type="file" id="studioFileInput" accept="video/mp4,video/webm" style="display: none;" onchange="handleFileSourceSelected(this)">
             </div>
 
@@ -931,6 +930,7 @@ $_SESSION['live_csrf'] = $csrfToken;
 
           <!-- CHAT INPUT FOOTER -->
           <div class="p-2.5 border-top border-secondary studio-chat-compose">
+            <div id="studioChatReply" class="alert alert-success py-1 mb-2" hidden><span></span> <button type="button" class="btn btn-link btn-sm" onclick="setStudioChatReply(null)">Bỏ trả lời</button></div>
             <form id="studioChatForm" onsubmit="sendStudioChat(event)" class="d-flex gap-2">
               <input type="text" id="studioChatInput" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="Nhập tin nhắn với tư cách Admin..." autocomplete="off">
               <button type="submit" class="btn btn-sm btn-primary px-3 fw-bold" style="background: var(--studio-primary); border: none;">
@@ -1069,6 +1069,42 @@ $_SESSION['live_csrf'] = $csrfToken;
       } catch (err) {
         console.warn('initPreviewMedia error:', err);
         showStudioAlert('Không thể mở Camera/Mic mặc định: ' + (err.message || 'Hãy kiểm tra quyền trình duyệt'));
+      }
+    }
+
+    let backgroundRevision = 0;
+    async function setStudioCameraBackdrop(input) {
+      if (!studioMedia) {
+        showStudioAlert('Hãy mở camera trước khi chọn ảnh nền.');
+        return;
+      }
+      const revision = ++backgroundRevision;
+      const clear = document.getElementById('studioClearBackdrop');
+      if (!input) {
+        studioMedia.cameraBackdrop = null;
+        clear.hidden = true;
+        return;
+      }
+      const file = input.files[0];
+      input.value = '';
+      if (!file) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+        showStudioAlert('Hãy chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.');
+        return;
+      }
+      const image = new Image();
+      const url = URL.createObjectURL(file);
+      image.src = url;
+      try {
+        await image.decode();
+        if (revision === backgroundRevision) {
+          studioMedia.cameraBackdrop = image;
+          clear.hidden = false;
+        }
+      } catch {
+        showStudioAlert('Không đọc được ảnh nền camera.');
+      } finally {
+        URL.revokeObjectURL(url);
       }
     }
 
@@ -1569,6 +1605,15 @@ $_SESSION['live_csrf'] = $csrfToken;
       }
     }
 
+    let studioReplyId = '';
+    function setStudioChatReply(message) {
+      studioReplyId = message?.id || '';
+      const bar = document.getElementById('studioChatReply');
+      bar.hidden = !studioReplyId;
+      bar.querySelector('span').textContent = message ? 'Trả lời @' + (message.sender_name || 'Khách') + ' · ' + (message.message || '').slice(0, 85) : '';
+      if (message) document.getElementById('studioChatInput').focus();
+    }
+
     function appendChatMessage(c) {
       if (!c || !c.id || chatMessages.some(m => m.id === c.id)) return;
       chatMessages.push(c);
@@ -1595,6 +1640,8 @@ $_SESSION['live_csrf'] = $csrfToken;
         ? createdAt.toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'})
         : '';
 
+      const parent = c.reply_to ? chatMessages.find(message => message.id === c.reply_to) : null;
+      const target = c.reply_to_sender_name || parent?.sender_name;
       row.innerHTML = `
         <div data-chat-avatar style="flex-shrink:0;">
           <div class="chat-avatar d-flex align-items-center justify-content-center text-white fw-bold" style="font-size:0.75rem;background:#2d6a4f;">
@@ -1607,11 +1654,13 @@ $_SESSION['live_csrf'] = $csrfToken;
             ${roleBadge}
             <small class="text-muted extra-small ms-auto">${displayTime}</small>
           </div>
-          <div class="text-light-50 mt-0.5" style="font-size:0.85rem;word-break:break-word;">
+          ${c.reply_to ? `<div class="small text-success border-start border-2 ps-2 mt-1">${target ? `Trả lời @${escapeHtml(target)}` : 'Trả lời một bình luận'}${parent ? ` · ${escapeHtml((parent.message || '').slice(0, 85))}` : ''}</div>` : ''}
+          <div class="text-light-50 mt-0.5" style="font-size:0.85rem;white-space:pre-line;word-break:break-word;">
             ${escapeHtml(c.message || '')}
           </div>
         </div>
         <div class="chat-msg-actions">
+          <button type="button" data-chat-reply class="btn btn-sm btn-link text-success p-0" aria-label="Trả lời bình luận"><i class="bi bi-reply"></i></button>
           <button type="button" data-chat-pin class="btn btn-sm btn-link text-warning p-0" aria-label="Ghim bình luận"><i class="bi bi-pin-angle"></i></button>
           <button type="button" data-chat-delete class="btn btn-sm btn-link text-danger p-0" aria-label="Ẩn bình luận"><i class="bi bi-trash"></i></button>
         </div>
@@ -1629,6 +1678,7 @@ $_SESSION['live_csrf'] = $csrfToken;
         row.querySelector('[data-chat-avatar]').prepend(image);
         row.querySelector('[data-chat-avatar] > div').hidden = true;
       }
+      row.querySelector('[data-chat-reply]')?.addEventListener('click', () => setStudioChatReply(c));
       row.querySelector('[data-chat-pin]')?.addEventListener('click', () => pinComment(c));
       row.querySelector('[data-chat-delete]')?.addEventListener('click', () => deleteComment(c.id));
 
@@ -1650,6 +1700,7 @@ $_SESSION['live_csrf'] = $csrfToken;
       const text = input.value.trim();
       if (!text) return;
 
+      const replyId = studioReplyId;
       input.value = '';
       try {
         const clientMessageId = window.crypto?.randomUUID?.() || ('studio-' + Date.now() + '-' + Math.random().toString(36).slice(2));
@@ -1661,9 +1712,11 @@ $_SESSION['live_csrf'] = $csrfToken;
             room_id: LIVE_ID,
             message: text,
             client_message_id: clientMessageId,
+            reply_to: replyId,
           })
         });
         if (data.ok && data.chat) {
+          if (studioReplyId === replyId) setStudioChatReply(null);
           appendChatMessage(data.chat);
           broadcastDataChannel({ type: 'chat_message' });
           if (data.syna_chat) {
@@ -1791,6 +1844,7 @@ $_SESSION['live_csrf'] = $csrfToken;
       input.setAttribute('aria-expanded', 'true');
       try {
         const data = await fetchStudioJson(BASE_URL + '/index.php?r=api_search_catalog_products&live_id=' + encodeURIComponent(LIVE_ID) + '&q=' + encodeURIComponent(query), {cache: 'no-store', signal: catalogSearchController.signal});
+        if (!data.ok) throw new Error(data.message || 'Không tải được kết quả. Hãy thử lại.');
         const products = Array.isArray(data.products) ? data.products : [];
         if (!products.length) {
           results.innerHTML = '<div class="p-3 text-muted small">Không tìm thấy sản phẩm phù hợp.</div>';
@@ -1859,7 +1913,11 @@ $_SESSION['live_csrf'] = $csrfToken;
         updateCatalogBatchBar();
       } catch (error) {
         if (error.name === 'AbortError') return;
-        results.innerHTML = '<div class="p-3 text-danger small">Không tải được kết quả. Hãy thử lại.</div>';
+        const message = document.createElement('div');
+        message.className = 'p-3 text-danger small';
+        message.setAttribute('role', 'status');
+        message.textContent = error.message || 'Không tải được kết quả. Hãy thử lại.';
+        results.replaceChildren(message);
       }
     }
 

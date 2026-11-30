@@ -303,6 +303,22 @@ class AuthController {
         $this->redirectCustomerAfterLogin();
     }
 
+    private function completeLocalSocialLink(string $provider): never {
+        $current = current_user() ?? [];
+        $email = strtolower(trim((string)($current['email'] ?? '')));
+        $account = $email !== '' ? $this->model->timTheoEmail($email) : null;
+        if (!$account || !isset($account['_id'])) {
+            $this->oauthFail('Không xác định được tài khoản đang đăng nhập để liên kết.');
+        }
+        $subject = 'local:' . hash('sha256', $provider . '|' . $email);
+        if (!$this->model->linkSocialCustomer($provider, $subject, $account['_id'])) {
+            $this->oauthFail('Không thể liên kết tài khoản ' . ucfirst($provider) . ' trong môi trường local.');
+        }
+        set_flash('success', 'Đã liên kết ' . ucfirst($provider) . '.');
+        header('Location: ' . BASE_URL . '/index.php?r=hoso#tab-settings');
+        exit;
+    }
+
     public function dangnhap() {
         header('Location: ' . BASE_URL . '/index.php?auth=login');
         exit;
@@ -353,6 +369,7 @@ class AuthController {
                 'email' => $staff['email'],
                 'role' => $roleName,
                 'vai_tro' => $roleName,
+                'cms_role' => (string)($staff['cms_role'] ?? $staff['content_role'] ?? ''),
                 'avatar_key' => $staff['avatar_key'] ?? '',
                 'avatar_version' => $staff['avatar_version'] ?? '',
             ];
@@ -503,18 +520,34 @@ class AuthController {
             $this->confirmSocialEmail();
         }
         $provider = is_string($_GET['provider'] ?? null) ? strtolower(trim($_GET['provider'])) : '';
+        $linkIntent = (string)($_GET['intent'] ?? '') === 'link';
         if (in_array($provider, ['google', 'facebook'], true) && $this->shouldUseLocalSocialFallback($provider)) {
+            if ($linkIntent && !empty($_SESSION['user'])) $this->completeLocalSocialLink($provider);
             $this->completeLocalSocialLogin($provider);
         }
         $config = $this->getOAuthConfig($provider);
         if (!$config || !$this->socialEnabled($provider)) {
             $this->oauthFail('Phương thức đăng nhập này chưa được cấu hình.');
         }
-        if (!empty($_SESSION['user'])) {
+        if (!empty($_SESSION['user']) && !$linkIntent) {
             $this->oauthFail('Bạn cần đăng xuất trước khi đăng nhập bằng tài khoản khác.');
+        }
+        if ($linkIntent && (empty($_SESSION['user']) || current_role() !== 'khach_hang')) {
+            $this->oauthFail('Vui lòng đăng nhập tài khoản khách hàng trước khi liên kết mạng xã hội.');
         }
 
         $flow = SocialOAuth::begin($this->resolveOAuthRedirectUri($provider));
+        if ($linkIntent) {
+            $currentEmail = strtolower(trim((string)($_SESSION['user']['email'] ?? '')));
+            $currentAccount = $this->model->timTheoEmail($currentEmail);
+            if (!$currentAccount || !isset($currentAccount['_id'])) {
+                $this->oauthFail('Không xác định được tài khoản đang đăng nhập để liên kết.');
+            }
+            $flow['intent'] = 'link';
+            $flow['customer_email'] = $currentEmail;
+            $flow['customer_id'] = (string)$currentAccount['_id'];
+            $flow['session_user_id'] = (string)($_SESSION['user']['id'] ?? '');
+        }
         $_SESSION['oauth_flow_' . $provider] = $flow;
         unset($_SESSION['oauth_pending_link'], $_SESSION['oauth_exchange_state']);
         $params = [
@@ -541,7 +574,7 @@ class AuthController {
         header('Referrer-Policy: no-referrer');
         $provider = is_string($_GET['provider'] ?? null) ? strtolower(trim($_GET['provider'])) : '';
         $config = $this->getOAuthConfig($provider);
-        if (!$config || !$this->socialEnabled($provider) || !empty($_SESSION['user'])) {
+        if (!$config || !$this->socialEnabled($provider)) {
             $this->oauthFail('Phiên đăng nhập OAuth hiện không khả dụng.');
         }
 
@@ -550,6 +583,17 @@ class AuthController {
         $flow = SocialOAuth::consume($_SESSION, $provider, $state);
         if (!$flow || $code === '' || strlen($code) > 4096 || isset($_GET['error'])) {
             $this->oauthFail('Yêu cầu đăng nhập đã hết hạn hoặc bị hủy. Vui lòng thử lại.');
+        }
+        $linkIntent = ($flow['intent'] ?? '') === 'link';
+        if ($linkIntent) {
+            $sessionEmail = strtolower(trim((string)($_SESSION['user']['email'] ?? '')));
+            $sessionId = (string)($_SESSION['user']['id'] ?? '');
+            if ($sessionEmail === '' || !hash_equals((string)($flow['customer_email'] ?? ''), $sessionEmail)
+                || !hash_equals((string)($flow['session_user_id'] ?? ''), $sessionId)) {
+                $this->oauthFail('Phiên đăng nhập đã thay đổi. Vui lòng bắt đầu liên kết lại.');
+            }
+        } elseif (!empty($_SESSION['user'])) {
+            $this->oauthFail('Phiên đăng nhập OAuth hiện không khả dụng.');
         }
 
         // Commit state consumption before contacting the external provider.
@@ -560,12 +604,39 @@ class AuthController {
             : $this->exchangeFacebookIdentity($config, $flow, $code);
         session_start();
         $exchangeState = $_SESSION['oauth_exchange_state'] ?? '';
-        if (!hash_equals($flow['state'], $exchangeState) || !empty($_SESSION['user'])) {
+        $sessionChanged = $linkIntent
+            ? !hash_equals((string)($flow['customer_email'] ?? ''), strtolower(trim((string)($_SESSION['user']['email'] ?? ''))))
+                || !hash_equals((string)($flow['session_user_id'] ?? ''), (string)($_SESSION['user']['id'] ?? ''))
+            : !empty($_SESSION['user']);
+        if (!hash_equals($flow['state'], $exchangeState) || $sessionChanged) {
             $this->oauthFail('Phiên đăng nhập đã thay đổi. Vui lòng thử lại.');
         }
         unset($_SESSION['oauth_exchange_state']);
         if (!$identity) {
             $this->oauthFail('Không xác minh được tài khoản với nhà cung cấp. Vui lòng thử lại.');
+        }
+
+        if ($linkIntent) {
+            try {
+                $account = $this->model->timTheoEmail((string)$flow['customer_email']);
+                if (!$account || !isset($account['_id'])
+                    || (string)$account['_id'] !== (string)$flow['customer_id']) {
+                    $this->oauthFail('Tài khoản đang đăng nhập không còn khớp với yêu cầu liên kết.');
+                }
+                $linkedAccount = $this->model->findSocialCustomer($provider, $identity['subject']);
+                if ($linkedAccount && (string)($linkedAccount['_id'] ?? '') !== (string)$account['_id']) {
+                    $this->oauthFail('Tài khoản ' . ucfirst($provider) . ' này đã liên kết với một tài khoản SkinSyntax khác.');
+                }
+                if (!$this->model->linkSocialCustomer($provider, $identity['subject'], $account['_id'])) {
+                    $this->oauthFail('Không thể liên kết tài khoản lúc này. Vui lòng thử lại.');
+                }
+                set_flash('success', 'Đã liên kết ' . ucfirst($provider) . '.');
+                header('Location: ' . BASE_URL . '/index.php?r=hoso#tab-settings');
+                exit;
+            } catch (Throwable $error) {
+                error_log('[auth] authenticated social link failed: ' . get_class($error));
+                $this->oauthFail('Không thể liên kết tài khoản lúc này. Vui lòng thử lại.');
+            }
         }
 
         try {
@@ -672,7 +743,10 @@ class AuthController {
 
     private function oauthFail(string $message): never {
         set_flash('error', $message);
-        header('Location: ' . BASE_URL . '/index.php?auth=login');
+        $target = !empty($_SESSION['user'])
+            ? BASE_URL . '/index.php?r=hoso#tab-settings'
+            : BASE_URL . '/index.php?auth=login';
+        header('Location: ' . $target);
         exit;
     }
 

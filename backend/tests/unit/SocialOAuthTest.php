@@ -60,6 +60,12 @@ $links = new class {
     public function findOne(array $filter): ?array {
         return $this->records[$filter['_id']] ?? null;
     }
+    public function find(array $filter, array $options = []): array {
+        return array_values(array_filter($this->records, static function (array $record) use ($filter): bool {
+            return (string)($record['customer_id'] ?? '') === (string)($filter['customer_id'] ?? '')
+                && in_array((string)($record['provider'] ?? ''), (array)($filter['provider']['$in'] ?? []), true);
+        }));
+    }
 };
 $accounts = new class {
     public function findOne(array $filter): array { return ['_id' => $filter['_id'], 'email' => 'verified@example.test']; }
@@ -71,6 +77,7 @@ checkOAuth($model->linkSocialCustomer('google', 'same', 'id-1'), 'repeat bind is
 checkOAuth(!$model->linkSocialCustomer('google', 'same', 'id-2'), 'subject cannot be reassigned');
 checkOAuth($model->linkSocialCustomer('facebook', 'same', 'id-2'), 'subject namespace is provider-specific');
 checkOAuth($model->findSocialCustomer('google', 'same')['_id'] === 'id-1', 'linked identity uses stored account ID');
+checkOAuth($model->socialProvidersForCustomer('id-1') === ['google' => true, 'facebook' => false], 'lists linked providers for account settings');
 
 $controller = new AuthController((object)['customer_social_identities' => $links, 'nguoidung' => $accounts]);
 $confirmLink = new ReflectionMethod(AuthController::class, 'linkPendingSocialLogin');

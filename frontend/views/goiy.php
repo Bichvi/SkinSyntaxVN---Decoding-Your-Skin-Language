@@ -4,6 +4,8 @@ $showPublicDiscovery = isset($showPublicDiscovery) ? (bool)$showPublicDiscovery 
 $publicFilters = is_array($publicFilters ?? null) ? $publicFilters : [];
 $publicProducts = is_array($publicProducts ?? null) ? $publicProducts : [];
 $totalFiltered = (int)($totalFiltered ?? count($publicProducts));
+$publicPage = (int)($publicPagination['page'] ?? 1);
+$publicLastPage = (int)($publicPagination['lastPage'] ?? 1);
 $publicSections = is_array($publicSections ?? null) ? $publicSections : [];
 $profileSections = is_array($profileSections ?? null) ? $profileSections : [];
 $brandOptions = is_array($brandOptions ?? null) ? $brandOptions : [];
@@ -1020,7 +1022,7 @@ $hasRoutine = $recommendationOk && !empty($allSelected);
         <section class="goiy-section mb-4">
           <div class="goiy-section__head">
             <h2 class="goiy-section__title">
-              <i class="fa-solid fa-list-check me-2 text-success"></i>Kết quả lọc &amp; sắp xếp (<?= number_format($totalFiltered) ?> sản phẩm)
+              <i class="fa-solid fa-list-check me-2 text-success"></i>Sản phẩm khớp bộ lọc (<?= number_format($totalFiltered) ?>)
             </h2>
             <div class="goiy-section__tools">
               <a class="goiy-section__more" href="<?= h(BASE_URL . '/index.php?r=goiy') ?>">Xóa bộ lọc</a>
@@ -1034,6 +1036,17 @@ $hasRoutine = $recommendationOk && !empty($allSelected);
                 <?php $renderCard($product, 'LỌC KHỚP', 'default', $pIdx < 4, $pIdx === 0); ?>
               <?php endforeach; ?>
             </div>
+            <?php if ($publicLastPage > 1): ?>
+              <nav class="d-flex align-items-center gap-3 my-4" aria-label="Phân trang kết quả lọc">
+                <?php if ($publicPage > 1): ?>
+                  <a href="<?= h(BASE_URL . '/index.php?r=goiy&' . $queryWith(['page' => $publicPage - 1])) ?>#goiyResults" rel="prev">Trang trước</a>
+                <?php endif; ?>
+                <span>Trang <?= $publicPage ?> / <?= $publicLastPage ?></span>
+                <?php if ($publicPage < $publicLastPage): ?>
+                  <a href="<?= h(BASE_URL . '/index.php?r=goiy&' . $queryWith(['page' => $publicPage + 1])) ?>#goiyResults" rel="next">Trang sau</a>
+                <?php endif; ?>
+              </nav>
+            <?php endif; ?>
           <?php endif; ?>
         </section>
       <?php else: ?>

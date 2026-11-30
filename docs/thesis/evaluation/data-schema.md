@@ -2,6 +2,8 @@
 
 ## Response schema v2
 
+Phiên bản cấu trúc lưu trữ vẫn là `schema_version: 2`. Phiên bản nội dung dùng `template_id` và `template_version` độc lập. Các bộ khách hàng v3 thêm kiểu câu trả lời `{"rating": null, "status": "not_applicable"}` trên các câu được đánh dấu cho phép. Điểm 1–5 giữ nguyên kiểu số. CSV phản hồi để trống `rating` cho lựa chọn này và ghi `answer_status=not_applicable`. Với điểm 1–5, `answer_status=rated`. CSV tổng hợp và JSON có `not_applicable_count`; JSON cũng có số lượt chọn theo câu, chức năng, vai trò và phiên bản.
+
 Collection hiện hữu `feature_feedback` được mở rộng, không xóa hoặc chuyển đổi document cũ.
 
 ```json

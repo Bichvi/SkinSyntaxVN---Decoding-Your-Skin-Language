@@ -13,6 +13,7 @@ $check = function (string $name, bool $ok) use (&$fail, &$pass) {
     $ok ? $pass++ : $fail++;
 };
 
+putenv('PRODUCT_REVIEW_XU_ENABLED=1');
 $db = new FakeDb();
 $ledger = new RewardLedger($db);
 $daily = new VideoWatchDaily($db);

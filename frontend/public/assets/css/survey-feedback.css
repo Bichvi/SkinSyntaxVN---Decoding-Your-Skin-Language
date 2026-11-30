@@ -110,12 +110,14 @@
 .survey-question legend { font-weight: 600; }
 .survey-question__options label { display: flex; flex-direction: column; justify-content: center; gap: .18rem; padding: .45rem .2rem; text-align: center; }
 .survey-question__options label span { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: .72rem; line-height: 1.15; }
+.survey-question__options .survey-question__na { grid-column: 1 / -1; justify-self: start; padding-inline: .75rem; font-size: .84rem; }
+.survey-question__options input:checked + .survey-question__na { background: #e8f2ec; color: #183b2b; box-shadow: none; }
 .survey-dialog:has(.survey-form:not([hidden])) { overflow: hidden; }
 .survey-form:not([hidden]) { display: flex; flex-direction: column; max-height: inherit; padding-bottom: 0; }
 .survey-form__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .survey-form__actions { flex-shrink: 0; margin-top: .6rem; padding: .65rem 0 max(.85rem, env(safe-area-inset-bottom)); border-top: 1px solid #e2ebe5; }
 @media (max-width: 640px) {
-  .survey-question__options { grid-template-columns: repeat(5, minmax(44px, 1fr)); }
+  .survey-question__options { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .survey-question__options label { min-height: 62px; overflow-wrap: anywhere; }
 }
 

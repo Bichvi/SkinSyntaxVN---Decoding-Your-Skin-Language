@@ -815,6 +815,48 @@ class TaiKhoan {
         }
     }
 
+    public function phoneUsedByAnotherCustomer(string $email, string $e164): bool {
+        $local = preg_match('/^\+84([0-9]{9})$/D', $e164, $matches) === 1 ? '0' . $matches[1] : $e164;
+        try {
+            $cursor = $this->db->khach_hang->find([
+                '$or' => [
+                    ['phone_e164' => $e164],
+                    ['so_dien_thoai' => ['$in' => [$e164, $local, ltrim($e164, '+')]]],
+                ],
+            ], ['projection' => ['email' => 1], 'limit' => 5]);
+            foreach ($cursor as $customer) {
+                if (strcasecmp(trim((string)($customer['email'] ?? '')), trim($email)) !== 0) return true;
+            }
+        } catch (Throwable $error) {
+            // Fail closed: a transient lookup error must not allow duplicate verified identities.
+            return true;
+        }
+        return false;
+    }
+
+    public function updateVerifiedPhoneByEmail(string $email, string $e164, string $provider = 'twilio_verify'): bool {
+        if (preg_match('/^\+84([0-9]{9})$/D', $e164, $matches) !== 1) return false;
+        $kh = $this->getKhachHangByEmail(trim($email));
+        if (!$kh || $this->phoneUsedByAnotherCustomer($email, $e164)) return false;
+
+        try {
+            $result = $this->db->khach_hang->updateOne(
+                ['ma_kh' => $kh['ma_kh']],
+                ['$set' => [
+                    'so_dien_thoai' => '0' . $matches[1],
+                    'phone_e164' => $e164,
+                    'phone_verified_at' => new \MongoDB\BSON\UTCDateTime(),
+                    'phone_verification_provider' => $provider,
+                    'updated_at' => new \MongoDB\BSON\UTCDateTime(),
+                ]]
+            );
+            self::forgetRequestCache();
+            return $result->getMatchedCount() === 1;
+        } catch (Throwable $error) {
+            return false;
+        }
+    }
+
     public function addShippingAddressByEmail(string $email, array $data): ?array {
         $receiverName = trim((string)($data['receiver_name'] ?? ''));
         $kh = $this->ensureKhachHangByEmail($receiverName, trim($email));

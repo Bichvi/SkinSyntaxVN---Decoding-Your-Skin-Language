@@ -37,8 +37,10 @@ async function waitFor(check, timeout = 40000) {
     }
     throw new Error('Timed out waiting for the expected application state');
 }
-async function create(context, form) {
-    const response = await post(context, 'admin_live_create', form);
+async function create(context, form, cover) {
+    const response = cover
+        ? await context.request.post(url('admin_live_create'), {multipart: {...form, thumbnail_file: cover}, maxRedirects: 0})
+        : await post(context, 'admin_live_create', form);
     assert.equal(response.status(), 302);
     const location = new URL(response.headers().location, base);
     assert.equal(location.searchParams.get('r'), 'live_studio', 'Creation must open the new Studio');
@@ -102,9 +104,11 @@ async function run() {
         stage = 'Create scheduled session and assign a real staff member';
         const title = 'E2E Livestream ' + new Date().toISOString();
         const localTime = date => date.toLocaleString('sv-SE', {timeZone: 'Asia/Ho_Chi_Minh'}).replace(' ', 'T').slice(0, 16);
+        const coverPath = path.join(__dirname, '../frontend/public/assets/images/logo-header.webp');
         id = await create(contexts.admin, {csrf: adminCsrf, tieu_de: title, action: 'create_and_studio',
             hinh_thuc_phat: 'schedule', khung_gio_bat_dau: localTime(new Date()),
-            khung_gio_ket_thuc: localTime(new Date(Date.now() + 3600000)), tu_dong_recording: recordToCloud ? '1' : ''});
+            khung_gio_ket_thuc: localTime(new Date(Date.now() + 3600000)), tu_dong_recording: recordToCloud ? '1' : ''},
+            {name: 'cover.webp', mimeType: 'image/webp', buffer: fs.readFileSync(coverPath)});
         assert.match(id, /^[12]\d{9}$/);
         assert.equal((await json(contexts.admin, 'api_live_products', {id})).data.status, 'scheduled');
         const revisedTitle = title + ' · đã chỉnh sửa';
@@ -112,6 +116,13 @@ async function run() {
         assert.equal(edit.status(), 302);
         assert.equal((await json(contexts.admin, 'api_live_products', {id})).data.title, revisedTitle);
         await adminPage.goto(url('live_studio', {id}), {waitUntil: 'domcontentloaded'});
+        const coverSrc = await adminPage.locator('.studio-topbar__cover img').getAttribute('src');
+        const coverQuery = new URL(coverSrc, base).searchParams;
+        assert.equal(coverQuery.get('r'), 'api_live_products');
+        assert.match(coverQuery.get('cover'), /^[a-f0-9]{32}\.webp$/);
+        const servedCover = await contexts.admin.request.get(new URL(coverSrc, base).href);
+        assert.equal(servedCover.headers()['content-type'], 'image/webp');
+        assert.deepEqual(await servedCover.body(), fs.readFileSync(coverPath));
         await adminPage.locator('summary').filter({hasText: 'Phân công phiên live'}).click();
         await adminPage.locator('#studioPublisher').selectOption('2');
         const assignment = adminPage.waitForResponse(response => response.url().includes('r=api_live_manage'));
@@ -159,7 +170,11 @@ async function run() {
         await adminPage.close();
         await hostPage.waitForFunction(() => document.querySelector('#studioPreviewVideo')?.videoWidth > 0 ||
             [...document.querySelectorAll('video')].some(video => video.videoWidth > 0));
-        record('Assigned host and assistant can open Studio, assistant cannot publish, unrelated staff denied, fake preview renders');
+        await hostPage.locator('#studioCameraBackdrop').setInputFiles(coverPath);
+        await hostPage.locator('#studioClearBackdrop').waitFor({state: 'visible'});
+        await hostPage.locator('#studioClearBackdrop').click();
+        await hostPage.locator('#studioClearBackdrop').waitFor({state: 'hidden'});
+        record('Assigned host and assistant can open Studio, assistant cannot publish, unrelated staff denied, fake preview and camera backdrop render');
 
         stage = 'Open the scheduled room in two signed-in customer browsers';
         const viewers = [];
@@ -180,6 +195,10 @@ async function run() {
             assert.equal(await page.locator('#ssLivePage').getAttribute('data-signed-in'), '1');
             assert.equal(await page.locator('#ssLivePage').getAttribute('data-live-id'), id);
             assert.equal(await page.locator('#ssLivePage').getAttribute('data-live-status'), 'scheduled');
+            await page.locator('#liveChatCollapse').click();
+            await page.locator('#liveChatPanel').waitFor({state: 'hidden'});
+            await page.locator('#liveChatExpand').click();
+            await page.locator('#liveChatPanel').waitFor({state: 'visible'});
             viewers.push({context, page});
         }
         record('Two signed-in customers independently open the same scheduled room');

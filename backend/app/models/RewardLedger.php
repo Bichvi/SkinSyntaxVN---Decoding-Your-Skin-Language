@@ -11,12 +11,14 @@ class RewardLedger
     private const SOURCES = ['video', 'checkin', 'watch_milestone', 'review'];
 
     private $col;
+    private $database;
 
     public function __construct($db, bool $ensureIndexes = true)
     {
         if (is_object($db) && method_exists($db, 'raw')) {
             $db = $db->raw();
         }
+        $this->database = $db;
         $name = self::COLLECTION;
         $this->col = $db->$name;
         if (!$ensureIndexes) {
@@ -41,26 +43,69 @@ class RewardLedger
             || !in_array($source, self::SOURCES, true)) {
             return ['ok' => false, 'code' => 'INVALID', 'xu_awarded' => 0];
         }
-        if ($this->hasKey($sourceKey)) {
+        if ($source === 'review') {
+            require_once __DIR__ . '/../services/ProductReviewReward.php';
+            if (!ProductReviewReward::enabled()) return ['ok'=>false,'code'=>'DISABLED','xu_awarded'=>0];
+        }
+        if (!$this->database instanceof \MongoDB\Database) {
+            // The in-memory unit-test collection has no sessions.
+            if (!($this->col instanceof FakeCollection)) {
+                throw new \RuntimeException('Transactional MongoDB required for reward grants.');
+            }
+            return $this->grant($entry, $sourceKey, $amount, $maKh, $dateVn, $source, []);
+        }
+        $lock = $this->database->reward_day_guards;
+        $key = ['_id' => $maKh . ':' . $dateVn];
+        try {
+            $lock->updateOne($key, ['$setOnInsert' => ['revision' => 0]], ['upsert' => true]);
+        } catch (\Throwable $e) {
+            if (!self::isDuplicateKey($e)) throw $e;
+        }
+        $session = $this->database->getManager()->startSession();
+        try {
+            \MongoDB\with_transaction($session, function () use ($session, $lock, $key, $entry, $sourceKey, $amount, $maKh, $dateVn, $source, &$result) {
+                $opts = ['session' => $session];
+                $lock->updateOne($key, ['$inc' => ['revision' => 1]], $opts);
+                $result = $this->grant($entry, $sourceKey, $amount, $maKh, $dateVn, $source, $opts);
+            }, ['writeConcern' => new \MongoDB\Driver\WriteConcern('majority')]);
+            return $result;
+        } catch (\Throwable $e) {
+            if (self::isDuplicateKey($e) && $this->hasKey($sourceKey)) {
+                return ['ok' => false, 'code' => 'DUPLICATE', 'xu_awarded' => 0];
+            }
+            throw $e;
+        } finally {
+            $session->endSession();
+        }
+    }
+
+    private function grant(array $entry, string $sourceKey, int $amount, int $maKh, string $dateVn, string $source, array $options): array
+    {
+        if ($this->col->findOne(['source_key' => $sourceKey], $options)) {
             return ['ok' => false, 'code' => 'DUPLICATE', 'xu_awarded' => 0];
         }
-        $grant = RewardRules::trimToCap($amount, $this->sumXu($maKh, $dateVn));
+        $grant = RewardRules::trimToCap($amount, $this->sumXu($maKh, $dateVn, $options));
         if ($grant <= 0) {
             return ['ok' => false, 'code' => 'DAILY_CAP_REACHED', 'xu_awarded' => 0];
         }
+        $document = [
+            'customer_id' => (string) ($entry['customer_id'] ?? ''),
+            'ma_kh' => $maKh,
+            'source' => $source,
+            'source_key' => $sourceKey,
+            'amount_xu' => $grant,
+            'date_vn' => $dateVn,
+            'meta' => is_array($entry['meta'] ?? null) ? $entry['meta'] : [],
+            'created_at' => self::now(),
+        ];
+        if ($source === 'review') {
+            // MongoDB always enforces _id uniqueness, including before secondary indexes are provisioned.
+            $document['_id'] = $sourceKey;
+        }
         try {
-            $this->col->insertOne([
-                'customer_id' => (string) ($entry['customer_id'] ?? ''),
-                'ma_kh' => $maKh,
-                'source' => $source,
-                'source_key' => $sourceKey,
-                'amount_xu' => $grant,
-                'date_vn' => $dateVn,
-                'meta' => is_array($entry['meta'] ?? null) ? $entry['meta'] : [],
-                'created_at' => self::now(),
-            ]);
+            $this->col->insertOne($document, $options);
         } catch (\Throwable $e) {
-            if (self::isDuplicateKey($e)) {
+            if (!$options && self::isDuplicateKey($e)) {
                 return ['ok' => false, 'code' => 'DUPLICATE', 'xu_awarded' => 0];
             }
             throw $e;
@@ -68,14 +113,14 @@ class RewardLedger
         return ['ok' => true, 'code' => 'OK', 'xu_awarded' => $grant];
     }
 
-    public function sumXu(int $maKh, ?string $dateVn = null): int
+    public function sumXu(int $maKh, ?string $dateVn = null, array $options = []): int
     {
         $filter = ['ma_kh' => $maKh];
         if ($dateVn !== null) {
             $filter['date_vn'] = $dateVn;
         }
         $total = 0;
-        foreach ($this->col->find($filter) as $doc) {
+        foreach ($this->col->find($filter, $options) as $doc) {
             $total += (int) ($doc['amount_xu'] ?? 0);
         }
         return $total;

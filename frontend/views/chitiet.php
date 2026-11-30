@@ -13,16 +13,38 @@ $questionCount = (int)($questionCount ?? count($questions));
 $questionErrorMessage = trim((string)($questionErrorMessage ?? ''));
 $reviewStats = isset($reviewStats) && is_array($reviewStats) ? $reviewStats : [];
 $reviewStats['stars'] = isset($reviewStats['stars']) && is_array($reviewStats['stars']) ? $reviewStats['stars'] : [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+$reviewPagination = isset($reviewPagination) && is_array($reviewPagination) ? $reviewPagination : [];
 $phanTramGiam = function_exists('product_discount_percent') ? product_discount_percent($p) : null;
 $giaThiTruong = trim((string)($p['gia_thi_truong'] ?? ''));
-$reviewCount = (int)($reviewStats['total'] ?? count($reviews));
-$reviewAverage = (float)($reviewStats['average'] ?? 0);
-$reviewCountDisplay = $reviewCount > 0 ? $reviewCount : (int)($p['so_luong_danh_gia'] ?? 0);
-$userReviewCount = (int)($reviewStats['user_review_count'] ?? count($reviews));
-$crawlReviewCount = (int)($reviewStats['crawl_review_count'] ?? max(0, $reviewCountDisplay - $userReviewCount));
-$activeReviewStar = max(0, min(5, (int)($_GET['review_star'] ?? 0)));
+$reviewCountDisplay = max(0, (int)($reviewStats['total'] ?? $p['so_luong_danh_gia'] ?? 0));
+$detailedReviewCount = max(0, (int)($reviewStats['detailed_review_count'] ?? 0));
+$reviewHeading = $detailedReviewCount > 0 ? 'Đánh giá (' . $detailedReviewCount . ')' : 'Đánh giá';
+$reviewAverage = $detailedReviewCount > 0
+    ? (float)($reviewStats['detail_average'] ?? 0)
+    : ($reviewCountDisplay > 0 ? (float)($reviewStats['average'] ?? $p['diem_danh_gia'] ?? 0) : 0.0);
+$reviewScoreLabel = number_format($reviewAverage, 1, ',', '.');
+$reviewCountLabel = $detailedReviewCount > 0
+    ? $detailedReviewCount . ' đánh giá'
+    : ($reviewCountDisplay > 0 ? $reviewCountDisplay . ' lượt đánh giá tổng hợp' : 'Chưa có đánh giá');
+$reviewDistributionTotal = max(0, (int)($reviewStats['distribution_total'] ?? array_sum(array_map('intval', $reviewStats['stars']))));
+$hasReviewDistribution = !empty($reviewStats['has_star_distribution']) && $reviewDistributionTotal > 0;
+$activeReviewStar = (int)($_GET['review_star'] ?? 0);
+$activeReviewStar = $activeReviewStar >= 1 && $activeReviewStar <= 5 ? $activeReviewStar : 0;
 $activeReviewFilter = trim((string)($_GET['review_filter'] ?? ''));
 $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
+$isFavorite = $isFavorite ?? false;
+$renderDetailFavorite = static function (string $position) use ($productIdForForms, $isFavorite): void {
+    if ($productIdForForms === '') return;
+    $saved = !empty($isFavorite);
+    $label = $saved ? 'Bỏ khỏi yêu thích' : 'Lưu sản phẩm yêu thích';
+    ?>
+    <button type="button" class="detail-favorite detail-favorite--<?= h($position) ?><?= $saved ? ' is-favorite' : '' ?>"
+            data-favorite-product-id="<?= h($productIdForForms) ?>" aria-pressed="<?= $saved ? 'true' : 'false' ?>" title="<?= h($label) ?>">
+      <i class="<?= $saved ? 'fas' : 'far' ?> fa-heart" aria-hidden="true"></i>
+      <span class="visually-hidden"><?= h($label) ?></span>
+    </button>
+    <?php
+};
 ?>
 <style>
   .detail-content-panel__body {
@@ -228,6 +250,21 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
     display: grid;
     gap: 16px;
   }
+  .review-form-context { display: flex; align-items: center; gap: 12px; }
+  .review-form-context img { width: 52px; height: 52px; object-fit: contain; border-radius: 8px; }
+  .review-form-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .review-reward-note { padding: 14px 16px; background: #fff8e4; color: #674900; border: 1px solid #e8c872; border-radius: 12px; }
+  .review-reward-title { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+  .review-reward-title i { font-size: 1.4rem; color: #936200; }
+  .review-reward-goals { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; font-size: .86rem; }
+  .review-reward-goals [data-earned="true"] { color: #4d3600; font-weight: 750; }
+  .review-reward-goals [data-earned="true"]::before { content: "✓ "; }
+  @media (prefers-reduced-motion: no-preference) {
+    .review-reward-title i { animation: review-coin-glint 650ms ease-out 2 alternate; }
+    .review-reward-goals [data-earned="true"] { animation: review-goal-glint 650ms ease-out; }
+  }
+  @keyframes review-coin-glint { from { color: #936200; transform: scale(1); } to { color: #C28000; transform: scale(1.15) rotate(-8deg); } }
+  @keyframes review-goal-glint { from { background: #f8d981; } to { background: transparent; } }
 
   .review-form-top {
     display: flex;
@@ -282,6 +319,11 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
     background: #fff7e6;
     border-color: #ffd27a;
     box-shadow: 0 6px 12px rgba(245, 158, 11, 0.12);
+  }
+
+  .review-stars-input input:focus-visible + label {
+    outline: 2px solid #183b2b;
+    outline-offset: 3px;
   }
 
   .review-stars-input label:hover {
@@ -395,6 +437,17 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
     object-fit: cover;
     border: 1px solid #dfe8ef;
   }
+  .review-item__images a { border-radius: 10px; cursor: zoom-in; }
+  .review-item__images a:focus-visible { outline: 2px solid #0f8d63; outline-offset: 3px; }
+  .review-photo-dialog {
+    width: min(900px, calc(100% - 24px)); max-height: calc(100% - 24px);
+    padding: 12px; border: 0; border-radius: 16px; color: #0f172a;
+  }
+  .review-photo-dialog::backdrop { background: rgb(15 23 42 / 78%); }
+  .review-photo-dialog__close { display: block; margin: 0 0 8px auto; }
+  .review-photo-dialog img { display: block; width: 100%; max-height: 75dvh; object-fit: contain; }
+  .detail-copy-section + .detail-copy-section { margin-top: 1.35rem; }
+  .detail-copy-section__title { color: #153b36; font-size: 1.05rem; margin-bottom: .65rem; }
 
 
   .syna-policy-row .purchase-policy-card { margin-top: 0; height: 100%; }
@@ -418,7 +471,7 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
   .detail-summary__more { color: #183B2B; font-size: 0.82rem; font-weight: 600; text-decoration: none; }
   .detail-summary__more:hover, .detail-summary__more:focus-visible { text-decoration: underline; }
   .detail-stockline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; font-size: 0.84rem; }
-  .detail-ai-link { color: #183B2B; font-weight: 600; text-decoration: none; }
+  .detail-ai-link { padding: 0; border: 0; background: none; color: #183B2B; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
   .detail-ai-link:hover, .detail-ai-link:focus-visible { text-decoration: underline; }
   .purchase-policy-card { margin-top: 16px; border: 1px solid #dfece8; border-radius: 20px; background: linear-gradient(180deg, #ffffff 0%, #f8fffb 100%); padding: 16px; box-shadow: 0 12px 24px rgba(15, 107, 62, 0.06); }
   .purchase-policy-card__title { margin: 0 0 12px; font-size: 1rem; font-weight: 800; color: #123044; }
@@ -428,7 +481,7 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
   .purchase-policy-item__title { font-weight: 800; color: #1d3447; font-size: 0.9rem; margin-bottom: 2px; }
   .purchase-policy-item__text { margin: 0; color: #64748b; font-size: 0.82rem; line-height: 1.45; }
   .review-breakdown { min-width: 260px; flex: 1 1 320px; display: grid; gap: 8px; }
-  .review-breakdown__row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 34px; gap: 8px; align-items: center; color: #475569; font-size: 0.9rem; }
+  .review-breakdown__row { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(72px, auto); gap: 8px; align-items: center; color: #475569; font-size: 0.9rem; }
   .review-breakdown__bar { height: 8px; border-radius: 999px; background: #e7edf4; overflow: hidden; }
   .review-breakdown__fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f59e0b 0%, #f97316 100%); }
   .review-filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
@@ -2239,6 +2292,7 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
     <div class="col-12 col-lg-5 d-flex">
       <div class="detail-img border bg-white p-3 p-md-4 flex-fill w-100" style="border-radius: 12px; border-color: var(--border) !important;">
         <div class="detail-gallery-stage">
+          <?php $renderDetailFavorite('gallery'); ?>
           <img id="mainImage"
                class="detail-main-img w-100"
                src="<?= h($main) ?>"
@@ -2381,12 +2435,14 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
         <h2 class="detail-title fw-bold mb-2" style="color: #0F172A; font-size: 1.6rem; line-height: 1.35;"><?= h($p['ten_san_pham'] ?? '') ?></h2>
 
         <div class="d-flex align-items-center gap-3 mb-2">
+          <?php if ($reviewAverage > 0): ?>
           <div class="d-flex align-items-center gap-1 text-warning" style="font-size: 0.88rem;">
-            <i class="fas fa-star" style="font-size: 0.8rem;"></i>
-            <strong class="text-dark"><?= number_format((float)($p['diem_danh_gia'] ?? 4.9), 1) ?></strong>
+            <i class="fas fa-star" style="font-size: 0.8rem;" aria-hidden="true"></i>
+            <strong class="text-dark" aria-label="<?= h($reviewScoreLabel . ' sao') ?>"><?= h($reviewScoreLabel) ?></strong>
           </div>
           <span class="text-muted small">|</span>
-          <span class="text-muted small"><?= (int)($p['so_luong_danh_gia'] ?? 128) ?> đánh giá</span>
+          <?php endif; ?>
+          <span class="text-muted small"><?= h($reviewCountLabel) ?></span>
           <span class="text-muted small">|</span>
           <span class="badge fw-semibold px-2.5 py-1" style="background: #EBF2EE; color: #183B2B; border-radius: 4px; font-size: 0.74rem;">Chính hãng 100%</span>
         </div>
@@ -2429,7 +2485,7 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
               <span class="market text-muted text-decoration-line-through fs-6 tabular-nums"><?= vnd($displayStruckPrice) ?></span>
             <?php endif; ?>
             <?php if ($displayDiscountPercent !== null && $displayDiscountPercent > 0): ?>
-              <span class="badge bg-danger fw-semibold ms-auto" style="font-size: 0.78rem; border-radius: 4px;">Giảm <?= h((string)$displayDiscountPercent) ?>%</span>
+              <span class="badge bg-danger fw-semibold ms-auto" data-detail-discount style="font-size: 0.78rem; border-radius: 4px;">Giảm <?= h((string)$displayDiscountPercent) ?>%</span>
             <?php endif; ?>
           </div>
         </div>
@@ -2489,41 +2545,47 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
         <?php endif; ?>
 
         <?php
-          $detailStock = $p['so_luong_ton_kho'] ?? $p['ton_kho_hien_thi'] ?? null;
-          $detailStock = $detailStock === null || $detailStock === '' ? null : max(0, (int)$detailStock);
-          $isOutOfStock = $detailStock !== null && $detailStock <= 0;
+          $detailStock = product_stock_quantity($p);
+          $isOutOfStock = product_is_out_of_stock($p);
         ?>
         <div class="detail-buy mt-auto">
-        <div class="d-flex gap-2 mb-3 flex-wrap align-items-center" data-live-region="pd-buy">
-          <div style="width: 80px;">
-            <input type="number" class="form-control text-center fw-semibold" value="<?= $isOutOfStock ? 0 : 1 ?>" min="1" max="<?= h((string)($detailStock ?? 999)) ?>" <?= $isOutOfStock ? 'disabled' : '' ?> style="border-radius: 6px; height: 44px; background: #FAFAFA; border-color: var(--border);">
+        <div class="detail-buy__controls mb-3" data-live-region="pd-buy">
+          <div class="detail-buy__quantity">
+            <label for="detailQuantity" class="visually-hidden">Số lượng</label>
+            <input id="detailQuantity" type="number" class="form-control text-center fw-semibold" value="<?= $isOutOfStock ? 0 : 1 ?>" min="1" max="<?= h((string)($detailStock ?? 999)) ?>" <?= $isOutOfStock ? 'disabled' : '' ?>>
           </div>
-          <form method="post" action="<?= BASE_URL ?>/index.php?r=them_gio_hang_ajax" class="flex-grow-1 m-0">
+          <form method="post" action="<?= BASE_URL ?>/index.php?r=them_gio_hang_ajax" data-detail-cart="add" class="m-0">
             <input type="hidden" name="action" value="add_to_cart">
             <input type="hidden" name="product_id" value="<?= h((string)($p['ma_san_pham'] ?? $p['id'] ?? ($_GET['id'] ?? ''))) ?>">
             <input type="hidden" name="ma_san_pham" value="<?= h((string)($p['ma_san_pham'] ?? $p['id'] ?? ($_GET['id'] ?? ''))) ?>">
             <input type="hidden" name="quantity" value="<?= $isOutOfStock ? 0 : 1 ?>" class="qty-input">
             <input type="hidden" name="qty" value="<?= $isOutOfStock ? 0 : 1 ?>" class="qty-input">
-            <button type="submit" class="btn w-100 fw-semibold" style="border-radius: 6px; height: 44px; font-size: 0.88rem; border: 1px solid #E2E8F0; color: #0F172A; background: #F1F5F9;" <?= $isOutOfStock ? 'disabled' : '' ?>>
-              <i class="fas fa-shopping-cart me-1"></i> <?= $isOutOfStock ? 'Hết hàng' : '+ Thêm giỏ' ?>
+            <button type="submit" class="detail-buy__button detail-buy__button--add" <?= $isOutOfStock ? 'disabled' : '' ?>>
+              <?= $isOutOfStock ? 'Hết hàng' : 'Thêm vào giỏ hàng' ?>
             </button>
           </form>
-          <form method="post" action="<?= BASE_URL ?>/index.php?r=them_gio_hang_ajax" class="flex-grow-1 m-0">
+          <form method="post" action="<?= BASE_URL ?>/index.php?r=them_gio_hang_ajax" data-detail-cart="buy" class="m-0">
             <input type="hidden" name="action" value="add_to_cart">
             <input type="hidden" name="buy_now" value="1">
             <input type="hidden" name="product_id" value="<?= h((string)($p['ma_san_pham'] ?? $p['id'] ?? ($_GET['id'] ?? ''))) ?>">
             <input type="hidden" name="ma_san_pham" value="<?= h((string)($p['ma_san_pham'] ?? $p['id'] ?? ($_GET['id'] ?? ''))) ?>">
             <input type="hidden" name="quantity" value="<?= $isOutOfStock ? 0 : 1 ?>" class="qty-input">
             <input type="hidden" name="qty" value="<?= $isOutOfStock ? 0 : 1 ?>" class="qty-input">
-            <button type="submit" class="btn text-white w-100 fw-semibold" style="background: #183B2B; border-radius: 6px; height: 44px; font-size: 0.88rem; border: none;" <?= $isOutOfStock ? 'disabled' : '' ?>>
-               Mua Ngay
+            <button type="submit" class="detail-buy__button detail-buy__button--buy" <?= $isOutOfStock ? 'disabled' : '' ?>>
+              Mua ngay
             </button>
           </form>
         </div>
 
         <div class="detail-stockline mb-3">
           <span class="fw-semibold <?= $isOutOfStock ? 'text-danger' : 'text-success' ?>" data-live-region="pd-stock"><?= $isOutOfStock ? '● Tạm hết hàng' : ('● Còn hàng' . ($detailStock !== null ? ' · Còn ' . h((string)$detailStock) . ' sản phẩm' : '')) ?></span>
-          <a href="<?= BASE_URL ?>/index.php?r=goiy" class="detail-ai-link">✦ Hỏi AI độ phù hợp →</a>
+          <button type="button" class="detail-ai-link"
+                  data-ai-product-fit
+                  data-product-id="<?= h($productIdForForms) ?>"
+                  data-product-name="<?= h((string)($p['ten_san_pham'] ?? 'sản phẩm này')) ?>"
+                  aria-label="Hỏi Syna sản phẩm này có phù hợp với da của bạn không">
+            ✦ Hỏi AI độ phù hợp →
+          </button>
         </div>
 
         <?php if (!empty($productVideos)): ?>
@@ -2555,8 +2617,31 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
     </div>
   </div>
 
-  <div class="row g-4 mb-4 syna-policy-row align-items-stretch">
-    <div class="col-12 col-lg-5 d-flex">
+  <aside class="detail-purchase-bar" aria-label="Mua sản phẩm" data-detail-purchase-bar hidden>
+    <div class="detail-purchase-bar__inner">
+      <img class="detail-purchase-bar__image" src="<?= h($main) ?>" alt="" width="48" height="48"
+           data-image-fallbacks="<?= $detailImageFallbacks ?>" data-image-placeholder="<?= h(default_placeholder_image()) ?>"
+           onerror="window.SkinSyntaxImageFallback(this)">
+      <div class="detail-purchase-bar__product">
+        <strong class="detail-purchase-bar__name"><?= h((string)($p['ten_san_pham'] ?? '')) ?></strong>
+        <div class="detail-purchase-bar__pricing">
+          <strong data-sticky-price><?= vnd($displayPrice) ?></strong>
+          <del data-sticky-market hidden></del>
+          <span class="detail-purchase-bar__discount" data-sticky-discount hidden></span>
+          <?php if (!empty($p['dung_tich'])): ?><span class="detail-purchase-bar__size"><?= h((string)$p['dung_tich']) ?></span><?php endif; ?>
+        </div>
+      </div>
+      <?php $renderDetailFavorite('bar'); ?>
+      <div class="detail-purchase-bar__actions" aria-busy="false">
+        <button type="button" class="detail-buy__button detail-buy__button--add" data-detail-purchase="add"><?= $isOutOfStock ? 'Hết hàng' : 'Thêm vào giỏ hàng' ?></button>
+        <button type="button" class="detail-buy__button detail-buy__button--buy" data-detail-purchase="buy">Mua ngay</button>
+      </div>
+    </div>
+  </aside>
+  <script src="<?= h(BASE_URL . '/assets/js/detail-purchase.js?v=' . (@filemtime(dirname(__DIR__) . '/public/assets/js/detail-purchase.js') ?: '1')) ?>" defer></script>
+
+  <div class="row g-4 mb-4 syna-policy-row<?= empty($synaVideoCards) ? ' syna-policy-row--solo' : '' ?> align-items-stretch">
+    <div class="col-12<?= !empty($synaVideoCards) ? ' col-lg-5' : '' ?> d-flex">
       <div class="purchase-policy-card h-100 w-100 p-3 p-md-4 bg-white border" style="border-radius: 12px; border-color: var(--border) !important;">
         <h6 class="fw-semibold mb-3" style="color: #0F172A;"><i class="fas fa-shield-heart text-success me-2"></i> Quyền lợi mua hàng SkinSyntax</h6>
         <div class="purchase-policy-grid d-flex flex-column gap-2.5">
@@ -2572,80 +2657,10 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
   </div>
 
   <div class="row g-4 mb-5">
-  <script>
-    const qtyInput = document.querySelector('.form-control[type="number"]');
-    const hiddenQtyInputs = document.querySelectorAll('.qty-input');
-    if (qtyInput && hiddenQtyInputs.length) {
-      const syncQty = () => {
-        const max = parseInt(qtyInput.getAttribute('max') || '999', 10);
-        let value = parseInt(qtyInput.value || '1', 10);
-        if (Number.isNaN(value) || value < 1) value = 1;
-        if (value > max) value = max;
-        qtyInput.value = value;
-        hiddenQtyInputs.forEach((hiddenQty) => { hiddenQty.value = qtyInput.value; });
-      };
-      qtyInput.addEventListener('change', syncQty);
-      qtyInput.addEventListener('input', syncQty);
-    }
-  </script>
 
   <?php
-        $sanitizeIngredientText = function ($text) {
-          $value = trim((string)$text);
-          if ($value === '') {
-            return '';
-          }
-
-          $value = preg_replace('/\r\n?|\n/u', "\n", $value);
-          $value = preg_replace('/\n{3,}/u', "\n\n", $value);
-          return trim($value);
-        };
-
-        $keepFirstProductBlockOnly = function ($text) {
-          $value = trim((string)$text);
-          if ($value === '') {
-            return '';
-          }
-
-          if (preg_match('/\s+2\.\s+[\p{L}A-Z]/u', $value, $marker, PREG_OFFSET_CAPTURE)) {
-            $nextProductPos = $marker[0][1];
-            if ($nextProductPos > 0) {
-              return trim(substr($value, 0, $nextProductPos));
-            }
-          }
-
-          return $value;
-        };
-
-        $keepFirstFullIngredientOnly = function ($text) {
-          $value = trim((string)$text);
-          if ($value === '') {
-            return '';
-          }
-
-          if (preg_match_all('/thành\s*phần\s*đầy\s*đủ\s*:?/iu', $value, $allMatches, PREG_OFFSET_CAPTURE) >= 2) {
-            $secondPos = $allMatches[0][1][1];
-            return trim(substr($value, 0, $secondPos));
-          }
-
-          if (preg_match('/\s+2\.\s+/u', $value, $marker, PREG_OFFSET_CAPTURE)) {
-            $nextProductPos = $marker[0][1];
-            if ($nextProductPos > 0) {
-              return trim(substr($value, 0, $nextProductPos));
-            }
-          }
-
-          return $value;
-        };
-
-        $thanhPhanChinhRaw = $p['thanh_phan_chinh'] ?? ($p['thanh_phan'] ?? '');
-        $thanhPhanDayDuRaw = $p['thanh_phan_day_du'] ?? ( ($p['thanh_phan_full'] ?? ''));
-        $moTaRaw = $p['mo_ta'] ?? '';
-
-        $thanhPhanChinh = $sanitizeIngredientText($thanhPhanChinhRaw);
-        $thanhPhanDayDu = $sanitizeIngredientText($keepFirstFullIngredientOnly($thanhPhanDayDuRaw));
-        $moTa = $sanitizeIngredientText($keepFirstProductBlockOnly($moTaRaw));
-        $hdsd = $sanitizeIngredientText($p['hdsd'] ?? '');
+        require_once __DIR__ . '/partials/product_detail_content.php';
+        $productCopy = product_detail_content($p);
 
         $renderRichTextBlocks = function ($text, string $mode = 'default') {
           $value = trim((string)$text);
@@ -2730,10 +2745,23 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
           return implode('', $html);
         };
 
-        $moTaHtml = $renderRichTextBlocks($moTa, 'lead-first');
-        $thanhPhanChinhHtml = $renderRichTextBlocks($thanhPhanChinh);
-        $thanhPhanDayDuHtml = $renderRichTextBlocks($thanhPhanDayDu);
-        $hdsdHtml = $renderRichTextBlocks($hdsd, 'lead-first');
+        $renderProductSections = static function (array $sections, string $mode = 'default') use ($renderRichTextBlocks): string {
+          $html = '';
+          foreach ($sections as $index => $section) {
+            $label = $section['label'];
+            $html .= '<section class="detail-copy-section">';
+            if ($label !== '') {
+              $html .= '<h5 class="detail-copy-section__title">' . h($label) . '</h5>';
+            }
+            $html .= $renderRichTextBlocks(implode("\n", $section['lines']), $index === 0 ? $mode : 'default');
+            $html .= '</section>';
+          }
+          return $html;
+        };
+        $moTaHtml = $renderProductSections($productCopy['description'], 'lead-first');
+        $thanhPhanChinhHtml = $renderProductSections($productCopy['ingredients']);
+        $thanhPhanDayDuHtml = $renderProductSections($productCopy['full_ingredients']);
+        $hdsdHtml = $renderProductSections($productCopy['usage'], 'lead-first');
       ?>
 
       <?php if (!empty($productVideos)): ?>
@@ -4366,7 +4394,18 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
         </script>
       <?php endif; ?>
 
-      <?php if (!empty($frequentlyBought)): ?>
+      <?php
+        $frequentlyBought = array_values(array_filter(
+          is_array($frequentlyBought ?? null) ? $frequentlyBought : [],
+          static function ($item): bool {
+            if (!is_array($item)) return false;
+            $itemId = trim((string)($item['ma_san_pham'] ?? $item['id'] ?? ''));
+            $itemName = trim((string)($item['ten_san_pham'] ?? ''));
+            return $itemId !== '' && $itemName !== '' && (int)($item['gia_ban'] ?? 0) > 0;
+          }
+        ));
+      ?>
+      <?php if ($frequentlyBought !== []): ?>
         <?php
           $hasRealRule = false;
           foreach ($frequentlyBought as $fbCheck) {
@@ -4529,22 +4568,22 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
         <div class="detail-tabs-header mb-4 pb-2 border-bottom">
           <ul class="nav nav-pills flex-wrap flex-md-nowrap overflow-x-auto gap-2" id="detailTabNav" role="tablist">
             <li class="nav-item" role="presentation">
-              <button class="nav-link active px-3.5 py-2 fw-bold" id="tab-mo-ta" type="button" data-bs-toggle="tab" data-bs-target="#pane-mo-ta" data-tab="mo-ta" aria-controls="pane-mo-ta">Mô tả</button>
+              <button class="nav-link active px-3.5 py-2 fw-bold" id="tab-mo-ta" type="button" aria-selected="true" role="tab" data-tab="mo-ta" aria-controls="pane-mo-ta">Mô tả</button>
             </li>
             <li class="nav-item" role="presentation">
-              <button class="nav-link px-3.5 py-2 fw-bold" id="tab-thong-so" type="button" data-bs-toggle="tab" data-bs-target="#pane-thong-so" data-tab="thong-so" aria-controls="pane-thong-so">Thông số</button>
+              <button class="nav-link px-3.5 py-2 fw-bold" id="tab-thong-so" type="button" aria-selected="false" tabindex="-1" role="tab" data-tab="thong-so" aria-controls="pane-thong-so">Thông số</button>
             </li>
             <li class="nav-item" role="presentation">
-              <button class="nav-link px-3.5 py-2 fw-bold" id="tab-thanh-phan" type="button" data-bs-toggle="tab" data-bs-target="#pane-thanh-phan" data-tab="thanh-phan" aria-controls="pane-thanh-phan">Thành phần</button>
+              <button class="nav-link px-3.5 py-2 fw-bold" id="tab-thanh-phan" type="button" aria-selected="false" tabindex="-1" role="tab" data-tab="thanh-phan" aria-controls="pane-thanh-phan">Thành phần</button>
             </li>
             <li class="nav-item" role="presentation">
-              <button class="nav-link px-3.5 py-2 fw-bold" id="tab-hdsd" type="button" data-bs-toggle="tab" data-bs-target="#pane-hdsd" data-tab="hdsd" aria-controls="pane-hdsd">HDSD</button>
+              <button class="nav-link px-3.5 py-2 fw-bold" id="tab-hdsd" type="button" aria-selected="false" tabindex="-1" role="tab" data-tab="hdsd" aria-controls="pane-hdsd">HDSD</button>
             </li>
             <li class="nav-item" role="presentation">
-              <button class="nav-link px-3.5 py-2 fw-bold" id="tab-danh-gia" type="button" data-bs-toggle="tab" data-bs-target="#pane-danh-gia" data-tab="danh-gia" aria-controls="pane-danh-gia">Đánh giá (<?= h((string)$reviewCountDisplay) ?>)</button>
+              <button class="nav-link px-3.5 py-2 fw-bold" id="tab-danh-gia" type="button" aria-selected="false" tabindex="-1" role="tab" data-tab="danh-gia" aria-controls="pane-danh-gia"><?= h($reviewHeading) ?></button>
             </li>
             <li class="nav-item" role="presentation">
-              <button class="nav-link px-3.5 py-2 fw-bold" id="tab-hoi-dap" type="button" data-bs-toggle="tab" data-bs-target="#pane-hoi-dap" data-tab="hoi-dap" aria-controls="pane-hoi-dap">Hỏi đáp</button>
+              <button class="nav-link px-3.5 py-2 fw-bold" id="tab-hoi-dap" type="button" aria-selected="false" tabindex="-1" role="tab" data-tab="hoi-dap" aria-controls="pane-hoi-dap">Hỏi đáp</button>
             </li>
           </ul>
         </div>
@@ -4578,16 +4617,16 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
               </div>
             </div>
             <div class="detail-content-panel__body">
-              <?php if (!empty($thanhPhanChinh) || !empty($thanhPhanDayDu)): ?>
+              <?php if ($thanhPhanChinhHtml !== '' || $thanhPhanDayDuHtml !== ''): ?>
                 <div class="detail-section-grid">
-                  <?php if (!empty($thanhPhanChinh)): ?>
+                  <?php if ($thanhPhanChinhHtml !== ''): ?>
                     <section class="detail-section-card detail-section-card--accent">
                       <div class="detail-section-card__label">Thành phần chính</div>
                       <h6 class="detail-section-card__title">Nhóm hoạt chất nổi bật</h6>
                       <div class="detail-rich-copy"><?= $thanhPhanChinhHtml ?></div>
                     </section>
                   <?php endif; ?>
-                  <?php if (!empty($thanhPhanDayDu)): ?>
+                  <?php if ($thanhPhanDayDuHtml !== ''): ?>
                     <section class="detail-section-card">
                       <div class="detail-section-card__label">Thành phần đầy đủ</div>
                       <h6 class="detail-section-card__title">Bảng thành phần công bố</h6>
@@ -4621,43 +4660,52 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
         </div>
 
         <div class="box-text tab-pane-content d-none" id="pane-danh-gia" data-pane="danh-gia" role="tabpanel" aria-labelledby="tab-danh-gia">
-          <h5>Đánh giá (<?= h((string)$reviewCountDisplay) ?>)</h5>
+          <h5><?= h($reviewHeading) ?></h5>
           <div class="review-panel">
             <div class="review-summary-card">
               <div>
-                <div class="review-summary-card__label">Điểm trung bình</div>
+                <div class="review-summary-card__label"><?= $detailedReviewCount === 0 && $reviewCountDisplay > 0 ? 'Điểm tổng hợp' : 'Điểm trung bình' ?></div>
                 <div class="review-summary-card__score">
-                  <div class="review-summary-card__score-value"><?= h($reviewAverage > 0 ? (string)$reviewAverage : '0') ?></div>
-                  <span class="review-stars-display" aria-label="<?= h((string)$reviewAverage) ?> sao">
+                  <?php if ($reviewAverage > 0): ?>
+                  <div class="review-summary-card__score-value"><?= h($reviewScoreLabel) ?></div>
+                  <span class="review-stars-display" aria-label="<?= h($reviewScoreLabel) ?> sao">
                     <?php $roundedAverage = (int)round($reviewAverage); for ($star = 1; $star <= 5; $star++): ?>
                       <i class="fa-solid fa-star <?= $star > $roundedAverage ? 'is-empty' : '' ?>"></i>
                     <?php endfor; ?>
                   </span>
-                  <div class="review-summary-card__count"><?= h((string)$reviewCountDisplay) ?> đánh giá</div>
-                  <div class="small text-muted mt-1">
-                    <?= h((string)$crawlReviewCount) ?> đánh giá tổng quan<?= $userReviewCount > 0 ? ' · ' . h((string)$userReviewCount) . ' đánh giá SkinSyntax' : '' ?>
-                  </div>
+                  <?php elseif ($detailedReviewCount > 0 || $reviewCountDisplay > 0): ?>
+                    <span class="small text-muted">Chưa có điểm sao</span>
+                  <?php endif; ?>
+                  <div class="review-summary-card__count"><?= h($reviewCountLabel) ?></div>
                 </div>
               </div>
               <div class="review-breakdown">
-                <?php $breakdownTotal = max(0, (int)($reviewStats['total'] ?? array_sum(array_map('intval', $reviewStats['stars'])))); ?>
-                <?php for ($star = 5; $star >= 1; $star--): ?>
-                  <?php
-                    $starCount = (int)($reviewStats['stars'][$star] ?? 0);
-                    $percent = $breakdownTotal > 0 ? min(100, round($starCount * 100 / $breakdownTotal, 1)) : 0;
-                    $fillStyle = 'width: ' . $percent . '%;' . ($starCount > 0 && $percent > 0 ? ' min-width: 8px;' : '');
-                  ?>
-                  <div class="review-breakdown__row">
-                    <span><?= $star ?> sao</span>
-                    <span class="review-breakdown__bar"><span class="review-breakdown__fill" style="<?= h($fillStyle) ?>"></span></span>
-                    <span><?= $starCount ?></span>
-                  </div>
-                <?php endfor; ?>
+                <?php if ($hasReviewDistribution): ?>
+                  <div class="small text-muted mb-2">Phân bố của <?= $reviewDistributionTotal ?> đánh giá có điểm sao</div>
+                  <?php for ($star = 5; $star >= 1; $star--): ?>
+                    <?php
+                      $starCount = (int)($reviewStats['stars'][$star] ?? 0);
+                      $percent = min(100, round($starCount * 100 / $reviewDistributionTotal, 1));
+                      $fillStyle = 'width: ' . $percent . '%;' . ($starCount > 0 && $percent > 0 ? ' min-width: 8px;' : '');
+                    ?>
+                    <div class="review-breakdown__row">
+                      <span><?= $star ?> sao</span>
+                      <span class="review-breakdown__bar"><span class="review-breakdown__fill" style="<?= h($fillStyle) ?>"></span></span>
+                      <span><?= $starCount ?> (<?= h((string)$percent) ?>%)</span>
+                    </div>
+                  <?php endfor; ?>
+                <?php endif; ?>
               </div>
             </div>
 
             <div class="review-filter-tabs" aria-label="Lọc đánh giá">
-              <?php $baseReviewUrl = BASE_URL . '/index.php?r=chitiet&id=' . rawurlencode($productIdForForms) . '&tab=danh-gia'; ?>
+              <?php
+                $reviewQuery = ['r' => 'chitiet', 'id' => $productIdForForms, 'tab' => 'danh-gia'];
+                foreach (['review_order', 'review_item'] as $field) {
+                    if (is_string($_GET[$field] ?? null) && $_GET[$field] !== '') $reviewQuery[$field] = $_GET[$field];
+                }
+                $baseReviewUrl = BASE_URL . '/index.php?' . http_build_query($reviewQuery);
+              ?>
               <a class="<?= $activeReviewStar === 0 && $activeReviewFilter !== 'images' ? 'is-active' : '' ?>" href="<?= h($baseReviewUrl) ?>">Tất cả</a>
               <?php for ($star = 5; $star >= 1; $star--): ?>
                 <a class="<?= $activeReviewStar === $star ? 'is-active' : '' ?>" href="<?= h($baseReviewUrl . '&review_star=' . $star) ?>"><?= $star ?> sao</a>
@@ -4669,99 +4717,97 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
               <strong>Viết đánh giá</strong>
               <?php if (!is_logged_in()): ?>
                 <span class="text-muted small">Vui lòng đăng nhập để đánh giá sản phẩm.</span>
+              <?php elseif (current_role() !== 'khach_hang'): ?>
+                <span class="text-muted small">Hãy dùng tài khoản khách hàng đã mua sản phẩm để đánh giá.</span>
               <?php elseif (empty($reviewPermission['has_purchased'])): ?>
-                <span class="text-muted small">Bạn chỉ có thể đánh giá sản phẩm sau khi đã mua sản phẩm này.</span>
+                <span class="text-muted small"><?= h($reviewPermission['message'] ?? 'Chọn sản phẩm trong đơn đã hoàn tất để viết đánh giá.') ?>
+                  <a href="<?= h(BASE_URL . '/index.php?r=hoso&tab=review-pending#tab-review-pending') ?>">Sản phẩm chờ đánh giá</a>
+                </span>
               <?php elseif (!empty($reviewPermission['has_reviewed'])): ?>
-                <span class="text-success small fw-semibold">Bạn đã đánh giá sản phẩm này rồi.</span>
+                <span class="text-success small fw-semibold">Bạn đã đánh giá lần mua này.</span>
               <?php endif; ?>
             </div>
 
-            <?php if (is_logged_in() && !empty($reviewPermission['has_purchased']) && empty($reviewPermission['has_reviewed'])): ?>
-              <form method="post" action="<?= BASE_URL ?>/index.php?r=guidanhgia" class="review-form-shell" enctype="multipart/form-data">
+            <?php if ($reviewError = get_flash('review_error')): ?>
+              <div class="alert alert-danger" role="alert"><?= h($reviewError) ?></div>
+            <?php elseif ($reviewSuccess = get_flash('review_success')): ?>
+              <div class="alert alert-success" role="status"><?= h($reviewSuccess) ?></div>
+            <?php endif; ?>
+            <?php if (is_logged_in() && current_role() === 'khach_hang' && !empty($reviewPermission['has_purchased']) && empty($reviewPermission['has_reviewed'])): ?>
+              <form method="post" action="<?= h(BASE_URL . '/index.php?' . http_build_query([
+                  'r' => 'guidanhgia', 'id' => $productIdForForms,
+                  'review_order' => $reviewPermission['order_id'] ?? '',
+                  'review_item' => $reviewPermission['order_item_id'] ?? '',
+              ])) ?>" class="review-form-shell" enctype="multipart/form-data">
+                <input type="hidden" name="review_csrf" value="<?= h($reviewCsrf ?? '') ?>">
                 <input type="hidden" name="ma_san_pham" value="<?= h($productIdForForms) ?>">
                 <input type="hidden" name="ma_hoa_don" value="<?= h((string)($reviewPermission['ma_hoa_don'] ?? $reviewPermission['order_id'] ?? '')) ?>">
                 <input type="hidden" name="ma_chi_tiet_hoa_don" value="<?= h((string)($reviewPermission['ma_chi_tiet_hoa_don'] ?? $reviewPermission['order_item_id'] ?? '')) ?>">
                 <div class="review-form-grid">
+                  <div id="reviewSubmitError" class="alert alert-danger mb-0" role="alert" tabindex="-1" hidden></div>
+                  <?php if (ProductReviewReward::enabled()): ?>
+                    <?php $reviewBaseXu = ProductReviewReward::BASE_XU; $reviewBonusXu = ProductReviewReward::BONUS_XU; ?>
+                    <div class="review-reward-note" data-review-reward data-base="<?= $reviewBaseXu ?>" data-bonus="<?= $reviewBonusXu ?>" data-min-detail="<?= ProductReviewReward::MIN_DETAIL_CHARACTERS ?>">
+                      <div class="review-reward-title"><i class="fa-solid fa-coins" aria-hidden="true"></i> Đánh giá nhận tối đa <?= $reviewBaseXu + 2 * $reviewBonusXu ?> Xu</div>
+                      <div class="review-reward-goals">
+                        <span>+<?= $reviewBaseXu ?> Xu khi gửi đánh giá hợp lệ</span>
+                        <span data-review-detail-goal>+<?= $reviewBonusXu ?> Xu khi viết đủ <?= ProductReviewReward::MIN_DETAIL_CHARACTERS ?> ký tự (bỏ qua khoảng trắng)</span>
+                        <span data-review-photo-goal>+<?= $reviewBonusXu ?> Xu khi có ảnh hợp lệ</span>
+                      </div>
+                      <small class="d-block" role="status" data-review-estimate></small>
+                      <small>Xu thực nhận tùy hạn mức trong ngày. Mọi mức sao đều được tính như nhau.</small>
+                    </div>
+                  <?php endif; ?>
+                  <div class="review-form-context">
+                    <img src="<?= h($main) ?>" alt="" width="52" height="52" loading="lazy">
+                    <div>
+                      <strong><?= h((string)($p['ten_san_pham'] ?? '')) ?></strong>
+                      <div class="small text-muted">Đơn #<?= h((string)($reviewPermission['order_id'] ?? '')) ?> · Đánh giá là tùy chọn</div>
+                    </div>
+                  </div>
                   <div class="review-form-top">
                     <div class="review-form-stars">
-                      <label class="form-label">Số sao</label>
-                      <div class="review-stars-input" aria-label="Chọn số sao">
+                      <span class="form-label" id="reviewStarLabel">Mức độ hài lòng</span>
+                      <div class="review-stars-input" role="radiogroup" aria-labelledby="reviewStarLabel">
                         <?php for ($star = 5; $star >= 1; $star--): ?>
-                          <input type="radio" id="reviewStar<?= $star ?>" name="so_sao" value="<?= $star ?>" <?= $star === 5 ? 'checked' : '' ?>>
-                          <label for="reviewStar<?= $star ?>" title="<?= $star ?> sao"><i class="fa-solid fa-star"></i></label>
+                          <input type="radio" id="reviewStar<?= $star ?>" name="so_sao" value="<?= $star ?>" aria-label="<?= $star ?> sao" required>
+                          <label for="reviewStar<?= $star ?>" title="<?= $star ?> sao"><i class="fa-solid fa-star" aria-hidden="true"></i></label>
                         <?php endfor; ?>
                       </div>
                     </div>
-                    <span class="order-status-note">Chỉ đơn Hoàn thành mới được đánh giá</span>
                   </div>
                   <div class="review-form-message">
-                    <label class="form-label">Nội dung đánh giá</label>
-                    <textarea class="form-control" name="noi_dung" rows="3" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm này..." required></textarea>
+                    <label class="form-label" for="reviewBody">Nhận xét của bạn</label>
+                    <textarea class="form-control" id="reviewBody" name="noi_dung" rows="4" maxlength="2000" placeholder="Bạn thấy kết cấu, mùi hương hoặc cảm giác trên da thế nào?" aria-describedby="reviewBodyCount" required></textarea>
+                    <div class="small text-muted text-end mt-1" id="reviewBodyCount">0 / 2.000 ký tự</div>
                   </div>
                   <div class="review-upload-box">
-                    <label class="form-label fw-semibold">Hình ảnh đánh giá</label>
-                    <input class="form-control" type="file" name="hinh_anh[]" multiple accept="image/*">
-                    <div class="small text-muted mt-1">Có thể chọn nhiều ảnh</div>
+                    <label class="form-label fw-semibold" for="reviewImages"><i class="fa-regular fa-image me-1 text-warning" aria-hidden="true"></i> Thêm ảnh sản phẩm <span class="fw-normal text-muted">(tùy chọn)</span></label>
+                    <input class="form-control" id="reviewImages" type="file" name="hinh_anh[]" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="reviewImageLimits">
+                    <div class="small text-muted mt-1" id="reviewImageLimits">Bạn có thể chụp kết cấu hoặc bao bì. Tối đa 5 ảnh JPG, PNG hoặc WebP, mỗi ảnh tối đa 5 MB.</div>
+                    <div class="small mt-1 text-danger" id="reviewImageError" role="alert"></div>
                   </div>
-                  <div class="d-flex justify-content-end">
+                  <label class="d-flex align-items-center gap-2">
+                    <input class="form-check-input mt-0" type="checkbox" name="an_danh" value="1">
+                    <span>Ẩn tên trên trang sản phẩm</span>
+                  </label>
+                  <div class="review-form-actions">
+                    <a class="btn btn-outline-secondary" href="<?= h(BASE_URL . '/index.php?r=hoso&tab=orders#tab-orders') ?>">Để sau</a>
                     <button type="submit" class="btn btn-brand px-4">Gửi đánh giá</button>
                   </div>
                 </div>
               </form>
-            <?php elseif (!is_logged_in()): ?>
-              <div class="alert alert-info">Vui lòng đăng nhập để đánh giá sản phẩm.</div>
-            <?php elseif (empty($reviewPermission['has_purchased'])): ?>
-              <div class="alert alert-info">Bạn chỉ có thể đánh giá sản phẩm sau khi đã mua sản phẩm này.</div>
             <?php endif; ?>
 
-            <?php if ($reviewErrorMessage !== ''): ?>
-              <div class="alert alert-warning"><?= h($reviewErrorMessage) ?></div>
-            <?php elseif (empty($reviews)): ?>
-              <?php $emptyStarLabels = [5 => 'Rất hài lòng', 4 => 'Hài lòng', 3 => 'Bình thường', 2 => 'Không hài lòng', 1 => 'Rất không hài lòng']; ?>
-              <?php if ($activeReviewStar >= 1 && $activeReviewStar <= 5): ?>
-                <div class="detail-empty-state">Chưa có đánh giá <?= (int)$activeReviewStar ?> sao cho sản phẩm này<?= isset($emptyStarLabels[$activeReviewStar]) ? ' (' . h($emptyStarLabels[$activeReviewStar]) . ')' : '' ?>.</div>
-              <?php elseif ($activeReviewFilter === 'images'): ?>
-                <div class="detail-empty-state">Chưa có đánh giá kèm hình ảnh cho sản phẩm này.</div>
-              <?php elseif ($crawlReviewCount > 0): ?>
-                <div class="detail-empty-state">Sản phẩm đã có điểm đánh giá tổng quan từ dữ liệu bán hàng, nhưng chưa có đánh giá chi tiết từ người dùng SkinSyntax.</div>
-              <?php else: ?>
-                <div class="detail-empty-state">Sản phẩm này chưa có đánh giá chi tiết. Hãy là người đầu tiên chia sẻ trải nghiệm sau khi mua hàng.</div>
-              <?php endif; ?>
-            <?php else: ?>
-              <div class="d-flex flex-column gap-3">
-                <?php foreach ($reviews as $review): ?>
-                  <div class="review-item">
-                    <div class="review-item__head">
-                      <div class="review-item__author">
-                        <div class="review-item__name"><?= h($review['ten_khach_hang'] ?? 'Khách hàng') ?></div>
-                        <?php if (!empty($review['da_mua_hang'])): ?><div class="review-item__badges"><span class="review-item__badge">Đã mua hàng</span></div><?php endif; ?>
-                        <?php
-                          $reviewStars = max(0, min(5, (int)($review['so_sao'] ?? 0)));
-                          $starLabels = [5 => 'Rất hài lòng', 4 => 'Hài lòng', 3 => 'Bình thường', 2 => 'Không hài lòng', 1 => 'Rất không hài lòng'];
-                        ?>
-                        <span class="review-stars-display" aria-label="<?= $reviewStars ?> sao">
-                          <?php for ($star = 1; $star <= 5; $star++): ?><i class="fa-solid fa-star <?= $star > $reviewStars ? 'is-empty' : '' ?>"></i><?php endfor; ?>
-                        </span>
-                        <?php if ($reviewStars > 0): ?><span class="small fw-semibold text-warning ms-2"><?= h($starLabels[$reviewStars] ?? '') ?></span><?php endif; ?>
-                      </div>
-                      <div class="review-item__date"><?= h(!empty($review['ngay_danh_gia']) ? date('d/m/Y H:i', strtotime((string)$review['ngay_danh_gia'])) : '') ?></div>
-                    </div>
-                      </div>
-                      <div class="review-item__date"><?= h(!empty($review['ngay_danh_gia']) ? date('d/m/Y H:i', strtotime((string)$review['ngay_danh_gia'])) : '') ?></div>
-                    </div>
-                    <div class="review-item__content"><?= nl2br_safe($review['noi_dung'] ?? '') ?></div>
-                    <?php $reviewImagesRaw = $review['hinh_anh'] ?? []; $reviewImages = is_array($reviewImagesRaw) ? array_values(array_filter(array_map('strval', $reviewImagesRaw))) : split_image_urls((string)$reviewImagesRaw, 6); ?>
-                    <?php if (!empty($reviewImages)): ?>
-                      <div class="review-item__images"><?php foreach ($reviewImages as $reviewImage): ?><img src="<?= h(resolve_image_url($reviewImage)) ?>" alt="Ảnh đánh giá" loading="lazy" decoding="async" width="80" height="80" referrerpolicy="no-referrer" onerror="this.remove();"><?php endforeach; ?></div>
-                    <?php endif; ?>
-                    <?php $shopReply = $review['phan_hoi_shop'] ?? null; if (is_object($shopReply)) $shopReply = (array)$shopReply; ?>
-                    <?php if (!empty($shopReply['noi_dung'])): ?>
-                      <div class="review-item__reply"><div class="small text-muted mb-1">Phản hồi từ SkinSyntax</div><div class="review-item__reply-box"><?= nl2br_safe($shopReply['noi_dung'] ?? '') ?></div></div>
-                    <?php endif; ?>
-                  </div>
-                <?php endforeach; ?>
-              </div>
-            <?php endif; ?>
+            <?php require __DIR__ . '/partials/product_review_results.php'; ?>
+            <p class="small text-danger mt-2" id="product-review-filter-error" role="alert" hidden></p>
+            <dialog id="product-review-photo" class="review-photo-dialog" aria-label="Ảnh đánh giá">
+              <form method="dialog">
+                <button class="btn btn-sm btn-outline-secondary review-photo-dialog__close" type="submit" autofocus>Đóng ảnh</button>
+              </form>
+              <img alt="">
+            </dialog>
+            <script src="<?= h(BASE_URL . '/assets/js/product-review-filters.js?v=' . (filemtime(dirname(__DIR__) . '/public/assets/js/product-review-filters.js') ?: '1')) ?>" defer></script>
           </div>
         </div>
 
@@ -4880,16 +4926,18 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
 })();
 
 (function(){
-  const tabButtons = document.querySelectorAll('#detailTabNav .nav-link');
+  const tabNav = document.getElementById('detailTabNav');
+  const tabButtons = Array.from(tabNav?.querySelectorAll('[role="tab"]') ?? []);
   const tabPanes = document.querySelectorAll('.tab-pane-content');
   if (!tabButtons.length || !tabPanes.length) return;
 
   const activateTab = function (target) {
-    if (!target) return;
+    if (!tabButtons.some(button => button.dataset.tab === target)) return;
     tabButtons.forEach(btn => {
       const isActive = btn.getAttribute('data-tab') === target;
       btn.classList.toggle('active', isActive);
       btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      btn.tabIndex = isActive ? 0 : -1;
     });
 
     tabPanes.forEach(pane => {
@@ -4907,6 +4955,17 @@ $productIdForForms = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
       const target = btn.getAttribute('data-tab');
       activateTab(target);
     });
+  });
+  tabNav.addEventListener('keydown', (event) => {
+    const index = tabButtons.indexOf(event.target);
+    if (index === -1) return;
+    const last = tabButtons.length - 1;
+    const destinations = { ArrowLeft: index > 0 ? index - 1 : last, ArrowRight: index < last ? index + 1 : 0, Home: 0, End: last };
+    if (!Object.hasOwn(destinations, event.key)) return;
+    event.preventDefault();
+    const next = tabButtons[destinations[event.key]];
+    activateTab(next.dataset.tab);
+    next.focus();
   });
 
   const params = new URLSearchParams(window.location.search);

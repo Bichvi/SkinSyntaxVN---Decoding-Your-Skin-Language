@@ -159,6 +159,23 @@ def test_advise_then_buy_flow_searches_adds_defaults_and_prepares_draft():
     assert events[-1] == ("done", {})
 
 
+def test_completed_advice_turn_is_eligible_for_survey():
+    router = ScriptedRouter(output("ADVISE"))
+    model = ScriptedChatModel(responses=[AIMessage(content="Bạn có thể bắt đầu bằng kem dưỡng ẩm dịu nhẹ.")])
+    graph = build_graph(router, lambda tools: model.bind_tools(tools), lambda *_args: {"answer": "legacy"})
+    events = list(run_turn(
+        graph,
+        message="Tôi nên bắt đầu dưỡng da khô thế nào?",
+        ctx=context(),
+        history=[],
+        recent_turns=[],
+        legacy_payload={},
+    ))
+
+    assert any(kind == "token" and payload.get("text") for kind, payload in events)
+    assert events[-1] == ("done", {"survey_eligible": True})
+
+
 def test_store_support_goes_to_legacy():
     router = ScriptedRouter(output("STORE_SUPPORT"))
     model = ScriptedChatModel(responses=[AIMessage(content="should not run")])
@@ -325,7 +342,7 @@ def test_unknown_tool_and_invalid_args_are_feedback_and_the_turn_continues():
         legacy_payload={},
     ))
 
-    assert events[-1] == ("done", {})
+    assert events[-1] == ("done", {"survey_eligible": True})
     assert events[-2] == ("token", {"text": "Mình vẫn tiếp tục được."})
     tool_messages = [message for call in model.calls for message in call if message.type == "tool"]
     contents = [message.content for message in tool_messages]
@@ -350,7 +367,7 @@ def test_pydantic_tool_validation_is_feedback_and_not_a_terminal_error():
         legacy_payload={},
     ))
 
-    assert events[-1] == ("done", {})
+    assert events[-1] == ("done", {"survey_eligible": True})
     assert events[-2] == ("token", {"text": "Mình đã xử lý tiếp yêu cầu."})
     tool_messages = [message for call in model.calls for message in call if message.type == "tool"]
     assert tool_messages[-1].content == '<tool_data>{"error":"invalid_args"}</tool_data>'
@@ -609,8 +626,8 @@ def test_slow_consumer_drains_worker_done_once(monkeypatch):
     time.sleep(0.08)
     events = [first, *list(stream)]
 
-    assert events[-1] == ("done", {})
-    assert sum(event == ("done", {}) for event in events) == 1
+    assert events[-1] == ("done", {"survey_eligible": True})
+    assert sum(event[0] == "done" for event in events) == 1
 
 
 def test_terminal_yielded_before_deadline_gap_never_adds_second_terminal(monkeypatch):
@@ -652,14 +669,14 @@ def test_terminal_yielded_before_deadline_gap_never_adds_second_terminal(monkeyp
     )
     try:
         events = [next(stream), next(stream)]
-        assert events[-1] == ("done", {})
+        assert events[-1] == ("done", {"survey_eligible": True})
         clock.now = 2.0
         events.extend(stream)
     finally:
         sentinel_release.set()
 
     assert sum(event[0] in {"done", "error"} for event in events) == 1
-    assert events[-1] == ("done", {})
+    assert events[-1] == ("done", {"survey_eligible": True})
 
 
 def test_failed_timeout_publish_drains_queued_worker_terminal(monkeypatch):
@@ -717,8 +734,8 @@ def test_failed_timeout_publish_drains_queued_worker_terminal(monkeypatch):
         clock=clock,
     ))
 
-    assert events[-1] == ("done", {})
-    assert sum(event == ("done", {}) for event in events) == 1
+    assert events[-1] == ("done", {"survey_eligible": True})
+    assert sum(event[0] == "done" for event in events) == 1
 
 
 def test_closing_generator_cancels_between_tool_steps(monkeypatch):

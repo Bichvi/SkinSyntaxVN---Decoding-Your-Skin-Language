@@ -215,7 +215,8 @@ class LiveController {
             if (!empty($live['ma_san_pham_ghim'])) {
                 $p = $productsById[(string)$live['ma_san_pham_ghim']] ?? null;
             }
-            $thumbImg = !empty($p['link_hinh_anh']) ? resolve_image_url((string)$p['link_hinh_anh']) : '';
+            $cover = trim((string)($live['thumbnail'] ?? ''));
+            $thumbImg = $cover !== '' ? live_cover_url($roomId, $cover) : (!empty($p['link_hinh_anh']) ? resolve_image_url((string)$p['link_hinh_anh']) : '');
 
             $roomId = (string)($live['ma_phong'] ?? $live['id'] ?? ($idx + 1));
             $st = (string)($live['status'] ?? 'scheduled');
@@ -731,7 +732,13 @@ class LiveController {
         }
         $spModel = new SanPham($mongoDb);
 
-        $results = $spModel->paginate(1, 20, $q);
+        try {
+            $results = $spModel->paginate(1, 20, $q);
+        } catch (\MongoDB\Driver\Exception\RuntimeException $error) {
+            error_log('Live catalog search unavailable: ' . get_class($error));
+            $this->liveJson(['ok' => false, 'message' => 'Chưa kết nối được danh mục sản phẩm. Vui lòng thử lại.'], 503);
+            return;
+        }
         $items = array_slice((array)($results['items'] ?? []), 0, 20);
 
         $out = [];
@@ -742,7 +749,18 @@ class LiveController {
             $pBrand = (string)($p['thuong_hieu'] ?? 'SkinSyntax');
             $pStock = $p['ton_kho_hien_thi'] ?? $p['so_luong_ton_kho'] ?? $p['so_luong_ton'] ?? $p['so_luong_kho'] ?? $p['so_luong'] ?? $p['ton_kho'] ?? $p['stock'] ?? $p['quantity'] ?? null;
             $pStock = $pStock === null || $pStock === '' ? null : max(0, (int)$pStock);
-            $pImg = resolve_image_url((string)($p['link_hinh_anh'] ?? $p['hinh_anh'] ?? ''));
+            $image = '';
+            foreach (['link_hinh_anh', 'hinh_anh'] as $field) {
+                $value = $p[$field] ?? null;
+                if ($value instanceof \Traversable) $value = iterator_to_array($value);
+                foreach (is_array($value) ? $value : [$value] as $candidate) {
+                    if (is_string($candidate) && trim($candidate) !== '') {
+                        $image = $candidate;
+                        break 2;
+                    }
+                }
+            }
+            $pImg = resolve_image_url($image);
 
             $out[] = [
                 'id' => $pId,
@@ -760,13 +778,12 @@ class LiveController {
             ];
         }
 
-        echo json_encode([
+        $this->liveJson([
             'ok' => true,
             'query' => $q,
             'products' => $out,
             'items' => $out
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        exit;
+        ]);
     }
 
 
@@ -1218,7 +1235,8 @@ class LiveController {
                     return;
                 }
                 $replyTo = (string)($_POST['reply_to'] ?? '');
-                if ($replyTo !== '' && !$model->getChat($room, $replyTo)) {
+                $parent = $replyTo !== '' ? $model->getChat($room, $replyTo) : null;
+                if ($replyTo !== '' && !$parent) {
                     $this->liveJson(['ok' => false, 'message' => 'Tin nhắn được trả lời đã bị ẩn hoặc không còn tồn tại.'], 422);
                     return;
                 }
@@ -1226,6 +1244,7 @@ class LiveController {
                     '_id' => $id, 'room_id' => $room, 'sender_id' => $sender['id'], 'sender_type' => $sender['type'],
                     'sender_name' => mb_substr($name, 0, 40), 'message' => $message, 'client_message_id' => $nonce,
                     'sender_avatar' => $avatar, 'is_question' => $question !== null || str_contains($message, '?'), 'reply_to' => $replyTo,
+                    'reply_to_sender_name' => (string)($parent['sender_name'] ?? ''),
                 ];
                 if ($aiStatus === 'pending') {
                     $document += [
@@ -1339,8 +1358,7 @@ class LiveController {
     private function liveSynaAnswer(SanPham $catalog, array $job): string {
         $question = $job['ai_question'];
         $folded = SupportKnowledge::fold($question);
-        $support = (new SupportKnowledge())->match($question);
-        if ($support) return strip_tags((string)($support['answer'] ?? ''));
+        $redirect = 'Syna hỗ trợ các sản phẩm trong phiên live này. Nếu bạn đang tìm món khác, mời bạn mở Chat với Syna để được tư vấn thêm nhé!';
 
         $offers = $job['live_offers'] ?? [];
         $liveProductIds = array_values(array_unique(array_filter(array_map(
@@ -1355,7 +1373,8 @@ class LiveController {
             if (isset($liveProducts[$productId])) $orderedLiveProducts[$productId] = $liveProducts[$productId];
         }
 
-        if ($orderedLiveProducts && preg_match('/\b(dang ghim|duoc ghim|dang gioi thieu|trong phien|tren live|dang mo ban|dang sale|bao nhieu san pham)\b/', $folded)) {
+        $asksForList = preg_match('/\b(?:bao nhieu|may|nhung|cac|danh sach) (?:san pham|mon|combo)\b|\b(?:san pham|mon|combo) nao\b/', $folded);
+        if ($orderedLiveProducts && $asksForList && preg_match('/\b(phien|live|ghim|gioi thieu|mo ban|sale)\b/', $folded)) {
             $lines = [];
             foreach ($orderedLiveProducts as $productId => $product) {
                 $price = (float)(($job['live_offer_prices'] ?? [])[$productId] ?? 0);
@@ -1364,14 +1383,13 @@ class LiveController {
                         ($price > 0 ? ' · ' . number_format($price, 0, ',', '.') . ' đ' : '');
                 }
             }
-            if ($lines) return 'Hiện có ' . count($orderedLiveProducts) . ' sản phẩm trong phiên live:\n' . implode("\n", $lines) .
+            if ($lines) return 'Hiện có ' . count($orderedLiveProducts) . " sản phẩm trong phiên live:\n" . implode("\n", $lines) .
                 "\nBạn mở mục Sản phẩm trên màn hình live để xem từng ưu đãi và đặt hàng nhé.";
         }
 
         $matches = [];
         preg_match_all('/["“]([^"”]{3,160})["”]/u', $question, $quoted);
-        if (!$quoted[1] && preg_match('/\b(serum|kem duong|sua rua mat|kem chong nang|nuoc tay trang)\b/', $folded, $category) &&
-            preg_match('/\b(co|nao|goi y|tu van)\b/', $folded)) {
+        if (!$quoted[1] && preg_match('/^(?:(?:co|goi y|tu van)\s+)?(serum|kem duong|sua rua mat|kem chong nang|nuoc tay trang)(?:\s+(?:nao|khong|a|nhe))*[?!.]*$/', $folded, $category)) {
             $recommendations = [];
             foreach ($orderedLiveProducts as $id => $product) {
                 $name = (string)$product['ten_san_pham'];
@@ -1411,11 +1429,12 @@ class LiveController {
                     $matches[] = $candidates[0];
                 }
                 elseif ($quoted[1] || count($terms) > 1 || count($candidates) > 1) {
-                    return 'Syna chưa xác định được sản phẩm “' . $term . '” trong phiên live này. Bạn mở mục Sản phẩm và gửi tên đầy đủ nhé.';
+                    return $redirect;
                 }
             }
             if (!$matches && !empty($job['ai_pinned_id']) &&
-                preg_match('/\b(ghim|san pham nay|mon nay|gia bao nhieu|con hang khong|co hang khong)\b/', $folded)) {
+                (preg_match('/\b(san pham ghim|san pham dang ghim|san pham nay|mon nay)\b/', $folded) ||
+                    preg_match('/^(gia bao nhieu|con hang khong|co hang khong)[?!.\s]*$/', $folded))) {
                 $product = $orderedLiveProducts[(string)$job['ai_pinned_id']] ?? null;
                 if ($product) $matches[] = $product;
             }
@@ -1451,14 +1470,7 @@ class LiveController {
                 }
                 return implode("\n\n", $lines);
             }
-            if (preg_match('/\b(gia|sale|ton kho|con hang|het hang|so sanh|xuat xu)\b/', $folded)) {
-                return 'Bạn gửi tên đầy đủ của sản phẩm trong phiên, hoặc ghi rõ “sản phẩm ghim”, để Syna tra đúng thông tin.';
-            }
-            $names = array_map(static fn($item) => (string)($item['ten_san_pham'] ?? ''), array_slice($orderedLiveProducts, 0, 5));
-            return $names
-                ? "Syna chỉ tư vấn sản phẩm có trong phiên live này:\n• " . implode("\n• ", array_filter($names)) .
-                    "\nBạn chọn một tên hoặc hỏi rõ “sản phẩm ghim” nhé."
-                : 'Phiên live này chưa có sản phẩm để Syna tư vấn.';
+            return $redirect;
         }
         if (preg_match('/^(?:(?:tu van|goi y)\s+)?((?:serum|kem duong|sua rua mat|kem chong nang|nuoc tay trang)\b.*?)\s+nao\b/', $folded, $recommend)) {
             $term = trim($recommend[1]);
@@ -1474,25 +1486,9 @@ class LiveController {
             }
             if ($names) return "Các sản phẩm trong phiên khớp từ khóa bạn hỏi:\n• " . implode("\n• ", $names) .
                 "\nBạn có thể gửi tên cụ thể để Syna kiểm tra thành phần và tồn kho.";
-            return 'Phiên live này chưa có sản phẩm khớp “' . $term . '”. Bạn mở mục Sản phẩm để xem các món đang có nhé.';
+            return $redirect;
         }
-        if (!$quoted[1] && ($guide = LiveSyna::skinGuide($folded)) !== '') return $guide;
-        $endpoint = defined('AI_CHAT_ENDPOINT') ? AI_CHAT_ENDPOINT : 'http://127.0.0.1:5001/api/chat/auto';
-        $response = $this->callAiRagService($endpoint, ['message' => $question, 'interaction_mode' => 'live_public'], 8);
-        if (!empty($response['products'])) {
-            $lines = [];
-            foreach (array_slice($response['products'], 0, 6) as $suggestion) {
-                $id = is_array($suggestion) ? (string)($suggestion['id'] ?? '') : '';
-                if ($id === '' || isset($lines[$id]) || !in_array($id, $liveProductIds, true)) continue;
-                $item = $orderedLiveProducts[$id] ?? null;
-                if (!$item || empty($item['ten_san_pham'])) continue;
-                $stock = $catalog->getProductStock($item);
-                if ($stock === 0) continue;
-                $lines[$id] = '• ' . $item['ten_san_pham'];
-            }
-            return $lines ? "Các sản phẩm gợi ý đã đối chiếu danh mục SkinSyntax:\n" . implode("\n", $lines) : '';
-        }
-        return $response['answer'] ?? '';
+        return $redirect;
     }
 
     public function apiLiveManage(): void {
@@ -1864,6 +1860,49 @@ class LiveController {
             exit;
         }
 
+        if (isset($_GET['cover'])) {
+            $key = (string)($live['thumbnail'] ?? '');
+            if (!preg_match('~^uploads/live_thumbnails/([a-f0-9]{32}\.(jpg|png|webp))$~D', $key, $cover)
+                || $_GET['cover'] !== $cover[1]) {
+                http_response_code(404);
+                return;
+            }
+            $path = dirname(__DIR__, 2) . '/public/' . $key;
+            if (!is_file($path) || !is_readable($path)) {
+                http_response_code(404);
+                return;
+            }
+            header('Content-Type: ' . ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'][$cover[2]]);
+            header('X-Content-Type-Options: nosniff');
+            readfile($path);
+            return;
+        }
+
+        $detailId = trim((string)($_GET['product_detail'] ?? ''));
+        if ($detailId !== '') {
+            $ids = array_map('strval', array_column($live['danh_sach_deal'], 'ma_san_pham'));
+            $ids[] = (string)($live['ma_san_pham_ghim'] ?? '');
+            $product = in_array($detailId, $ids, true) ? (new SanPham($mongoDb))->findById($detailId, true) : null;
+            if (!$product) {
+                $this->liveJson(['ok' => false], 404);
+                return;
+            }
+            $details = [];
+            foreach (['mo_ta' => 'Mô tả', 'thanh_phan_day_du' => 'Thành phần', 'hdsd' => 'Cách dùng', 'xuat_xu' => 'Xuất xứ'] as $field => $label) {
+                $raw = $product[$field] ?? ($field === 'thanh_phan_day_du' ? ($product['thanh_phan_full'] ?? $product['thanh_phan_chinh'] ?? '') : '');
+                if (is_iterable($raw)) {
+                    $items = is_array($raw) ? $raw : iterator_to_array($raw);
+                    $raw = SupportKnowledge::itemText($items) ?: implode(', ', array_filter(array_map(
+                        static fn($item) => SupportKnowledge::itemText(is_object($item) ? (array)$item : $item), $items
+                    )));
+                }
+                $formatted = preg_replace('~<br\s*/?>|</(?:p|li|div)>~i', "\n", SupportKnowledge::itemText($raw));
+                $value = html_entity_decode(strip_tags($formatted), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                if (trim($value) !== '') $details[] = ['label' => $label, 'text' => trim($value)];
+            }
+            $this->liveJson(['ok' => true, 'details' => $details]);
+            return;
+        }
         if (in_array(($live['recording_status'] ?? ''), ['recording', 'processing'], true)) {
             $live = $this->syncLiveRecording($phienLiveModel, $live)['live'] ?? $live;
         }
@@ -2529,8 +2568,14 @@ class LiveController {
             $this->liveJson(['ok' => false, 'message' => 'Sản phẩm đã hết hàng hoặc không còn trong phiên.'], 422);
             return;
         }
+        $quickBuy = ($_POST['buy_now'] ?? '') === '1';
+        if ($quickBuy && in_array(current_role(), ['admin', 'nhanvien'], true)) {
+            $this->liveJson(['ok' => false, 'message' => 'Hãy dùng tài khoản khách hàng để mua sản phẩm.'], 403);
+            return;
+        }
         $stock = $catalog->getProductStock($product);
-        $total = (int)($_SESSION['gio_hang'][$productId] ?? 0) + $qty;
+        $inCart = (int)($_SESSION['gio_hang'][$productId] ?? 0);
+        $total = $quickBuy ? max($inCart, $qty) : $inCart + $qty;
         if (($stock !== null && $total > $stock) || ($limit > 0 && $total > $limit)) {
             $this->liveJson(['ok' => false, 'message' => 'Số lượng vượt tồn kho hoặc giới hạn mua của phiên.'], 422);
             return;
@@ -2550,7 +2595,12 @@ class LiveController {
                 'room' => (string)$liveDoc['id'], 'deal' => (string)($deal['deal_id'] ?? ''), 'quantity' => $total,
             ];
         }
-        ProductEventTracker::record($mongoDb, 'add_to_cart', $productId);
+        if ($quickBuy) {
+            $_SESSION['checkout_items'] = [$productId => $qty];
+            unset($_SESSION['checkout_voucher'], $_SESSION['checkout_points'], $_SESSION['checkout_address_choice'], $_SESSION['checkout_new_receiver']);
+            $_SESSION['checkout_payment_method'] = 'cod';
+        }
+        if ($total > $inCart) ProductEventTracker::record($mongoDb, 'add_to_cart', $productId);
 
         $cartCount = 0;
         foreach ($_SESSION['gio_hang'] as $q) {
@@ -2562,7 +2612,8 @@ class LiveController {
             'message' => ' Đã thêm sản phẩm ưu đãi Live vào giỏ hàng thành công!',
             'cart_count' => $cartCount,
             'product_id' => $productId,
-            'quantity' => $qty
+            'quantity' => $qty,
+            'checkout_url' => $quickBuy ? BASE_URL . '/index.php?r=thanhtoan' : null,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }

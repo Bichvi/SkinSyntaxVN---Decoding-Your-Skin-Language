@@ -150,8 +150,8 @@ $productStatusData = [
                             <i class="bi bi-star-fill"></i>
                         </div>
                         <div>
-                            <div class="fw-semibold small" style="color: var(--admin-text);">Đánh Giá Mới</div>
-                            <div class="small text-muted"><?= $reviewPending ?> chưa phản hồi</div>
+                            <div class="fw-semibold small" style="color: var(--admin-text);">Đánh Giá Chưa Phản Hồi</div>
+                            <div class="small text-muted"><?= $reviewPending ?> cần shop phản hồi</div>
                         </div>
                     </div>
                     <span class="badge px-2 py-1 fw-semibold" style="background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; border-radius: 4px; font-size: 0.76rem;"><?= $reviewPending ?></span>

@@ -74,4 +74,12 @@ $outside = liveSynaAnswerFor('Sản phẩm "Ngoài Phiên 999" giá bao nhiêu?'
 checkLiveSyna(str_contains($outside, 'trong phiên live này'), 'outside product did not get a session-scoped refusal');
 checkLiveSyna(!str_contains($outside, '90.000 đ'), 'outside product price leaked');
 
-echo "PASS Live Syna answers only pinned/session products\n";
+foreach (['hi', 'hello!', 'xin chào bạn', 'ơi'] as $greeting) {
+    checkLiveSyna(LiveSyna::question('@syna ' . $greeting) === '', 'greeting must get an immediate reply');
+}
+checkLiveSyna(LiveSyna::question('hello') === null, 'chat without a mention must not trigger Syna');
+$outside = liveSynaAnswerFor('Ngoài Phiên 999 giá bao nhiêu?');
+checkLiveSyna(str_contains($outside, 'Chat với Syna') && !str_contains($outside, '99.000 đ'), 'outside name fell back to the pinned product');
+checkLiveSyna(str_contains(liveSynaAnswerFor('Serum Ngoài Phiên 999 có không?'), 'Chat với Syna'), 'outside SKU was mistaken for a generic category');
+
+echo "PASS Live Syna answers only pinned/session products and handles greetings\n";

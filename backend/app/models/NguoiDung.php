@@ -189,6 +189,21 @@ class NguoiDung {
         return isset($link['customer_id']) && (string)$link['customer_id'] === (string)$customerId;
     }
 
+    /** @return array<string,bool> */
+    public function socialProvidersForCustomer(mixed $customerId): array {
+        $providers = ['google' => false, 'facebook' => false];
+        if ($customerId === null || (string)$customerId === '') return $providers;
+
+        foreach ($this->db->customer_social_identities->find(
+            ['customer_id' => $customerId, 'provider' => ['$in' => array_keys($providers)]],
+            ['projection' => ['provider' => 1]]
+        ) as $identity) {
+            $provider = strtolower(trim((string)($identity['provider'] ?? '')));
+            if (array_key_exists($provider, $providers)) $providers[$provider] = true;
+        }
+        return $providers;
+    }
+
     public function createPasswordResetToken(string $email, int $ttlMinutes = 30): ?string {
         $account = $this->timTheoEmail($email);
         if (!$account) {

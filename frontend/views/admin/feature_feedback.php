@@ -9,7 +9,7 @@ $roleLabels = ['khach_hang' => 'Khách hàng', 'admin' => 'Quản trị viên', 
 $criteriaGroups = [];
 foreach ($summary['criteria'] as $criterion) {
     $groupLabel = ($roleLabels[$criterion['role']] ?? $criterion['role']) . ' · '
-        . ($featureLabels[$criterion['feature']] ?? $criterion['feature']) . ' · v' . (int)$criterion['version'];
+        . ($featureLabels[$criterion['feature']] ?? $criterion['feature']) . ' · ' . $criterion['template_id'];
     $criteriaGroups[$groupLabel][] = $criterion;
 }
 $filterQuery = array_filter($surveyFilters, static fn($value) => $value !== '');
@@ -56,7 +56,7 @@ $barSegments = static function (array $distribution): string {
     <label>Chức năng<select name="feature"><option value="">Tất cả</option><?php foreach ($featureLabels as $value => $label): ?><option value="<?= h($value) ?>" <?= $surveyFilters['feature'] === $value ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select></label>
     <label>Vai trò<select name="role"><option value="">Tất cả</option><?php foreach (array_slice($roleLabels, 0, 3, true) as $value => $label): ?><option value="<?= h($value) ?>" <?= $surveyFilters['role'] === $value ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select></label>
     <label>Phiên bản<select name="version">
-      <?php foreach (['2' => 'v2 · Khảo sát hiện tại', '1' => 'v1 · Lịch sử', 'all' => 'Tất cả'] as $value => $label): ?>
+      <?php foreach (['all' => 'Tất cả', '3' => 'v3 · Khảo sát khách hàng', '2' => 'v2 · Nhân viên, quản trị và lịch sử', '1' => 'v1 · Lịch sử'] as $value => $label): ?>
         <option value="<?= h((string)$value) ?>" <?= $surveyFilters['version'] === (string)$value ? 'selected' : '' ?>><?= h($label) ?></option>
       <?php endforeach; ?>
     </select></label>
@@ -66,12 +66,11 @@ $barSegments = static function (array $distribution): string {
   <dl class="survey-kpi-strip">
     <div><dt><?= $surveyFilters['version'] === 'all' ? 'Mã người tham gia duy nhất' : 'Người tham gia duy nhất' ?></dt><dd><?= number_format((int)$summary['participants'], 0, ',', '.') ?></dd></div>
     <div><dt>Lượt khảo sát hợp lệ</dt><dd><?= number_format((int)$summary['surveys'], 0, ',', '.') ?></dd></div>
-    <div><dt>Câu trả lời</dt><dd><?= number_format((int)$summary['answers'], 0, ',', '.') ?></dd></div>
-    <div><dt>Điểm trung bình các câu trả lời</dt><dd><?= isset($summary['average']) ? number_format($summary['average'], 2, ',', '.') : '—' ?></dd></div>
-    <div><dt>Câu trả lời mức 4–5</dt><dd><?= $summary['answers'] ? number_format($summary['satisfaction_rate'], 1, ',', '.') . '%' : '—' ?></dd><small><?= (int)($summary['positive_count'] ?? 0) ?>/<?= (int)$summary['answers'] ?> câu trả lời</small></div>
+    <div><dt>Câu trả lời có điểm</dt><dd><?= number_format((int)$summary['answers'], 0, ',', '.') ?></dd></div>
+    <div><dt>Lượt chọn Không áp dụng</dt><dd><?= number_format((int)($summary['not_applicable_count'] ?? 0), 0, ',', '.') ?></dd></div>
   </dl>
   <?php if ($surveyFilters['version'] === 'all'): ?>
-    <p class="survey-notice">Khi xem mọi phiên bản, số mã định danh có thể khác số người duy nhất. Các chỉ số chung mô tả câu trả lời trong bộ lọc. Dùng hàng theo câu hỏi và phiên bản để phân tích nghiên cứu.</p>
+    <p class="survey-notice">Khi xem mọi phiên bản, số mã định danh có thể khác số người duy nhất. Thống kê điểm nằm ở từng câu hỏi.</p>
   <?php endif; ?>
 
   <?php if ((int)$summary['surveys'] === 0): ?>
@@ -99,15 +98,20 @@ $barSegments = static function (array $distribution): string {
                 <span><?= h($featureLabels[$criterion['feature']] ?? $criterion['feature']) ?> · <?= h($roleLabels[$criterion['role']] ?? $criterion['role']) ?> · v<?= (int)$criterion['version'] ?> · <?= h($criterion['question_id']) ?></span>
                 <p><?= h($criterion['question_text']) ?></p>
               </div>
-              <div class="survey-criterion__score"><strong><?= number_format($criterion['average'], 2, ',', '.') ?></strong><span>Trung vị <?= number_format($criterion['median'], 1, ',', '.') ?> · n = <?= (int)$criterion['count'] ?></span></div>
+              <div class="survey-criterion__score"><strong><?= $criterion['average'] === null ? '—' : number_format($criterion['average'], 2, ',', '.') ?></strong><span>Trung vị <?= $criterion['median'] === null ? '—' : number_format($criterion['median'], 1, ',', '.') ?> · n = <?= (int)$criterion['count'] ?></span></div>
               <div><div class="survey-likert" aria-hidden="true"><?= $barSegments($criterion['distribution']) ?></div>
                 <table class="survey-rating-table">
                   <caption class="visually-hidden">Phân bố <?= h($criterion['question_id']) ?></caption>
                   <thead><tr><?php foreach (SurveyService::SCALE as $score => $label): ?><th scope="col" title="<?= h($label) ?>"><?= $score ?></th><?php endforeach; ?></tr></thead>
-                  <tbody><tr><?php foreach ($criterion['distribution'] as $count): ?><td><?= (int)$count ?> <small>(<?= number_format(100 * $count / $criterion['count'], 1, ',', '.') ?>%)</small></td><?php endforeach; ?></tr></tbody>
+                  <tbody><tr><?php foreach ($criterion['distribution'] as $count): ?><td><?= (int)$count ?><?php if ($criterion['count'] > 0): ?> <small>(<?= number_format(100 * $count / $criterion['count'], 1, ',', '.') ?>%)</small><?php endif; ?></td><?php endforeach; ?></tr></tbody>
                 </table>
               </div>
-              <div class="survey-criterion__rate"><?= (int)$criterion['positive_count'] ?>/<?= (int)$criterion['count'] ?> mức 4–5</div>
+              <div class="survey-criterion__rate">
+                <?php if ($criterion['count'] > 0): ?>
+                  <?= number_format($criterion['satisfaction_rate'], 1, ',', '.') ?>% mức 4–5 (<?= (int)$criterion['positive_count'] ?>/<?= (int)$criterion['count'] ?>)
+                <?php else: ?>Mức 4–5: —<?php endif; ?>
+                <br>Không áp dụng: <?= (int)$criterion['not_applicable_count'] ?>
+              </div>
             </article>
           <?php endforeach; ?>
           </details>
@@ -117,22 +121,12 @@ $barSegments = static function (array $distribution): string {
 
       <div class="survey-dashboard__side">
       <section class="survey-panel">
-        <header><div><h2>Phân bố 5 mức Likert</h2><p>Tất cả câu trả lời hợp lệ trong bộ lọc hiện tại.</p></div></header>
-        <div class="survey-distribution">
-          <?php $distributionTotal = max(1, array_sum($summary['distribution'])); ?>
-          <?php foreach (SurveyService::SCALE as $score => $label): $count = (int)($summary['distribution'][$score] ?? 0); ?>
-            <div><span class="survey-distribution__label"><strong><?= $score ?></strong><?= h($label) ?></span><span class="survey-distribution__track"><i class="is-<?= $score ?>" style="width:<?= round(100 * $count / $distributionTotal, 2) ?>%"></i></span><strong><?= (int)$count ?> · <?= number_format(100 * $count / $distributionTotal, 1, ',', '.') ?>%</strong></div>
-          <?php endforeach; ?>
-        </div>
-      </section>
-
-      <section class="survey-panel">
-        <header><div><h2>Theo chức năng và vai trò</h2><p>Số câu trả lời và tỷ lệ mức 4–5.</p></div></header>
+        <header><div><h2>Số lượt phản hồi</h2><p>Theo chức năng, vai trò và phiên bản.</p></div></header>
         <?php foreach (['feature' => 'Chức năng', 'role' => 'Vai trò', 'version' => 'Phiên bản'] as $dimension => $heading): ?>
           <h3><?= h($heading) ?></h3>
           <div class="survey-group-list">
             <?php foreach (($summary['groups'][$dimension] ?? []) as $key => $group): ?>
-              <div><span><?= h($dimension === 'feature' ? ($featureLabels[$key] ?? $key) : ($dimension === 'role' ? ($roleLabels[$key] ?? $key) : $key)) ?></span><strong><?= number_format((int)$group['surveys'], 0, ',', '.') ?> lượt · <?= number_format((int)$group['answers'], 0, ',', '.') ?> câu · <?= h(number_format((float)$group['satisfaction_rate'], 1, ',', '.')) ?>%</strong></div>
+              <div><span><?= h($dimension === 'feature' ? ($featureLabels[$key] ?? $key) : ($dimension === 'role' ? ($roleLabels[$key] ?? $key) : $key)) ?></span><strong><?= (int)$group['surveys'] ?> lượt · <?= (int)$group['answers'] ?> có điểm · <?= (int)$group['not_applicable_count'] ?> không áp dụng</strong></div>
             <?php endforeach; ?>
           </div>
         <?php endforeach; ?>

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/HoaDon.php';
 require_once __DIR__ . '/DanhGia.php';
 require_once __DIR__ . '/SanPham.php';
+require_once __DIR__ . '/../services/ProductReviewInvitations.php';
 
 class QuanTri {
     private $db;
@@ -457,6 +458,7 @@ class QuanTri {
 
         // Đếm đánh giá chờ phản hồi trong collection chính.
         $summary['danh_gia_cho_phan_hoi'] = $this->db->danh_gia_san_pham->countDocuments([
+            'trang_thai' => ['$ne' => 'xoa'],
             '$or' => [
                 ['phan_hoi_shop' => null],
                 ['phan_hoi_shop.noi_dung' => ''],
@@ -2002,6 +2004,13 @@ class QuanTri {
             if ($noticeType !== '' && $canonicalStatus !== $currentCanonical) {
                 $this->recordAdminOrderNotification($orderId, $noticeType, $updatedOrder);
             }
+            if ($canonicalStatus === 'completed' && ProductReviewInvitations::enabled()) {
+                try {
+                    (new ProductReviewInvitations($this->db))->inviteCompletedOrder($orderId);
+                } catch (Throwable $error) {
+                    error_log('Review invitation creation failed: ' . get_class($error));
+                }
+            }
             return true;
         } catch (Throwable $e) {
             error_log('updateOrderStatus error: ' . $e->getMessage());
@@ -2023,14 +2032,17 @@ class QuanTri {
         $keyword = trim($keyword);
         $star = max(0, min(5, (int)($filters['so_sao'] ?? 0)));
         $replyStatus = strtolower(trim((string)($filters['trang_thai_phan_hoi'] ?? '')));
+        $replyStatus = ['chua_phan_hoi' => 'pending', 'da_phan_hoi' => 'replied'][$replyStatus] ?? $replyStatus;
         $maKhDigits = preg_replace('/\D+/', '', trim((string)($filters['ma_kh'] ?? '')));
         $limit = max(10, min(200, (int)($filters['limit'] ?? 60)));
 
-        $filter = ['$or' => [
-            ['trang_thai' => ['$exists' => false]],
-            ['trang_thai' => 'hien_thi'],
-            ['trang_thai' => 'active'],
-        ]];
+        $visibility = $this->reviewVisibilityFilter((string)($filters['review_status'] ?? ''));
+        $productId = trim((string)($filters['review_sku'] ?? ''));
+        $filter = $visibility;
+        if ($productId !== '') {
+            $filter['ma_san_pham'] = ['$in' => ctype_digit($productId) ? [$productId, (int)$productId] : [$productId]];
+        }
+        $legacyFilter = $filter;
         if ($star > 0) $filter['so_sao'] = $star;
         if ($maKhDigits !== '') $filter['ma_khach_hang'] = (int)$maKhDigits;
 
@@ -2041,7 +2053,7 @@ class QuanTri {
             $items[] = $this->hydrateReviewForStaff($dg);
         }
 
-        foreach ($this->db->danh_gia->find([], ['sort' => ['ngay_danh_gia' => 1, 'ma_danh_gia' => 1], 'limit' => 300]) as $doc) {
+        foreach ($this->db->danh_gia->find($legacyFilter, ['sort' => ['ngay_danh_gia' => 1, 'ma_danh_gia' => 1], 'limit' => 300]) as $doc) {
             $legacy = (array)$doc;
             if ($star > 0 && (int)($legacy['so_sao'] ?? 0) !== $star) continue;
             if ($maKhDigits !== '' && (int)($legacy['ma_kh'] ?? 0) !== (int)$maKhDigits) continue;
@@ -2078,6 +2090,7 @@ class QuanTri {
                 $review['ten_san_pham'] ?? '',
                 $review['thuong_hieu'] ?? '',
                 $review['ten_khach_hang'] ?? '',
+                $review['tieu_de'] ?? '',
                 $review['noi_dung'] ?? '',
                 $review['so_sao'] ?? '',
                 $review['trang_thai_phan_hoi'] ?? '',
@@ -2098,7 +2111,49 @@ class QuanTri {
         return array_slice($items, 0, $limit);
     }
 
+    private function reviewVisibilityFilter(string $status): array {
+        return match ($status) {
+            'hien_thi' => ['$or' => [['trang_thai' => ['$exists' => false]], ['trang_thai' => ['$in' => ['hien_thi', 'active']]]]],
+            'cho_duyet' => ['trang_thai' => ['$in' => ['cho_duyet', 'pending']]],
+            'an' => ['trang_thai' => ['$in' => ['an', 'hidden']]],
+            default => ['trang_thai' => ['$ne' => 'xoa']],
+        };
+    }
+
+    public function reviewModerationSummary(): array {
+        $rows = ['total' => 0, 'pending' => 0, 'replied' => 0];
+        $migrated = [];
+        foreach (['danh_gia_san_pham', 'danh_gia'] as $source) {
+            $modern = $source === 'danh_gia_san_pham';
+            foreach ($this->db->{$source}->find([], ['projection' => [
+                '_id' => 0, 'ma_danh_gia' => 1, 'legacy_ma_danh_gia' => 1, 'trang_thai' => 1,
+                'phan_hoi_shop.noi_dung' => 1, 'phan_hoi' => 1,
+            ]]) as $doc) {
+                $id = (int)($doc[$modern ? 'legacy_ma_danh_gia' : 'ma_danh_gia'] ?? 0);
+                if ($modern && $id > 0) $migrated[$id] = true;
+                if (($doc['trang_thai'] ?? '') === 'xoa' || (!$modern && isset($migrated[$id]))) continue;
+                $rows['total']++;
+                if (in_array($doc['trang_thai'] ?? '', ['cho_duyet', 'pending'], true)) $rows['pending']++;
+                $reply = $modern ? ((array)($doc['phan_hoi_shop'] ?? []))['noi_dung'] ?? '' : $doc['phan_hoi'] ?? '';
+                if (trim((string)$reply) !== '') $rows['replied']++;
+            }
+        }
+        return $rows;
+    }
+
+    public static function reviewDocumentFilter(string $ref, int $legacyId): ?array {
+        if (preg_match('/^oid:([0-9a-f]{24})$/D', $ref, $matched)) {
+            return ['_id' => new \MongoDB\BSON\ObjectId($matched[1])];
+        }
+        if (preg_match('/^purchase:[0-9a-f]{64}$/D', $ref)) return ['_id' => $ref];
+        return $ref === '' && $legacyId > 0 ? ['ma_danh_gia' => $legacyId] : null;
+    }
+
     private function hydrateReviewForStaff(array $dg): array {
+        $rawRef = $dg['_id'] ?? null;
+        $dg['review_ref'] = $rawRef instanceof \MongoDB\BSON\ObjectId
+            ? 'oid:' . $rawRef
+            : (is_string($rawRef) && str_starts_with($rawRef, 'purchase:') ? $rawRef : '');
         $isNew = ($dg['_source'] ?? '') === 'danh_gia_san_pham';
         $customerId = (int)($dg['ma_khach_hang'] ?? $dg['ma_kh'] ?? 0);
         $dg['ma_kh'] = $customerId;
@@ -2137,9 +2192,10 @@ class QuanTri {
             $dg['ten_nhan_vien_phan_hoi'] = $nv ? ($nv['ho_ten'] ?? '') : '';
         }
 
-        $ct = $this->db->chi_tiet_hoa_don->findOne($this->buildProductIdQuery($dg['ma_san_pham']), ['sort' => ['ma_hoa_don' => -1]]);
-        if ($ct) {
-            $hd = $this->db->hoa_don->findOne(['ma_hoa_don' => $ct['ma_hoa_don'], 'ma_kh' => $customerId]);
+        $linkedOrder = (string)($dg['ma_hoa_don'] ?? $dg['order_id'] ?? '');
+        if ($linkedOrder !== '' && $customerId > 0) {
+            $ids = ctype_digit($linkedOrder) ? [$linkedOrder, (int)$linkedOrder] : [$linkedOrder];
+            $hd = $this->db->hoa_don->findOne(['ma_hoa_don' => ['$in' => $ids], 'ma_kh' => $customerId]);
             if ($hd) {
                 $dg['ma_van_don'] = $hd['ma_hoa_don'];
                 $dg['trang_thai_don_hang'] = $hd['trang_thai'];
@@ -2276,8 +2332,10 @@ class QuanTri {
         }
     }
 
-    public function replyReview(int $reviewId, int $staffId, string $reply, string $rowRef = ''): bool {
-        if ($reviewId <= 0 || trim($reply) === '') return false;
+    public function replyReview(int $reviewId, int $staffId, string $reply, string $rowRef = '', string $docRef = ''): bool {
+        $target = self::reviewDocumentFilter($docRef, $reviewId);
+        if ($target === null || trim($reply) === '') return false;
+        $target['trang_thai'] = ['$ne' => 'xoa'];
 
         $staffName = '';
         if ($staffId > 0) {
@@ -2287,10 +2345,10 @@ class QuanTri {
 
         try {
             $source = trim((string)$rowRef);
-            $review = $source === 'danh_gia' ? null : $this->db->danh_gia_san_pham->findOne(['ma_danh_gia' => $reviewId]);
+            $review = $source === 'danh_gia' ? null : $this->db->danh_gia_san_pham->findOne($target);
             if ($review) {
                 $this->db->danh_gia_san_pham->updateOne(
-                    ['ma_danh_gia' => $reviewId],
+                    $target,
                     ['$set' => [
                         'phan_hoi_shop' => [
                             'noi_dung' => trim($reply),
@@ -2304,14 +2362,15 @@ class QuanTri {
                 return true;
             }
 
-            $review = $this->db->danh_gia->findOne(['ma_danh_gia' => $reviewId]);
+            if ($source !== '' && $source !== 'danh_gia') return false;
+            $review = $this->db->danh_gia->findOne($target);
             if (!$review) return false;
             $existingReply = trim((string)($review['phan_hoi'] ?? ''));
             $header = '[' . date('d/m/Y H:i') . ' - ' . ($staffName !== '' ? $staffName : 'Nhân viên') . ']';
             $newEntry = $header . "\n" . trim($reply);
             $finalReply = $existingReply === '' ? $newEntry : ($existingReply . "\n\n--------------------\n" . $newEntry);
             $this->db->danh_gia->updateOne(
-                ['ma_danh_gia' => $reviewId],
+                $target,
                 ['$set' => [
                     'phan_hoi' => $finalReply,
                     'ma_nv_phan_hoi' => $staffId > 0 ? $staffId : null,

@@ -39,7 +39,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(dirname(__DIR__, 3)
       <header class="survey-dialog__header">
         <div>
           <h2 id="<?= h($feedbackDialogId) ?>-title"><?= h($feedbackPrompt) ?></h2>
-          <p>Chọn mức đồng ý với từng câu. Góp ý của bạn giúp SkinSyntax cải thiện trải nghiệm.</p>
+          <p>Chọn mức đồng ý với từng câu. <?= $feedbackTemplate['version'] >= 3 ? 'Nếu chưa trải nghiệm nội dung được hỏi, hãy chọn “Chưa sử dụng / Không áp dụng” khi có lựa chọn này.' : 'Góp ý của bạn giúp SkinSyntax cải thiện trải nghiệm.' ?></p>
         </div>
         <button class="survey-dialog__close" type="button" data-survey-close aria-label="Đóng khảo sát">
           <i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -62,6 +62,11 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(dirname(__DIR__, 3)
                 <input id="<?= h($inputId) ?>" type="radio" name="answers[<?= h($question['id']) ?>]" value="<?= $value ?>" required>
                 <label for="<?= h($inputId) ?>" title="<?= h($label) ?>"><strong><?= $value ?></strong><span><?= h($label) ?></span></label>
               <?php endforeach; ?>
+              <?php if (!empty($question['allow_na'])): ?>
+                <?php $naId = $feedbackDialogId . '-' . strtolower($question['id']) . '-na'; ?>
+                <input id="<?= h($naId) ?>" type="radio" name="answers[<?= h($question['id']) ?>]" value="<?= h(SurveyService::NOT_APPLICABLE) ?>">
+                <label class="survey-question__na" for="<?= h($naId) ?>">Chưa sử dụng / Không áp dụng</label>
+              <?php endif; ?>
             </div>
           </fieldset>
         <?php endforeach; ?>

@@ -3,6 +3,7 @@
 
   var config = window.SkinSyntaxFavoriteConfig || {};
   var toastTimer = null;
+  var pendingProducts = new Set();
 
   function showToast(message, isError) {
     var toast = document.querySelector('[data-favorite-toast]');
@@ -10,6 +11,7 @@
       toast = document.createElement('div');
       toast.className = 'favorite-toast';
       toast.setAttribute('data-favorite-toast', '');
+      toast.setAttribute('role', 'status');
       document.body.appendChild(toast);
     }
     toast.textContent = message || '';
@@ -21,9 +23,12 @@
     }, 2600);
   }
 
-  function openLoginModal() {
+  function openLoginModal(returnFocus) {
     var trigger = document.querySelector('[data-bs-toggle="modal"][data-bs-target="#authModal"][data-auth-tab="login"]');
     if (trigger) {
+      document.getElementById('authModal')?.addEventListener('hidden.bs.modal', function () {
+        if (returnFocus?.getClientRects().length) returnFocus.focus({ preventScroll: true });
+      }, { once: true });
       trigger.click();
       showToast('Đăng nhập để lưu sản phẩm yêu thích nhé.');
       return;
@@ -59,12 +64,15 @@
     var productId = String(button.getAttribute('data-favorite-product-id') || '').trim();
     if (!productId) return;
     if (config.loggedIn !== true) {
-      openLoginModal();
+      openLoginModal(button);
       return;
     }
-    if (button.dataset.favoriteBusy === '1') return;
-    button.dataset.favoriteBusy = '1';
-    button.disabled = true;
+    if (pendingProducts.has(productId)) return;
+    pendingProducts.add(productId);
+    var matchingButtons = Array.from(document.querySelectorAll('[data-favorite-product-id]')).filter(function (control) {
+      return control.dataset.favoriteProductId === productId;
+    });
+    matchingButtons.forEach(function (control) { control.setAttribute('aria-busy', 'true'); });
 
     fetch(String(config.endpoint || 'index.php?r=favorite_toggle'), {
       method: 'POST',
@@ -83,7 +91,7 @@
       .then(function (result) {
         if (result.response.status === 401 || result.payload.code === 'login_required') {
           config.loggedIn = false;
-          openLoginModal();
+          openLoginModal(button);
           return;
         }
         if (!result.response.ok || !result.payload.ok) {
@@ -99,8 +107,8 @@
         showToast(error.message || 'Chưa thể cập nhật yêu thích.', true);
       })
       .finally(function () {
-        button.disabled = false;
-        delete button.dataset.favoriteBusy;
+        pendingProducts.delete(productId);
+        matchingButtons.forEach(function (control) { control.removeAttribute('aria-busy'); });
       });
   });
 }());

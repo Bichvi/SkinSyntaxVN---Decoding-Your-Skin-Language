@@ -10,11 +10,13 @@
 
 ## Kịch bản ngắn cho người tham gia
 
-- Customer recommendation: hoàn thành hồ sơ/khảo sát da, nhận routine, đọc sản phẩm và phần giải thích, sau đó trả lời `recommendation-v2`.
-- Customer SYNA gửi câu hỏi tư vấn, đọc phản hồi rồi chọn nút “Đánh giá trải nghiệm” trong khung chat để trả lời `syna-chat-v2`.
-- Customer account: xem ít nhất hai nội dung thực tế như đơn hàng và hồ sơ/quyền lợi, sau đó trả lời `customer-account-v2`.
+- Customer recommendation: hoàn thành hồ sơ/khảo sát da, nhận routine, đọc sản phẩm và phần giải thích, sau đó trả lời `recommendation-v3`.
+- Customer SYNA gửi câu hỏi tư vấn và đọc phản hồi thành công rồi chọn “Đánh giá trải nghiệm” trong khung chat để trả lời `syna-chat-v3`. Lời chào, tải lại lịch sử, lỗi và phản hồi dự phòng không mở lời mời.
+- Customer account: trải nghiệm các thao tác tài khoản cần thiết cho nhu cầu mua sắm, sau đó trả lời `customer-account-v3`.
 - Staff: hoàn thành một tác vụ được phân công trong dashboard, sau đó trả lời `staff-workspace-v2`.
 - Admin: xem dashboard và hoàn thành một thao tác quản trị phù hợp, sau đó trả lời `admin-workspace-v2`.
+
+Với những câu có lựa chọn “Chưa sử dụng / Không áp dụng”, người tham gia có thể chọn lựa chọn này nếu chưa trải nghiệm nội dung được hỏi. Ghi nhận riêng số lượt chọn và dùng số câu có điểm khi tính kết quả của từng câu.
 
 Không yêu cầu người tham gia trả lời cho chatbot, livestream hoặc mua hàng nếu họ chưa thực hiện luồng đó.
 
@@ -22,7 +24,7 @@ Không yêu cầu người tham gia trả lời cho chatbot, livestream hoặc m
 
 - Không hướng dẫn người tham gia chọn mức cao/thấp.
 - Ghi riêng số người được mời và số người từ chối nếu nghiên cứu cần response rate; hệ thống hiện không lưu skip lên server để tôn trọng tối thiểu hóa dữ liệu.
-- Không sửa/xóa response thật. Dữ liệu test phải dùng tài khoản test và khoảng thời gian riêng.
+- Không sửa/xóa response thật. Dữ liệu test phải dùng tài khoản fixture và database thử nghiệm riêng.
 - Kiểm tra dashboard định kỳ, nhưng không kết luận sớm khi mẫu còn nhỏ.
 
 ## Kết thúc đợt
