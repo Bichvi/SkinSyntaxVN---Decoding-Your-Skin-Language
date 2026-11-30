@@ -10,6 +10,7 @@
   var backdrop = root.querySelector('[data-welcome-backdrop]');
   var mode = root.getAttribute('data-welcome-mode') === 'demo' ? 'demo' : 'production';
   var baseUrl = root.getAttribute('data-base-url') || '';
+  var bannerPath = baseUrl.replace(/\/$/, '') + '/assets/images/';
   var storageKeys = {
     last: 'skinsyntaxWelcomePopupLastV1',
     shown: 'skinsyntaxWelcomePopupShownV1',
@@ -137,7 +138,7 @@
     selectedBanner = chooseBanner();
     if (!selectedBanner) return;
 
-    image.src = baseUrl.replace(/\/$/, '') + '/assets/images/' + selectedBanner.image;
+    image.src = bannerPath + selectedBanner.image.replace(/\.png$/, '.welcome.webp');
     image.alt = selectedBanner.alt;
     ctaButton.setAttribute('aria-label', selectedBanner.alt + ' — mở nội dung');
     writeStorage(storageKeys.last, selectedBanner.id);
@@ -178,6 +179,10 @@
   });
 
   image.addEventListener('error', function () {
+    if (selectedBanner && image.src.endsWith('.welcome.webp')) {
+      image.src = bannerPath + selectedBanner.image;
+      return;
+    }
     closePopup(false);
   });
 

@@ -10,8 +10,10 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '../..');
 const assets = path.join(root, 'frontend/public/ai-idol-mascot-3d');
 const temporary = path.join(root, '.runtime/syna-render');
-const ffmpeg = process.env.SYNA_FFMPEG || path.join(root, '.runtime/bin/ffmpeg.exe');
-const ffprobe = process.env.SYNA_FFPROBE || 'ffprobe.exe';
+const windows = process.platform === 'win32';
+const ffmpeg = process.env.SYNA_FFMPEG || (windows ? path.join(root, '.runtime/bin/ffmpeg.exe') : 'ffmpeg');
+const ffprobe = process.env.SYNA_FFPROBE || (windows ? 'ffprobe.exe' : 'ffprobe');
+const browserBinary = process.env.SYNA_CHROMIUM_EXECUTABLE;
 const port = 7862, sessions = new Map();
 let busy = false;
 const MAX_BYTES = 64 * 1024 * 1024;
@@ -75,7 +77,10 @@ async function render(payload, req, res) {
     await fs.writeFile(path.join(folder, 'manifest.json'), JSON.stringify(manifest));
     sessions.set(id, folder);
     if (cancelled) throw new Error('Render cancelled');
-    browser = await chromium.launch({ channel: 'chrome', headless: true });
+    browser = await chromium.launch({
+      ...(browserBinary ? { executablePath: browserBinary } : { channel: 'chrome' }),
+      headless: true,
+    });
     timer = setTimeout(abort, 14 * 60 * 1000);
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     // Block any external asset loading by the page. Job data are never interpreted as URLs.

@@ -11,10 +11,53 @@ final class SurveyService
     ];
 
     private const INTERACTION_TTL_SECONDS = 86400;
+    public const NOT_APPLICABLE = 'not_applicable';
 
     public static function templates(): array
     {
         return [
+            'customer-account-v3' => [
+                'id' => 'customer-account-v3',
+                'version' => 3,
+                'feature' => 'customer_account',
+                'feature_label' => 'Tài khoản khách hàng',
+                'roles' => ['khach_hang'],
+                'questions' => [
+                    ['id' => 'ACC01', 'criterion' => 'account_update', 'criterion_label' => 'Cập nhật thông tin tài khoản', 'text' => 'Tôi có thể dễ dàng tìm và cập nhật thông tin tài khoản khi cần.', 'allow_na' => true],
+                    ['id' => 'ACC02', 'criterion' => 'profile_address_management', 'criterion_label' => 'Quản lý hồ sơ và địa chỉ', 'text' => 'Khu vực tài khoản giúp tôi quản lý thông tin hồ sơ và địa chỉ giao hàng thuận tiện.', 'allow_na' => true],
+                    ['id' => 'ACC03', 'criterion' => 'order_tracking', 'criterion_label' => 'Theo dõi đơn hàng', 'text' => 'Tôi có thể theo dõi lịch sử và tình trạng đơn hàng để nắm được quá trình mua sắm.', 'allow_na' => true],
+                    ['id' => 'ACC04', 'criterion' => 'shopping_benefits', 'criterion_label' => 'Sử dụng quyền lợi mua sắm', 'text' => 'Tôi dễ dàng kiểm tra và sử dụng các quyền lợi mua sắm như voucher, ví thưởng.', 'allow_na' => true],
+                    ['id' => 'ACC05', 'criterion' => 'shopping_continuity', 'criterion_label' => 'Tiếp tục hoạt động mua sắm', 'text' => 'Khu vực tài khoản giúp tôi quản lý các hoạt động mua sắm và tiếp tục quá trình mua hàng thuận tiện hơn.'],
+                ],
+            ],
+            'syna-chat-v3' => [
+                'id' => 'syna-chat-v3',
+                'version' => 3,
+                'feature' => 'syna_chat',
+                'feature_label' => 'Tư vấn SYNA',
+                'roles' => ['khach_hang'],
+                'questions' => [
+                    ['id' => 'SYNA01', 'criterion' => 'need_understanding', 'criterion_label' => 'Hiểu nhu cầu tư vấn', 'text' => 'SYNA hiểu đúng vấn đề về da và nhu cầu chăm sóc da mà tôi trình bày.'],
+                    ['id' => 'SYNA02', 'criterion' => 'skin_issue_clarity', 'criterion_label' => 'Hiểu vấn đề về da', 'text' => 'Thông tin tư vấn của SYNA giúp tôi hiểu rõ hơn về vấn đề da mình đang quan tâm.'],
+                    ['id' => 'SYNA03', 'criterion' => 'advice_fit', 'criterion_label' => 'Mức độ phù hợp của tư vấn', 'text' => 'Những lời khuyên và giải pháp SYNA đưa ra phù hợp với tình trạng da và nhu cầu của tôi.'],
+                    ['id' => 'SYNA04', 'criterion' => 'next_step_clarity', 'criterion_label' => 'Xác định bước tiếp theo', 'text' => 'Sau khi được tư vấn, tôi biết nên lựa chọn sản phẩm hoặc thực hiện bước chăm sóc da nào tiếp theo.', 'allow_na' => true],
+                    ['id' => 'SYNA05', 'criterion' => 'need_resolution', 'criterion_label' => 'Giải quyết nhu cầu ban đầu', 'text' => 'Cuộc trò chuyện với SYNA giúp tôi giải quyết được nhu cầu tư vấn chăm sóc da ban đầu.'],
+                ],
+            ],
+            'recommendation-v3' => [
+                'id' => 'recommendation-v3',
+                'version' => 3,
+                'feature' => 'recommendation',
+                'feature_label' => 'Gợi ý sản phẩm',
+                'roles' => ['khach_hang'],
+                'questions' => [
+                    ['id' => 'REC01', 'criterion' => 'routine_skin_fit', 'criterion_label' => 'Routine phù hợp với da', 'text' => 'Routine được đề xuất phù hợp với tình trạng da và vấn đề da tôi đang gặp phải.'],
+                    ['id' => 'REC02', 'criterion' => 'product_need_fit', 'criterion_label' => 'Sản phẩm đáp ứng nhu cầu', 'text' => 'Các sản phẩm được gợi ý đáp ứng nhu cầu chăm sóc da của tôi.'],
+                    ['id' => 'REC03', 'criterion' => 'budget_fit', 'criterion_label' => 'Phù hợp ngân sách và điều kiện', 'text' => 'Các sản phẩm được đề xuất phù hợp với ngân sách và điều kiện lựa chọn của tôi.', 'allow_na' => true],
+                    ['id' => 'REC04', 'criterion' => 'recommendation_explanation', 'criterion_label' => 'Hiểu lý do gợi ý', 'text' => 'Phần giải thích giúp tôi hiểu vì sao những sản phẩm này phù hợp với nhu cầu của mình.', 'allow_na' => true],
+                    ['id' => 'REC05', 'criterion' => 'routine_step_clarity', 'criterion_label' => 'Xác định các bước chăm sóc da', 'text' => 'Routine được đề xuất giúp tôi xác định được các bước chăm sóc da cần thực hiện.'],
+                ],
+            ],
             'recommendation-v2' => [
                 'id' => 'recommendation-v2',
                 'version' => 2,
@@ -90,6 +133,7 @@ final class SurveyService
 
     public static function templateFor(string $feature, string $role, ?int $version = null): ?array
     {
+        $latest = null;
         foreach (self::templates() as $template) {
             if ($template['feature'] !== $feature || !in_array($role, $template['roles'], true)) {
                 continue;
@@ -97,9 +141,11 @@ final class SurveyService
             if ($version !== null && (int)$template['version'] !== $version) {
                 continue;
             }
-            return $template;
+            if ($latest === null || $template['version'] > $latest['version']) {
+                $latest = $template;
+            }
         }
-        return null;
+        return $latest;
     }
 
     public static function accountId(array $user): string
@@ -164,16 +210,19 @@ final class SurveyService
         $answers = [];
         foreach ($questionMap as $questionId => $question) {
             $rawRating = $rawAnswers[$questionId] ?? null;
-            if ((!is_string($rawRating) && !is_int($rawRating)) || !preg_match('/^[1-5]$/D', (string)$rawRating)) {
+            $notApplicable = $rawRating === self::NOT_APPLICABLE && !empty($question['allow_na']);
+            if (!$notApplicable && ((!is_string($rawRating) && !is_int($rawRating)) || !preg_match('/^[1-5]$/D', (string)$rawRating))) {
                 throw new InvalidArgumentException('Vui lòng chọn một mức từ 1 đến 5 cho mỗi câu hỏi.');
             }
-            $answers[] = [
+            $answer = [
                 'question_id' => $questionId,
                 'criterion' => $question['criterion'],
                 'criterion_label' => $question['criterion_label'],
                 'question_text' => $question['text'],
-                'rating' => (int)$rawRating,
+                'rating' => $notApplicable ? null : (int)$rawRating,
             ];
+            if ($notApplicable) $answer['status'] = self::NOT_APPLICABLE;
+            $answers[] = $answer;
         }
         return $answers;
     }
@@ -223,13 +272,12 @@ final class SurveyService
     public static function summarize(iterable $documents): array
     {
         $participants = [];
-        $distribution = array_fill_keys(range(1, 5), 0);
         $criteria = [];
         $groups = ['feature' => [], 'role' => [], 'version' => []];
         $comments = [];
         $surveys = 0;
         $answerCount = 0;
-        $satisfied = 0;
+        $notApplicableCount = 0;
         $legacySurveys = 0;
 
         foreach ($documents as $rawDocument) {
@@ -245,17 +293,16 @@ final class SurveyService
             if ($participant !== '') {
                 $participants[$participant] = true;
             }
-            self::addGroupSurvey($groups['feature'], (string)$document['feature'], $participant);
-            self::addGroupSurvey($groups['role'], (string)$document['role'], $participant);
-            $versionKey = 'v' . $document['template_version'];
-            self::addGroupSurvey($groups['version'], $versionKey, $participant);
+            $groupKeys = [
+                'feature' => $document['feature'],
+                'role' => $document['role'],
+                'version' => 'v' . $document['template_version'],
+            ];
+            foreach ($groupKeys as $dimension => $key) {
+                self::addGroupSurvey($groups[$dimension], $key, $participant);
+            }
             foreach ($document['answers'] as $answer) {
-                $rating = (int)$answer['rating'];
-                $answerCount++;
-                $distribution[$rating]++;
-                if ($rating >= 4) {
-                    $satisfied++;
-                }
+                $rating = $answer['rating'];
                 $criterionKey = implode('|', [
                     $document['template_id'],
                     (string)$document['template_version'],
@@ -273,21 +320,28 @@ final class SurveyService
                         'criterion_label' => $answer['criterion_label'],
                         'question_text' => $answer['question_text'],
                         'count' => 0,
+                        'not_applicable_count' => 0,
                         'sum' => 0,
                         'satisfied' => 0,
                         'distribution' => array_fill_keys(range(1, 5), 0),
                     ];
                 }
+                $counter = $rating === null ? 'not_applicable_count' : 'answers';
+                foreach ($groupKeys as $dimension => $key) {
+                    $groups[$dimension][$key !== '' ? $key : 'unknown'][$counter]++;
+                }
+                if ($rating === null) {
+                    $notApplicableCount++;
+                    $criteria[$criterionKey]['not_applicable_count']++;
+                    continue;
+                }
+                $answerCount++;
                 $criteria[$criterionKey]['count']++;
                 $criteria[$criterionKey]['sum'] += $rating;
                 $criteria[$criterionKey]['distribution'][$rating]++;
                 if ($rating >= 4) {
                     $criteria[$criterionKey]['satisfied']++;
                 }
-                foreach (['feature', 'role'] as $dimension) {
-                    self::addGroupAnswer($groups[$dimension], (string)$document[$dimension], $participant, $rating);
-                }
-                self::addGroupAnswer($groups['version'], $versionKey, $participant, $rating);
             }
             $comment = trim((string)$document['comment']);
             if ($comment !== '') {
@@ -307,15 +361,14 @@ final class SurveyService
             $criterion['average'] = $criterion['count'] > 0 ? round($criterion['sum'] / $criterion['count'], 2) : null;
             $criterion['median'] = self::median($criterion['distribution']);
             $criterion['positive_count'] = $criterion['satisfied'];
-            $criterion['satisfaction_rate'] = $criterion['count'] > 0 ? round(100 * $criterion['satisfied'] / $criterion['count'], 1) : 0.0;
+            $criterion['satisfaction_rate'] = $criterion['count'] > 0 ? round(100 * $criterion['satisfied'] / $criterion['count'], 1) : null;
             unset($criterion['sum'], $criterion['satisfied']);
         }
         unset($criterion);
         foreach ($groups as &$dimensionGroups) {
             foreach ($dimensionGroups as &$group) {
                 $group['participants'] = count($group['_participants']);
-                $group['satisfaction_rate'] = $group['answers'] > 0 ? round(100 * $group['satisfied'] / $group['answers'], 1) : 0.0;
-                unset($group['_participants'], $group['satisfied']);
+                unset($group['_participants']);
             }
             unset($group);
             ksort($dimensionGroups);
@@ -324,14 +377,16 @@ final class SurveyService
         usort($comments, static fn(array $a, array $b): int => strcmp($b['submitted_at'], $a['submitted_at']));
         usort($criteria, static fn(array $a, array $b): int => [$a['feature'], $a['version'], $a['question_id']] <=> [$b['feature'], $b['version'], $b['question_id']]);
 
+        $singleCriterion = count($criteria) === 1 ? $criteria[0] : [];
         return [
             'participants' => count($participants),
             'surveys' => $surveys,
             'answers' => $answerCount,
-            'average' => $answerCount ? round(array_sum(array_map(static fn($score, $count) => $score * $count, array_keys($distribution), $distribution)) / $answerCount, 2) : null,
-            'positive_count' => $satisfied,
-            'satisfaction_rate' => $answerCount > 0 ? round(100 * $satisfied / $answerCount, 1) : 0.0,
-            'distribution' => $distribution,
+            'not_applicable_count' => $notApplicableCount,
+            'average' => $singleCriterion['average'] ?? null,
+            'positive_count' => $singleCriterion['positive_count'] ?? null,
+            'satisfaction_rate' => $singleCriterion['satisfaction_rate'] ?? null,
+            'distribution' => $singleCriterion['distribution'] ?? null,
             'criteria' => array_values($criteria),
             'groups' => $groups,
             'comments' => $comments,
@@ -379,6 +434,7 @@ final class SurveyService
                     'rating' => $answer['rating'],
                     'submitted_at' => self::dateText($document['submitted_at']),
                     'legacy' => $document['legacy'] ? 1 : 0,
+                    'answer_status' => $answer['rating'] === null ? self::NOT_APPLICABLE : 'rated',
                 ];
             }
         }
@@ -390,13 +446,19 @@ final class SurveyService
         $ratingAnswers = [];
         $answers = self::arrayValue($document['answers'] ?? []);
         $isV2 = ($document['schema_version'] ?? null) === 2;
+        $template = $isV2 ? (self::templates()[(string)($document['template_id'] ?? '')] ?? null) : null;
+        $questionMap = array_column($template['questions'] ?? [], null, 'id');
         $questionIds = [];
         if ($answers !== []) {
             foreach ($answers as $rawAnswer) {
                 $answer = self::arrayValue($rawAnswer);
                 $rating = $answer['rating'] ?? null;
                 $questionId = trim((string)($answer['question_id'] ?? ''));
-                if (!is_int($rating) || $rating < 1 || $rating > 5 || $questionId === '' || isset($questionIds[$questionId])) {
+                $status = $answer['status'] ?? null;
+                $notApplicable = $status === self::NOT_APPLICABLE && array_key_exists('rating', $answer)
+                    && $rating === null && !empty($questionMap[$questionId]['allow_na']);
+                $rated = $status === null && is_int($rating) && $rating >= 1 && $rating <= 5;
+                if ((!$rated && !$notApplicable) || $questionId === '' || isset($questionIds[$questionId])) {
                     if ($isV2) return null;
                     continue;
                 }
@@ -411,7 +473,6 @@ final class SurveyService
             }
         }
         if ($isV2) {
-            $template = self::templates()[(string)($document['template_id'] ?? '')] ?? null;
             if ($template === null || $template['version'] !== ($document['template_version'] ?? null) ||
                 $template['feature'] !== ($document['feature'] ?? null) ||
                 !in_array($document['role'] ?? null, $template['roles'], true) ||
@@ -450,28 +511,6 @@ final class SurveyService
         ];
     }
 
-    private static function addGroupAnswer(array &$groups, string $key, string $participant, int $rating): void
-    {
-        $key = $key !== '' ? $key : 'unknown';
-        if (!isset($groups[$key])) {
-            $groups[$key] = [
-                'surveys' => 0,
-                'answers' => 0,
-                'satisfied' => 0,
-                'distribution' => array_fill_keys(range(1, 5), 0),
-                '_participants' => [],
-            ];
-        }
-        $groups[$key]['answers']++;
-        $groups[$key]['distribution'][$rating]++;
-        if ($rating >= 4) {
-            $groups[$key]['satisfied']++;
-        }
-        if ($participant !== '') {
-            $groups[$key]['_participants'][$participant] = true;
-        }
-    }
-
     private static function addGroupSurvey(array &$groups, string $key, string $participant): void
     {
         $key = $key !== '' ? $key : 'unknown';
@@ -479,8 +518,9 @@ final class SurveyService
             $groups[$key] = [
                 'surveys' => 0,
                 'answers' => 0,
-                'satisfied' => 0,
-                'distribution' => array_fill_keys(range(1, 5), 0),
+                'not_applicable_count' => 0,
+                'distribution' => null,
+                'satisfaction_rate' => null,
                 '_participants' => [],
             ];
         }

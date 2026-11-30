@@ -230,4 +230,41 @@ Voice image 2,58 GB, một worker nội bộ, giới hạn 0,75 CPU và 1.400 MB
 - **Fixture mobile và Live PASS.** MobileApiStoresTest 9 assertions. Sáu suite PHP local đạt về LiveKit Egress, phân quyền Live, khám phá, Admin, Studio và luồng dữ liệu Live. Đây là kiểm tra hợp đồng local. Luồng livestream phát/nhận thật và mobile production còn mở.
 - **Rollback Search Worker.** Log tại `~/.skinsyntax-search-worker-20261126/`. Dùng Compose production `stop search-worker` nếu cần dừng riêng consumer. Giữ Redis và MongoDB.
 
-**Chốt lượt hiện tại** gồm 13 PASS trong hai bảng, thêm 1 PASS gửi OTP, 3 FAIL, 3 BLOCKED và 2 NOT TESTED. Lượt chẩn đoán lặp lại thuộc cùng ca Agent FAIL. VPS đang chạy 9 container, còn 2.933 MiB RAM và 7,7 GiB đĩa. AI, PHP, Voice và Search Worker đều có 0 restart và OOM=false. Agent off, SMTP on. Git VPS giữ baseline `490e7c7` với các release thủ công. Git local ở `56545cb` trên `fix/chatbot-rag-production`, gồm bảy commit local trong đợt này. CI/CD remote chưa chạy.
+**Chốt lượt 26/11** gồm 13 PASS trong hai bảng, thêm 1 PASS gửi OTP, 3 FAIL, 3 BLOCKED và 2 NOT TESTED. Lượt chẩn đoán lặp lại thuộc cùng ca Agent FAIL. VPS đang chạy 9 container, còn 2.933 MiB RAM và 7,7 GiB đĩa. AI, PHP, Voice và Search Worker đều có 0 restart và OOM=false. Agent off, SMTP on. Git VPS giữ baseline `490e7c7` với các release thủ công. Git local ở `56545cb` trên `fix/chatbot-rag-production`, gồm bảy commit local trong đợt này. CI/CD remote chưa chạy.
+
+## Tiếp nối 27/11/2026
+
+| Luồng | Kết quả quan sát | Trạng thái |
+| --- | --- | --- |
+| SWR trình duyệt | Playwright production kiểm online, offline, kết nối lại trên trang chủ, SKU 3879, danh mục, bộ sưu tập Cocoon và tìm niacinamide. Bản lưu có lần lượt 17, 1, 8, 20 và 12 mục. Viewport 390 px không tràn. | PASS năm URL mẫu |
+| SWR local thay đổi dữ liệu | `e2e/storefront-swr.playwright.js` với HTTP fixture 1.500 ms. Lượt cuối đo từ điều hướng đến dữ liệu fixture 2.595 ms khi chưa có cache, DOM bản lưu 119 ms khi mở lại. Reload giữ cuộn; cập nhật vùng tìm kiếm giữ header và vị trí cuộn. | PASS fixture, không phải benchmark production |
+| Dữ liệu riêng tư | Fixture thử logout, chuyển tài khoản và không lộ badge khi offline công khai. Cache riêng tư hiện chỉ có số lượng badge giỏ trong tab. Giá/tồn kho và các route auth/giao dịch không đọc từ bản lưu công khai. | PASS phạm vi badge local; chưa nghiệm thu đủ trang riêng tư |
+| Agent SSE tư vấn | Local 324 Python, 11 PHP gate, 22 JS. HTTPS guest nhận đúng một `meta`, `ui(product_list)`, `token`, `done` và không có hiệu ứng giỏ. Chatbot legacy vẫn trả lời. | PASS mẫu tư vấn qua HTTPS; mua qua Agent được khóa |
+| Mobile API | Trước vá 404 HTML, sau vá SKU 3879 trả 200 JSON; auth.me, profile, cart khách trả 401; POST catalog 405, login rỗng 422. Fixture HTTP MongoDB local kiểm login hai tài khoản, role Staff, giỏ đổi giá/tồn, idempotency, yêu thích, thu hồi token. | PASS API public/guard production; chưa nghiệm thu mobile release hoặc đăng nhập thật |
+| Đồng bộ giỏ web–app | Fixture MongoDB Docker 18 ca chạy lần cuối có login web, thay đổi giỏ hai chiều, xóa phiên giỏ khi logout và cách ly hai tài khoản. Production đã deploy 3 file, giỏ khách render, SKU mobile trả JSON, không có bearer vẫn 401, logout chuyển hướng. | PASS local hai chiều và production guest/guard; BLOCKED hai thiết bị với tài khoản Customer demo |
+| Renderer hiện có | Node/Chromium/FFmpeg local cho MP4 131.302 byte từ WAV fixture 1,2 giây trong 5,57 giây; AI Idol API local health 200. | PASS phép thử renderer local; không phải campaign production |
+| LiveKit RoomService | HTTPS GetParticipant dùng cấu hình PHP trên VPS cho một phòng thử chưa tạo trả 401. Probe không tạo phòng, không phát video và không in key hoặc JWT. | FAIL probe xác thực; chưa đo WebRTC/egress |
+| Widget Agent trên trình duyệt | `e2e/production-agent-smoke.playwright.js` trên Chrome phiên mới đóng popup, mở chat từ giao diện và gửi một câu hỏi catalog. Nhận `meta,ui,token,done`, widget vẫn mở. | PASS tư vấn guest qua giao diện |
+| Bảo toàn hồ sơ khi đăng ký | 22 ca fixture HTTP/model trên MongoDB Docker, gồm tạo email mới, từ chối hồ sơ đã có, bảo toàn hồ sơ, đơn, chi tiết đơn, từ chối email nhân viên và email trùng khác hoa thường. HTTP production render form và từ chối OTP invalid/đăng ký rỗng. | PASS model local và guard production; BLOCKED đăng ký OTP thật |
+| Recommendation sau các đợt PHP/Agent | `POST /api/recommend` nội bộ từ container AI với hồ sơ da dầu, 6 sản phẩm có nhãn dầu hoặc mọi loại da. | PASS mẫu hồ sơ |
+| Bảo toàn release | Hash RAG, Recommendation, Auth SMTP và các overlay liên quan khớp trước/sau. Reactivate PHP hoặc recreate AI/PHP có kiểm cùng image và giữ volume phiên. | PASS |
+
+Các backup/release nằm trong các thư mục ghi tại `MASTER_EXECUTION_STATE.md`. Các luồng khác giữ trạng thái trong `PRODUCTION_FEATURE_MATRIX.md`.
+
+### Kiểm thử bổ sung ngày 27/11
+
+| Ca | Kết quả và phạm vi |
+| --- | --- |
+| Tạo tài khoản Staff/Admin | Hai lần submit qua form Admin thành công. Dữ liệu trả về đúng role và cờ `is_test_account`. Bảy ca model local đạt. Chỉ reload PHP-FPM và giữ nguyên checksum các bản vá hiện hành. |
+| Phiên và phân quyền Staff/Admin | Playwright dùng hai hồ sơ Chrome riêng. Staff vào và mở lại dashboard Staff, bị chặn form Admin. Admin vào và mở lại dashboard Admin, truy cập được form. Cả hai phải đăng nhập lại sau logout. |
+| LiveKit | Production dùng host mẫu, `ListRooms` và `GetParticipant` từ chính hàm ký JWT đều trả 401 thuộc nhóm API key. Local cùng hàm cho 200 và 404 với phòng chưa có. Chưa có UAT WebRTC. |
+| Agent V2 | Đóng widget hủy request. Lượt gửi lại nhận `meta,ui,error`. Log AI có `RateLimitError`; chưa có provider dự phòng được cấu hình. Hỏi nhiều lượt cần Customer đã đăng nhập. |
+| Voice | Probe PCM 3.840 byte đầu trong 1.006 ms, đóng stream rồi lấy được 215.040 byte ở request tiếp theo. Chưa có phát Co-Host thật trên LiveKit. |
+| Renderer Linux | Image build 134 giây, sẵn sàng 678 ms. H.264 1280 × 720/AAC 8 giây, 706.283 byte, render 96,3 giây, 94,6 CPU-giây, RAM đỉnh 562.978.816 byte và tệp tạm quan sát 1.474.576 byte. Các container PHP/AI/Voice/Search và checksum giữ nguyên trong phép thử. |
+| Renderer hybrid | Từ VPS gửi fixture qua SSH chỉ bind loopback, nhận MP4 683.970 byte sau 20,6 giây. Chưa cấu hình đường hybrid cho Media Worker. |
+| Catalog incremental | 21 ca fixture gồm gộp thay đổi, retry và xử lý ID tăng dần đạt. Hai stream production rỗng tại thời điểm đo. Không chạy full reindex. |
+| Preflight | Exit 0, RAG 2.853 tài liệu, Redis, Atlas SKU mẫu, guards, Voice và renderer khỏe. Hồ sơ production vẫn thiếu Google OAuth, Facebook secret và merchant VNPAY sandbox. LiveKit URL là mẫu. |
+
+VPS sau phát hành còn khoảng 6,0 GiB đĩa và 2,2 GiB RAM khả dụng. Git VPS giữ `490e7c7` với các bản vá runtime. Bản CI gần nhất của main `7800dd8` hoàn tất thành công, chưa có CI run cho các bản vá làm ở lượt này.
+
+Đợt ưu tiên tiếp theo đã phát hành Auth OAuth, bảo vệ token reset, lease catalog và tài nguyên logo WebP. Bằng chứng, benchmark trước/sau và trạng thái Google/Facebook/Gmail OTP nằm trong [báo cáo Auth và hiệu năng](production-auth-performance.md). Nghiệm thu OAuth và OTP thật vẫn mở.

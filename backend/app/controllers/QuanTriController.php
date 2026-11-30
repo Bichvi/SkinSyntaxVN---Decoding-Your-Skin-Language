@@ -8,6 +8,14 @@ require_once __DIR__ . '/../models/DanhGia.php';
 require_once __DIR__ . '/../models/HoiDap.php';
 require_once __DIR__ . '/../models/FlashSaleCampaign.php';
 require_once __DIR__ . '/../services/LiveKitEgressService.php';
+require_once __DIR__ . '/../services/ProductReviewCsrf.php';
+require_once __DIR__ . '/../models/ContentRevision.php';
+require_once __DIR__ . '/../services/ContentUpload.php';
+require_once __DIR__ . '/../services/ProductReviewMedia.php';
+require_once __DIR__ . '/../services/ProductReviewInvitations.php';
+require_once __DIR__ . '/../models/ContentArticle.php';
+require_once __DIR__ . '/../models/ContentCategory.php';
+require_once __DIR__ . '/../services/ProductReviewCsrf.php';
 
 class QuanTriController {
     private  $pdo;
@@ -75,7 +83,7 @@ class QuanTriController {
         }
         $id = preg_replace('/[^A-Za-z0-9_-]+/', '_', (string)($live['id'] ?? ''));
         if ($id === '' || !preg_match('~^live-recordings/live_' . preg_quote(trim($id, '_'), '~') . '_[A-Za-z0-9_-]+\.mp4$~', $relative)) return ['available' => false, 'url' => ''];
-        $check = (new LiveKitEgressService())->verifyObject($relative);
+        $check = LiveKitEgressService::forRecording($live)->verifyObject($relative);
         return !empty($check['ok'])
             ? ['available' => true, 'url' => $this->recordingPlaybackUrl((string)$live['id'])]
             : ['available' => false, 'url' => ''];
@@ -248,39 +256,6 @@ class QuanTriController {
         }
 
         return $fileName;
-    }
-
-    private function handleReviewImageUploads(string $inputName = 'hinh_anh'): array {
-        if (empty($_FILES[$inputName]) || !is_array($_FILES[$inputName])) {
-            return [];
-        }
-
-        $files = $_FILES[$inputName];
-        $names = is_array($files['name'] ?? null) ? $files['name'] : [$files['name'] ?? ''];
-        $tmpNames = is_array($files['tmp_name'] ?? null) ? $files['tmp_name'] : [$files['tmp_name'] ?? ''];
-        $errors = is_array($files['error'] ?? null) ? $files['error'] : [$files['error'] ?? UPLOAD_ERR_NO_FILE];
-        $allowed = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
-        $uploadDir = dirname(__DIR__, 2) . '/public/uploads/reviews';
-        if (!is_dir($uploadDir)) {
-            @mkdir($uploadDir, 0775, true);
-        }
-
-        $paths = [];
-        foreach ($names as $index => $name) {
-            if (($errors[$index] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-                continue;
-            }
-            $ext = strtolower(pathinfo((string)$name, PATHINFO_EXTENSION));
-            if (!in_array($ext, $allowed, true)) {
-                continue;
-            }
-            $fileName = uniqid('rv_', true) . '.' . $ext;
-            $target = $uploadDir . '/' . $fileName;
-            if (move_uploaded_file((string)($tmpNames[$index] ?? ''), $target)) {
-                $paths[] = 'uploads/reviews/' . $fileName;
-            }
-        }
-        return $paths;
     }
 
     public function adminDashboard(): void {
@@ -1369,10 +1344,12 @@ class QuanTriController {
         return trim($rowRef) === 'danh_gia' ? 'danh_gia' : 'danh_gia_san_pham';
     }
 
-    private function updateReviewModerationStatus(int $reviewId, string $rowRef, string $status): bool {
-        if ($reviewId <= 0) {
+    private function updateReviewModerationStatus(int $reviewId, string $rowRef, string $status, string $docRef): bool {
+        $target = QuanTri::reviewDocumentFilter($docRef, $reviewId);
+        if ($target === null || !ProductReviewCsrf::valid($_POST['review_csrf'] ?? null)) {
             return false;
         }
+        $target['trang_thai'] = ['$ne' => 'xoa'];
 
         global $db;
         $mongoDb = $db ?? (is_object($this->pdo) && method_exists($this->pdo, 'raw') ? $this->pdo->raw() : $this->pdo);
@@ -1382,7 +1359,7 @@ class QuanTriController {
 
         try {
             $result = $mongoDb->{$this->reviewCollectionName($rowRef)}->updateOne(
-                ['ma_danh_gia' => $reviewId],
+                $target,
                 ['$set' => [
                     'trang_thai' => $status,
                     'updated_at' => new \MongoDB\BSON\UTCDateTime(),
@@ -1391,26 +1368,6 @@ class QuanTriController {
             return method_exists($result, 'getMatchedCount') && $result->getMatchedCount() > 0;
         } catch (Throwable $e) {
             error_log('review moderation update error: ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    private function deleteReview(int $reviewId, string $rowRef): bool {
-        if ($reviewId <= 0) {
-            return false;
-        }
-
-        global $db;
-        $mongoDb = $db ?? (is_object($this->pdo) && method_exists($this->pdo, 'raw') ? $this->pdo->raw() : $this->pdo);
-        if (!is_object($mongoDb)) {
-            return false;
-        }
-
-        try {
-            $result = $mongoDb->{$this->reviewCollectionName($rowRef)}->deleteOne(['ma_danh_gia' => $reviewId]);
-            return method_exists($result, 'getDeletedCount') && $result->getDeletedCount() > 0;
-        } catch (Throwable $e) {
-            error_log('review delete error: ' . $e->getMessage());
             return false;
         }
     }
@@ -1428,9 +1385,10 @@ class QuanTriController {
 
         $reviewId = max(0, (int)($_POST['ma_danh_gia'] ?? 0));
         $rowRef = trim((string)($_POST['row_ref'] ?? ''));
-        $ok = $this->updateReviewModerationStatus($reviewId, $rowRef, 'hien_thi');
+        $ok = $this->updateReviewModerationStatus($reviewId, $rowRef, 'hien_thi', (string)($_POST['review_ref'] ?? ''));
         set_flash($ok ? 'success' : 'error', $ok ? 'Đã duyệt đánh giá.' : 'Không thể duyệt đánh giá.');
-        redirect(BASE_URL . '/index.php?r=admin_reviews&detail=' . $reviewId);
+        redirect(BASE_URL . '/index.php?' . http_build_query(['r' => 'admin_reviews', 'detail' => $reviewId,
+            'review_ref' => (string)($_POST['review_ref'] ?? '')]));
     }
 
     public function adminReviewHide(): void {
@@ -1441,9 +1399,10 @@ class QuanTriController {
 
         $reviewId = max(0, (int)($_POST['ma_danh_gia'] ?? 0));
         $rowRef = trim((string)($_POST['row_ref'] ?? ''));
-        $ok = $this->updateReviewModerationStatus($reviewId, $rowRef, 'an');
+        $ok = $this->updateReviewModerationStatus($reviewId, $rowRef, 'an', (string)($_POST['review_ref'] ?? ''));
         set_flash($ok ? 'success' : 'error', $ok ? 'Đã ẩn đánh giá.' : 'Không thể ẩn đánh giá.');
-        redirect(BASE_URL . '/index.php?r=admin_reviews&detail=' . $reviewId);
+        redirect(BASE_URL . '/index.php?' . http_build_query(['r' => 'admin_reviews', 'detail' => $reviewId,
+            'review_ref' => (string)($_POST['review_ref'] ?? '')]));
     }
 
     public function adminReviewDelete(): void {
@@ -1454,7 +1413,8 @@ class QuanTriController {
 
         $reviewId = max(0, (int)($_POST['ma_danh_gia'] ?? 0));
         $rowRef = trim((string)($_POST['row_ref'] ?? ''));
-        $ok = $this->deleteReview($reviewId, $rowRef);
+        // Keep the purchase claim when removing a review from public view.
+        $ok = $this->updateReviewModerationStatus($reviewId, $rowRef, 'xoa', (string)($_POST['review_ref'] ?? ''));
         set_flash($ok ? 'success' : 'error', $ok ? 'Đã xóa đánh giá.' : 'Không thể xóa đánh giá.');
         redirect(BASE_URL . '/index.php?r=admin_reviews');
     }
@@ -1469,6 +1429,8 @@ class QuanTriController {
         $q = trim((string)($_GET['q'] ?? ''));
         $filters = [
             'so_sao' => max(0, min(5, (int)($_GET['so_sao'] ?? 0))),
+            'review_sku' => trim((string)($_GET['review_sku'] ?? '')),
+            'review_status' => trim((string)($_GET['review_status'] ?? '')),
             'trang_thai_phan_hoi' => trim((string)($_GET['trang_thai_phan_hoi'] ?? '')),
             'trang_thai_don' => trim((string)($_GET['trang_thai_don'] ?? '')),
             'khoang_ngay' => trim((string)($_GET['khoang_ngay'] ?? '')),
@@ -1480,9 +1442,11 @@ class QuanTriController {
 
         $reviews = $this->model->listReviews($q, $filters);
         $selectedReviewId = max(0, (int)($_GET['detail'] ?? 0));
+        $selectedRef = trim((string)($_GET['review_ref'] ?? ''));
         $selectedReview = null;
         foreach ($reviews as $review) {
-            if ((int)($review['ma_danh_gia'] ?? 0) === $selectedReviewId) {
+            if ($selectedRef !== '' ? ($review['review_ref'] ?? '') === $selectedRef
+                : (int)($review['ma_danh_gia'] ?? 0) === $selectedReviewId) {
                 $selectedReview = $review;
                 break;
             }
@@ -1491,15 +1455,53 @@ class QuanTriController {
             $selectedReview = $reviews[0];
             $selectedReviewId = (int)($selectedReview['ma_danh_gia'] ?? 0);
         }
+        $selectedRef = (string)($selectedReview['review_ref'] ?? '');
+        $invitationReport = ($_GET['invite_metrics'] ?? '') === '1' ? $this->reviewInvitationReport() : null;
 
         $this->renderAdmin('reviews', [
             'reviews' => $reviews,
             'selectedReview' => $selectedReview,
             'selectedReviewId' => $selectedReviewId,
+            'selectedReviewRef' => $selectedRef,
+            'reviewSummary' => $this->model->reviewModerationSummary(),
+            'reviewCsrf' => ProductReviewCsrf::token(),
+            'invitationReport' => $invitationReport,
             'filters' => $filters,
             'filterOptions' => $this->model->getReviewFilterOptions(),
             'q' => $q,
         ]);
+    }
+
+    private function reviewInvitationReport(): array {
+        $filters = [];
+        foreach (['invite_from', 'invite_to', 'invite_sku', 'invite_state'] as $field) {
+            $filters[$field] = is_string($_GET[$field] ?? null) ? mb_substr(trim($_GET[$field]), 0, 80) : '';
+        }
+        $report = ['filters' => $filters, 'summary' => null, 'error' => ''];
+        $zone = new DateTimeZone('Asia/Ho_Chi_Minh');
+        $dates = [];
+        foreach (['invite_from', 'invite_to'] as $field) {
+            $value = $filters[$field];
+            $dates[$field] = $value === '' ? null : DateTimeImmutable::createFromFormat('!Y-m-d', $value, $zone);
+            if ($value !== '' && (!$dates[$field] || $dates[$field]->format('Y-m-d') !== $value)) {
+                $report['error'] = 'Ngày lọc không hợp lệ.';
+                return $report;
+            }
+        }
+        if ($dates['invite_from'] && $dates['invite_to'] && $dates['invite_from'] > $dates['invite_to']) {
+            $report['error'] = 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.';
+            return $report;
+        }
+        $state = isset(ProductReviewInvitations::STATES[$filters['invite_state']]) ? $filters['invite_state'] : '';
+        try {
+            $report['summary'] = (new ProductReviewInvitations($this->pdo))->summary(
+                $filters['invite_sku'], $state, $dates['invite_from'], $dates['invite_to']
+            );
+        } catch (Throwable $error) {
+            error_log('Review invitation metrics unavailable: ' . get_class($error));
+            $report['error'] = 'Chưa tải được số liệu lời mời. Vui lòng thử lại.';
+        }
+        return $report;
     }
 
     public function staffReviewReply(): void {
@@ -1523,13 +1525,14 @@ class QuanTriController {
         }
 
         $staffId = (int)($user['ma_nv'] ?? 0);
-        $ok = $this->model->replyReview($reviewId, $staffId, $reply, $rowRef);
+        $ok = ProductReviewCsrf::valid($_POST['review_csrf'] ?? null)
+            && $this->model->replyReview($reviewId, $staffId, $reply, $rowRef, (string)($_POST['review_ref'] ?? ''));
         set_flash($ok ? 'success' : 'error', $ok ? 'Đã phản hồi đánh giá.' : 'Không thể phản hồi đánh giá.');
 
         $returnQuery = trim((string)($_POST['return_query'] ?? ''));
         if ($returnQuery !== '') {
             parse_str($returnQuery, $parsed);
-            $allowed = ['q', 'so_sao', 'trang_thai_phan_hoi', 'trang_thai_don', 'khoang_ngay', 'ma_kh', 'ma_van_don', 'sdt_khach_hang', 'limit', 'detail'];
+            $allowed = ['q', 'so_sao', 'review_sku', 'review_status', 'trang_thai_phan_hoi', 'trang_thai_don', 'khoang_ngay', 'ma_kh', 'ma_van_don', 'sdt_khach_hang', 'limit', 'detail', 'review_ref'];
             $safe = ['r' => 'staff_reviews'];
             foreach ($allowed as $key) {
                 if (array_key_exists($key, $parsed) && !is_array($parsed[$key])) {
@@ -1709,25 +1712,64 @@ class QuanTriController {
             $this->redirectBack('home');
         }
 
-        $productId = trim((string)($_POST['ma_san_pham'] ?? ''));
-        $stars = max(1, min(5, (int)($_POST['so_sao'] ?? 5)));
-        $content = trim((string)($_POST['noi_dung'] ?? ''));
-        try {
-            $reviewModel = new DanhGia($this->pdo);
-            $customer = $reviewModel->resolveCustomerByEmail((string)($user['email'] ?? ''), (string)($user['ho_ten'] ?? 'Khách hàng'));
-            $result = $reviewModel->addReview($productId, (int)($customer['ma_kh'] ?? 0), [
-                'so_sao' => $stars,
-                'noi_dung' => $content,
-                'hinh_anh' => $this->handleReviewImageUploads('hinh_anh'),
-                'ma_hoa_don' => trim((string)($_POST['ma_hoa_don'] ?? $_POST['order_id'] ?? '')),
-                'ma_chi_tiet_hoa_don' => trim((string)($_POST['ma_chi_tiet_hoa_don'] ?? $_POST['order_item_id'] ?? '')),
-            ]);
-        } catch (Throwable $e) {
-            error_log('customer review MongoDB error: ' . $e->getMessage());
-            $result = ['ok' => false, 'message' => 'Hiện chưa thể gửi đánh giá. Vui lòng thử lại sau.'];
+        $field = static fn(string $key): string => is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : '';
+        $productId = $field('ma_san_pham');
+        $orderId = $field('ma_hoa_don') ?: $field('order_id');
+        $itemId = $field('ma_chi_tiet_hoa_don') ?: $field('order_item_id');
+        $wantsJson = ($_SERVER['HTTP_ACCEPT'] ?? '') === 'application/json';
+        $respond = static function (bool $ok, string $message, array $query, int $status = 422) use ($wantsJson): void {
+            $query['review_result'] = bin2hex(random_bytes(8));
+            $url = BASE_URL . '/index.php?' . http_build_query($query) . '#tab-danh-gia';
+            header('Cache-Control: private, no-store');
+            if ($wantsJson) {
+                http_response_code($ok ? 200 : $status);
+                header('Content-Type: application/json; charset=utf-8');
+                if ($ok) set_flash('review_success', $message);
+                echo json_encode(['ok' => $ok, 'message' => $message, 'url' => $url], JSON_UNESCAPED_UNICODE);
+                return;
+            }
+            set_flash($ok ? 'review_success' : 'review_error', $message);
+            header('Location: ' . $url, true, 303);
+        };
+        // PHP clears both multipart arrays when the request exceeds post_max_size.
+        // Query parameters only restore the destination, never authorize a review.
+        if ($_POST === [] && $_FILES === [] && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+            $query = ['r' => 'chitiet', 'tab' => 'danh-gia'];
+            foreach (['id', 'review_order', 'review_item'] as $key) {
+                if (is_string($_GET[$key] ?? null)) $query[$key] = $_GET[$key];
+            }
+            $respond(false, 'Không đọc được ảnh gửi lên. Hãy thử lại với ít ảnh hơn hoặc ảnh nhỏ hơn.', $query, 413);
+            return;
         }
-        set_flash(!empty($result['ok']) ? 'success' : 'error', (string)($result['message'] ?? 'Không thể gửi đánh giá.'));
-        redirect(BASE_URL . '/index.php?r=chitiet&id=' . urlencode($productId) . '&tab=danh-gia');
+        $media = new ProductReviewMedia(ss_env('REVIEW_UPLOAD_DIR', dirname(__DIR__, 2) . '/public/uploads/reviews'));
+        $result = ['ok' => false, 'message' => 'Hiện chưa thể gửi đánh giá. Vui lòng thử lại sau.'];
+        try {
+            if (!ProductReviewCsrf::valid($_POST['review_csrf'] ?? null)) {
+                $result['message'] = 'Phiên gửi đánh giá đã hết hạn. Hãy mở lại trang đánh giá. Nếu có ảnh, hãy kiểm tra dung lượng ảnh.';
+            } else {
+                $reviewModel = new DanhGia($this->pdo);
+                $customer = $reviewModel->resolveCustomerByEmail((string)($user['email'] ?? ''), createIfMissing: false);
+                $result = $reviewModel->addReview($productId, (int)($customer['ma_kh'] ?? 0), [
+                    'so_sao' => $field('so_sao'),
+                    'tieu_de' => $field('tieu_de'),
+                    'an_danh' => $field('an_danh') === '1',
+                    'noi_dung' => $field('noi_dung'),
+                    'ma_hoa_don' => $orderId,
+                    'ma_chi_tiet_hoa_don' => $itemId,
+                ], static fn(): array => $media->store($_FILES['hinh_anh'] ?? []));
+            }
+        } catch (DomainException $e) {
+            $result['message'] = $e->getMessage();
+        } catch (Throwable $e) {
+            error_log('customer review error: ' . get_class($e));
+        } finally {
+            if (empty($result['ok']) && empty($result['keep_media'])) $media->discard();
+        }
+        $query = ['r' => 'chitiet', 'id' => $productId, 'tab' => 'danh-gia'];
+        if (empty($result['ok']) && $orderId !== '' && $itemId !== '') {
+            $query += ['review_order' => $orderId, 'review_item' => $itemId];
+        }
+        $respond(!empty($result['ok']), (string)($result['message'] ?? 'Không thể gửi đánh giá.'), $query);
     }
 
     public function customerQuestionSave(): void {
@@ -1866,7 +1908,7 @@ class QuanTriController {
         if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) throw new RuntimeException('Không tạo được thư mục ảnh bìa.');
         $name = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
         if (!move_uploaded_file((string)$file['tmp_name'], $dir . '/' . $name)) throw new RuntimeException('Không lưu được ảnh bìa.');
-        return BASE_URL . '/uploads/live_thumbnails/' . $name;
+        return 'uploads/live_thumbnails/' . $name;
     }
 
     private function requireLiveAdminPost(): void {
@@ -1887,6 +1929,10 @@ class QuanTriController {
             try {
                 if (trim((string)($payload['tieu_de'] ?? '')) === '') {
                     throw new RuntimeException('Vui lòng nhập tiêu đề cho phiên live.');
+                }
+                $publisher = trim((string)($payload['publisher_staff_id'] ?? ''));
+                if ($publisher !== '' && (!ctype_digit($publisher) || !$this->model->isStaffAccountActive((int)$publisher))) {
+                    throw new RuntimeException('Hãy chọn tài khoản người phụ trách phát đang hoạt động.');
                 }
                 $uploadedThumbnail = $this->uploadLiveThumbnail();
                 if ($uploadedThumbnail !== null) $payload['thumbnail'] = $uploadedThumbnail;
@@ -1923,8 +1969,14 @@ class QuanTriController {
                 $fields = array_intersect_key($_POST, array_flip(['tieu_de', 'streamer', 'khung_gio_bat_dau',
                     'khung_gio_ket_thuc', 'ma_san_pham_ghim', 'gia_uu_dai_live', 'so_luong_kho_deal', 'server_livekit_url',
                     'url_ban_ghi', 'tom_tat_phien_live']));
-                $ok = $phienLiveModel->capNhatPhienLive($id, $fields);
-                set_flash($ok ? 'success' : 'error', $ok ? "Đã cập nhật thông tin phiên LiveStream #{$id} thành công!" : "Không thể cập nhật phiên LiveStream #{$id}.");
+                try {
+                    $thumbnail = $this->uploadLiveThumbnail();
+                    if ($thumbnail !== null) $fields['thumbnail'] = $thumbnail;
+                    $ok = $phienLiveModel->capNhatPhienLive($id, $fields);
+                    set_flash($ok ? 'success' : 'error', $ok ? "Đã cập nhật phiên live #{$id}." : "Không thể cập nhật phiên live #{$id}.");
+                } catch (RuntimeException $error) {
+                    set_flash('error', $error->getMessage());
+                }
             }
         }
 
@@ -2302,4 +2354,47 @@ class QuanTriController {
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }
+
+    public function adminContentArticles(): void {
+        $this->requireRole(['admin','nhanvien']);
+        $model = new ContentArticle($this->pdo);
+        $article=isset($_GET['id'])?$model->find((string)$_GET['id']):null;
+        $this->renderAdmin('content_articles', ['pageTitle'=>'Cẩm nang Skincare', 'result'=>$model->list($_GET, max(1,(int)($_GET['page']??1))), 'article'=>$article, 'categories'=>(new ContentCategory($this->pdo))->all(), 'revisions'=>$article?(new ContentRevision($this->pdo))->list((string)$article['_id']):[], 'csrf'=>ProductReviewCsrf::token()]);
+    }
+
+    private function cmsRole(): string {
+        $user=current_user()??[];$declared=strtolower(trim((string)($user['cms_role']??$user['content_role']??'')));
+        if(current_role()==='admin'||$declared==='admin')return'admin';
+        if(in_array($declared,['editor','writer'],true))return$declared;
+        return current_role()==='nhanvien'?'writer':'';
+    }
+
+    public function adminContentArticleSave(): void {
+        $user=$this->requireRole(['admin','nhanvien']);
+        if (!ProductReviewCsrf::valid($_POST['cms_csrf']??null)) $this->denyAccess();
+        $id=trim((string)($_POST['id']??''));$related=array_values(array_filter(array_map('trim',preg_split('/[,\s]+/',(string)($_POST['related_product_ids']??''))?:[])));$data=['title'=>trim((string)($_POST['title']??'')),'slug'=>trim((string)($_POST['slug']??'')),'excerpt'=>trim((string)($_POST['excerpt']??'')),'body_html'=>(string)($_POST['body_html']??''),'category_slug'=>trim((string)($_POST['category_slug']??'')),'related_product_ids'=>$related,'status'=>'draft','author'=>['user_id'=>(string)($user['id']??$user['email']??'')],'seo'=>['title'=>trim((string)($_POST['seo_title']??'')),'description'=>trim((string)($_POST['seo_description']??''))]];
+        $model=new ContentArticle($this->pdo);$old=$id!==''?$model->find($id):null;if($id!==''&&!ContentCmsDomain::canEdit((string)($old['author']['user_id']??''),(string)($user['id']??$user['email']??''),$this->cmsRole(),(string)($old['status']??'')))$this->denyAccess();
+        $uploadRoot=function_exists('ss_env')?ss_env('CONTENT_UPLOAD_DIR',dirname(__DIR__,2).'/public/uploads/content'):dirname(__DIR__,2).'/public/uploads/content';$uploaded=null;if(!empty($_FILES['cover_media']['name'])){$uploaded=ContentUpload::store($_FILES['cover_media'],$uploadRoot);if(empty($uploaded['ok'])){$this->denyAccess();} $data['cover_media']=['storage_key'=>$uploaded['name'],'mime'=>$uploaded['mime'],'bytes'=>$uploaded['bytes'],'width'=>$uploaded['width'],'height'=>$uploaded['height']];}
+        $result=$model->save($data,$id?:null);if($result['ok']){(new ContentRevision($this->pdo))->append((string)$result['id'],(string)($user['id']??$user['email']??''),'save',(array)($result['document']??$data),(string)($old['status']??''),'draft');}elseif($uploaded&&isset($uploaded['name'])){ContentUpload::remove($uploadRoot,$uploaded['name']);}
+        set_flash($result['ok']?'success':'error',$result['ok']?'Đã lưu bản nháp.':'Không thể lưu bài viết.');
+        redirect(BASE_URL.'/index.php?r=admin_content_articles');
+    }
+
+    public function adminContentArticleTransition(): void {
+        $this->requireRole(['admin','nhanvien']);
+        if (!ProductReviewCsrf::valid($_POST['cms_csrf']??null)) $this->denyAccess();
+        $role=$this->cmsRole();$to=trim((string)($_POST['status']??''));$id=(string)($_POST['id']??'');$model=new ContentArticle($this->pdo);$old=$model->find($id);if($role==='writer'&&$old&&!ContentCmsDomain::canEdit((string)($old['author']['user_id']??''),(string)(current_user()['id']??current_user()['email']??''),$role,(string)($old['status']??'')))$this->denyAccess();$ok=$old&&$model->transition($id,$to,$role);if($ok)(new ContentRevision($this->pdo))->append($id,(string)(current_user()['id']??current_user()['email']??''),'transition',(array)$old,(string)($old['status']??''),$to);
+        set_flash($ok?'success':'error',$ok?'Đã cập nhật trạng thái.':'Không đủ quyền hoặc trạng thái không hợp lệ.');
+        redirect(BASE_URL.'/index.php?r=admin_content_articles');
+    }
+
+    public function adminContentArticlePublish(): void { $_POST['status']='published'; $this->adminContentArticleTransition(); }
+    public function adminContentArticleArchive(): void { $_POST['status']='archived'; $this->adminContentArticleTransition(); }
+    public function adminContentArticleRestoreDraft(): void { $_POST['status']='draft'; $this->adminContentArticleTransition(); }
+
+    public function adminContentCategorySave(): void {$this->requireRole(['admin']);if(!ProductReviewCsrf::valid($_POST['cms_csrf']??null))$this->denyAccess();$ok=(new ContentCategory($this->pdo))->save($_POST);set_flash($ok?'success':'error',$ok?'Đã lưu chuyên mục.':'Dữ liệu chuyên mục không hợp lệ.');redirect(BASE_URL.'/index.php?r=admin_content_articles');}
+
+    public function adminContentArticlePreview(): void {$user=$this->requireRole(['admin','nhanvien']);$id=(string)($_GET['id']??'');$article=(new ContentArticle($this->pdo))->find($id);$role=$this->cmsRole();if(!$article||($role==='writer'&&!ContentCmsDomain::canEdit((string)($article['author']['user_id']??''),(string)($user['id']??$user['email']??''),$role,(string)($article['status']??'')))){$this->denyAccess();} $article['body_html']=ContentCmsDomain::sanitizeHtml((string)($article['body_html']??''));$this->renderSite('skincare_article',['article'=>$article,'pageTitle'=>'Preview: '.($article['title']??''),'seoDescription'=>$article['excerpt']??'']);}
+
+    public function adminContentArticleUpload(): void {$this->requireRole(['admin','nhanvien']);if(!ProductReviewCsrf::valid($_POST['cms_csrf']??null))$this->denyAccess();$root=function_exists('ss_env')?ss_env('CONTENT_UPLOAD_DIR',dirname(__DIR__,2).'/public/uploads/content'):dirname(__DIR__,2).'/public/uploads/content';$result=ContentUpload::store($_FILES['cover_media']??[],$root);$this->respondJson($result,$result['ok']?200:422);}
 }

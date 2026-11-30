@@ -1,0 +1,8 @@
+[
+  {"case_id":"R01","query":"Tìm sữa rửa mặt dịu nhẹ cho da dầu, ngân sách tối đa 300.000 đồng."},
+  {"case_id":"R02","query":"Tìm kem dưỡng không hương liệu cho da khô, tối đa 500.000 đồng."},
+  {"case_id":"R03","query":"Tìm kem chống nắng cho da nhạy cảm, ngân sách tối đa 400.000 đồng."},
+  {"case_id":"R04","query":"Tìm sản phẩm tẩy trang dịu nhẹ cho da hỗn hợp, ngân sách tối đa 350.000 đồng."},
+  {"case_id":"R05","query":"Tìm serum cấp ẩm cho da khô, ưu tiên công thức không chứa hương liệu."},
+  {"case_id":"R06","query":"Tìm kem dưỡng kết cấu nhẹ cho da dầu, không chứa niacinamide, tối đa 450.000 đồng."}
+]

@@ -45,12 +45,14 @@ function harness(studio = true, failStart = false, recording = null) {
   const context = {
     document: {
       hidden: false,
+      addEventListener() {},
       getElementById: id => ['liveChatForm', 'replayVideoPlayer', 'liveStreamerAvatar'].includes(id) ? null
         : id === 'liveInPageReplay' ? (nodes.get(id) ?? null) : node(id),
       createElement: tag => ({tagName: tag}),
       querySelectorAll: selector => selector === '[data-live-source]' ? [camera] : [],
     },
     navigator: {mediaDevices: {enumerateDevices: async () => []}},
+    addEventListener() {},
     Option: class {}, FormData, URLSearchParams, URL, Intl, Date, console,
     LivekitClient: {Room, RoomEvent: {}}, LiveStudioMedia: Media,
     setInterval: (fn, ms) => { timers.set(ms, fn); }, setTimeout() {},

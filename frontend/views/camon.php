@@ -82,7 +82,7 @@ $isPendingVnpay = $isVnpay && !$isPaid && !$isFailed && (
           <a class="btn btn-danger fw-bold px-4 py-2 rounded-3" href="<?= BASE_URL ?>/index.php?r=vnpay_repay&order_id=<?= urlencode((string)$maHoaDon) ?>" style="background: #DC2626; border: none;">
             <i class="fa-solid fa-rotate-right me-2"></i>Thử thanh toán lại qua VNPAY
           </a>
-          <a class="btn btn-outline-secondary fw-bold px-4 py-2 rounded-3" href="<?= BASE_URL ?>/index.php?r=hoso">
+          <a class="btn btn-outline-secondary fw-bold px-4 py-2 rounded-3" href="<?= BASE_URL ?>/index.php?r=hoso&amp;tab=orders#tab-orders">
             <i class="fa-solid fa-receipt me-2"></i>Xem lịch sử đơn hàng
           </a>
           <a class="btn btn-outline-dark fw-bold px-4 py-2 rounded-3" href="<?= BASE_URL ?>/index.php">
@@ -104,7 +104,7 @@ $isPendingVnpay = $isVnpay && !$isPaid && !$isFailed && (
           <a class="btn btn-warning fw-bold px-4 py-2 rounded-3" href="<?= BASE_URL ?>/index.php?r=vnpay_repay&amp;order_id=<?= urlencode((string)$maHoaDon) ?>">
             <i class="fa-solid fa-credit-card me-2"></i>Thanh toán qua VNPAY
           </a>
-          <a class="btn btn-outline-secondary fw-bold px-4 py-2 rounded-3" href="<?= BASE_URL ?>/index.php?r=hoso">
+          <a class="btn btn-outline-secondary fw-bold px-4 py-2 rounded-3" href="<?= BASE_URL ?>/index.php?r=hoso&amp;tab=orders#tab-orders">
             <i class="fa-solid fa-receipt me-2"></i>Xem lịch sử đơn hàng
           </a>
         </div>
@@ -217,7 +217,7 @@ $isPendingVnpay = $isVnpay && !$isPaid && !$isFailed && (
 
     <div class="d-flex gap-2 justify-content-center mt-4 flex-wrap">
       <a class="btn btn-brand" href="<?= BASE_URL ?>/index.php?r=tatca"><i class="fa-solid fa-cart-shopping me-2"></i>Tiếp tục mua sắm</a>
-      <a class="btn btn-outline-secondary" href="<?= BASE_URL ?>/index.php?r=hoso"><i class="fa-solid fa-clock-rotate-left me-2"></i>Xem lịch sử đơn hàng</a>
+      <a class="btn btn-outline-secondary" href="<?= BASE_URL ?>/index.php?r=hoso&amp;tab=orders#tab-orders"><i class="fa-solid fa-clock-rotate-left me-2"></i>Xem lịch sử đơn hàng</a>
       <a class="btn btn-light border" href="<?= BASE_URL ?>/index.php"><i class="fa-solid fa-house me-2"></i>Về trang chủ</a>
     </div>
   </div>

@@ -40,12 +40,13 @@ final class FakeMatcher {
                     switch ($op) {
                         case '$ne': if ($has && $value === $arg) return false; break;
                         case '$in': if (!in_array($value, $arg, true)) return false; break;
+                        case '$nin': if (in_array($value, $arg, true)) return false; break;
                         case '$gt': if (!$has || !($value > $arg)) return false; break;
                         case '$gte': if (!$has || !($value >= $arg)) return false; break;
                         default: throw new RuntimeException("Unsupported operator $op");
                     }
                 }
-            } elseif (!$has || $value !== $cond) {
+            } elseif ((!$has && $cond !== null) || $value !== $cond) {
                 return false;
             }
         }
@@ -399,10 +400,45 @@ $m->updateStreamState('a', 'ended');
 check('F16 updateStreamState(ended) -> ended', $m->findById('a')['status'] === 'ended');
 check('F17 updateStreamState with a bogus state is rejected', $m->updateStreamState('a', 'bogus') === false);
 // Model-level defense in depth (the controller returns HTTP 409 and the e2e covers it).
-$m->updateStreamState('a', 'live');
-if ($m->findById('a')['status'] === 'live') {
-    note('PhienLive::updateStreamState(live) can revive an ENDED session at model level; only LiveController::apiLiveStreamState (HTTP 409) and adminLiveStatus guard it.');
-}
+check('F18 a late publisher cannot revive an ended session', !$m->updateStreamState('a', 'live') && $m->findById('a')['status'] === 'ended');
+check('F19 only a live session can reserve Egress', !$m->reserveRecordingStart('b'));
+$m->updateStreamState('b', 'live');
+check('F20 one Egress start is reserved per session', $m->reserveRecordingStart('b') && !$m->reserveRecordingStart('b'));
+check('F21 recording failure leaves the live stream available', $m->failRecording('b', 'Egress failed') && $m->findById('b')['status'] === 'live');
+$m->updateStreamState('b', 'ended');
+check('F22 recording failure is preserved on end', $m->findById('b')['status'] === 'recording_failed');
+check('F23 a late failure cannot invalidate a verified replay', !$m->failRecording('c', 'Late event') && $m->findById('c')['status'] === 'replay_ready');
+$voucherClass = class_exists('MongoDB\Model\BSONDocument') ? 'MongoDB\Model\BSONDocument' : 'ArrayObject';
+[$voucherModel] = freshModel([liveDoc([
+    'ma_phong' => 'voucher',
+    'active_voucher' => new $voucherClass(['ma_code' => 'LIVE-TEST', 'ket_thuc' => '2026-11-27 18:00:00']),
+])]);
+check('F24 active voucher retains named keys from MongoDB', ($voucherModel->findById('voucher')['active_voucher']['ma_code'] ?? '') === 'LIVE-TEST');
+[$browserModel] = freshModel([
+    liveDoc(['ma_phong' => 'browser', 'trang_thai' => 'live', 'recording_status' => 'not_started']),
+    liveDoc(['ma_phong' => 'quota', 'trang_thai' => 'live', 'recording_status' => 'not_started']),
+]);
+$object = 'live-recordings/test.mp4';
+$target = hash('sha256', 'fixture.r2.cloudflarestorage.com/private-fixture');
+check('F25 browser recording excludes other browser and Egress starts',
+    $browserModel->reserveBrowserRecording('browser', 'owner', $object, false, $target) &&
+    !$browserModel->reserveBrowserRecording('browser', 'another', $object, false, $target) &&
+    !$browserModel->reserveRecordingStart('browser'));
+check('F26 fallback requires a prior Egress reservation and can take it over',
+    !$browserModel->reserveBrowserRecording('quota', 'owner', $object, true, $target) &&
+    $browserModel->reserveRecordingStart('quota') &&
+    !$browserModel->reserveBrowserRecording('quota', 'owner', $object, false, $target) &&
+    $browserModel->reserveBrowserRecording('quota', 'owner', $object, true, $target));
+check('F27 only an ended browser recording can reserve upload metadata',
+    !$browserModel->prepareBrowserUpload('browser', 'owner', 64) &&
+    $browserModel->updateStreamState('browser', 'ended') &&
+    !$browserModel->prepareBrowserUpload('browser', 'another', 64) &&
+    $browserModel->prepareBrowserUpload('browser', 'owner', 64) &&
+    !$browserModel->prepareBrowserUpload('browser', 'owner', 65) &&
+    $browserModel->prepareBrowserUpload('browser', 'owner', 64));
+check('F28 upload completion preserves the bucket chosen when recording started',
+    $browserModel->saveRecording('browser', '/test/replay', 'video/mp4', 64, ['verified' => true]) &&
+    $browserModel->findById('browser')['recording_storage_target'] === $target);
 
 // ------------------------------------------------------------------ G. CRUD basics
 [$m, $db] = freshModel();

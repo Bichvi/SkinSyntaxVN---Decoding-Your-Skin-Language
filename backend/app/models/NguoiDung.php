@@ -36,42 +36,50 @@ class NguoiDung {
     }
 
     public function taoMoi(string $hoTen, string $email, string $matKhauPlain, array $consents = []): bool {
-        $email = trim($email);
-        $hash = password_hash($matKhauPlain, PASSWORD_BCRYPT);
+        return $this->insertCustomerAccount($hoTen, $email, $matKhauPlain, $consents);
+    }
+
+    private function insertCustomerAccount(string $hoTen, string $email, ?string $password, array $consents, ?string $socialSignup = null): bool {
+        $email = strtolower(trim($email));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)
+            || $this->timTheoEmail($email) || $this->timNhanVienTheoEmail($email)) {
+            return false;
+        }
         $privacyConsent = !empty($consents['privacy_consent']);
         $termsAgree = !empty($consents['terms_agree']);
         $regex = new \MongoDB\BSON\Regex('^' . preg_quote($email) . '$', 'i');
 
-        // PURGE LEFTOVER ACCOUNT, SURVEY, & ORDERS DATA FOR THIS EMAIL TO ENSURE A FRESH START
-        $this->db->nguoidung->deleteMany(['email' => $regex]);
-
-        $oldKhList = iterator_to_array($this->db->khach_hang->find(['email' => $regex]));
-        foreach ($oldKhList as $oldKh) {
-            $oldMaKh = (int)($oldKh['ma_kh'] ?? 0);
-            if ($oldMaKh > 0) {
-                $orderDocs = iterator_to_array($this->db->hoa_don->find(['$or' => [['ma_kh' => $oldMaKh], ['email' => $regex]]]));
-                $orderIds = array_column($orderDocs, 'ma_hoa_don');
-                if (!empty($orderIds)) {
-                    $this->db->chi_tiet_hoa_don->deleteMany(['ma_hoa_don' => ['$in' => $orderIds]]);
-                }
-                $this->db->hoa_don->deleteMany(['$or' => [['ma_kh' => $oldMaKh], ['email' => $regex]]]);
-            }
+        // A profile without a login can still own orders and survey data.
+        // Require an explicit recovery flow before attaching new credentials.
+        if ($this->db->khach_hang->findOne(['email' => $regex])) {
+            return false;
         }
-        $this->db->khach_hang->deleteMany(['email' => $regex]);
-        if (class_exists('TaiKhoan', false)) { TaiKhoan::forgetRequestCache(); }
 
-        $result = $this->db->nguoidung->insertOne([
-            'ho_ten' => $hoTen,
-            'email' => $email,
-            'mat_khau' => $hash,
-            'terms_agree' => $termsAgree,
-            'privacy_consent' => $privacyConsent,
-            'recommendation_consent' => $privacyConsent,
-            'created_at' => new \MongoDB\BSON\UTCDateTime()
-        ]);
+        // The built-in unique _id handles simultaneous signups for the same
+        // address. Existing account IDs and associated records stay intact.
+        $id = new \MongoDB\BSON\ObjectId(substr(hash('sha256', "customer-email\0" . $email), 0, 24));
+        try {
+            $account = [
+                '_id' => $id,
+                'ho_ten' => $hoTen,
+                'email' => $email,
+                'mat_khau' => $password === null ? '' : password_hash($password, PASSWORD_BCRYPT),
+                'terms_agree' => $termsAgree,
+                'privacy_consent' => $privacyConsent,
+                'recommendation_consent' => $privacyConsent,
+                'created_at' => new \MongoDB\BSON\UTCDateTime()
+            ];
+            if ($socialSignup !== null) {
+                $account['social_signup'] = $socialSignup;
+            }
+            $result = $this->db->nguoidung->insertOne($account);
+        } catch (\MongoDB\Driver\Exception\BulkWriteException $error) {
+            if ((int)$error->getCode() === 11000) return false;
+            throw $error;
+        }
 
         $ok = $result->getInsertedCount() > 0;
-        if ($ok) {
+        if ($ok && $socialSignup === null) {
             $this->ensureKhachHang($hoTen, $email);
             $this->db->khach_hang->updateOne(
                 ['email' => $regex],
@@ -86,6 +94,54 @@ class NguoiDung {
         }
 
         return $ok;
+    }
+
+    public function createSocialCustomer(string $provider, string $subject, string $email, string $name): ?array {
+        $email = strtolower(trim($email));
+        $signup = hash('sha256', $provider . ':' . $subject);
+        $account = $this->timTheoEmail($email);
+        if (!$account) {
+            $this->insertCustomerAccount($name, $email, null, [], $signup);
+            $account = $this->timTheoEmail($email);
+        }
+
+        // A retry may finish a partial signup only for the provider identity
+        // that created this account. Existing customers must confirm ownership.
+        if (!$account || ($account['social_signup'] ?? null) !== $signup
+            || !$this->ensureSocialProfile($account)) return null;
+
+        return $this->linkSocialCustomer($provider, $subject, $account['_id']) ? $account : null;
+    }
+
+    private function ensureSocialProfile(array $account): bool {
+        $id = $account['_id'];
+        $profiles = $this->db->khach_hang;
+        $email = $account['email'];
+        $emailMatch = new \MongoDB\BSON\Regex('^' . preg_quote($email) . '$', 'i');
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $existing = $profiles->findOne(['email' => $emailMatch]);
+            if ($existing) return (string)$existing['_id'] === (string)$id;
+
+            $last = $profiles->findOne([], ['sort' => ['ma_kh' => -1], 'projection' => ['ma_kh' => 1]]);
+            $now = new \MongoDB\BSON\UTCDateTime();
+            try {
+                $result = $profiles->updateOne(['_id' => $id], ['$setOnInsert' => [
+                    'ma_kh' => (int)($last['ma_kh'] ?? 0) + 1,
+                    'email' => $email,
+                    'ho_ten' => $account['ho_ten'],
+                    'terms_agree' => false,
+                    'privacy_consent' => false,
+                    'recommendation_consent' => false,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]], ['upsert' => true]);
+                if (class_exists('TaiKhoan', false)) TaiKhoan::forgetRequestCache();
+                return $result->getUpsertedCount() > 0 || $result->getMatchedCount() > 0;
+            } catch (\MongoDB\Driver\Exception\BulkWriteException $error) {
+                if ((int)$error->getCode() !== 11000) throw $error;
+            }
+        }
+        return false;
     }
 
     public function findOrCreateCustomerAccount(string $hoTen, string $email): ?array {
@@ -103,6 +159,49 @@ class NguoiDung {
         }
 
         return $account ?: null;
+    }
+
+    public function findSocialCustomer(string $provider, string $subject): ?array {
+        $id = hash('sha256', $provider . ':' . $subject);
+        $link = $this->db->customer_social_identities->findOne(['_id' => $id]);
+        if (!$link || !isset($link['customer_id'])) return null;
+
+        $account = $this->db->nguoidung->findOne(['_id' => $link['customer_id']]);
+        return $account ? (array)$account : null;
+    }
+
+    public function linkSocialCustomer(string $provider, string $subject, mixed $customerId): bool {
+        $id = hash('sha256', $provider . ':' . $subject);
+        try {
+            $this->db->customer_social_identities->updateOne(
+                ['_id' => $id],
+                ['$setOnInsert' => [
+                    'provider' => $provider,
+                    'customer_id' => $customerId,
+                    'created_at' => new \MongoDB\BSON\UTCDateTime(),
+                ]],
+                ['upsert' => true]
+            );
+        } catch (\MongoDB\Driver\Exception\BulkWriteException $error) {
+            if ((int)$error->getCode() !== 11000) throw $error;
+        }
+        $link = $this->db->customer_social_identities->findOne(['_id' => $id]);
+        return isset($link['customer_id']) && (string)$link['customer_id'] === (string)$customerId;
+    }
+
+    /** @return array<string,bool> */
+    public function socialProvidersForCustomer(mixed $customerId): array {
+        $providers = ['google' => false, 'facebook' => false];
+        if ($customerId === null || (string)$customerId === '') return $providers;
+
+        foreach ($this->db->customer_social_identities->find(
+            ['customer_id' => $customerId, 'provider' => ['$in' => array_keys($providers)]],
+            ['projection' => ['provider' => 1]]
+        ) as $identity) {
+            $provider = strtolower(trim((string)($identity['provider'] ?? '')));
+            if (array_key_exists($provider, $providers)) $providers[$provider] = true;
+        }
+        return $providers;
     }
 
     public function createPasswordResetToken(string $email, int $ttlMinutes = 30): ?string {
@@ -159,18 +258,22 @@ class NguoiDung {
         return $tokenDoc ? (array) $tokenDoc : null;
     }
 
-    public function consumePasswordResetToken($id): void {
-        // Cập nhật token theo đúng id tự tăng
-        $this->db->password_reset_tokens->updateOne(
-            ['id' => (int)$id],
+    public function consumePasswordResetToken(string $token): ?array {
+        $row = $this->db->password_reset_tokens->findOneAndUpdate(
+            [
+                'token_hash' => hash('sha256', trim($token)),
+                'used_at' => null,
+                'expires_at' => ['$gte' => new \MongoDB\BSON\UTCDateTime()],
+            ],
             ['$set' => ['used_at' => new \MongoDB\BSON\UTCDateTime()]]
         );
+        return $row ? (array)$row : null;
     }
 
     public function capNhatMatKhauTheoEmail(string $email, string $matKhauMoi): array {
         $email = trim($email);
         if ($email === '') {
-            return ['ok' => false, 'message' => 'Khong xac dinh duoc tai khoan.'];
+            return ['ok' => false, 'message' => 'Không xác định được tài khoản.'];
         }
 
         $hashMoi = password_hash($matKhauMoi, PASSWORD_BCRYPT);
@@ -182,8 +285,8 @@ class NguoiDung {
         );
 
         return $result->getModifiedCount() > 0
-            ? ['ok' => true, 'message' => 'Dat lai mat khau thanh cong.']
-            : ['ok' => false, 'message' => 'Khong the cap nhat mat khau.'];
+            ? ['ok' => true, 'message' => 'Đặt lại mật khẩu thành công.']
+            : ['ok' => false, 'message' => 'Không thể cập nhật mật khẩu.'];
     }
 
     public function ensureKhachHang(string $hoTen, string $email): bool {

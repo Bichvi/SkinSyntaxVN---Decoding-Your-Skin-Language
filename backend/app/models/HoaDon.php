@@ -636,6 +636,9 @@ class HoaDon {
         $soTienGiam = max(0, (int)($payload['so_tien_giam'] ?? 0));
         $maVoucher = isset($payload['ma_voucher']) && $payload['ma_voucher'] !== null ? (int)$payload['ma_voucher'] : null;
         $maGiamGia = trim((string)($payload['ma_giam_gia'] ?? ''));
+        require_once __DIR__ . '/../services/TierVoucher.php';
+        $tierVoucher = TierVoucher::isCode($maGiamGia) ? new TierVoucher($this->db) : null;
+        $tierReservation = $tierVoucher ? bin2hex(random_bytes(16)) : null;
         $diemSuDung = max(0, (int)($payload['diem_su_dung'] ?? 0));
         $tienGiamDiemInput = max(0, (int)($payload['tien_giam_diem'] ?? 0));
         $checkoutItems = $payload['checkout_items'] ?? [];
@@ -724,8 +727,16 @@ class HoaDon {
             'analytics_sid' => (isset($payload['analytics_sid']) && is_string($payload['analytics_sid']) && preg_match('/^[a-f0-9]{64}$/', $payload['analytics_sid'])) ? $payload['analytics_sid'] : null,
         ];
 
+        $tierReserved = false;
+        $orderInsertStarted = false;
         try {
+            if ($tierVoucher) {
+                $tierReserved = $tierVoucher->reserve($maGiamGia, $maKh, $tamTinh, $soTienGiam, $tierReservation);
+                if (!$tierReserved) throw new RuntimeException('Voucher lên hạng đã hết hạn, đã dùng hoặc không thuộc tài khoản này.');
+                $dataHoaDon['tier_voucher_reservation'] = $tierReservation;
+            }
             // 1. Lưu hóa đơn
+            $orderInsertStarted = true;
             $this->db->hoa_don->insertOne($dataHoaDon);
 
             // 2. Lưu chi tiết hóa đơn
@@ -765,6 +776,15 @@ class HoaDon {
             return $maHoaDonMoi;
 
         } catch (Throwable $e) {
+            if ($tierReserved) {
+                try {
+                    if (!$orderInsertStarted || !$this->db->hoa_don->findOne(['tier_voucher_reservation' => $tierReservation])) {
+                        $tierVoucher->release($tierReservation);
+                    }
+                } catch (Throwable $lookupError) {
+                    error_log('Tier voucher reservation outcome unknown: ' . get_class($lookupError));
+                }
+            }
             $this->restoreStockForItems($lineItems);
             throw $e;
         }

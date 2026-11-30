@@ -1,6 +1,7 @@
 <?php
 $account = $account ?? [];
 $orders = $orders ?? [];
+$pendingReviewTab = $pendingReviewTab ?? false;
 $cartItems = $cartItems ?? [];
 $skinProfile = $skinProfile ?? [];
 $loaiDaOptions = $loaiDaOptions ?? [];
@@ -185,31 +186,25 @@ $formattedBudget = $currentBudgetValue > 0
 $completedOrderSpend = max(0, (int)($completedOrderSpend ?? 0));
 $completedOrderCount = max(0, (int)($completedOrderCount ?? 0));
 $xuBalance = max(0, (int)($xuBalance ?? 0));
-$vipSpendThreshold = 2000000;
-$vipOrderThreshold = 3;
-$diamondSpendThreshold = 10000000;
-$diamondOrderThreshold = 10;
+$vipSpendThreshold = $tierVoucherRules['vip']['spend'] ?? 2000000;
+$vipOrderThreshold = $tierVoucherRules['vip']['orders'] ?? 3;
+$diamondSpendThreshold = $tierVoucherRules['diamond']['spend'] ?? 10000000;
+$diamondOrderThreshold = $tierVoucherRules['diamond']['orders'] ?? 10;
 $displayTier = 'Thường';
 $nextTierLabel = 'VIP';
 $targetSpend = $vipSpendThreshold;
 $targetOrders = $vipOrderThreshold;
-$tierBenefit = 'Tích lũy chi tiêu và đơn hoàn thành để mở ưu đãi thành viên.';
-$tierBenefitPolicy = 'Ưu đãi được mở khi bạn đạt đồng thời cả hai điều kiện.';
 
 if ($completedOrderSpend >= $diamondSpendThreshold && $completedOrderCount >= $diamondOrderThreshold) {
   $displayTier = 'Kim Cương';
   $nextTierLabel = '';
   $targetSpend = $diamondSpendThreshold;
   $targetOrders = $diamondOrderThreshold;
-  $tierBenefit = 'Giảm 100.000đ cho đơn từ 500.000đ';
-  $tierBenefitPolicy = 'Hạn lưu 30 ngày từ khi lên hạng · Hạn dùng 7 ngày sau khi lưu.';
 } elseif ($completedOrderSpend >= $vipSpendThreshold && $completedOrderCount >= $vipOrderThreshold) {
   $displayTier = 'VIP';
   $nextTierLabel = 'Kim Cương';
   $targetSpend = $diamondSpendThreshold;
   $targetOrders = $diamondOrderThreshold;
-  $tierBenefit = 'Giảm 50.000đ cho đơn từ 200.000đ';
-  $tierBenefitPolicy = 'Hạn lưu 30 ngày từ khi lên hạng · Hạn dùng 7 ngày sau khi lưu.';
 }
 
 $spendRemaining = max(0, $targetSpend - $completedOrderSpend);
@@ -272,6 +267,16 @@ $accountVerificationLabel = !empty($account['email']) ? 'Đã xác thực' : 'Ch
 $accountVerificationHint = !empty($account['email'])
   ? 'Email đăng nhập đã được ghi nhận trong hệ thống.'
   : 'Tài khoản chưa có đủ thông tin xác thực email.';
+$socialLinks = is_array($socialLinks ?? null) ? $socialLinks : ['google' => false, 'facebook' => false];
+$accountSecurityToken = (string)($accountSecurityToken ?? '');
+$phoneOtpConfigured = !empty($phoneOtpConfigured);
+$verifiedPhone = trim((string)($khachHang['phone_e164'] ?? ''));
+$phoneVerified = !empty($khachHang['phone_verified_at'])
+  && preg_match('/^\+84[35789][0-9]{8}$/D', $verifiedPhone) === 1;
+$currentPhone = $phoneVerified ? '0' . substr($verifiedPhone, 3) : trim((string)($khachHang['so_dien_thoai'] ?? ''));
+$maskedPhone = $currentPhone !== ''
+  ? (strlen($currentPhone) >= 7 ? substr($currentPhone, 0, 4) . '***' . substr($currentPhone, -3) : $currentPhone)
+  : 'Chưa cập nhật';
 ?>
 
 <style>
@@ -296,8 +301,7 @@ $accountVerificationHint = !empty($account['email'])
     background: #F3F7F4;
   }
 
-  .loyalty-metric span,
-  .loyalty-benefit span {
+  .loyalty-metric span {
     display: block;
     color: #52675D;
     font-size: 0.76rem;
@@ -309,18 +313,6 @@ $accountVerificationHint = !empty($account['email'])
     color: #183B2B;
     font-size: 0.98rem;
     font-variant-numeric: tabular-nums;
-  }
-
-  .loyalty-benefit {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
-  }
-
-  .loyalty-benefit strong {
-    display: block;
-    margin: 3px 0;
-    color: #183B2B;
   }
 
   .address-book-head {
@@ -503,6 +495,30 @@ $accountVerificationHint = !empty($account['email'])
   .profile-overview-grid .profile-stat .value {
     word-break: break-word;
     font-variant-numeric: tabular-nums;
+  }
+
+  .profile-overview-grid__compact .profile-stat {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+  }
+
+  .profile-overview-grid__compact .label { align-self: start; }
+  .profile-overview-grid__compact .profile-stat-note { align-self: end; }
+  .profile-overview-grid__compact .profile-stat .value {
+    margin: 0;
+    text-align: center;
+    font-size: 1.65rem;
+    color: #183B2B;
+  }
+
+  .profile-account-notice {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #F3F7F4;
+    color: #183B2B;
   }
 
   .profile-stat-stack {
@@ -951,6 +967,97 @@ $accountVerificationHint = !empty($account['email'])
     font-weight: 700;
   }
 
+  .account-security-panel {
+    border: 1px solid #DCE6E0;
+    border-radius: 14px;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+
+  .account-security-panel + .account-security-panel {
+    margin-top: 14px;
+  }
+
+  .account-security-panel__head {
+    padding: 16px 18px 10px;
+  }
+
+  .account-security-panel__head h3 {
+    margin: 0;
+    color: #183B2B;
+    font-size: 1rem;
+    font-weight: 750;
+  }
+
+  .account-security-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 68px;
+    padding: 12px 18px;
+    border-top: 1px solid #EDF2EF;
+  }
+
+  .account-security-row__icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #EFF5F1;
+    color: #245C3D;
+  }
+
+  .account-security-row__icon.is-google { color: #B43C2F; background: #FFF4F1; }
+  .account-security-row__icon.is-facebook { color: #1877F2; background: #EEF5FF; }
+
+  .account-security-row__copy strong,
+  .account-security-row__copy span {
+    display: block;
+  }
+
+  .account-security-row__copy strong {
+    color: #1D2F25;
+    font-size: 0.91rem;
+  }
+
+  .account-security-row__copy span {
+    margin-top: 2px;
+    color: #5E7066;
+    font-size: 0.79rem;
+  }
+
+  .account-security-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #276544;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .account-security-action {
+    min-width: 92px;
+  }
+
+  .phone-otp-step[hidden] { display: none !important; }
+
+  .phone-otp-code {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.22em;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 750;
+  }
+
+  .phone-otp-note {
+    color: #5E7066;
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
   @media (max-width: 1199.98px) {
     .profile-overview-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -998,6 +1105,16 @@ $accountVerificationHint = !empty($account['email'])
 
     .address-book-head .btn {
       width: 100%;
+    }
+
+    .account-security-row {
+      grid-template-columns: 36px minmax(0, 1fr);
+    }
+
+    .account-security-row .account-security-action,
+    .account-security-row > .account-security-status {
+      grid-column: 2;
+      justify-self: start;
     }
   }
 </style>
@@ -1081,7 +1198,7 @@ window.openSupportChat = function (evt) {
     </a>
     <ul class="nav nav-tabs" id="accountTabs" role="tablist" aria-label="Các mục tài khoản">
       <li class="nav-item" role="presentation">
-        <a class="nav-link active" id="btn-tab-overview" href="#tab-overview" role="tab" style="cursor: pointer; pointer-events: auto;" onclick="return switchHosoTab('#tab-overview', event)"><i class="fa-solid fa-house" aria-hidden="true"></i> Tổng quan</a>
+        <a class="nav-link<?= $pendingReviewTab ? '' : ' active' ?>" id="btn-tab-overview" href="#tab-overview" role="tab" style="cursor: pointer; pointer-events: auto;" onclick="return switchHosoTab('#tab-overview', event)"><i class="fa-solid fa-house" aria-hidden="true"></i> Tổng quan</a>
       </li>
       <li class="nav-item" role="presentation">
         <a class="nav-link" id="btn-tab-settings" href="#tab-settings" role="tab" onclick="return switchHosoTab('#tab-settings', event)"><i class="fa-solid fa-user-gear" aria-hidden="true"></i> Thông tin tài khoản</a>
@@ -1091,6 +1208,9 @@ window.openSupportChat = function (evt) {
       </li>
       <li class="nav-item" role="presentation">
         <a class="nav-link" id="btn-tab-orders" href="#tab-orders" role="tab" style="cursor: pointer; pointer-events: auto;" onclick="return switchHosoTab('#tab-orders', event)"><i class="fa-solid fa-box" aria-hidden="true"></i> Lịch sử đơn hàng</a>
+      </li>
+      <li class="nav-item" role="presentation">
+        <a class="nav-link<?= $pendingReviewTab ? ' active' : '' ?>" id="btn-tab-review-pending" href="<?= h(BASE_URL . '/index.php?r=hoso&tab=review-pending#tab-review-pending') ?>" role="tab" aria-controls="tab-review-pending" aria-selected="<?= $pendingReviewTab ? 'true' : 'false' ?>"><i class="fa-regular fa-star" aria-hidden="true"></i> Sản phẩm chờ đánh giá</a>
       </li>
       <li class="nav-item" role="presentation">
         <a class="nav-link" id="btn-tab-cart" href="#tab-cart" role="tab" style="cursor: pointer; pointer-events: auto;" onclick="return switchHosoTab('#tab-cart', event)"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Giỏ hàng của tôi</a>
@@ -1112,7 +1232,7 @@ window.openSupportChat = function (evt) {
     </nav>
 
     <div class="tab-content profile-hub__content">
-      <div class="tab-pane fade show active" id="tab-overview" role="tabpanel" style="display: block;">
+      <div class="tab-pane fade<?= $pendingReviewTab ? '' : ' show active' ?>" id="tab-overview" role="tabpanel"<?= $pendingReviewTab ? '' : ' style="display: block;"' ?>>
         <div class="profile-overview-grid">
           <div class="profile-overview-grid__membership">
             <div class="profile-stat">
@@ -1147,11 +1267,11 @@ window.openSupportChat = function (evt) {
                   <div class="loyalty-progress-note"><?= h($loyaltyProgressHint) ?></div>
                 </div>
               </div>
-              <div class="loyalty-benefit">
-                <span>Quyền lợi hạng <?= h($displayTier) ?></span>
-                <strong><?= h($tierBenefit) ?></strong>
-                <span><?= h($tierBenefitPolicy) ?></span>
-              </div>
+              <?php if (!empty($tierVoucherRules)): ?>
+                <div class="mt-3">
+                  <a href="#tab-vouchers" class="btn btn-sm btn-outline-brand" onclick="return switchHosoTab('#tab-vouchers', event)">Xem voucher lên hạng</a>
+                </div>
+              <?php endif; ?>
             </div>
           </div>
           <div class="profile-overview-grid__wide">
@@ -1169,7 +1289,7 @@ window.openSupportChat = function (evt) {
             <div class="profile-stat">
               <div class="label">Xu của tôi</div>
               <div class="value"><?= number_format($xuBalance, 0, ',', '.') ?></div>
-              <div class="profile-stat-note mt-2">Đánh giá sản phẩm đã mua nhận 100 xu; xem video nhận xu theo từng chương trình.</div>
+              <div class="profile-stat-note mt-2">Xu được ghi nhận theo chương trình thưởng đang áp dụng.</div>
             </div>
           </div>
           <div class="profile-overview-grid__compact">
@@ -1222,11 +1342,7 @@ window.openSupportChat = function (evt) {
                     <label for="profileBirthYear" class="form-label">Năm sinh</label>
                     <input class="form-control" type="number" id="profileBirthYear" min="1900" max="<?= date('Y') ?>" name="nam_sinh" autocomplete="bday-year" value="<?= h($khachHang['nam_sinh'] ?? '') ?>">
                   </div>
-                  <div class="col-md-6">
-                    <label for="profilePhone" class="form-label">Số điện thoại</label>
-                    <input class="form-control" type="text" id="profilePhone" name="so_dien_thoai" autocomplete="tel" value="<?= h($khachHang['so_dien_thoai'] ?? '') ?>">
-                  </div>
-                  <div class="col-md-6">
+                  <div class="col-12">
                     <label for="profileAddress" class="form-label">Địa chỉ</label>
                     <input class="form-control" type="text" id="profileAddress" name="dia_chi" autocomplete="street-address" value="<?= h($khachHang['dia_chi'] ?? '') ?>">
                   </div>
@@ -1239,7 +1355,57 @@ window.openSupportChat = function (evt) {
             </div>
 
             <div class="col-12 col-lg-5">
-              <div class="border rounded-3 p-3 bg-white">
+              <section class="account-security-panel" aria-labelledby="accountContactSecurityTitle">
+                <div class="account-security-panel__head">
+                  <h3 id="accountContactSecurityTitle">Liên hệ &amp; liên kết đăng nhập</h3>
+                </div>
+                <div class="account-security-row">
+                  <span class="account-security-row__icon" aria-hidden="true"><i class="fa-solid fa-phone"></i></span>
+                  <span class="account-security-row__copy">
+                    <strong>Số điện thoại</strong>
+                    <span id="accountPhoneSummary"><?= h($maskedPhone) ?> · <?= $phoneVerified ? 'Đã xác minh' : 'Chưa xác minh' ?></span>
+                  </span>
+                  <button class="btn btn-sm btn-outline-brand account-security-action" type="button" data-bs-toggle="modal" data-bs-target="#phoneVerificationModal">
+                    <?= $currentPhone !== '' ? 'Cập nhật' : 'Thêm số' ?>
+                  </button>
+                </div>
+                <div class="account-security-row">
+                  <span class="account-security-row__icon" aria-hidden="true"><i class="fa-regular fa-envelope"></i></span>
+                  <span class="account-security-row__copy">
+                    <strong>Email</strong>
+                    <span><?= h((string)($account['email'] ?? '')) ?></span>
+                  </span>
+                  <span class="account-security-status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Đã ghi nhận</span>
+                </div>
+                <?php foreach ([
+                  'google' => ['Google', 'fa-google'],
+                  'facebook' => ['Facebook', 'fa-facebook-f'],
+                ] as $provider => [$providerLabel, $providerIcon]): ?>
+                  <?php
+                    $isLinked = !empty($socialLinks[$provider]);
+                    $isAvailable = $provider === 'google' ? !empty($googleEnabled) : !empty($facebookEnabled);
+                    $linkUrl = BASE_URL . '/index.php?' . http_build_query([
+                      'r' => 'auth_social', 'provider' => $provider, 'intent' => 'link',
+                    ]);
+                  ?>
+                  <div class="account-security-row">
+                    <span class="account-security-row__icon is-<?= h($provider) ?>" aria-hidden="true"><i class="fa-brands <?= h($providerIcon) ?>"></i></span>
+                    <span class="account-security-row__copy">
+                      <strong><?= h($providerLabel) ?></strong>
+                      <span><?= $isLinked ? 'Có thể dùng để đăng nhập SkinSyntax' : ($isAvailable ? 'Chưa liên kết' : 'Chưa cấu hình trên hệ thống') ?></span>
+                    </span>
+                    <?php if ($isLinked): ?>
+                      <span class="account-security-status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Đã liên kết</span>
+                    <?php elseif ($isAvailable): ?>
+                      <a class="btn btn-sm btn-outline-brand account-security-action" href="<?= h($linkUrl) ?>">Liên kết</a>
+                    <?php else: ?>
+                      <button class="btn btn-sm btn-light account-security-action" type="button" disabled>Chưa sẵn sàng</button>
+                    <?php endif; ?>
+                  </div>
+                <?php endforeach; ?>
+              </section>
+
+              <div class="account-security-panel p-3">
                 <h6 class="mb-3">Đổi mật khẩu</h6>
                 <form id="changePasswordForm" class="row g-2">
                   <div class="col-12">
@@ -1301,7 +1467,18 @@ window.openSupportChat = function (evt) {
         </div>
       </div>
 
+      <?php if ($pendingReviewTab): ?>
+        <div class="tab-pane fade show active" id="tab-review-pending" role="tabpanel" aria-labelledby="btn-tab-review-pending">
+          <?php require __DIR__ . '/review_pending.php'; ?>
+        </div>
+      <?php endif; ?>
+
       <div class="tab-pane fade" id="tab-orders" role="tabpanel">
+        <?php if ($reorderError = get_flash('reorder_error')): ?>
+          <div class="alert alert-danger" role="alert"><?= h($reorderError) ?></div>
+        <?php elseif ($reorderSuccess = get_flash('reorder_success')): ?>
+          <div class="alert alert-success" role="status"><?= h($reorderSuccess) ?></div>
+        <?php endif; ?>
         <?php
           $orderTabUrl = static function (string $tab, int $page = 1) use ($orderQuery): string {
               $params = ['r' => 'hoso', 'tab' => 'orders', 'don' => $tab];
@@ -1398,7 +1575,7 @@ window.openSupportChat = function (evt) {
                 <?php else: ?>
                   <div class="order-product-list">
                     <?php foreach ($o['items'] as $item): ?>
-                      <?php $canReviewFromOrder = !empty($item['has_purchased']) || !empty($actions['review']); ?>
+                      <?php $canReviewFromOrder = !empty($item['has_purchased']) && !empty($item['review_order_item_id']); ?>
                       <?php $productId = trim((string)($item['ma_san_pham'] ?? '')); ?>
                       <?php $resolvedDetailUrl = $productId !== '' ? (BASE_URL . '/index.php?r=chitiet&id=' . rawurlencode($productId) . '&tab=danh-gia') : ''; ?>
                       <?php $productImage = trim((string)($item['image_url'] ?? '')); ?>
@@ -1419,6 +1596,14 @@ window.openSupportChat = function (evt) {
                           </div>
                         </a>
                         <div class="order-product-actions">
+                          <?php if ($productId !== ''): ?>
+                            <form method="post" action="<?= h($orderTabUrl($orderTab, (int)$orderPage['page'])) ?>">
+                              <input type="hidden" name="security_token" value="<?= h($accountSecurityToken) ?>">
+                              <input type="hidden" name="reorder" value="<?= h($orderId) ?>">
+                              <input type="hidden" name="reorder_product" value="<?= h($productId) ?>">
+                              <button type="submit" class="btn btn-sm btn-outline-brand">Thêm vào giỏ</button>
+                            </form>
+                          <?php endif; ?>
                           <?php if (!empty($item['has_reviewed'])): ?>
                             <?php if ($resolvedDetailUrl !== ''): ?>
                               <form method="get" action="<?= BASE_URL ?>/index.php">
@@ -1428,15 +1613,16 @@ window.openSupportChat = function (evt) {
                                 <button type="submit" class="btn btn-sm btn-outline-secondary">Xem lại phần đánh giá</button>
                               </form>
                             <?php endif; ?>
-                            <span class="order-status-note">Đã đánh giá và nhận ưu đãi</span>
+                            <span class="order-status-note">Đã đánh giá dòng sản phẩm này</span>
                           <?php elseif ($canReviewFromOrder && $resolvedDetailUrl !== ''): ?>
                             <form method="get" action="<?= BASE_URL ?>/index.php">
                               <input type="hidden" name="r" value="chitiet">
                               <input type="hidden" name="id" value="<?= h($productId) ?>">
                               <input type="hidden" name="tab" value="danh-gia">
-                              <button type="submit" class="btn btn-sm btn-outline-brand">Đánh giá ngay để nhận ưu đãi</button>
+                              <input type="hidden" name="review_order" value="<?= h($item['review_order_id']) ?>">
+                              <input type="hidden" name="review_item" value="<?= h($item['review_order_item_id']) ?>">
+                              <button type="submit" class="btn btn-sm btn-outline-brand">Viết đánh giá</button>
                             </form>
-                            <span class="order-status-note">Đủ điều kiện nhận thêm 1 điểm</span>
                           <?php elseif (!in_array($tabKey, ['da_huy'], true)): ?>
                             <span class="order-status-note is-muted">Đánh giá được sau khi nhận hàng</span>
                           <?php endif; ?>
@@ -1465,15 +1651,20 @@ window.openSupportChat = function (evt) {
                   </div>
                   <div class="order-card-total">Thành tiền: <strong><?= vnd($o['tong_tien'] ?? 0) ?></strong></div>
                   <div class="order-card-actions">
+                    <?php if ($tabKey === 'hoan_thanh'): ?>
+                      <a class="btn btn-sm btn-outline-secondary" href="<?= h(BASE_URL . '/index.php?r=doi_tra_hoan_tien') ?>">Hỗ trợ đổi trả</a>
+                    <?php endif; ?>
                     <?php if (!empty($actions['pay_qr'])): ?>
                       <a class="btn btn-sm btn-success" href="<?= BASE_URL ?>/index.php?r=camon&ma_hoa_don=<?= urlencode($orderId) ?>">Mở QR chuyển khoản</a>
                     <?php endif; ?>
                     <?php if (!empty($actions['pay_vnpay'])): ?>
                       <a class="btn btn-sm btn-warning" href="<?= BASE_URL ?>/index.php?r=vnpay_repay&order_id=<?= urlencode($orderId) ?>">Thanh toán VNPAY</a>
                     <?php endif; ?>
-                    <?php if (!empty($actions['reorder'])): ?>
-                      <form method="post" action="<?= BASE_URL ?>/index.php?r=hoso&reorder=<?= urlencode($orderId) ?>">
-                        <button type="submit" class="btn btn-sm btn-success">Mua lại</button>
+                    <?php if (!empty($o['items'])): ?>
+                      <form method="post" action="<?= h($orderTabUrl($orderTab, (int)$orderPage['page'])) ?>">
+                        <input type="hidden" name="security_token" value="<?= h($accountSecurityToken) ?>">
+                        <input type="hidden" name="reorder" value="<?= h($orderId) ?>">
+                        <button type="submit" class="btn btn-sm btn-success">Thêm tất cả vào giỏ</button>
                       </form>
                     <?php endif; ?>
                     <?php if (!empty($actions['cancel'])): ?>
@@ -1517,7 +1708,7 @@ window.openSupportChat = function (evt) {
 
       <div class="tab-pane fade" id="tab-cart" role="tabpanel">
         <?php if (empty($cartItems)): ?>
-          <div class="alert alert-info">Giỏ hàng hiện trống.</div>
+          <div class="profile-account-notice">Giỏ hàng hiện trống.</div>
         <?php else: ?>
           <div class="table-responsive">
             <table class="table align-middle">
@@ -1645,7 +1836,7 @@ window.openSupportChat = function (evt) {
           </div>
         </div>
 
-        <div class="alert alert-info border-0 shadow-sm mb-4 d-flex align-items-center justify-content-between gap-3 flex-wrap">
+        <div class="profile-account-notice mb-4 d-flex align-items-center justify-content-between gap-3 flex-wrap">
           <div>
             <strong class="d-block mb-1">Chọn cách cập nhật phù hợp với bạn</strong>
             <span class="small">Khảo sát đầy đủ tạo lại hồ sơ nền; khảo sát nhanh chỉ cập nhật tình trạng da hiện tại trong khoảng 1 phút.</span>
@@ -1756,6 +1947,36 @@ window.openSupportChat = function (evt) {
           </span>
         </div>
 
+        <?php if (!empty($tierVoucherRules)): ?>
+          <section class="profile-account-notice mb-3" aria-labelledby="tier-vouchers-title">
+            <h6 class="fw-bold" id="tier-vouchers-title">Voucher lên hạng</h6>
+            <p class="small mb-2">Mỗi hạng được lưu một lần trong 30 ngày từ ngày đạt hạng. Voucher dùng được trong 7 ngày sau khi lưu.</p>
+            <?php foreach ($tierVoucherRules as $tierKey => $rule): ?>
+              <?php
+                $earnedAt = $tierEarnedAt[$tierKey] ?? null;
+                $deadline = $earnedAt !== null ? $earnedAt + $tierVoucherClaimWindow : null;
+                $qualifies = $completedOrderSpend >= $rule['spend'] && $completedOrderCount >= $rule['orders'];
+              ?>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top py-2">
+                <div>
+                  <strong><?= h($rule['label']) ?> · Giảm <?= h(vnd($rule['discount'])) ?></strong>
+                  <div class="small">Cho đơn từ <?= h(vnd($rule['minimum'])) ?></div>
+                </div>
+                <?php if (isset($tierVouchers[$tierKey])): ?>
+                  <span class="small">Đã lưu vào ví</span>
+                <?php elseif ($deadline !== null && $deadline > $tierVoucherNow): ?>
+                  <form method="post" action="<?= h(BASE_URL . '/index.php?r=hoso#tab-vouchers') ?>" class="d-flex flex-wrap align-items-center gap-2 mb-0">
+                    <span class="small">Lưu trước <?= h(date('d/m/Y H:i', $deadline)) ?></span>
+                    <input type="hidden" name="security_token" value="<?= h($accountSecurityToken) ?>">
+                    <button class="btn btn-brand btn-sm" name="claim_tier_voucher" value="<?= h($tierKey) ?>">Lưu voucher</button>
+                  </form>
+                <?php else: ?>
+                  <span class="small"><?= $deadline !== null ? 'Đã hết hạn lưu' : ($qualifies ? 'Thiếu ngày hoàn tất đơn để xác định hạn lưu' : 'Chưa đạt hạng') ?></span>
+                <?php endif; ?>
+              </div>
+            <?php endforeach; ?>
+          </section>
+        <?php endif; ?>
         <?php if (empty($customerVouchers)): ?>
           <div class="text-center py-5 bg-white rounded-3 border" style="border-color: #E2E8F0;">
             <div class="mb-3">
@@ -1812,7 +2033,7 @@ window.openSupportChat = function (evt) {
                       </div>
 
                       <div class="p-2 rounded bg-light border mb-2 d-flex justify-content-between align-items-center">
-                        <span class="font-monospace fw-bold text-dark user-select-all" style="font-size: 0.95rem; letter-spacing: 0.05em;">
+                        <span class="font-monospace fw-bold text-dark user-select-all text-break me-2" style="font-size: 0.95rem; letter-spacing: 0.05em;">
                           <?= h($cv['voucher_code'] ?? '') ?>
                         </span>
                         <button type="button" class="btn btn-sm btn-outline-success py-0.5 px-2" style="font-size: 0.72rem;" onclick="navigator.clipboard.writeText('<?= h($cv['voucher_code'] ?? '') ?>'); this.textContent = 'Đã chép!'; setTimeout(() => this.innerHTML = '<i class=\'fas fa-copy\'></i> Chép', 1500);">
@@ -1827,7 +2048,10 @@ window.openSupportChat = function (evt) {
                         <?php if (!empty($cv['end_date'])): ?>
                           <li><i class="fas fa-clock me-1 text-secondary"></i> Hạn dùng: <?= h($cv['end_date']) ?></li>
                         <?php endif; ?>
-                        <li><i class="fas fa-tv me-1 text-secondary"></i> Nguồn gốc: Xem video Syna 3D</li>
+                        <li><i class="fas <?= !empty($cv['is_tier_voucher']) ? 'fa-medal' : 'fa-tv' ?> me-1 text-secondary"></i> Nguồn gốc: <?= !empty($cv['is_tier_voucher']) ? 'Lên hạng thành viên' : 'Xem video Syna 3D' ?></li>
+                        <?php if (!empty($cv['is_tier_voucher']) && $isAvailable): ?>
+                          <li>Sao chép mã rồi nhập ở bước thanh toán.</li>
+                        <?php endif; ?>
                       </ul>
                     </div>
 
@@ -1844,6 +2068,45 @@ window.openSupportChat = function (evt) {
             <?php endforeach; ?>
           </div>
         <?php endif; ?>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="phoneVerificationModal" tabindex="-1" aria-labelledby="phoneVerificationModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-1">
+        <div>
+          <h2 class="modal-title h5 mb-1" id="phoneVerificationModalLabel">Xác minh số điện thoại</h2>
+          <p class="phone-otp-note mb-0">Mã xác minh có hiệu lực trong tối đa 10 phút.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body pt-3">
+        <form id="phoneOtpSendForm" class="phone-otp-step" novalidate>
+          <input type="hidden" name="security_token" value="<?= h($accountSecurityToken) ?>">
+          <label class="form-label" for="phoneOtpNumber">Số điện thoại mới</label>
+          <input class="form-control" id="phoneOtpNumber" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ví dụ: 0876927794" value="<?= h($currentPhone) ?>" required>
+          <p class="phone-otp-note mt-2 mb-3">Dùng số di động Việt Nam bắt đầu bằng 03, 05, 07, 08 hoặc 09.</p>
+          <button class="btn btn-brand w-100 mt-2" type="submit" <?= $phoneOtpConfigured ? '' : 'disabled' ?>>Gửi mã qua SMS</button>
+          <?php if (!$phoneOtpConfigured): ?>
+            <p class="small text-warning-emphasis mt-3 mb-0">Dịch vụ gửi SMS hiện chưa sẵn sàng.</p>
+          <?php endif; ?>
+        </form>
+
+        <form id="phoneOtpVerifyForm" class="phone-otp-step" hidden novalidate>
+          <input type="hidden" name="security_token" value="<?= h($accountSecurityToken) ?>">
+          <p class="phone-otp-note mb-3">Nhập mã đã gửi đến <strong id="phoneOtpMaskedTarget"></strong>. Không chia sẻ mã này với bất kỳ ai.</p>
+          <label class="form-label" for="phoneOtpCode">Mã OTP</label>
+          <input class="form-control phone-otp-code" id="phoneOtpCode" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{4,10}" required>
+          <button class="btn btn-brand w-100 mt-3" type="submit">Xác nhận và cập nhật</button>
+          <div class="d-flex align-items-center justify-content-between gap-3 mt-3">
+            <button class="btn btn-link p-0 text-decoration-none" id="phoneOtpEditNumber" type="button">Nhập lại số</button>
+            <button class="btn btn-link p-0 text-decoration-none" id="phoneOtpResend" type="button" disabled>Gửi lại sau 60 giây</button>
+          </div>
+        </form>
+        <p id="phoneOtpMessage" class="small mt-3 mb-0" role="status" aria-live="polite"></p>
       </div>
     </div>
   </div>
@@ -1938,6 +2201,141 @@ window.openSupportChat = function (evt) {
 </div>
 
 <script>
+(function () {
+  const sendForm = document.getElementById('phoneOtpSendForm');
+  const verifyForm = document.getElementById('phoneOtpVerifyForm');
+  const message = document.getElementById('phoneOtpMessage');
+  const target = document.getElementById('phoneOtpMaskedTarget');
+  const editButton = document.getElementById('phoneOtpEditNumber');
+  const resendButton = document.getElementById('phoneOtpResend');
+  const modal = document.getElementById('phoneVerificationModal');
+  if (!sendForm || !verifyForm || !message || !target || !editButton || !resendButton) return;
+
+  let resendTimer = 0;
+  let retryAfter = 0;
+  let submitting = false;
+
+  function showMessage(text, tone) {
+    message.textContent = text || '';
+    message.className = 'small mt-3 mb-0 ' + (tone === 'success' ? 'text-success' : tone === 'muted' ? 'text-muted' : 'text-danger');
+  }
+
+  function setBusy(form, busy, busyLabel) {
+    const button = form.querySelector('button[type="submit"]');
+    if (!button) return;
+    if (!button.dataset.label) button.dataset.label = button.textContent.trim();
+    button.disabled = busy;
+    button.textContent = busy ? busyLabel : button.dataset.label;
+  }
+
+  function startCountdown(seconds) {
+    window.clearInterval(resendTimer);
+    retryAfter = Math.max(0, Number(seconds) || 0);
+    const paint = function () {
+      resendButton.disabled = retryAfter > 0;
+      resendButton.textContent = retryAfter > 0 ? 'Gửi lại sau ' + retryAfter + ' giây' : 'Gửi lại mã';
+      if (retryAfter <= 0) window.clearInterval(resendTimer);
+      retryAfter -= 1;
+    };
+    paint();
+    resendTimer = window.setInterval(paint, 1000);
+  }
+
+  async function submitForm(url, form) {
+    const response = await fetch(url, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+    });
+    let data = {};
+    try { data = await response.json(); } catch (error) {}
+    if (!response.ok || !data.ok) {
+      const failure = new Error(data.message || 'Không thể hoàn tất yêu cầu.');
+      failure.retryAfter = data.retry_after || 0;
+      throw failure;
+    }
+    return data;
+  }
+
+  sendForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (submitting || sendForm.querySelector('button[type="submit"]').disabled) return;
+    if (!sendForm.checkValidity()) {
+      sendForm.reportValidity();
+      return;
+    }
+    submitting = true;
+    setBusy(sendForm, true, 'Đang gửi mã...');
+    showMessage('Đang gửi mã xác minh...', 'muted');
+    try {
+      const data = await submitForm('<?= BASE_URL ?>/index.php?r=gui_otp_dien_thoai', sendForm);
+      target.textContent = (data.masked_phone || 'số điện thoại của bạn') + ' qua SMS';
+      verifyForm.reset();
+      sendForm.hidden = true;
+      verifyForm.hidden = false;
+      showMessage(data.message || 'Mã OTP đã được gửi.', 'success');
+      startCountdown(data.retry_after || 60);
+      document.getElementById('phoneOtpCode')?.focus();
+    } catch (error) {
+      showMessage(error.message, 'error');
+      if (error.retryAfter) startCountdown(error.retryAfter);
+    } finally {
+      submitting = false;
+      setBusy(sendForm, false, '');
+    }
+  });
+
+  verifyForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (submitting) return;
+    if (!verifyForm.checkValidity()) {
+      verifyForm.reportValidity();
+      return;
+    }
+    submitting = true;
+    setBusy(verifyForm, true, 'Đang xác minh...');
+    showMessage('Đang xác minh mã OTP...', 'muted');
+    try {
+      const data = await submitForm('<?= BASE_URL ?>/index.php?r=xac_minh_otp_dien_thoai', verifyForm);
+      const summary = document.getElementById('accountPhoneSummary');
+      if (summary) summary.textContent = (data.masked_phone || data.phone) + ' · Đã xác minh';
+      const trigger = document.querySelector('[data-bs-target="#phoneVerificationModal"]');
+      if (trigger) trigger.textContent = 'Cập nhật';
+      showMessage(data.message || 'Đã cập nhật số điện thoại.', 'success');
+      window.setTimeout(function () {
+        if (window.bootstrap?.Modal) window.bootstrap.Modal.getOrCreateInstance(modal).hide();
+      }, 650);
+    } catch (error) {
+      showMessage(error.message, 'error');
+      document.getElementById('phoneOtpCode')?.select();
+    } finally {
+      submitting = false;
+      setBusy(verifyForm, false, '');
+    }
+  });
+
+  editButton.addEventListener('click', function () {
+    if (submitting) return;
+    verifyForm.hidden = true;
+    sendForm.hidden = false;
+    showMessage('', 'muted');
+    sendForm.querySelector('input[name="phone"]')?.focus();
+  });
+
+  resendButton.addEventListener('click', function () {
+    if (resendButton.disabled) return;
+    sendForm.requestSubmit();
+  });
+
+  modal?.addEventListener('hidden.bs.modal', function () {
+    window.clearInterval(resendTimer);
+    verifyForm.reset();
+    verifyForm.hidden = true;
+    sendForm.hidden = false;
+    showMessage('', 'muted');
+  });
+})();
+
 (function () {
   const form = document.getElementById('shippingAddressForm');
   const msgEl = document.getElementById('shippingAddressMsg');
@@ -2113,7 +2511,7 @@ window.switchHosoTab = function (targetId, evt) {
     if (btnId === 'btn-' + cleanPaneId || (btn.getAttribute('onclick') || '').indexOf(cleanPaneId) !== -1) {
       btn.classList.add('active');
       btn.setAttribute('aria-selected', 'true');
-    } else if (btn.hasAttribute('onclick')) {
+    } else if (btn.getAttribute('role') === 'tab') {
       btn.classList.remove('active');
       btn.setAttribute('aria-selected', 'false');
     }

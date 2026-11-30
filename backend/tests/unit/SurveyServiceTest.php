@@ -19,7 +19,7 @@ function surveyThrows(callable $callback, string $message): void
     throw new RuntimeException($message);
 }
 
-$template = SurveyService::templateFor('recommendation', 'khach_hang');
+$template = SurveyService::templateFor('recommendation', 'khach_hang', 2);
 surveyAssert(is_array($template), 'Customer recommendation template must exist.');
 surveyAssert(count($template['questions']) === 5, 'Recommendation template must contain five single-criterion questions.');
 surveyAssert(SurveyService::templateFor('recommendation', 'admin') === null, 'Admin must not receive the customer recommendation template.');
@@ -72,8 +72,7 @@ $summary = SurveyService::summarize([$first, $retry, $legacy]);
 surveyAssert($summary['participants'] === 2, 'Unique participants must be counted independently from survey attempts.');
 surveyAssert($summary['surveys'] === 3, 'Each valid document must count as one survey response.');
 surveyAssert($summary['answers'] === 11, 'Two v2 responses and one legacy response must produce 5 + 5 + 1 answers.');
-surveyAssert($summary['average'] === 3.09 && $summary['positive_count'] === 5, 'Mean and top-two counts use answer denominators.');
-surveyAssert($summary['distribution'] === [1 => 2, 2 => 2, 3 => 2, 4 => 3, 5 => 2], 'All five bins are counted.');
+surveyAssert($summary['average'] === null && $summary['distribution'] === null, 'Different questions must not be pooled.');
 $ordered = $first;
 $ordered['answers'][0]['rating'] = 4;
 $medians = array_column(SurveyService::summarize([$first, $ordered])['criteria'], 'median', 'question_id');
@@ -83,5 +82,41 @@ surveyAssert($summary['legacy_surveys'] === 1, 'Legacy responses must remain exp
 $legacyCriteria = array_values(array_filter($summary['criteria'], static fn(array $row): bool => $row['question_id'] === 'LEGACY_OVERALL'));
 surveyAssert(count($legacyCriteria) === 1 && $legacyCriteria[0]['count'] === 1, 'A legacy rating must never be expanded into new questions.');
 surveyAssert(count(SurveyService::exportRows([$first])) === 5, 'De-identified response export must contain one row per answer.');
+
+$questionIds = [];
+foreach (SurveyService::templates() as $registered) {
+    surveyAssert(count($registered['questions']) === 5, $registered['id'] . ' must have five questions.');
+    array_push($questionIds, ...array_column($registered['questions'], 'id'));
+}
+surveyAssert(count($questionIds) === count(array_unique($questionIds)), 'Question IDs must be unique across templates.');
+foreach (['recommendation' => 'recommendation-v3', 'syna_chat' => 'syna-chat-v3', 'customer_account' => 'customer-account-v3'] as $feature => $id) {
+    surveyAssert(SurveyService::templateFor($feature, 'khach_hang')['id'] === $id, 'New interactions use v3.');
+}
+surveyAssert(SurveyService::templateFor('staff_workspace', 'nhanvien')['version'] === 2, 'Staff continues on v2.');
+surveyAssert(SurveyService::templateFor('admin_workspace', 'admin')['version'] === 2, 'Admin continues on v2.');
+surveyThrows(fn() => SurveyService::validateAnswers($template, array_fill_keys(array_keys($rawAnswers), SurveyService::NOT_APPLICABLE)), 'v2 does not accept an inapplicable answer.');
+
+$v3 = SurveyService::templateFor('recommendation', 'khach_hang');
+$ratings = ['REC01' => '2', 'REC02' => '3', 'REC03' => SurveyService::NOT_APPLICABLE, 'REC04' => SurveyService::NOT_APPLICABLE, 'REC05' => '5'];
+surveyThrows(fn() => SurveyService::validateAnswers($v3, array_replace($ratings, ['REC01' => SurveyService::NOT_APPLICABLE])), 'Core item cannot be skipped as inapplicable.');
+surveyThrows(fn() => SurveyService::validateAnswers($v3, array_replace($ratings, ['REC03' => '0'])), 'Zero is never a valid choice.');
+$trials = [$first, $legacy];
+foreach ([SurveyService::NOT_APPLICABLE, '2', '5'] as $index => $budget) {
+    $v3Answers = SurveyService::validateAnswers($v3, array_replace($ratings, ['REC03' => $budget]));
+    $trials[] = SurveyService::buildResponseDocument($v3, 'khach_hang', $participant, str_repeat((string)$index, 32), $v3Answers, '', $submittedAt);
+}
+$v3Summary = SurveyService::summarize($trials);
+$perItem = array_column($v3Summary['criteria'], null, 'question_id');
+surveyAssert($v3Summary['answers'] === 17 && $v3Summary['not_applicable_count'] === 4, 'Sample counts exclude N/A.');
+surveyAssert($perItem['REC03']['count'] === 2 && $perItem['REC03']['not_applicable_count'] === 1, 'Per-question sample size.');
+surveyAssert($perItem['REC03']['average'] === 3.5 && $perItem['REC03']['median'] === 3.5 && $perItem['REC03']['satisfaction_rate'] === 50.0, 'N/A must not affect mean, median or top-two rate.');
+surveyAssert($perItem['REC04']['count'] === 0 && $perItem['REC04']['average'] === null && $perItem['REC04']['median'] === null && $perItem['REC04']['satisfaction_rate'] === null, 'An item with no ratings has undefined statistics.');
+surveyAssert($perItem['REC_RELEVANCE']['version'] === 2 && $perItem['REC02']['version'] === 3, 'Questions from different versions stay separate.');
+$rows = SurveyService::exportRows([$trials[2]]);
+surveyAssert($rows[2]['rating'] === null && $rows[2]['answer_status'] === SurveyService::NOT_APPLICABLE, 'Export retains N/A without a numeric score.');
+$forged = $trials[2];
+$forged['answers'][0]['rating'] = null;
+$forged['answers'][0]['status'] = SurveyService::NOT_APPLICABLE;
+surveyAssert(SurveyService::summarize([$forged])['surveys'] === 0, 'Unexpected stored N/A invalidates the response.');
 
 echo "SurveyServiceTest: PASS\n";

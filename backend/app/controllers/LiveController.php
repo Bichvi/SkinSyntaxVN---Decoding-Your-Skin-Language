@@ -20,11 +20,7 @@ class LiveController {
     }
 
     private function recordingPlaybackSecret(): string {
-        $secret = function_exists('ss_env') ? ss_env('LIVE_RECORDING_PLAYBACK_SECRET', '') : (getenv('LIVE_RECORDING_PLAYBACK_SECRET') ?: '');
-        if (trim((string)$secret) === '') {
-            $secret = function_exists('ss_env') ? ss_env('LIVEKIT_API_SECRET', '') : (getenv('LIVEKIT_API_SECRET') ?: '');
-        }
-        return trim((string)$secret);
+        return LiveKitConfig::env('LIVE_RECORDING_PLAYBACK_SECRET') ?: LiveKitConfig::env('LIVEKIT_API_SECRET');
     }
 
     private function recordingPlaybackUrl(string $liveId): string {
@@ -87,14 +83,16 @@ class LiveController {
     }
 
     private function recordingAvailability(PhienLive $model, array $live): array {
-        if (($live['recording_status'] ?? '') !== 'replay_ready') return ['available' => false, 'live' => $live];
+        if (($live['recording_status'] ?? '') !== 'replay_ready' || $this->recordingPlaybackSecret() === '') {
+            return ['available' => false, 'live' => $live];
+        }
         if (($live['recording_storage'] ?? '') === 'local' || $this->localRecordingPath($live) !== null) {
             $meta = $this->localRecordingMetadata($live);
             return ['available' => !empty($meta['ok']), 'live' => $live, 'meta' => $meta];
         }
         $key = $this->recordingObjectKey($live);
         if ($key === null) return ['available' => false, 'live' => $live];
-        $service = new LiveKitEgressService();
+        $service = LiveKitEgressService::forRecording($live);
         $meta = $service->verifyObject($key);
         return ['available' => !empty($meta['ok']), 'live' => $live, 'meta' => $meta];
     }
@@ -106,7 +104,10 @@ class LiveController {
      */
     private function syncLiveRecording(PhienLive $model, array $live, ?array $eventInfo = null): array {
         if (($live['recording_status'] ?? '') === 'replay_ready') return $this->recordingAvailability($model, $live);
-        $service = new LiveKitEgressService();
+        if (($live['recording_storage'] ?? '') === 'r2_browser') {
+            return ['available' => false, 'status' => 'pending', 'live' => $live];
+        }
+        $service = LiveKitEgressService::forRecording($live);
         $status = $eventInfo ? $service->normalizeEgressStatus($eventInfo) : '';
         if (in_array($status, ['EGRESS_FAILED', 'EGRESS_ABORTED', 'EGRESS_LIMIT_REACHED'], true)) {
             $message = trim((string)($eventInfo['error'] ?? 'Egress không hoàn tất bản ghi.'));
@@ -116,12 +117,10 @@ class LiveController {
         if ($eventInfo !== null && $status !== 'EGRESS_COMPLETE') {
             return ['available' => false, 'status' => 'pending', 'live' => $live, 'message' => 'Egress chưa báo hoàn tất.'];
         }
-        // A bare object HEAD is the localhost fallback, not proof that an
-        // active recording has ended. Wait until the live session is ended;
-        // a signed egress_ended event may bypass this guard because it is the
-        // authoritative completion signal.
+        // Egress can finish independently of the publisher. Only reconcile
+        // a replay after the live session has reached a terminal state.
         $liveStatus = strtolower((string)($live['status'] ?? $live['trang_thai'] ?? ''));
-        if ($eventInfo === null && in_array($liveStatus, ['live', 'ready', 'scheduled'], true)) {
+        if (!in_array($liveStatus, ['ended', 'processing', 'recording_failed'], true)) {
             return ['available' => false, 'status' => 'pending', 'live' => $live, 'message' => 'Phiên vẫn đang phát; chờ Egress hoàn tất.'];
         }
 
@@ -178,7 +177,7 @@ class LiveController {
 
         require_once __DIR__ . '/../models/PhienLive.php';
         $phienLiveModel = new PhienLive($mongoDb);
-        $rawLives = $phienLiveModel->getAllLives();
+        $rawLives = array_values(array_filter($phienLiveModel->getAllLives(), fn(array $live): bool => $this->canViewLive($live)));
         $now = time();
         $cutoff = $now - self::VIEWER_ACTIVE_SECONDS;
         $activeViewerMap = [];
@@ -216,7 +215,8 @@ class LiveController {
             if (!empty($live['ma_san_pham_ghim'])) {
                 $p = $productsById[(string)$live['ma_san_pham_ghim']] ?? null;
             }
-            $thumbImg = !empty($p['link_hinh_anh']) ? resolve_image_url((string)$p['link_hinh_anh']) : '';
+            $cover = trim((string)($live['thumbnail'] ?? ''));
+            $thumbImg = $cover !== '' ? live_cover_url($roomId, $cover) : (!empty($p['link_hinh_anh']) ? resolve_image_url((string)$p['link_hinh_anh']) : '');
 
             $roomId = (string)($live['ma_phong'] ?? $live['id'] ?? ($idx + 1));
             $st = (string)($live['status'] ?? 'scheduled');
@@ -619,6 +619,7 @@ class LiveController {
             @ob_end_clean();
         }
         header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
 
         $liveId = trim((string)($_GET['id'] ?? $_POST['id'] ?? $_GET['room'] ?? $_POST['room'] ?? ''));
         if ($liveId === '') {
@@ -633,7 +634,7 @@ class LiveController {
         $phienLiveModel = new PhienLive($mongoDb);
         $liveDoc = $phienLiveModel->findById($liveId);
 
-        if (!$liveDoc) {
+        if (!$liveDoc || !$this->canViewLive($liveDoc)) {
             http_response_code(404);
             echo json_encode(['ok' => false, 'message' => 'Phiên LiveStream không tồn tại'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             exit;
@@ -659,20 +660,25 @@ class LiveController {
 
         $canPublish = $isHostOrAdmin;
 
-        $configuredWsUrl = function_exists('ss_env') ? ss_env('LIVEKIT_URL', '') : (getenv('LIVEKIT_URL') ?: '');
-        // The API key/secret belong to ONE LiveKit project, so the configured URL must win.
-        // Sessions created under an older project still store that project's URL, and
-        // using it yields "invalid API key for domain" (401) for host and viewers alike.
-        $wsUrl = trim((string)$configuredWsUrl) ?: trim((string)($liveDoc['server_livekit_url'] ?? ''));
-        $apiKey = function_exists('ss_env') ? ss_env('LIVEKIT_API_KEY', '') : (getenv('LIVEKIT_API_KEY') ?: '');
-        $apiSecret = function_exists('ss_env') ? ss_env('LIVEKIT_API_SECRET', '') : (getenv('LIVEKIT_API_SECRET') ?: '');
-
-        if (!preg_match('~^wss?://~i', $wsUrl) || !$configuredWsUrl ||
-            parse_url($wsUrl, PHP_URL_HOST) !== parse_url($configuredWsUrl, PHP_URL_HOST) ||
-            $apiKey === '' || $apiSecret === '' || in_array(strtolower($apiKey), ['your_key', 'devkey'], true) || in_array(strtolower($apiSecret), ['your_secret', 'secret'], true)) {
+        $wsUrl = LiveKitConfig::publicUrl();
+        $apiKey = LiveKitConfig::env('LIVEKIT_API_KEY');
+        $apiSecret = LiveKitConfig::env('LIVEKIT_API_SECRET');
+        if (!LiveKitConfig::valid()) {
             http_response_code(503);
             echo json_encode(['ok' => false, 'code' => 'livekit_not_configured', 'message' => 'Hệ thống phát video chưa được cài đặt. Vui lòng liên hệ quản trị hệ thống.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             exit;
+        }
+
+        if ($canPublish && ($_GET['preflight'] ?? '') === '1') {
+            $service = new LiveKitEgressService();
+            $check = $service->checkRooms($roomName);
+            if ($check['ok'] && LiveKitConfig::env('LIVEKIT_INTERNAL_URL') !== '') {
+                $check = $service->checkRooms($roomName, true);
+            }
+            if (!$check['ok']) {
+                $this->liveJson(['ok' => false, 'code' => $check['code'], 'message' => $check['message']], 503);
+                return;
+            }
         }
 
         $ttlSeconds = 3600; // TTL ngắn: 1 giờ
@@ -726,7 +732,13 @@ class LiveController {
         }
         $spModel = new SanPham($mongoDb);
 
-        $results = $spModel->paginate(1, 20, $q);
+        try {
+            $results = $spModel->paginate(1, 20, $q);
+        } catch (\MongoDB\Driver\Exception\RuntimeException $error) {
+            error_log('Live catalog search unavailable: ' . get_class($error));
+            $this->liveJson(['ok' => false, 'message' => 'Chưa kết nối được danh mục sản phẩm. Vui lòng thử lại.'], 503);
+            return;
+        }
         $items = array_slice((array)($results['items'] ?? []), 0, 20);
 
         $out = [];
@@ -737,7 +749,18 @@ class LiveController {
             $pBrand = (string)($p['thuong_hieu'] ?? 'SkinSyntax');
             $pStock = $p['ton_kho_hien_thi'] ?? $p['so_luong_ton_kho'] ?? $p['so_luong_ton'] ?? $p['so_luong_kho'] ?? $p['so_luong'] ?? $p['ton_kho'] ?? $p['stock'] ?? $p['quantity'] ?? null;
             $pStock = $pStock === null || $pStock === '' ? null : max(0, (int)$pStock);
-            $pImg = resolve_image_url((string)($p['link_hinh_anh'] ?? $p['hinh_anh'] ?? ''));
+            $image = '';
+            foreach (['link_hinh_anh', 'hinh_anh'] as $field) {
+                $value = $p[$field] ?? null;
+                if ($value instanceof \Traversable) $value = iterator_to_array($value);
+                foreach (is_array($value) ? $value : [$value] as $candidate) {
+                    if (is_string($candidate) && trim($candidate) !== '') {
+                        $image = $candidate;
+                        break 2;
+                    }
+                }
+            }
+            $pImg = resolve_image_url($image);
 
             $out[] = [
                 'id' => $pId,
@@ -755,13 +778,12 @@ class LiveController {
             ];
         }
 
-        echo json_encode([
+        $this->liveJson([
             'ok' => true,
             'query' => $q,
             'products' => $out,
             'items' => $out
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        exit;
+        ]);
     }
 
 
@@ -863,6 +885,12 @@ class LiveController {
         }
 
         $ok = $model->updateStreamState($live['id'], $state, $source);
+        $recordingMode = '';
+        $recordingNotice = '';
+        $browserId = (string)($_POST['browser_recording_id'] ?? '');
+        $browserRequested = ($_POST['browser_recording_supported'] ?? '') === '1' &&
+            preg_match('/^[a-f0-9-]{36}$/D', $browserId);
+        $browserOwner = hash('sha256', session_id() . ':' . $browserId);
         if ($ok && $state === 'live') {
             $publisher = current_user() ?? [];
             $model->capNhatPhienLive($live['id'], [
@@ -872,26 +900,74 @@ class LiveController {
             // Trigger LiveKit Egress if configured and requested
             try {
                 require_once __DIR__ . '/../services/LiveKitEgressService.php';
-                $egress = new LiveKitEgressService();
-                if ($egress->isStorageConfigured() && !empty($live['tu_dong_recording']) && empty($live['egress_id'])) {
+                $egress = LiveKitEgressService::forNewRecording();
+                $browserStorage = LiveKitEgressService::dedicatedRecordingStorage();
+                $useBrowser = $browserRequested && $browserStorage->browserRecordingEnabled();
+                $preferBrowser = LiveKitConfig::env('LIVE_RECORDING_MODE') === 'browser';
+                $recordingRequested = !empty($live['tu_dong_recording']);
+                $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+                if ($recordingRequested && $preferBrowser && $useBrowser) {
+                    $key = 'live-recordings/live_' . preg_replace('/[^A-Za-z0-9_-]/', '_', (string)$live['id']) . '_browser_' . bin2hex(random_bytes(16)) . '.mp4';
+                    if (($live['recording_status'] ?? '') === 'not_started') {
+                        if (!$browserStorage->allowsBrowserUpload($origin)) {
+                            $recordingNotice = 'Live đang phát. R2 chưa cho phép tải MP4 từ địa chỉ Studio này. Kiểm tra CORS cho PUT.';
+                            $model->failRecording($live['id'], $recordingNotice);
+                        } else {
+                            $model->reserveBrowserRecording((string)$live['id'], $browserOwner, $key, false, $browserStorage->storageTarget());
+                        }
+                    }
+                } elseif ($recordingRequested && $preferBrowser) {
+                    $recordingNotice = $browserStorage->getStorageConfig() === null
+                        ? 'Live đang phát. Chưa có cấu hình bucket R2 riêng cho bản ghi.'
+                        : 'Live đang phát. Chưa bật ghi dự phòng hoặc trình duyệt chưa hỗ trợ ghi MP4.';
+                    $model->failRecording($live['id'], $recordingNotice);
+                } elseif ($recordingRequested && !$egress->isStorageConfigured()) {
+                    $recordingNotice = 'Live đang phát. Kiểm tra cấu hình bucket R2 riêng cho bản ghi.';
+                    $model->failRecording($live['id'], $recordingNotice);
+                } elseif ($recordingRequested && $model->reserveRecordingStart($live['id'])) {
                     $room = 'skinsyntax_room_' . $live['id'];
                     $egressRes = $egress->startRoomRecording($room, (string)$live['id']);
                     if (!empty($egressRes['ok']) && !empty($egressRes['egress_id'])) {
-                        $marked = $model->markRecordingStarted($live['id'], (string)$egressRes['egress_id'], (string)$egressRes['file_path'], 'r2');
+                        $marked = $model->markRecordingStarted($live['id'], (string)$egressRes['egress_id'], (string)$egressRes['file_path'], 'r2', $egress->storageTarget());
                         if ($marked) {
                             error_log('[SkinSyntax Live] egress_started live_id=' . (string)$live['id'] . ' storage=r2');
+                            $latest = $model->findById($live['id']);
+                            if (in_array($latest['status'] ?? '', ['ended', 'recording_failed'], true)) {
+                                $egress->stopRecording((string)$egressRes['egress_id']);
+                            }
                         } else {
                             $model->setRecordingError($live['id'], 'Không lưu được thông tin Egress vào phiên live.');
                             $cleanup = $egress->stopRecording((string)$egressRes['egress_id']);
                             error_log('[SkinSyntax Live] egress_metadata_save_failed live_id=' . (string)$live['id'] . ' cleanup=' . (!empty($cleanup['ok']) ? '1' : '0'));
                         }
-                    } elseif (!empty($egressRes['message'])) {
-                        $model->setRecordingError($live['id'], (string)$egressRes['message']);
+                    } elseif (empty($egressRes['ok'])) {
+                        $code = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($egressRes['code'] ?? 'unknown'));
+                        $diagnosis = 'http=' . (int)($egressRes['status_code'] ?? 0) . ' code=' . substr($code, 0, 48);
+                        error_log('[SkinSyntax Live] egress_start_failed live_id=' . (string)$live['id'] . ' ' . $diagnosis);
+                        $quota = (int)($egressRes['status_code'] ?? 0) === 429 && $code === 'resource_exhausted';
+                        $key = 'live-recordings/live_' . preg_replace('/[^A-Za-z0-9_-]/', '_', (string)$live['id']) . '_browser_' . bin2hex(random_bytes(16)) . '.mp4';
+                        $browserAllowed = $quota && $useBrowser && $browserStorage->allowsBrowserUpload($origin);
+                        if (!$browserAllowed || !$model->reserveBrowserRecording((string)$live['id'], $browserOwner, $key, true, $browserStorage->storageTarget())) {
+                            $recordingNotice = $quota
+                                ? 'Live vẫn đang phát. LiveKit Egress đã chạm giới hạn. Kiểm tra Usage và Quotas hoặc bật ghi hình dự phòng.'
+                                : 'Live vẫn đang phát. Không khởi động được bản ghi LiveKit. Kiểm tra Egress và R2.';
+                            if ($quota && $useBrowser && !$browserAllowed) {
+                                $recordingNotice = 'Live vẫn đang phát. Egress chạm giới hạn và R2 chưa cho Studio tải MP4. Kiểm tra CORS cho PUT.';
+                            }
+                            $model->failRecording($live['id'], $recordingNotice);
+                        }
                     }
                 }
+                $current = $model->findById($live['id']);
+                if (($current['recording_storage'] ?? '') === 'r2_browser' &&
+                    hash_equals((string)($current['browser_recording_owner'] ?? ''), $browserOwner)) {
+                    $recordingMode = 'browser';
+                } elseif (!empty($current['egress_id'])) {
+                    $recordingMode = 'egress';
+                }
             } catch (Throwable $e) {
-                $model->setRecordingError($live['id'], 'Không khởi động được ghi hình LiveKit.');
-                error_log('Auto LiveKit Egress failed: ' . $e->getMessage());
+                $model->failRecording($live['id'], 'Không khởi động được ghi hình LiveKit.');
+                error_log('Auto LiveKit Egress failed: ' . get_class($e));
             }
         } elseif ($ok && $state === 'ended') {
             // Stop LiveKit Egress if active
@@ -906,12 +982,65 @@ class LiveController {
                     $model->setRecordingError($live['id'], 'Không thể gửi lệnh dừng ghi hình LiveKit.');
                 }
             }
-            if ((string)($_POST['no_recording'] ?? '') === '1' && empty($live['egress_id'])) {
+            if ((string)($_POST['no_recording'] ?? '') === '1' && empty($live['egress_id']) && empty($live['recording_start_requested_at'])) {
                 $model->failRecording($live['id'], 'Phiên phát không có bản ghi video.');
             }
         }
-        echo json_encode(['ok' => $ok, 'live_id' => $liveId, 'state' => $state], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        echo json_encode(['ok' => $ok, 'live_id' => $liveId, 'state' => $state,
+            'recording_mode' => $recordingMode, 'recording_notice' => $recordingNotice], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
+    }
+
+    public function apiLiveBrowserRecording(): void {
+        if (!$this->livePost()) return;
+        global $db;
+        $model = new PhienLive($db ?? $this->pdo);
+        $id = trim((string)($_POST['live_id'] ?? ''));
+        $live = $model->findById($id);
+        $owner = hash('sha256', session_id() . ':' . (string)($_POST['browser_recording_id'] ?? ''));
+        if (!$live || !$this->liveAudience($live)['publish'] || ($live['recording_storage'] ?? '') !== 'r2_browser' ||
+            !hash_equals((string)($live['browser_recording_owner'] ?? ''), $owner)) {
+            $this->liveJson(['ok' => false, 'message' => 'Bạn không có quyền gửi bản ghi này.'], 403);
+            return;
+        }
+        if (($live['recording_status'] ?? '') === 'replay_ready') {
+            $this->liveJson(['ok' => true, 'complete' => true]);
+            return;
+        }
+        $id = (string)$live['id'];
+        $service = LiveKitEgressService::forRecording($live);
+        $key = $this->recordingObjectKey($live);
+        $size = (int)($_POST['size'] ?? 0);
+        if (!$key || $size < 16 || $size > 256 * 1024 * 1024 ||
+            !$model->prepareBrowserUpload($id, $owner, $size)) {
+            $this->liveJson(['ok' => false, 'message' => 'Kết thúc phiên trước khi gửi bản ghi MP4 tối đa 256 MB.'], 409);
+            return;
+        }
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+        $action = (string)($_POST['action'] ?? '');
+        if ($action === 'prepare') {
+            $url = $service->signBrowserObject('PUT', $key, $size);
+            $this->liveJson($url ? ['ok' => true, 'upload_url' => $url] :
+                ['ok' => false, 'message' => 'Chưa thể cấp địa chỉ tải lên R2.'], $url ? 200 : 503);
+            return;
+        }
+        if ($action !== 'complete') {
+            $this->liveJson(['ok' => false], 422);
+            return;
+        }
+
+        $meta = $service->verifyObject($key);
+        if (empty($meta['ok']) || (int)$meta['size'] !== $size || !$service->hasMp4Header($key)) {
+            $this->liveJson(['ok' => false, 'message' => 'R2 chưa xác nhận bản ghi MP4 hợp lệ. Hãy thử lưu lại.'], 422);
+            return;
+        }
+        $saved = $model->saveRecording($id, $this->recordingPlaybackUrl($id), 'video/mp4', $size, [
+            'verified' => true,
+            'recording_etag' => $meta['etag'],
+            'recording_ended_at' => time(),
+        ]);
+        $complete = $saved || ($model->findById($id)['recording_status'] ?? '') === 'replay_ready';
+        $this->liveJson(['ok' => $complete, 'complete' => $complete], $complete ? 200 : 503);
     }
 
     private function verifyLivekitPublisherToken(string $token, string $liveId): bool {
@@ -938,14 +1067,9 @@ class LiveController {
     }
 
     private function hasLiveVideoTrack(array $live): bool {
-        $env = static fn(string $name): string => function_exists('ss_env') ? ss_env($name, '') : (getenv($name) ?: '');
-        $public = $env('LIVEKIT_URL');
-        $roomUrl = $public ?: ($live['server_livekit_url'] ?? '');
-        // The room document cannot select a host for server-side HTTP requests.
-        if (!$public || parse_url($roomUrl, PHP_URL_HOST) !== parse_url($public, PHP_URL_HOST)) return false;
-        $url = preg_replace('/^ws(s?):/i', 'http$1:', $env('LIVEKIT_INTERNAL_URL') ?: $public);
-        $apiKey = $env('LIVEKIT_API_KEY');
-        $secret = $env('LIVEKIT_API_SECRET');
+        $url = LiveKitConfig::roomServiceUrl();
+        $apiKey = LiveKitConfig::env('LIVEKIT_API_KEY');
+        $secret = LiveKitConfig::env('LIVEKIT_API_SECRET');
         if (!is_string($url) || !preg_match('~^https?://~i', $url) || !$apiKey || !$secret || !function_exists('curl_init')) return false;
         $room = 'skinsyntax_room_' . $live['id'];
         $identity = 'publisher_' . substr(hash('sha256', $room), 0, 24);
@@ -961,8 +1085,9 @@ class LiveController {
             ]);
             $body = curl_exec($ch);
             $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $errno = curl_errno($ch);
             curl_close($ch);
-            error_log('[SkinSyntax Live] track_probe live_id=' . (string)$live['id'] . ' attempt=' . $attempt . ' http=' . $status);
+            error_log('[SkinSyntax Live] track_probe live_id=' . (string)$live['id'] . ' attempt=' . $attempt . ' http=' . $status . ' curl_errno=' . $errno);
             if ($status === 200 && is_string($body)) {
                 $participant = json_decode($body, true);
                 if (hash_equals(hash_hmac('sha256', session_id(), $secret), (string)($participant['metadata'] ?? ''))) {
@@ -994,7 +1119,7 @@ class LiveController {
         require_once __DIR__ . '/../models/PhienLive.php';
         $model = new PhienLive($mongoDb);
         $live = $model->findById($liveId);
-        if (!$live || ($live['status'] ?? '') !== 'live') {
+        if (!$live || !$this->canViewLive($live) || ($live['status'] ?? '') !== 'live') {
             http_response_code(409);
             echo json_encode(['ok' => false, 'message' => 'Chỉ có thể thả tim khi phiên đang phát thật.'], JSON_UNESCAPED_UNICODE);
             exit;
@@ -1056,9 +1181,16 @@ class LiveController {
             'publish' => $role === 'admin' || $assigned,
             'moderate' => $role === 'admin' || $assigned || !empty($permissions['moderate']),
             'pin' => $role === 'admin' || $assigned || !empty($permissions['pin']),
+            'voucher' => $role === 'admin' || !empty($permissions['voucher']),
             'id' => $role === 'guest' ? 'guest:' . hash('sha256', session_id())
                 : ($role . ':' . (string)($user['ma_nv'] ?? $user['ma_kh'] ?? $user['ma_nd'] ?? $user['id'] ?? hash('sha256', session_id()))),
         ];
+    }
+
+    private function canViewLive(array $live): bool {
+        if (($live['quyen_xem'] ?? 'public') !== 'private') return true;
+        $access = $this->liveAudience($live);
+        return $access['publish'] || $access['pin'] || $access['moderate'] || $access['voucher'];
     }
 
     public function apiLiveChat(): void {
@@ -1072,7 +1204,7 @@ class LiveController {
         $live = $model->findById(trim((string)($_POST['room_id'] ?? '')));
         $message = trim((string)($_POST['message'] ?? ''));
         $nonce = (string)($_POST['client_message_id'] ?? '');
-        if (!$live || ($live['status'] !== 'live' && !in_array(current_role(), ['admin', 'nhanvien'], true))) {
+        if (!$live || !$this->canViewLive($live) || ($live['status'] !== 'live' && !in_array(current_role(), ['admin', 'nhanvien'], true))) {
             $this->liveJson(['ok' => false, 'message' => 'Phiên này chưa phát hoặc đã kết thúc.'], 409);
             return;
         }
@@ -1103,7 +1235,8 @@ class LiveController {
                     return;
                 }
                 $replyTo = (string)($_POST['reply_to'] ?? '');
-                if ($replyTo !== '' && !$model->getChat($room, $replyTo)) {
+                $parent = $replyTo !== '' ? $model->getChat($room, $replyTo) : null;
+                if ($replyTo !== '' && !$parent) {
                     $this->liveJson(['ok' => false, 'message' => 'Tin nhắn được trả lời đã bị ẩn hoặc không còn tồn tại.'], 422);
                     return;
                 }
@@ -1111,6 +1244,7 @@ class LiveController {
                     '_id' => $id, 'room_id' => $room, 'sender_id' => $sender['id'], 'sender_type' => $sender['type'],
                     'sender_name' => mb_substr($name, 0, 40), 'message' => $message, 'client_message_id' => $nonce,
                     'sender_avatar' => $avatar, 'is_question' => $question !== null || str_contains($message, '?'), 'reply_to' => $replyTo,
+                    'reply_to_sender_name' => (string)($parent['sender_name'] ?? ''),
                 ];
                 if ($aiStatus === 'pending') {
                     $document += [
@@ -1153,7 +1287,7 @@ class LiveController {
         $mongo = $db ?? $this->pdo;
         $model = new PhienLive($mongo);
         $live = $model->findById(trim((string)($_POST['room_id'] ?? '')));
-        if (!$live || $live['status'] !== 'live' || !$live['bat_ai_cohost']) {
+        if (!$live || !$this->canViewLive($live) || $live['status'] !== 'live' || !$live['bat_ai_cohost']) {
             $this->liveJson(['ok' => false, 'ai_status' => 'disabled'], 409);
             return;
         }
@@ -1178,12 +1312,25 @@ class LiveController {
                     !$model->getChat($room, $id) || $model->isChatMuted($room, $job['sender_id'])) return '';
                 $job['live_offers'] = LiveOffer::openDeals($current, time());
                 $job['live_offer_prices'] = [];
+                $job['live_product_ids'] = [];
+                foreach ((array)($current['danh_sach_deal'] ?? []) as $offer) {
+                    $productId = trim((string)($offer['ma_san_pham'] ?? ''));
+                    if ($productId !== '') $job['live_product_ids'][$productId] = $productId;
+                }
                 foreach ($job['live_offers'] as $offer) {
-                    $productId = (string)($offer['ma_san_pham'] ?? '');
+                    $productId = trim((string)($offer['ma_san_pham'] ?? ''));
                     if ($productId !== '' && !array_key_exists($productId, $job['live_offer_prices'])) {
                         $job['live_offer_prices'][$productId] = (float)($offer['gia_uu_dai_live'] ?? 0);
                     }
+                    if ($productId !== '') $job['live_product_ids'][$productId] = $productId;
                 }
+                $pinnedId = trim((string)($current['ma_san_pham_ghim'] ?? $job['ai_pinned_id'] ?? ''));
+                if ($pinnedId !== '') {
+                    $job['live_product_ids'][$pinnedId] = $pinnedId;
+                    $job['ai_pinned_id'] = $pinnedId;
+                    $job['ai_pinned_price'] = (float)($current['gia_uu_dai_live'] ?? $job['ai_pinned_price'] ?? 0);
+                }
+                $job['live_product_ids'] = array_values($job['live_product_ids']);
                 return $this->liveSynaAnswer(new SanPham($mongo), $job);
             });
             if ($result['status'] === 'answered') {
@@ -1211,43 +1358,44 @@ class LiveController {
     private function liveSynaAnswer(SanPham $catalog, array $job): string {
         $question = $job['ai_question'];
         $folded = SupportKnowledge::fold($question);
-        $support = (new SupportKnowledge())->match($question);
-        if ($support) return strip_tags((string)($support['answer'] ?? ''));
+        $redirect = 'Syna hỗ trợ các sản phẩm trong phiên live này. Nếu bạn đang tìm món khác, mời bạn mở Chat với Syna để được tư vấn thêm nhé!';
 
         $offers = $job['live_offers'] ?? [];
-        if ($offers && preg_match('/\b(dang ghim|duoc ghim|dang gioi thieu|trong phien|tren live|dang mo ban|dang sale|bao nhieu san pham)\b/', $folded)) {
-            $products = $catalog->findManyByIds(array_values(array_unique(array_column($offers, 'ma_san_pham'))));
+        $liveProductIds = array_values(array_unique(array_filter(array_map(
+            static fn($id) => trim((string)$id),
+            (array)($job['live_product_ids'] ?? array_column($offers, 'ma_san_pham'))
+        ))));
+        $liveProducts = $catalog->findManyByIds($liveProductIds);
+        $liveProducts = array_filter($liveProducts, static fn($product, $id) =>
+            in_array((string)$id, $liveProductIds, true) && $catalog->isProductAvailable($product), ARRAY_FILTER_USE_BOTH);
+        $orderedLiveProducts = [];
+        foreach ($liveProductIds as $productId) {
+            if (isset($liveProducts[$productId])) $orderedLiveProducts[$productId] = $liveProducts[$productId];
+        }
+
+        $asksForList = preg_match('/\b(?:bao nhieu|may|nhung|cac|danh sach) (?:san pham|mon|combo)\b|\b(?:san pham|mon|combo) nao\b/', $folded);
+        if ($orderedLiveProducts && $asksForList && preg_match('/\b(phien|live|ghim|gioi thieu|mo ban|sale)\b/', $folded)) {
             $lines = [];
-            $seen = [];
-            foreach ($offers as $offer) {
-                $productId = (string)($offer['ma_san_pham'] ?? '');
-                if ($productId === '' || isset($seen[$productId]) || empty($products[$productId]) || !$catalog->isProductAvailable($products[$productId])) continue;
-                $seen[$productId] = true;
-                $product = $products[$productId];
-                $price = (float)($offer['gia_uu_dai_live'] ?? 0);
+            foreach ($orderedLiveProducts as $productId => $product) {
+                $price = (float)(($job['live_offer_prices'] ?? [])[$productId] ?? 0);
                 if (count($lines) < 8) {
                     $lines[] = '• ' . (string)($product['ten_san_pham'] ?? 'Sản phẩm') . ' (mã ' . $productId . ')' .
                         ($price > 0 ? ' · ' . number_format($price, 0, ',', '.') . ' đ' : '');
                 }
             }
-            if ($lines) return 'Hiện có ' . count($seen) . ' sản phẩm đang mở bán trong phiên:\n' . implode("\n", $lines) .
+            if ($lines) return 'Hiện có ' . count($orderedLiveProducts) . " sản phẩm trong phiên live:\n" . implode("\n", $lines) .
                 "\nBạn mở mục Sản phẩm trên màn hình live để xem từng ưu đãi và đặt hàng nhé.";
         }
 
         $matches = [];
         preg_match_all('/["“]([^"”]{3,160})["”]/u', $question, $quoted);
-        if (!$quoted[1] && preg_match('/\b(serum|kem duong|sua rua mat|kem chong nang|nuoc tay trang)\b/', $folded, $category) &&
-            preg_match('/\b(co|nao|goi y|tu van)\b/', $folded)) {
-            $offers = $job['live_offers'] ?? [];
-            $products = $catalog->findManyByIds(array_values(array_unique(array_column($offers, 'ma_san_pham'))));
+        if (!$quoted[1] && preg_match('/^(?:(?:co|goi y|tu van)\s+)?(serum|kem duong|sua rua mat|kem chong nang|nuoc tay trang)(?:\s+(?:nao|khong|a|nhe))*[?!.]*$/', $folded, $category)) {
             $recommendations = [];
-            foreach ($offers as $offer) {
-                $id = (string)($offer['ma_san_pham'] ?? '');
-                if (isset($recommendations[$id]) || empty($products[$id]) || !$catalog->isProductAvailable($products[$id])) continue;
-                $name = (string)$products[$id]['ten_san_pham'];
-                $text = SupportKnowledge::fold($name . ' ' . ($products[$id]['loai_san_pham'] ?? ''));
+            foreach ($orderedLiveProducts as $id => $product) {
+                $name = (string)$product['ten_san_pham'];
+                $text = SupportKnowledge::fold($name . ' ' . ($product['loai_san_pham'] ?? ''));
                 if (!str_contains(' ' . $text . ' ', ' ' . $category[1] . ' ')) continue;
-                $price = (float)($offer['gia_uu_dai_live'] ?? 0);
+                $price = (float)(($job['live_offer_prices'] ?? [])[$id] ?? 0);
                 $recommendations[$id] = '• ' . $name . ($price > 0 ? ' · ' . number_format($price, 0, ',', '.') . ' đ' : '');
                 if (count($recommendations) === 3) break;
             }
@@ -1266,28 +1414,28 @@ class LiveController {
             foreach (array_slice($terms, 0, 2) as $term) {
                 $term = trim(preg_replace('/\s+/u', ' ', $term), " \t\n\r?.,!:;");
                 if (mb_strlen($term) < 3) continue;
-                $items = $catalog->paginate(1, 15, $term, '', '', '', true)['items'] ?? [];
                 $candidates = [];
-                foreach ($items as $item) {
+                foreach ($orderedLiveProducts as $item) {
                     $name = SupportKnowledge::fold((string)($item['ten_san_pham'] ?? ''));
+                    $searchable = SupportKnowledge::fold($name . ' ' . ($item['thuong_hieu'] ?? '') . ' ' . ($item['loai_san_pham'] ?? ''));
                     $target = SupportKnowledge::fold($term);
                     if ($name === $target) {
                         $candidates = [$item];
                         break;
                     }
-                    if ($name !== '' && str_contains(' ' . $name . ' ', ' ' . $target . ' ')) $candidates[] = $item;
+                    if ($searchable !== '' && str_contains(' ' . $searchable . ' ', ' ' . $target . ' ')) $candidates[] = $item;
                 }
                 if (count($candidates) === 1) {
-                    $full = $catalog->findById((string)($candidates[0]['ma_san_pham'] ?? ''), true);
-                    if ($full) $matches[] = $full;
+                    $matches[] = $candidates[0];
                 }
                 elseif ($quoted[1] || count($terms) > 1 || count($candidates) > 1) {
-                    return 'SYNA cần tên chính xác của sản phẩm “' . $term . '” để đối chiếu danh mục. Bạn có thể gửi tên đầy đủ trong dấu ngoặc kép.';
+                    return $redirect;
                 }
             }
             if (!$matches && !empty($job['ai_pinned_id']) &&
-                preg_match('/\b(ghim|san pham nay|mon nay|gia bao nhieu|con hang khong|co hang khong)\b/', $folded)) {
-                $product = $catalog->findById($job['ai_pinned_id'], true);
+                (preg_match('/\b(san pham ghim|san pham dang ghim|san pham nay|mon nay)\b/', $folded) ||
+                    preg_match('/^(gia bao nhieu|con hang khong|co hang khong)[?!.\s]*$/', $folded))) {
+                $product = $orderedLiveProducts[(string)$job['ai_pinned_id']] ?? null;
                 if ($product) $matches[] = $product;
             }
             if ($matches) {
@@ -1322,16 +1470,13 @@ class LiveController {
                 }
                 return implode("\n\n", $lines);
             }
-            if (preg_match('/\b(gia|sale|ton kho|con hang|het hang|so sanh|xuat xu)\b/', $folded)) {
-                return 'Bạn gửi tên đầy đủ của sản phẩm trong dấu ngoặc kép, hoặc ghi rõ “sản phẩm ghim”, để SYNA tra đúng thông tin.';
-            }
+            return $redirect;
         }
         if (preg_match('/^(?:(?:tu van|goi y)\s+)?((?:serum|kem duong|sua rua mat|kem chong nang|nuoc tay trang)\b.*?)\s+nao\b/', $folded, $recommend)) {
             $term = trim($recommend[1]);
             $words = explode(' ', $term);
-            $items = $catalog->paginate(1, 12, $term, '', '', '', true)['items'] ?? [];
             $names = [];
-            foreach ($items as $item) {
+            foreach ($orderedLiveProducts as $item) {
                 $name = (string)($item['ten_san_pham'] ?? '');
                 $text = ' ' . SupportKnowledge::fold($name . ' ' . ($item['loai_san_pham'] ?? '')) . ' ';
                 if (!$catalog->isProductAvailable($item) ||
@@ -1339,27 +1484,11 @@ class LiveController {
                 $names[] = $name;
                 if (count($names) >= 3) break;
             }
-            if ($names) return "Danh mục SkinSyntax có các sản phẩm khớp từ khóa bạn hỏi:\n• " . implode("\n• ", $names) .
-                "\nBạn có thể gửi tên cụ thể để SYNA kiểm tra thành phần và tồn kho.";
-            return 'Danh mục hiện chưa có kết quả đủ rõ cho “' . $term . '”. Bạn gửi thêm tên hoặc thương hiệu để SYNA tra tiếp nhé.';
+            if ($names) return "Các sản phẩm trong phiên khớp từ khóa bạn hỏi:\n• " . implode("\n• ", $names) .
+                "\nBạn có thể gửi tên cụ thể để Syna kiểm tra thành phần và tồn kho.";
+            return $redirect;
         }
-        if (!$quoted[1] && ($guide = LiveSyna::skinGuide($folded)) !== '') return $guide;
-        $endpoint = defined('AI_CHAT_ENDPOINT') ? AI_CHAT_ENDPOINT : 'http://127.0.0.1:5001/api/chat/auto';
-        $response = $this->callAiRagService($endpoint, ['message' => $question, 'interaction_mode' => 'live_public'], 8);
-        if (!empty($response['products'])) {
-            $lines = [];
-            foreach (array_slice($response['products'], 0, 6) as $suggestion) {
-                $id = is_array($suggestion) ? (string)($suggestion['id'] ?? '') : '';
-                if ($id === '' || isset($lines[$id])) continue;
-                $item = $catalog->findById($id, true);
-                if (!$item || empty($item['ten_san_pham'])) continue;
-                $stock = $catalog->getProductStock($item);
-                if ($stock === 0) continue;
-                $lines[$id] = '• ' . $item['ten_san_pham'];
-            }
-            return $lines ? "Các sản phẩm gợi ý đã đối chiếu danh mục SkinSyntax:\n" . implode("\n", $lines) : '';
-        }
-        return $response['answer'] ?? '';
+        return $redirect;
     }
 
     public function apiLiveManage(): void {
@@ -1383,15 +1512,31 @@ class LiveController {
                 $this->uploadStudioVideo($model, $live['id']);
                 return;
             } elseif ($action === 'assign' && current_role() === 'admin') {
-                $publisher = trim((string)($_POST['publisher'] ?? ''));
+                $currentPublisher = (string)($live['publisher_staff_id'] ?? '');
+                $publisher = trim((string)($_POST['publisher'] ?? $currentPublisher));
                 $staff = trim((string)($_POST['staff'] ?? ''));
-                if (!preg_match('/^[a-zA-Z0-9_-]{0,80}$/D', $publisher) || !preg_match('/^[a-zA-Z0-9_-]{0,80}$/D', $staff)) {
-                    $this->liveJson(['ok' => false], 422);
+                $remove = ($_POST['remove_staff'] ?? '') === '1' && $staff !== '';
+                require_once __DIR__ . '/../models/QuanTri.php';
+                $accounts = new QuanTri($db ?? $this->pdo);
+                $isActiveStaff = static fn(string $id): bool => ctype_digit($id) && $accounts->isStaffAccountActive((int)$id);
+                if (($publisher !== '' && $publisher !== $currentPublisher && !$isActiveStaff($publisher)) ||
+                    ($staff !== '' && !($remove ? ctype_digit($staff) : $isActiveStaff($staff)))) {
+                    $this->liveJson(['ok' => false, 'message' => 'Hãy chọn tài khoản nhân viên đang hoạt động.'], 422);
+                    return;
+                }
+                if ($publisher !== $currentPublisher && in_array($live['trang_thai'] ?? $live['status'], ['live', 'danglive', 'interrupted'], true)) {
+                    $this->liveJson(['ok' => false, 'message' => 'Không thể đổi người phát trong khi phiên đang diễn ra.'], 409);
                     return;
                 }
                 $permissions = (array)($live['live_staff'] ?? []);
-                if ($staff !== '') {
-                    $permissions[$staff] = ['pin' => !empty($_POST['pin']), 'moderate' => !empty($_POST['moderate'])];
+                if ($remove) {
+                    unset($permissions[$staff]);
+                } elseif ($staff !== '') {
+                    $permissions[$staff] = [
+                        'pin' => ($_POST['pin'] ?? '') === '1',
+                        'moderate' => ($_POST['moderate'] ?? '') === '1',
+                        'voucher' => ($_POST['voucher'] ?? '') === '1',
+                    ];
                 }
                 $ok = $model->capNhatPhienLive($live['id'], ['publisher_staff_id' => $publisher, 'live_staff' => (object)$permissions]);
             } elseif ($access['pin'] && in_array($action, ['product_pin', 'deal_add'], true)) {
@@ -1492,6 +1637,10 @@ class LiveController {
         $phienLiveModel = new PhienLive($mongoDb);
         $afterMs = max(0, (int)($_GET['after'] ?? $_POST['after'] ?? 0));
         $live = $phienLiveModel->findById($roomId);
+        if ($live && !$this->canViewLive($live)) {
+            $this->liveJson(['ok' => false, 'message' => 'Phiên không khả dụng.'], 404);
+            return;
+        }
         $history = $live ? $phienLiveModel->getLichSuChat($live['id'], 100, $mode, $afterMs) : [];
         header('Cache-Control: no-store');
 
@@ -1564,11 +1713,9 @@ class LiveController {
         }
         $info = $service->extractWebhookEgressInfo($event);
         $egressId = trim((string)($info['egress_id'] ?? $info['egressId'] ?? ''));
-        $roomName = trim((string)($info['room_name'] ?? $info['roomName'] ?? ''));
         global $db;
         $model = new PhienLive($db ?? $this->pdo);
         $live = $egressId !== '' ? $model->findByEgressId($egressId) : null;
-        if (!$live && preg_match('/^skinsyntax_room_(.+)$/', $roomName, $m)) $live = $model->findById($m[1]);
         if (!$live) {
             $this->liveJson(['ok' => true, 'ignored' => true, 'message' => 'Webhook không thuộc phiên SkinSyntax nào.'], 202);
             return;
@@ -1594,7 +1741,7 @@ class LiveController {
         global $db;
         $model = new PhienLive($db ?? $this->pdo);
         $live = $model->findById($liveId);
-        if (!$live) { $this->liveJson(['ok' => false, 'message' => 'Phiên livestream không tồn tại.'], 404); return; }
+        if (!$live || !$this->canViewLive($live)) { $this->liveJson(['ok' => false, 'message' => 'Phiên livestream không tồn tại.'], 404); return; }
         if (in_array(($live['recording_status'] ?? ''), ['recording', 'processing'], true)) {
             $live = $this->syncLiveRecording($model, $live)['live'] ?? $live;
         }
@@ -1626,7 +1773,8 @@ class LiveController {
         global $db;
         $model = new PhienLive($db ?? $this->pdo);
         $live = $model->findById($liveId);
-        if (!$live) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'Bản ghi không khả dụng'; return; }
+        if (!$live || !$this->canViewLive($live)) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'Bản ghi không khả dụng'; return; }
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         if (in_array(($live['recording_status'] ?? ''), ['recording', 'processing'], true)) $live = $this->syncLiveRecording($model, $live)['live'] ?? $live;
         $check = $this->recordingAvailability($model, $live);
         if (empty($check['available'])) {
@@ -1638,7 +1786,16 @@ class LiveController {
         if (($live['recording_storage'] ?? '') !== 'local' && $this->localRecordingPath($live) === null) {
             $key = $this->recordingObjectKey($live);
             if ($key === null) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'Bản ghi không khả dụng'; return; }
-            $service = new LiveKitEgressService();
+            $service = LiveKitEgressService::forRecording($live);
+            if (($live['recording_storage'] ?? '') === 'r2_browser' && ($live['quyen_xem'] ?? 'public') !== 'private' && $method === 'GET') {
+                $direct = $service->signBrowserObject('GET', $key);
+                if ($direct !== null) {
+                    header('Cache-Control: private, no-store');
+                    header('Referrer-Policy: no-referrer');
+                    header('Location: ' . $direct, true, 307);
+                    return;
+                }
+            }
             $result = $service->streamObject($key, $method === 'HEAD' ? 'HEAD' : 'GET', $range !== '' ? $range : null,
                 static function (int $status, array $headers): void {
                     http_response_code($status);
@@ -1681,6 +1838,7 @@ class LiveController {
             @ob_end_clean();
         }
         header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
         if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
 
         global $db;
@@ -1696,11 +1854,55 @@ class LiveController {
         $phienLiveModel = new PhienLive($mongoDb);
         $live = $phienLiveModel->findById($roomId);
 
-        if (!$live) {
+        if (!$live || !$this->canViewLive($live)) {
+            http_response_code(404);
             echo json_encode(['ok' => false, 'message' => 'Phiên Live không tồn tại']);
             exit;
         }
 
+        if (isset($_GET['cover'])) {
+            $key = (string)($live['thumbnail'] ?? '');
+            if (!preg_match('~^uploads/live_thumbnails/([a-f0-9]{32}\.(jpg|png|webp))$~D', $key, $cover)
+                || $_GET['cover'] !== $cover[1]) {
+                http_response_code(404);
+                return;
+            }
+            $path = dirname(__DIR__, 2) . '/public/' . $key;
+            if (!is_file($path) || !is_readable($path)) {
+                http_response_code(404);
+                return;
+            }
+            header('Content-Type: ' . ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'][$cover[2]]);
+            header('X-Content-Type-Options: nosniff');
+            readfile($path);
+            return;
+        }
+
+        $detailId = trim((string)($_GET['product_detail'] ?? ''));
+        if ($detailId !== '') {
+            $ids = array_map('strval', array_column($live['danh_sach_deal'], 'ma_san_pham'));
+            $ids[] = (string)($live['ma_san_pham_ghim'] ?? '');
+            $product = in_array($detailId, $ids, true) ? (new SanPham($mongoDb))->findById($detailId, true) : null;
+            if (!$product) {
+                $this->liveJson(['ok' => false], 404);
+                return;
+            }
+            $details = [];
+            foreach (['mo_ta' => 'Mô tả', 'thanh_phan_day_du' => 'Thành phần', 'hdsd' => 'Cách dùng', 'xuat_xu' => 'Xuất xứ'] as $field => $label) {
+                $raw = $product[$field] ?? ($field === 'thanh_phan_day_du' ? ($product['thanh_phan_full'] ?? $product['thanh_phan_chinh'] ?? '') : '');
+                if (is_iterable($raw)) {
+                    $items = is_array($raw) ? $raw : iterator_to_array($raw);
+                    $raw = SupportKnowledge::itemText($items) ?: implode(', ', array_filter(array_map(
+                        static fn($item) => SupportKnowledge::itemText(is_object($item) ? (array)$item : $item), $items
+                    )));
+                }
+                $formatted = preg_replace('~<br\s*/?>|</(?:p|li|div)>~i', "\n", SupportKnowledge::itemText($raw));
+                $value = html_entity_decode(strip_tags($formatted), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                if (trim($value) !== '') $details[] = ['label' => $label, 'text' => trim($value)];
+            }
+            $this->liveJson(['ok' => true, 'details' => $details]);
+            return;
+        }
         if (in_array(($live['recording_status'] ?? ''), ['recording', 'processing'], true)) {
             $live = $this->syncLiveRecording($phienLiveModel, $live)['live'] ?? $live;
         }
@@ -1891,7 +2093,7 @@ class LiveController {
         global $db;
         $model = new PhienLive($db ?? $this->pdo);
         $room = $model->findById(trim((string)($_POST['live_id'] ?? '')));
-        if (!$room || !$this->liveAudience($room)['publish']) {
+        if (!$room || !$this->liveAudience($room)['publish'] || ($room['recording_storage'] ?? '') === 'r2_browser' || !empty($room['egress_id'])) {
             $this->liveJson(['ok' => false, 'message' => 'Bạn chưa được phân công lưu bản ghi phiên này.'], 403);
             return;
         }
@@ -2347,6 +2549,10 @@ class LiveController {
         $qty = max(1, (int)($_POST['quantity'] ?? $_GET['quantity'] ?? $_POST['qty'] ?? $_GET['qty'] ?? 1));
 
         $liveDoc = $liveId !== '' ? (new PhienLive($mongoDb))->findById($liveId) : null;
+        if ($liveDoc && !$this->canViewLive($liveDoc)) {
+            $this->liveJson(['ok' => false], 404);
+            return;
+        }
         $campaignId = (string)($_POST['campaign_id'] ?? '');
         $aiLive = !$liveDoc && preg_match('/^[a-f0-9]{24}$/iD', $campaignId) ? $this->findAiIdolLive($mongoDb, $campaignId) : null;
         if ((!$liveDoc || $liveDoc['status'] !== 'live') && !$aiLive) {
@@ -2362,8 +2568,14 @@ class LiveController {
             $this->liveJson(['ok' => false, 'message' => 'Sản phẩm đã hết hàng hoặc không còn trong phiên.'], 422);
             return;
         }
+        $quickBuy = ($_POST['buy_now'] ?? '') === '1';
+        if ($quickBuy && in_array(current_role(), ['admin', 'nhanvien'], true)) {
+            $this->liveJson(['ok' => false, 'message' => 'Hãy dùng tài khoản khách hàng để mua sản phẩm.'], 403);
+            return;
+        }
         $stock = $catalog->getProductStock($product);
-        $total = (int)($_SESSION['gio_hang'][$productId] ?? 0) + $qty;
+        $inCart = (int)($_SESSION['gio_hang'][$productId] ?? 0);
+        $total = $quickBuy ? max($inCart, $qty) : $inCart + $qty;
         if (($stock !== null && $total > $stock) || ($limit > 0 && $total > $limit)) {
             $this->liveJson(['ok' => false, 'message' => 'Số lượng vượt tồn kho hoặc giới hạn mua của phiên.'], 422);
             return;
@@ -2383,7 +2595,12 @@ class LiveController {
                 'room' => (string)$liveDoc['id'], 'deal' => (string)($deal['deal_id'] ?? ''), 'quantity' => $total,
             ];
         }
-        ProductEventTracker::record($mongoDb, 'add_to_cart', $productId);
+        if ($quickBuy) {
+            $_SESSION['checkout_items'] = [$productId => $qty];
+            unset($_SESSION['checkout_voucher'], $_SESSION['checkout_points'], $_SESSION['checkout_address_choice'], $_SESSION['checkout_new_receiver']);
+            $_SESSION['checkout_payment_method'] = 'cod';
+        }
+        if ($total > $inCart) ProductEventTracker::record($mongoDb, 'add_to_cart', $productId);
 
         $cartCount = 0;
         foreach ($_SESSION['gio_hang'] as $q) {
@@ -2395,7 +2612,8 @@ class LiveController {
             'message' => ' Đã thêm sản phẩm ưu đãi Live vào giỏ hàng thành công!',
             'cart_count' => $cartCount,
             'product_id' => $productId,
-            'quantity' => $qty
+            'quantity' => $qty,
+            'checkout_url' => $quickBuy ? BASE_URL . '/index.php?r=thanhtoan' : null,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }
@@ -2424,6 +2642,10 @@ class LiveController {
         require_once __DIR__ . '/../models/PhienLive.php';
         $phienLiveModel = new PhienLive($mongoDb);
         $live = $phienLiveModel->findById($roomId);
+        if ($live && !$this->canViewLive($live)) {
+            $this->liveJson(['ok' => false], 404);
+            return;
+        }
         if (!$live || ($live['status'] ?? '') !== 'live') {
             echo json_encode(['ok' => true, 'room_id' => $roomId, 'active_viewers' => 0, 'stream_status' => $live['status'] ?? 'missing', 'pinned_product_id' => (string)($live['ma_san_pham_ghim'] ?? '')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             exit;
@@ -2476,6 +2698,28 @@ class LiveController {
         $now = time();
         $cutoff = $now - self::VIEWER_ACTIVE_SECONDS;
         $counts = [];
+        $requestedId = trim((string)($_GET['id'] ?? ''));
+        $model = new PhienLive($mongoDb);
+        if ($requestedId !== '') {
+            $live = $model->findById($requestedId);
+            if (!$live || !$this->canViewLive($live)) {
+                $this->liveJson(['ok' => false, 'counts' => (object)[]], 404);
+                return;
+            }
+            try {
+                $counts[$live['id']] = $mongoDb->phien_live_viewers->countDocuments([
+                    'room_id' => $live['id'], 'last_seen' => ['$gte' => $cutoff],
+                ]);
+            } catch (Throwable $error) {
+                $counts[$live['id']] = 0;
+            }
+            $this->liveJson(['ok' => true, 'counts' => (object)$counts]);
+            return;
+        }
+        $visible = [];
+        foreach ($model->getAllLives() as $live) {
+            if ($this->canViewLive($live)) $visible[(string)$live['id']] = true;
+        }
 
         try {
             if (is_object($mongoDb)) { // MongoDB\Database has no __isset, so isset($db->coll) is always false
@@ -2484,7 +2728,7 @@ class LiveController {
                     ['$group' => ['_id' => '$room_id', 'total' => ['$sum' => 1]]]
                 ]);
                 foreach ($cursor as $doc) {
-                    $counts[(string)$doc['_id']] = (int)$doc['total'];
+                    if (isset($visible[(string)$doc['_id']])) $counts[(string)$doc['_id']] = (int)$doc['total'];
                 }
             }
         } catch (Throwable $e) {
@@ -2526,6 +2770,18 @@ class LiveController {
             return;
         }
 
+        $studioAccess = $this->liveAudience($live);
+        if (!array_filter(array_intersect_key($studioAccess, array_flip(['publish', 'pin', 'moderate', 'voucher'])))) {
+            http_response_code(403);
+            echo 'Bạn chưa được phân công hỗ trợ phiên live này.';
+            return;
+        }
+        $studioStaff = [];
+        if ($role === 'admin') {
+            require_once __DIR__ . '/../models/QuanTri.php';
+            $studioStaff = (new QuanTri($mongoDb))->listStaff();
+        }
+
         $spModel = new SanPham($mongoDb);
         $dealProductIds = array_values(array_filter(array_map(
             static fn(array $deal): string => trim((string)($deal['ma_san_pham'] ?? '')),
@@ -2551,7 +2807,7 @@ class LiveController {
         }
 
         $voucherModel = new Voucher($mongoDb);
-        $availableVouchers = $voucherModel->listVouchers();
+        $availableVouchers = $studioAccess['voucher'] ? $voucherModel->listVouchers() : [];
 
         // The studio must never render the legacy URL field as a playable
         // recording. Reuse the same local/R2 verification gate as playback
@@ -2578,6 +2834,7 @@ class LiveController {
     public function apiLiveClaimVoucher(): void {
         while (ob_get_level() > 0) @ob_end_clean();
         header('Content-Type: application/json; charset=utf-8');
+        if (!$this->livePost()) return;
 
         $liveId = trim((string)($_POST['room_id'] ?? $_POST['live_id'] ?? $_GET['id'] ?? ''));
         if ($liveId === '') {
@@ -2593,14 +2850,16 @@ class LiveController {
 
         $phienLiveModel = new PhienLive($mongoDb);
         $live = $phienLiveModel->findById($liveId);
-        if (!$live || empty($live['active_voucher'])) {
+        if (!$live || !$this->canViewLive($live) || $live['status'] !== 'live' || empty($live['active_voucher'])) {
             $this->liveJson(['ok' => false, 'message' => 'Hiện tại không có voucher nào đang phát trong phiên.'], 404);
             return;
         }
 
         $activeVoucher = (array)$live['active_voucher'];
         $code = trim((string)($activeVoucher['ma_code'] ?? ''));
-        if ($code === '') {
+        $requestedCode = trim((string)($_POST['ma_code'] ?? ''));
+        $dropEnd = strtotime((string)($activeVoucher['ket_thuc'] ?? '')) ?: 0;
+        if ($code === '' || ($requestedCode !== '' && $requestedCode !== $code) || ($dropEnd > 0 && $dropEnd <= time())) {
             $this->liveJson(['ok' => false, 'message' => 'Voucher không hợp lệ.'], 422);
             return;
         }
@@ -2784,10 +3043,6 @@ class LiveController {
     public function apiLiveDropVoucher(): void {
         while (ob_get_level() > 0) @ob_end_clean();
         header('Content-Type: application/json; charset=utf-8');
-        if (!is_logged_in() || current_role() !== 'admin') {
-            $this->liveJson(['ok' => false, 'message' => 'Bạn không có quyền quản lý voucher.'], 403);
-            return;
-        }
         if (!$this->livePost()) return;
 
         global $db;
@@ -2800,6 +3055,10 @@ class LiveController {
         $live = $phienLiveModel->findById($liveId);
         if (!$live) {
             $this->liveJson(['ok' => false, 'message' => 'Phiên live không tồn tại.'], 404);
+            return;
+        }
+        if (!$this->liveAudience($live)['voucher']) {
+            $this->liveJson(['ok' => false, 'message' => 'Bạn không có quyền quản lý voucher của phiên này.'], 403);
             return;
         }
 
@@ -2830,7 +3089,10 @@ class LiveController {
             'duration_minutes' => $durationMinutes,
             'created_at' => time()
         ];
-        $phienLiveModel->setActiveVoucher($liveId, $voucherData);
+        if (!$phienLiveModel->setActiveVoucher($liveId, $voucherData)) {
+            $this->liveJson(['ok' => false, 'message' => 'Không lưu được voucher cho phiên này.'], 503);
+            return;
+        }
 
         $this->liveJson([
             'ok' => true,
@@ -2842,15 +3104,19 @@ class LiveController {
     public function apiLiveEndVoucher(): void {
         while (ob_get_level() > 0) @ob_end_clean();
         header('Content-Type: application/json; charset=utf-8');
-        if (!is_logged_in() || current_role() !== 'admin') {
-            $this->liveJson(['ok' => false, 'message' => 'Bạn không có quyền quản lý voucher.'], 403);
-            return;
-        }
         if (!$this->livePost()) return;
         global $db;
         $phienLiveModel = new PhienLive($db ?? $this->pdo);
         $liveId = trim((string)($_POST['room_id'] ?? $_POST['live_id'] ?? ''));
-        $phienLiveModel->clearActiveVoucher($liveId);
+        $live = $phienLiveModel->findById($liveId);
+        if (!$live || !$this->liveAudience($live)['voucher']) {
+            $this->liveJson(['ok' => false, 'message' => 'Bạn không có quyền quản lý voucher của phiên này.'], 403);
+            return;
+        }
+        if (!$phienLiveModel->clearActiveVoucher($liveId)) {
+            $this->liveJson(['ok' => false, 'message' => 'Không lưu được trạng thái voucher.'], 503);
+            return;
+        }
         $this->liveJson(['ok' => true, 'message' => 'Đã kết thúc phát voucher trên màn hình.']);
     }
 
