@@ -1,0 +1,50 @@
+{
+  "pid": "2436",
+  "arm": "A_single",
+  "det_errors": 2,
+  "det_warnings": 0,
+  "hard_fact": 2,
+  "soft_quality": 0,
+  "technical": 0,
+  "codes": "SCARCITY_UNVERIFIED|BLACKLIST_CLAIM",
+  "sections_found": 7,
+  "strict_pass": false,
+  "strict_errors": 2,
+  "auditor_model": "openai/gpt-oss-120b",
+  "error": null,
+  "det_issues": [
+    {
+      "code": "SCARCITY_UNVERIFIED",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": "wrap_up",
+      "reason": "Không có flash sale xác thực kèm hạn kết thúc, không được dùng từ tạo khan hiếm: ngay hom nay"
+    },
+    {
+      "code": "BLACKLIST_CLAIM",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": null,
+      "reason": "Vi phạm từ khóa cấm hoặc thổi phồng hiệu quả: '\\bđiều trị\\b'"
+    }
+  ],
+  "strict_issues": [
+    {
+      "code": "SCARCITY_UNVERIFIED",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": "wrap_up",
+      "reason": "Không có flash sale xác thực kèm hạn kết thúc, không được dùng từ tạo khan hiếm: ngay hom nay"
+    },
+    {
+      "code": "BLACKLIST_CLAIM",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": null,
+      "reason": "Vi phạm từ khóa cấm hoặc thổi phồng hiệu quả: '\\bđiều trị\\b'"
+    }
+  ],
+  "words": 405,
+  "est_seconds": 162.0,
+  "in_length": false
+}

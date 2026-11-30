@@ -1,0 +1,26 @@
+{
+ "pid": "3592",
+ "pair": "A_vs_B2",
+ "order": 2,
+ "arm_X": "B2_council",
+ "arm_Y": "A_single",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 2,\n    \"naturalness\": 3,\n    \"appeal\": 2,\n    \"compliance\": 4\n  },\n  \"Y\": {\n    \"accuracy\": 2,\n    \"naturalness\": 4,\n    \"appeal\": 4,\n    \"compliance\": 4\n  },\n  \"preferred\": \"Y\",\n  \"reason\": \"Y tự nhiên, cuốn hút hơn. Cả hai đều sai thông tin thành phần serum (bịa Niacinamide/AHA).\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 2,
+   "naturalness": 3,
+   "appeal": 2,
+   "compliance": 4
+  },
+  "Y": {
+   "accuracy": 2,
+   "naturalness": 4,
+   "appeal": 4,
+   "compliance": 4
+  },
+  "preferred": "Y",
+  "reason": "Y tự nhiên, cuốn hút hơn. Cả hai đều sai thông tin thành phần serum (bịa Niacinamide/AHA)."
+ },
+ "error": null
+}

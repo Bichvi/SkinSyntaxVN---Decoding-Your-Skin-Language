@@ -1,0 +1,64 @@
+{
+  "pid": "917",
+  "arm": "A_single",
+  "det_errors": 3,
+  "det_warnings": 0,
+  "hard_fact": 3,
+  "soft_quality": 0,
+  "technical": 0,
+  "codes": "PRICE_MISMATCH|PRICE_MISMATCH|SCARCITY_UNVERIFIED",
+  "sections_found": 7,
+  "strict_pass": false,
+  "strict_errors": 3,
+  "auditor_model": "openai/gpt-oss-120b",
+  "error": null,
+  "det_issues": [
+    {
+      "code": "PRICE_MISMATCH",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": "specs",
+      "reason": "Con số giá không khớp dữ liệu, chỉ dùng đúng các cụm: một trăm ba mươi nghìn đồng; hai trăm hai mươi lăm nghìn đồng"
+    },
+    {
+      "code": "PRICE_MISMATCH",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": "ingredients",
+      "reason": "Con số giá không khớp dữ liệu, chỉ dùng đúng các cụm: một trăm ba mươi nghìn đồng; hai trăm hai mươi lăm nghìn đồng"
+    },
+    {
+      "code": "SCARCITY_UNVERIFIED",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": "wrap_up",
+      "reason": "Không có flash sale xác thực kèm hạn kết thúc, không được dùng từ tạo khan hiếm: ngay hom nay"
+    }
+  ],
+  "strict_issues": [
+    {
+      "code": "PRICE_MISMATCH",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": "specs",
+      "reason": "Con số giá không khớp dữ liệu, chỉ dùng đúng các cụm: một trăm ba mươi nghìn đồng; hai trăm hai mươi lăm nghìn đồng"
+    },
+    {
+      "code": "PRICE_MISMATCH",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": "ingredients",
+      "reason": "Con số giá không khớp dữ liệu, chỉ dùng đúng các cụm: một trăm ba mươi nghìn đồng; hai trăm hai mươi lăm nghìn đồng"
+    },
+    {
+      "code": "SCARCITY_UNVERIFIED",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": "wrap_up",
+      "reason": "Không có flash sale xác thực kèm hạn kết thúc, không được dùng từ tạo khan hiếm: ngay hom nay"
+    }
+  ],
+  "words": 361,
+  "est_seconds": 144.4,
+  "in_length": true
+}

@@ -162,7 +162,10 @@ services:
       SEARCH_CO_PURCHASE_ENABLED: "${SEARCH_CO_PURCHASE_ENABLED:-false}"
       # U12: boost CTR (Redis search:ctr:v1:*, job ctr_boost 05:00) và cross-encoder. CỔNG DỮ LIỆU CHƯA ĐẠT -> tắt (xem docs/plans/upgrade-handoff.md, mục U12).
       SEARCH_CTR_BOOST_ENABLED: "${SEARCH_CTR_BOOST_ENABLED:-false}"
-      SEARCH_RERANK_ENABLED: "${SEARCH_RERANK_ENABLED:-false}"
+      # Cross-encoder xếp hạng lại 10 sản phẩm đầu, đo trên CPU khoảng 200 ms; quá 400 ms thì bỏ qua, giữ thứ tự cũ.
+      SEARCH_RERANK_ENABLED: "${SEARCH_RERANK_ENABLED:-true}"
+      SEARCH_RERANK_TOP_N: "${SEARCH_RERANK_TOP_N:-10}"
+      SEARCH_RERANK_BUDGET_MS: "${SEARCH_RERANK_BUDGET_MS:-400}"
       # U10: Syna trả lời câu hỏi có điều kiện (loại da / hoạt chất / xung đột / giá / hãng) bằng tool Neo4j. false = chỉ RAG.
       SYNA_GRAPH_TOOLS_ENABLED: "${SYNA_GRAPH_TOOLS_ENABLED:-true}"
       # Trang chủ gợi ý theo đồ thị: TTL cache Flask (giây).

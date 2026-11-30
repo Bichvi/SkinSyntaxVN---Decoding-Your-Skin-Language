@@ -1,0 +1,26 @@
+{
+ "pid": "5294",
+ "pair": "B1_vs_B2",
+ "order": 1,
+ "arm_X": "B1_writer",
+ "arm_Y": "B2_council",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 5,\n    \"naturalness\": 4,\n    \"appeal\": 4,\n    \"compliance\": 4\n  },\n  \"Y\": {\n    \"accuracy\": 5,\n    \"naturalness\": 4,\n    \"appeal\": 4,\n    \"compliance\": 5\n  },\n  \"preferred\": \"Y\",\n  \"reason\": \"Cả hai kịch bản gần như giống hệt nhau về nội dung và độ chính xác. Kịch bản Y được chọn vì phần kết thúc ngắn gọn hơn, tránh được cảm giác thúc ép mua hàng ('ngay hôm nay') so với X, tuân thủ tốt hơn tiêu chí compliance.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 5,
+   "naturalness": 4,
+   "appeal": 4,
+   "compliance": 4
+  },
+  "Y": {
+   "accuracy": 5,
+   "naturalness": 4,
+   "appeal": 4,
+   "compliance": 5
+  },
+  "preferred": "Y",
+  "reason": "Cả hai kịch bản gần như giống hệt nhau về nội dung và độ chính xác. Kịch bản Y được chọn vì phần kết thúc ngắn gọn hơn, tránh được cảm giác thúc ép mua hàng ('ngay hôm nay') so với X, tuân thủ tốt hơn tiêu chí compliance."
+ },
+ "error": null
+}

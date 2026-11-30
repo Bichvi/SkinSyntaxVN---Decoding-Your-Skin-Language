@@ -1,0 +1,13 @@
+{
+  "pid": "4695",
+  "model": "openai/gpt-oss-20b",
+  "gen_seconds": 5.49,
+  "llm_calls": 2,
+  "error": null,
+  "request_id": "eval-4695",
+  "arm": "B1_writer",
+  "writer_ms": 2276,
+  "editor_ms": 3173,
+  "total_ms": 5486,
+  "editor_changed_pct": 0.0
+}

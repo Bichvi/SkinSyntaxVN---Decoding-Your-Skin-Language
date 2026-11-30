@@ -1,0 +1,36 @@
+{
+  "pid": "917",
+  "arm": "B2_council",
+  "det_errors": 1,
+  "det_warnings": 0,
+  "hard_fact": 1,
+  "soft_quality": 0,
+  "technical": 0,
+  "codes": "PRICE_MISMATCH",
+  "sections_found": 7,
+  "strict_pass": false,
+  "strict_errors": 1,
+  "auditor_model": "openai/gpt-oss-120b",
+  "error": null,
+  "det_issues": [
+    {
+      "code": "PRICE_MISMATCH",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": "ingredients",
+      "reason": "Con số giá không khớp dữ liệu, chỉ dùng đúng các cụm: một trăm ba mươi nghìn đồng; hai trăm hai mươi lăm nghìn đồng"
+    }
+  ],
+  "strict_issues": [
+    {
+      "code": "PRICE_MISMATCH",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": "ingredients",
+      "reason": "Con số giá không khớp dữ liệu, chỉ dùng đúng các cụm: một trăm ba mươi nghìn đồng; hai trăm hai mươi lăm nghìn đồng"
+    }
+  ],
+  "words": 393,
+  "est_seconds": 157.2,
+  "in_length": false
+}

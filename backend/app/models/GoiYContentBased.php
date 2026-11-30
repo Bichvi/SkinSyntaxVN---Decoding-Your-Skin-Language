@@ -298,7 +298,8 @@ class GoiYContentBased {
         // Chỉ cache dữ liệu catalog thô (hàng sản phẩm + tên thương hiệu/xuất xứ/danh mục), KHÔNG cache điểm chấm.
         // ProductQueryCache (file, serialize) giữ nguyên kiểu dữ liệu BSON; bị flush khi admin sửa catalog.
         try {
-            $rawCacheKey = 'goiy:candidates:v1:' . md5(serialize([$filter, $options, $exactLimit]));
+            // v2: bảng INCI đọc tới 8000 ký tự (trước là 2000), không dùng lại cache cũ bị cắt ngắn.
+            $rawCacheKey = 'goiy:candidates:v2:' . md5(serialize([$filter, $options, $exactLimit]));
         } catch (\Throwable $e) {
             $rawCacheKey = null;
         }
@@ -321,7 +322,9 @@ class GoiYContentBased {
             ], 1);
             $projection['_id'] = 0;
             $projection['mo_ta'] = $truncate('mo_ta', 800);
-            $projection['thanh_phan_full'] = $truncate('thanh_phan_full', 2000);
+            // Chất bảo quản, silicone thường nằm cuối bảng INCI; cắt 2000 ký tự làm bỏ sót
+            // thành phần cần tránh ở khoảng 11% sản phẩm (bảng dài nhất ~7.200 ký tự).
+            $projection['thanh_phan_full'] = $truncate('thanh_phan_full', 8000);
             $projection['hdsd'] = $truncate('hdsd', 300);
             // link_hinh_anh là chuỗi nhiều URL nối bằng "|" (~3.7KB); giao diện chỉ dùng ảnh đầu.
             $projection['link_hinh_anh'] = ['$trim' => ['input' => ['$arrayElemAt' => [
@@ -804,7 +807,7 @@ class GoiYContentBased {
         if (!empty($profile['avoid_ingredients'])) {
             // Nếu sản phẩm có thành phần người dùng muốn tránh thì trừ điểm mạnh.
             foreach ($profile['avoid_ingredients'] as $badIng) {
-                if ($badIng !== '' && mb_strpos($ingredientText, $badIng) !== false) {
+                if ($badIng !== '' && $this->containsAvoidIngredient($ingredientText, $badIng)) {
                     $penalty += 25;
                     $avoidIngredientHits[] = $badIng;
                 }
@@ -1053,6 +1056,58 @@ class GoiYContentBased {
             $normalized[] = $this->normalizeText($item);
         }
         return array_values(array_unique(array_filter($normalized)));
+    }
+
+    /**
+     * Mẫu tìm kiếm cho từng nhãn "thành phần cần tránh" trên phiếu khảo sát.
+     * Nhãn trên phiếu (vd "Fragrance/Parfum", "Silicone") không xuất hiện nguyên văn trong bảng
+     * thành phần INCI, nên phải dò theo tên INCI tương ứng. Khóa là nhãn đã chuẩn hóa.
+     */
+    private const AVOID_INGREDIENT_PATTERNS = [
+        'alcohol' => ['alcohol denat', 'denatured alcohol', 'sd alcohol', 'ethanol', 'ethyl alcohol', 'isopropyl alcohol', '(^|,)\s*alcohol\s*(,|\.|$)'],
+        'fragrance/parfum' => ['fragrance', 'parfum', 'perfume', 'aroma', 'huong lieu'],
+        'paraben' => ['paraben'],
+        'mineral oil' => ['mineral oil', 'paraffinum liquidum', 'paraffin oil', 'liquid paraffin'],
+        'sulfate (sls/sles)' => ['lauryl sulfate', 'laureth sulfate', 'coco sulfate', '\bsls\b', '\bsles\b'],
+        'silicone' => ['silicone', 'methicone', 'siloxane', 'dimethiconol'],
+        'essential oil' => ['essential oil', 'leaf oil', 'peel oil', 'flower oil', 'herb oil', 'bark oil', 'tinh dau'],
+        'mit/cmit' => ['methylisothiazolinone', 'methylchloroisothiazolinone', '\bmit\b', '\bcmit\b'],
+        'colorant' => ['colorant', '\bci ?\d{5}\b'],
+        'lanolin' => ['lanolin'],
+        'bha / salicylic acid' => ['salicylic acid', 'betaine salicylate', 'willow bark', '\bbha\b'],
+        'aha / glycolic acid' => ['glycolic acid', 'lactic acid', 'mandelic acid', '\baha\b'],
+        'retinol / tretinoin' => ['retinol', 'retinal', 'retinyl', 'tretinoin', 'retinoate'],
+        // Nhãn ngắn (hồ sơ, ô tự nhập) dùng chung mẫu với nhãn đầy đủ.
+        'bha' => ['salicylic acid', 'betaine salicylate', 'willow bark', '\bbha\b'],
+        'aha' => ['glycolic acid', 'lactic acid', 'mandelic acid', '\baha\b'],
+        'retinol' => ['retinol', 'retinal', 'retinyl', 'tretinoin', 'retinoate'],
+        'parfum' => ['fragrance', 'parfum', 'perfume', 'aroma', 'huong lieu'],
+        'fragrance' => ['fragrance', 'parfum', 'perfume', 'aroma', 'huong lieu'],
+    ];
+
+    /** Kiểm tra bảng thành phần (đã chuẩn hóa) có chứa thành phần người dùng muốn tránh không. */
+    private function containsAvoidIngredient(string $ingredientText, string $label): bool {
+        $key = $this->normalizeText($label);
+        if ($key === '' || $key === 'khongco' || $ingredientText === '') {
+            return false;
+        }
+        $patterns = self::AVOID_INGREDIENT_PATTERNS[$key] ?? null;
+        if ($patterns === null) {
+            // Nhãn tự nhập: tách theo "/" hoặc ngoặc rồi dò từng phần như trước đây.
+            $patterns = [];
+            foreach (preg_split('/[\/()]+/u', $key) ?: [] as $part) {
+                $part = trim($part);
+                if (mb_strlen($part) >= 3) {
+                    $patterns[] = preg_quote($part, '/');
+                }
+            }
+        }
+        foreach ($patterns as $pattern) {
+            if (preg_match('/' . $pattern . '/u', $ingredientText) === 1) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private function normalizeText(string $text): string {
@@ -1482,8 +1537,7 @@ class GoiYContentBased {
         if (!empty($cleanAvoid) && $hasIngredientData) {
             $foundHits = [];
             foreach ($cleanAvoid as $badIng) {
-                $badNorm = $this->normalizeText($badIng);
-                if ($badNorm !== '' && mb_strpos($ingredientText, $badNorm) !== false) {
+                if ($this->containsAvoidIngredient($ingredientText, $badIng)) {
                     $foundHits[] = $badIng;
                 }
             }

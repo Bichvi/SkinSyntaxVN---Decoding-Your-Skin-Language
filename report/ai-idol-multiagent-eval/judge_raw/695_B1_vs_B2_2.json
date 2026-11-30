@@ -1,0 +1,26 @@
+{
+ "pid": "695",
+ "pair": "B1_vs_B2",
+ "order": 2,
+ "arm_X": "B2_council",
+ "arm_Y": "B1_writer",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 2,\n    \"naturalness\": 3,\n    \"appeal\": 3,\n    \"compliance\": 4\n  },\n  \"Y\": {\n    \"accuracy\": 2,\n    \"naturalness\": 3,\n    \"appeal\": 3,\n    \"compliance\": 2\n  },\n  \"preferred\": \"X\",\n  \"reason\": \"Cả hai đều bịa thành phần phụ không có trong DATA. Y vi phạm compliance do thúc ép mua hàng.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 2,
+   "naturalness": 3,
+   "appeal": 3,
+   "compliance": 4
+  },
+  "Y": {
+   "accuracy": 2,
+   "naturalness": 3,
+   "appeal": 3,
+   "compliance": 2
+  },
+  "preferred": "X",
+  "reason": "Cả hai đều bịa thành phần phụ không có trong DATA. Y vi phạm compliance do thúc ép mua hàng."
+ },
+ "error": null
+}

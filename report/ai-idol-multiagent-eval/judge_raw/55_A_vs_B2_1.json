@@ -1,0 +1,26 @@
+{
+ "pid": "55",
+ "pair": "A_vs_B2",
+ "order": 1,
+ "arm_X": "A_single",
+ "arm_Y": "B2_council",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 5,\n    \"naturalness\": 4,\n    \"appeal\": 4,\n    \"compliance\": 4\n  },\n  \"Y\": {\n    \"accuracy\": 4,\n    \"naturalness\": 5,\n    \"appeal\": 4,\n    \"compliance\": 4\n  },\n  \"preferred\": \"Y\",\n  \"reason\": \"Kịch bản Y tự nhiên hơn, tránh bịa đặt tình huống 'buổi tối' như X, phù hợp với sản phẩm chống nắng dùng ban ngày.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 5,
+   "naturalness": 4,
+   "appeal": 4,
+   "compliance": 4
+  },
+  "Y": {
+   "accuracy": 4,
+   "naturalness": 5,
+   "appeal": 4,
+   "compliance": 4
+  },
+  "preferred": "Y",
+  "reason": "Kịch bản Y tự nhiên hơn, tránh bịa đặt tình huống 'buổi tối' như X, phù hợp với sản phẩm chống nắng dùng ban ngày."
+ },
+ "error": null
+}

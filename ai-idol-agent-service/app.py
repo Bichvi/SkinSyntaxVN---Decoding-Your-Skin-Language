@@ -1,12 +1,28 @@
 from __future__ import annotations
 
 import hmac
+import logging
 import os
+import re
 from typing import Any
 
 from flask import Flask, jsonify, request
 from script_council import run_script_council
 
+
+def _configure_council_logging() -> None:
+    council_logger = logging.getLogger("ai_idol.script_council")
+    level = getattr(logging, os.getenv("AI_IDOL_CREW_LOG_LEVEL", "INFO").strip().upper(), logging.INFO)
+    council_logger.setLevel(level)
+    council_logger.propagate = False
+    if not any(getattr(h, "_council_handler", False) for h in council_logger.handlers):
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
+        handler._council_handler = True  # type: ignore[attr-defined]
+        council_logger.addHandler(handler)
+
+
+_configure_council_logging()
 
 app = Flask(__name__)
 MAX_REQUEST_BYTES = int(os.getenv("AI_IDOL_CREW_MAX_REQUEST_BYTES", "24000"))
@@ -23,6 +39,12 @@ def _authorized() -> bool:
     supplied = request.headers.get("Authorization", "")
     expected = f"Bearer {INTERNAL_TOKEN}"
     return hmac.compare_digest(supplied, expected)
+
+
+def _request_id() -> str | None:
+    raw = request.headers.get("X-Request-ID", "")[:64]
+    cleaned = re.sub(r"[^A-Za-z0-9_.-]", "", raw)
+    return cleaned or None
 
 
 PURPOSES = {"product_video", "live_and_product", "live_only"}
@@ -75,7 +97,7 @@ def script_council():
     if not normalized["source"]["name"]:
         return jsonify({"ok": False, "error": "Product name is required"}), 400
     try:
-        script = run_script_council(normalized)
+        script = run_script_council(normalized, request_id=_request_id())
         return jsonify({"ok": True, "script": script, "provider": "crewai", "agents": 2})
     except Exception as exc:
         app.logger.exception("Script Council failed")

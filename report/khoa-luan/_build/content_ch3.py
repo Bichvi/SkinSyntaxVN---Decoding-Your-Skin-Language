@@ -17,64 +17,86 @@ T("Bảng 3.1 Danh sách tác nhân",
    ["Khách hàng", "Người dùng", "Người đã đăng nhập; kế thừa chức năng của khách vãng lai và có thêm hồ sơ da, giỏ hàng, đặt hàng, đánh giá, nhận thưởng."],
    ["Nhân viên", "Người dùng", "Người vận hành hằng ngày; xử lý đơn hàng, quản lý sản phẩm và trả lời khách hàng."],
    ["Quản trị viên", "Người dùng", "Chủ cửa hàng; quản lý toàn bộ dữ liệu, khuyến mãi, báo cáo và nội dung Syna AutoStudio."],
-   ["Dịch vụ email", "Hệ thống", "Gửi mã OTP khi đăng ký, khi đặt lại mật khẩu và khi xác nhận đặt hàng qua chatbot."],
+   ["Dịch vụ email", "Hệ thống", "Gửi mã OTP khi đăng ký và khi xác nhận đặt hàng qua chatbot; gửi liên kết đặt lại mật khẩu có hiệu lực 30 phút."],
    ["Ngân hàng / cổng đối soát", "Hệ thống", "Gửi thông báo giao dịch chuyển khoản để hệ thống cập nhật trạng thái thanh toán."],
    ["Nhà cung cấp mô hình ngôn ngữ lớn", "Hệ thống", "Sinh câu trả lời cho chatbot, đọc chữ trên ảnh nhãn và viết kịch bản cho Syna."]],
   [4, 2.5, 9])
 
 H3("3.1.2  Sơ đồ use case tổng quát")
-P("Sơ đồ use case tổng quát thể hiện các nhóm chức năng chính và tác nhân sử dụng chúng. "
-  "Quan hệ kế thừa được dùng giữa khách vãng lai và khách hàng để tránh vẽ lặp các use case chung. "
-  "Các use case được nhóm theo ba phân hệ đã nêu ở mục 1.4.2.")
-F("Hình 3.1 Sơ đồ use case tổng quát",
-  "Vẽ 4 tác nhân bên trái (Khách vãng lai, Khách hàng kế thừa Khách vãng lai, Nhân viên, Quản trị viên), 3 tác nhân hệ thống bên phải "
-  "(Dịch vụ email, Cổng đối soát, Nhà cung cấp LLM). Trong khung hệ thống chia 3 gói: Thương mại điện tử, AI tư vấn, Syna AutoStudio, "
-  "mỗi gói đặt các use case cấp cao theo Bảng 3.2.")
-P("Bảng 3.2 liệt kê các use case của hệ thống kèm mã để tiện tham chiếu ở các phần sau.")
+P("Hình 3.1 là sơ đồ use case tổng quát của hệ thống SkinSyntaxVN. Sơ đồ có bốn tác nhân con người: Khách vãng lai, Khách hàng, Nhân viên và Quản trị viên. "
+  "Khách hàng kế thừa toàn bộ use case của Khách vãng lai; Quản trị viên kế thừa toàn bộ use case của Nhân viên. "
+  "Mọi use case của Khách hàng, Nhân viên và Quản trị viên đều <<include>> Đăng nhập. "
+  "Đăng nhập có hai phần mở rộng là Quên / đặt lại mật khẩu và Đăng nhập bằng Google / Facebook. "
+  "Các dịch vụ bên ngoài (email, cổng thanh toán, nhà cung cấp mô hình ngôn ngữ) không vẽ trên sơ đồ để sơ đồ gọn; vai trò của chúng đã nêu ở Bảng 3.1.")
+F("Hình 3.1 Sơ đồ use case tổng quát của hệ thống SkinSyntaxVN", "")
+P("Bảng 3.2 liệt kê các use case chính trên sơ đồ, kèm mã để tham chiếu ở phần đặc tả. "
+  "Các use case con nối bằng <<extend>> (ví dụ Thêm, Sửa, Xóa) được trình bày trong sơ đồ phân rã và trong đặc tả của use case chính tương ứng.")
 T("Bảng 3.2 Danh sách use case",
-  ["Mã", "Tên use case", "Tác nhân chính", "Phân hệ"],
-  [["UC01", "Tìm kiếm và lọc sản phẩm", "Khách vãng lai", "TMĐT, AI tư vấn"],
-   ["UC02", "Xem chi tiết và sản phẩm tương tự", "Khách vãng lai", "TMĐT, AI tư vấn"],
-   ["UC03", "Làm khảo sát loại da", "Khách vãng lai", "TMĐT"],
-   ["UC04", "Trò chuyện với chatbot", "Khách vãng lai", "AI tư vấn"],
-   ["UC05", "Xem video và livestream của Syna", "Khách vãng lai", "Syna AutoStudio"],
-   ["UC06", "Đăng ký tài khoản", "Khách vãng lai", "TMĐT"],
-   ["UC07", "Đăng nhập, khôi phục mật khẩu", "Khách hàng", "TMĐT"],
-   ["UC08", "Quản lý hồ sơ da", "Khách hàng", "TMĐT"],
-   ["UC09", "Nhận gợi ý sản phẩm cá nhân hóa", "Khách hàng", "AI tư vấn"],
-   ["UC10", "Quản lý giỏ hàng và nhận cảnh báo xung đột", "Khách hàng", "TMĐT, AI tư vấn"],
-   ["UC11", "Đặt hàng và thanh toán", "Khách hàng", "TMĐT"],
-   ["UC12", "Đặt hàng qua chatbot", "Khách hàng", "AI tư vấn"],
-   ["UC13", "Đọc thành phần từ ảnh nhãn", "Khách hàng", "AI tư vấn"],
-   ["UC14", "Đánh giá, hỏi đáp, nhắn tin", "Khách hàng", "TMĐT"],
-   ["UC15", "Theo dõi và hủy đơn hàng", "Khách hàng", "TMĐT"],
-   ["UC16", "Nhận thưởng (điểm danh, xem video)", "Khách hàng", "TMĐT, Syna AutoStudio"],
-   ["UC17", "Mua hàng trong livestream", "Khách hàng", "Syna AutoStudio"],
-   ["UC18", "Xử lý đơn hàng", "Nhân viên", "TMĐT"],
-   ["UC19", "Quản lý sản phẩm", "Nhân viên", "TMĐT"],
-   ["UC20", "Trả lời đánh giá, hỏi đáp, tin nhắn", "Nhân viên", "TMĐT"],
-   ["UC21", "Quản lý danh mục và tồn kho", "Quản trị viên", "TMĐT"],
-   ["UC22", "Quản lý người dùng và nhân viên", "Quản trị viên", "TMĐT"],
-   ["UC23", "Quản lý khuyến mãi", "Quản trị viên", "TMĐT"],
-   ["UC24", "Kiểm duyệt đánh giá và hỏi đáp", "Quản trị viên", "TMĐT"],
-   ["UC25", "Xem báo cáo", "Quản trị viên", "TMĐT, AI tư vấn"],
-   ["UC26", "Tạo video sản phẩm bằng Syna AutoStudio", "Quản trị viên", "Syna AutoStudio"],
-   ["UC27", "Quản lý livestream và chiến dịch", "Quản trị viên", "Syna AutoStudio"]],
-  [1.6, 6.4, 3.5, 4], size=10.5)
+  ["Mã", "Tên use case", "Tác nhân chính", "Use case con (include / extend)"],
+  [["UC01", "Đăng ký tài khoản", "Khách vãng lai", "<<include>> Xác thực OTP qua email; <<extend>> Đăng ký bằng Google / Facebook"],
+   ["UC02", "Thực hiện khảo sát da", "Khách vãng lai", "<<extend>> Xem sản phẩm gợi ý theo kết quả khảo sát"],
+   ["UC03", "Tìm kiếm sản phẩm thông minh", "Khách vãng lai", "<<extend>> Gợi ý tìm kiếm tức thì, Xem thêm kết quả tìm kiếm"],
+   ["UC04", "Xem sản phẩm theo danh mục", "Khách vãng lai", "<<extend>> Xem bộ sưu tập sản phẩm"],
+   ["UC05", "Xem chương trình Flash Sale", "Khách vãng lai", "–"],
+   ["UC06", "Xem chi tiết sản phẩm", "Khách vãng lai", "<<extend>> Xem sản phẩm tương tự, Xem video sản phẩm, Xem gợi ý chu trình dưỡng da"],
+   ["UC07", "Quét nhãn thành phần mỹ phẩm", "Khách vãng lai", "–"],
+   ["UC08", "Xem livestream bán hàng", "Khách vãng lai", "–"],
+   ["UC09", "Xem hệ thống cửa hàng", "Khách vãng lai", "–"],
+   ["UC10", "Đăng nhập", "Khách hàng, Nhân viên, Quản trị viên", "<<extend>> Quên / đặt lại mật khẩu, Đăng nhập bằng Google / Facebook"],
+   ["UC11", "Đăng xuất", "Khách hàng, Nhân viên, Quản trị viên", "<<include>> Đăng nhập"],
+   ["UC12", "Quản lý hồ sơ cá nhân", "Khách hàng", "<<extend>> Cập nhật thông tin cá nhân, Tải ảnh đại diện, Cập nhật hồ sơ da / loại da, Đổi mật khẩu"],
+   ["UC13", "Xem gợi ý \"Dành cho bạn\"", "Khách hàng", "<<extend>> Xem lý do gợi ý \"Tại sao nên mua?\", Khám phá sản phẩm bằng Beauty Swipe"],
+   ["UC14", "Xây dựng chu trình dưỡng da", "Khách hàng", "–"],
+   ["UC15", "Quản lý sản phẩm yêu thích", "Khách hàng", "<<extend>> Thêm sản phẩm yêu thích, Bỏ sản phẩm yêu thích"],
+   ["UC16", "Quản lý giỏ hàng", "Khách hàng", "<<extend>> Thêm sản phẩm vào giỏ, Cập nhật số lượng, Xóa sản phẩm khỏi giỏ; <<include>> Kiểm tra xung đột thành phần"],
+   ["UC17", "Đặt hàng và thanh toán", "Khách hàng", "<<extend>> Áp dụng voucher, Dùng điểm thưởng, Thanh toán trực tuyến (VNPay / SePay)"],
+   ["UC18", "Quản lý đơn hàng của tôi", "Khách hàng", "<<extend>> Theo dõi trạng thái đơn hàng, Hủy đơn hàng, Mua lại, Thanh toán lại đơn hàng"],
+   ["UC19", "Đánh giá sản phẩm", "Khách hàng", "–"],
+   ["UC20", "Đặt câu hỏi về sản phẩm", "Khách hàng", "–"],
+   ["UC21", "Tương tác và mua hàng trong livestream", "Khách hàng", "<<extend>> Bình luận trong live, Thả cảm xúc, Săn voucher trong live, Thêm sản phẩm từ live vào giỏ"],
+   ["UC22", "Điểm danh và tích điểm thưởng", "Khách hàng", "<<extend>> Nhận thưởng theo mốc, Xem lịch sử điểm thưởng, Xem video nhận thưởng"],
+   ["UC23", "Đánh giá tính năng hệ thống", "Khách hàng", "–"],
+   ["UC24", "Chat với nhân viên tư vấn", "Khách hàng", "–"],
+   ["UC25", "Chat với trợ lý AI Syna", "Khách hàng", "<<extend>> Đặt hàng qua chatbot (xác thực OTP), Tạo cuộc hội thoại mới, Xóa cuộc hội thoại"],
+   ["UC26", "Xem dashboard nhân viên", "Nhân viên", "–"],
+   ["UC27", "Xem thông báo", "Nhân viên", "–"],
+   ["UC28", "Quản lý đơn hàng", "Nhân viên", "<<extend>> Xem chi tiết đơn hàng, Cập nhật trạng thái đơn hàng"],
+   ["UC29", "Quản lý sản phẩm", "Nhân viên", "<<extend>> Thêm, Sửa, Xóa, Ẩn / hiện sản phẩm"],
+   ["UC30", "Quản lý đánh giá", "Nhân viên", "<<extend>> Phản hồi đánh giá"],
+   ["UC31", "Quản lý hỏi đáp sản phẩm", "Nhân viên", "<<extend>> Trả lời câu hỏi, Ẩn câu hỏi"],
+   ["UC32", "Quản lý chat khách hàng", "Nhân viên", "<<extend>> Trả lời tin nhắn khách hàng, Xem lịch sử hội thoại"],
+   ["UC33", "Quản lý sản phẩm trong livestream", "Nhân viên", "<<extend>> Ghim sản phẩm trong live, Thêm deal trong live, Xóa deal trong live"],
+   ["UC34", "Xem dashboard và báo cáo thống kê", "Quản trị viên", "<<extend>> Xem báo cáo doanh thu"],
+   ["UC35", "Quản lý người dùng", "Quản trị viên", "<<extend>> Thêm, Sửa, Xóa người dùng"],
+   ["UC36", "Quản lý danh mục", "Quản trị viên", "<<extend>> Thêm, Sửa, Xóa danh mục"],
+   ["UC37", "Quản lý voucher", "Quản trị viên", "<<extend>> Thêm, Sửa, Xóa voucher"],
+   ["UC38", "Quản lý Flash Sale", "Quản trị viên", "<<extend>> Tạo, Sửa, Bật / tắt, Xóa Flash Sale"],
+   ["UC39", "In hóa đơn / phiếu giao hàng", "Quản trị viên", "–"],
+   ["UC40", "Kiểm duyệt đánh giá", "Quản trị viên", "<<extend>> Duyệt, Ẩn, Xóa đánh giá"],
+   ["UC41", "Quản lý tag sản phẩm", "Quản trị viên", "<<extend>> Gắn tag cho sản phẩm, Duyệt tag đề xuất"],
+   ["UC42", "Quản lý livestream", "Quản trị viên", "<<extend>> Tạo, Sửa, Xóa phiên live, Cập nhật trạng thái live, Phát voucher trong live"],
+   ["UC43", "Quản lý chương trình thưởng", "Quản trị viên", "<<extend>> Thiết lập chiến dịch thưởng, Bật / tắt chiến dịch thưởng"],
+   ["UC44", "Quản lý video và chiến dịch Syna AutoStudio", "Quản trị viên", "<<extend>> Tạo chiến dịch video, Duyệt kịch bản video, Xuất bản video sản phẩm, Hủy chiến dịch video"],
+   ["UC45", "Giám sát chất lượng tìm kiếm", "Quản trị viên", "–"],
+   ["UC46", "Xem phản hồi tính năng", "Quản trị viên", "<<extend>> Xuất phản hồi ra CSV"]],
+  [1.4, 4.6, 3.2, 6.3], size=10)
 
 H3("3.1.3  Sơ đồ use case phân rã")
-P("Để sơ đồ tổng quát không quá rối, nhóm phân rã use case theo từng tác nhân chính. "
-  "Mỗi sơ đồ phân rã thể hiện thêm các quan hệ include và extend giữa các use case. "
-  "Ví dụ, use case đặt hàng luôn bao gồm bước kiểm tra tồn kho, còn áp dụng voucher là phần mở rộng tùy chọn.")
-F("Hình 3.2 Sơ đồ use case phân rã của khách hàng",
-  "Tác nhân Khách hàng nối với UC08–UC17. Thể hiện: UC11 <<include>> Kiểm tra tồn kho; UC11 <<extend>> Áp dụng voucher, Dùng điểm tích lũy; "
-  "UC10 <<include>> Kiểm tra xung đột hoạt chất; UC12 <<include>> Xác thực OTP; UC09 <<extend>> Xem lý do phù hợp.")
-F("Hình 3.3 Sơ đồ use case phân rã của nhân viên và quản trị viên",
-  "Quản trị viên kế thừa Nhân viên. Nhân viên: UC18–UC20 (UC18 <<extend>> In đơn hàng). Quản trị viên thêm UC21–UC27 "
-  "(UC21 <<include>> Quản lý lô hàng và hạn dùng; UC23 gồm Voucher, Flash sale, Chiến dịch thưởng xem video).")
-F("Hình 3.4 Sơ đồ use case phân rã của phân hệ Syna AutoStudio",
-  "Quản trị viên: UC26 <<include>> Sinh kịch bản, Kiểm tra kịch bản, Tạo giọng đọc, Dựng video; UC26 <<extend>> Duyệt kịch bản thủ công; "
-  "UC27 <<include>> Lên lịch chiến dịch, Ghim sản phẩm. Khách hàng: UC05, UC16 (Nhận voucher khi xem hết video), UC17.")
+P("Sơ đồ tổng quát có nhiều use case nên nhóm phân rã theo từng tác nhân. "
+  "Mỗi sơ đồ phân rã thể hiện đầy đủ quan hệ <<include>> và <<extend>> giữa use case chính và các use case con của tác nhân đó.")
+P("Hình 3.2 là sơ đồ phân rã của Khách vãng lai. Khách vãng lai dùng các chức năng này mà không cần đăng nhập. "
+  "Đăng ký tài khoản luôn bao gồm bước xác thực OTP qua email; xem chi tiết sản phẩm có thể mở rộng sang sản phẩm tương tự, video sản phẩm và gợi ý chu trình dưỡng da.")
+F("Hình 3.2 Sơ đồ use case phân rã của Khách vãng lai", "")
+P("Hình 3.3 là sơ đồ phân rã của Khách hàng. Khách hàng kế thừa toàn bộ use case của Khách vãng lai và mọi use case của Khách hàng đều <<include>> Đăng nhập. "
+  "Quản lý giỏ hàng luôn bao gồm bước kiểm tra xung đột thành phần; đặt hàng có thể mở rộng bằng voucher, điểm thưởng hoặc thanh toán trực tuyến qua VNPay / SePay; "
+  "đặt hàng qua chatbot là phần mở rộng của Chat với trợ lý AI Syna và phải xác thực OTP.")
+F("Hình 3.3 Sơ đồ use case phân rã của Khách hàng", "")
+P("Hình 3.4 là sơ đồ phân rã của Nhân viên, gồm các việc vận hành hằng ngày: xử lý đơn hàng, quản lý sản phẩm, trả lời đánh giá, hỏi đáp, tin nhắn và quản lý sản phẩm trong livestream.")
+F("Hình 3.4 Sơ đồ use case phân rã của Nhân viên", "")
+P("Hình 3.x là sơ đồ phân rã của Quản trị viên. Quản trị viên kế thừa toàn bộ use case của Nhân viên và có thêm các chức năng quản trị: người dùng, danh mục, voucher, Flash Sale, "
+  "kiểm duyệt đánh giá, tag sản phẩm, livestream, chương trình thưởng, chiến dịch video Syna AutoStudio, giám sát chất lượng tìm kiếm và phản hồi tính năng.")
+F("Hình 3.x Sơ đồ use case phân rã của Quản trị viên", "")
+
 
 H3("3.1.4  Đặc tả use case")
 P("Phần này đặc tả chi tiết tám use case có nghiệp vụ phức tạp hoặc gắn trực tiếp với các thành phần AI. "

@@ -138,25 +138,29 @@ P("Nhóm so sánh ba cấu hình truy xuất trên cùng 30 câu hỏi tư vấn
   "Các độ đo RAGAS do mô hình ngôn ngữ đóng vai giám khảo chấm, với nhiệt độ bằng 0.")
 T("Bảng 4.6 So sánh ba cấu hình truy xuất (30 câu)",
   ["Chỉ số", "Chỉ vector", "BM25 + vector (RRF)", "RRF + rerank"],
-  [["Hit@5", "0,000", "0,200", "0,233"],
-   ["MRR@10", "0,000", "0,156", "0,239"],
-   ["nDCG@10", "0,000", "0,063", "0,080"],
-   ["Precision@5", "0,000", "0,067", "0,093"],
-   ["Recall@10", "0,000", "0,050", "0,050"],
-   ["Context Precision (RAGAS)", "0,674", "0,422", "0,565"],
-   ["Answer Relevancy (RAGAS)", "0,796", "0,735", "0,713"],
-   ["Faithfulness (RAGAS)", "0,148", "0,335", "0,328"],
-   ["Độ trễ truy xuất trung bình", "0,07 s", "0,15 s", "8,55 s"]],
+  [["Hit@5", "0,667", "0,700", "0,733"],
+   ["MRR@10", "0,541", "0,641", "0,555"],
+   ["nDCG@10", "0,357", "0,409", "0,411"],
+   ["Precision@5", "0,353", "0,400", "0,447"],
+   ["Recall@10", "0,340", "0,367", "0,397"],
+   ["Context Precision (RAGAS)", "0,593", "0,592", "0,472"],
+   ["Answer Relevancy (RAGAS)", "0,637", "0,553", "0,581"],
+   ["Faithfulness (RAGAS)", "0,648", "0,681", "0,704"],
+   ["Độ trễ truy xuất trung bình", "0,02 s", "0,08 s", "5,28 s"]],
   [5, 3, 3.8, 3.7], size=10.5)
-P("Bảng 4.6 cho thấy tìm kiếm thuần vector không tìm đúng sản phẩm nào, ví dụ câu hỏi về sữa rửa mặt cho da dầu lại trả về son môi. "
-  "Nhóm đã kiểm tra chỉ mục không bị hỏng, nên nguyên nhân nằm ở chất lượng của mô hình nhúng tĩnh với tiếng Việt chuyên ngành. "
-  "Kết hợp BM25 giúp Hit@5 tăng lên 0,200 và Faithfulness tăng hơn gấp đôi, đây là lý do hệ thống dùng cấu hình RRF làm mặc định.")
-P("Bước sắp xếp lại cải thiện thêm MRR nhưng làm độ trễ tăng lên khoảng 8,5 giây trên CPU, nên chưa được bật khi vận hành. "
-  "Context Precision của cấu hình chỉ vector cao nhưng không đáng tin, vì biến thể độ đo này không dùng đáp án chuẩn. "
-  "Nhìn chung, Faithfulness còn thấp, cho thấy câu trả lời đôi khi đưa thông tin ngoài ngữ cảnh truy xuất, đây là hướng cần cải thiện ở chương kết luận.")
+P("Bảng 4.6 cho thấy cả ba cấu hình đều tìm được sản phẩm phù hợp cho phần lớn câu hỏi. "
+  "Kết quả được đo sau khi nhóm phát hiện và sửa lỗi các vector trong chỉ mục chưa được chuẩn hóa, lỗi này khiến lần đo trước cho kết quả tìm kiếm thuần vector bằng 0. "
+  "Kết hợp BM25 bằng RRF nâng Hit@5 từ 0,667 lên 0,700 và MRR@10 từ 0,541 lên 0,641, tức sản phẩm đúng thường xuất hiện ở vị trí cao hơn. "
+  "BM25 đặc biệt hữu ích với truy vấn chứa tên hoạt chất hoặc thương hiệu, ví dụ với truy vấn \"retinol\", nhánh vector vẫn trả về son dưỡng trong khi BM25 tìm đúng các sản phẩm chứa retinol. "
+  "Đây là lý do hệ thống dùng cấu hình RRF làm mặc định cho bước truy xuất.")
+P("Bước sắp xếp lại bằng cross-encoder tăng Precision@5 lên 0,447 và Recall@10 lên 0,397, nhưng làm MRR@10 giảm xuống 0,555 và độ trễ tăng lên khoảng 5,3 giây trên CPU. "
+  "Vì vậy, cross-encoder không chạy trên toàn bộ kết quả truy xuất mà chỉ sắp xếp lại tập sản phẩm nhỏ còn lại sau khi đã lọc theo điều kiện của khách. "
+  "Faithfulness của ba cấu hình nằm trong khoảng 0,65 đến 0,70, chênh lệch nhỏ so với độ nhiễu của giám khảo. "
+  "Context Precision và Answer Relevancy không tăng theo chất lượng truy xuất, vì các biến thể độ đo này không dùng đáp án chuẩn và câu trả lời bị giới hạn chỉ dựa vào ngữ cảnh.")
 P("Kết quả này có một số hạn chế cần lưu ý. "
   "Nhãn đúng được sinh tự động từ dữ liệu, chưa có người gán. "
-  "Mỗi cấu hình chỉ chạy một lần, và câu trả lời được sinh bởi hai mô hình khác nhau do giới hạn hạn mức miễn phí.")
+  "Mỗi cấu hình chỉ chạy một lần. "
+  "Do giới hạn hạn mức miễn phí của mô hình giám khảo, chỉ 62/90 mẫu được chấm điểm RAGAS, nên các giá trị RAGAS chỉ mang tính tham khảo.")
 
 H3("4.5.4  Mô hình gợi ý cộng tác")
 P("Các thuật toán lọc cộng tác cần nhiều dữ liệu hành vi thật, trong khi hệ thống mới vận hành nên dữ liệu còn ít. "

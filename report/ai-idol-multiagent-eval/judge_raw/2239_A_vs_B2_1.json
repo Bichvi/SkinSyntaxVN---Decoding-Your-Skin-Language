@@ -1,0 +1,26 @@
+{
+ "pid": "2239",
+ "pair": "A_vs_B2",
+ "order": 1,
+ "arm_X": "A_single",
+ "arm_Y": "B2_council",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 5,\n    \"naturalness\": 5,\n    \"appeal\": 4,\n    \"compliance\": 5\n  },\n  \"Y\": {\n    \"accuracy\": 2,\n    \"naturalness\": 3,\n    \"appeal\": 3,\n    \"compliance\": 5\n  },\n  \"preferred\": \"X\",\n  \"reason\": \"Kịch bản X chính xác, tự nhiên và cuốn hút. Kịch bản Y bịa thành phần không có trong dữ liệu.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 5,
+   "naturalness": 5,
+   "appeal": 4,
+   "compliance": 5
+  },
+  "Y": {
+   "accuracy": 2,
+   "naturalness": 3,
+   "appeal": 3,
+   "compliance": 5
+  },
+  "preferred": "X",
+  "reason": "Kịch bản X chính xác, tự nhiên và cuốn hút. Kịch bản Y bịa thành phần không có trong dữ liệu."
+ },
+ "error": null
+}

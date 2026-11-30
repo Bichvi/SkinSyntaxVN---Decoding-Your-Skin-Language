@@ -1,0 +1,26 @@
+{
+ "pid": "3911",
+ "pair": "A_vs_B2",
+ "order": 2,
+ "arm_X": "B2_council",
+ "arm_Y": "A_single",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 4,\n    \"naturalness\": 4,\n    \"appeal\": 3,\n    \"compliance\": 5\n  },\n  \"Y\": {\n    \"accuracy\": 2,\n    \"naturalness\": 3,\n    \"appeal\": 4,\n    \"compliance\": 3\n  },\n  \"preferred\": \"X\",\n  \"reason\": \"X chính xác hơn, không bịa thông tin hay lời khuyên y tế như Y.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 4,
+   "naturalness": 4,
+   "appeal": 3,
+   "compliance": 5
+  },
+  "Y": {
+   "accuracy": 2,
+   "naturalness": 3,
+   "appeal": 4,
+   "compliance": 3
+  },
+  "preferred": "X",
+  "reason": "X chính xác hơn, không bịa thông tin hay lời khuyên y tế như Y."
+ },
+ "error": null
+}

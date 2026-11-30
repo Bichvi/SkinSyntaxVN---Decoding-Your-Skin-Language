@@ -1,0 +1,36 @@
+{
+  "pid": "1725",
+  "arm": "A_single",
+  "det_errors": 1,
+  "det_warnings": 0,
+  "hard_fact": 1,
+  "soft_quality": 0,
+  "technical": 0,
+  "codes": "BLACKLIST_CLAIM",
+  "sections_found": 7,
+  "strict_pass": false,
+  "strict_errors": 1,
+  "auditor_model": "openai/gpt-oss-120b",
+  "error": null,
+  "det_issues": [
+    {
+      "code": "BLACKLIST_CLAIM",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": null,
+      "reason": "Vi phạm từ khóa cấm hoặc thổi phồng hiệu quả: '\\bđiều trị\\b'"
+    }
+  ],
+  "strict_issues": [
+    {
+      "code": "BLACKLIST_CLAIM",
+      "category": "HARD_FACT_ERROR",
+      "severity": "error",
+      "section": null,
+      "reason": "Vi phạm từ khóa cấm hoặc thổi phồng hiệu quả: '\\bđiều trị\\b'"
+    }
+  ],
+  "words": 367,
+  "est_seconds": 146.8,
+  "in_length": true
+}

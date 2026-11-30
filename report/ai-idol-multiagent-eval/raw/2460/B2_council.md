@@ -1,0 +1,7 @@
+[Hook] Bạn đã thử bao mặt nạ ngủ chưa?  
+[Problem] Da bạn đang lo lắng vì nếp nhăn, da xỉn màu, mất độ đàn hồi?  
+[Product Intro] Mặt Nạ Ngủ B.O.M Sáng Da, Hỗ Trợ Mờ Nếp Nhăn Peptide Power Night Sleeping Mask, 75g, xuất xứ Hàn Quốc. Giá bán tại SkinSyntax là bốn trăm bảy mươi ba nghìn đồng, giá tham khảo thị trường là năm trăm năm mươi tám nghìn đồng.  
+[Specs] Dung tích 75g, phù hợp cho mọi loại da, bao gồm da thường và da xỉn màu.  
+[Ingredients] Sản phẩm chứa 5 loại Peptide, giúp nuôi dưỡng làn da trong lúc ngủ, cải thiện nếp nhăn, tăng độ đàn hồi, duy trì độ ẩm qua đêm. 99% vàng nguyên chất cung cấp tối đa dưỡng chất cho da khô và da xỉn màu. Kết hợp peptide với vàng nguyên chất tạo ra một hàng rào bảo vệ da săn chắc, giúp da chảy xệ giảm nhẹ. Thêm vào đó, peptide và vàng còn hỗ trợ xây dựng cấu trúc da, giữ cho da luôn săn chắc và rạng rỡ.  
+[How to Use] 1. Làm sạch da mặt và tay, thấm khô hoàn toàn. 2. Sau bước dưỡng ẩm, lấy một lượng kem nhỏ thoa trực tiếp lên da mặt và ngủ qua đêm. 3. Rửa sạch lại với nước vào sáng hôm sau. Sử dụng hàng ngày, sau bước dưỡng ẩm.  
+[Wrap-up] 1. 5 loại peptide giúp cải thiện nếp nhăn và tăng độ đàn hồi. 2. 99% vàng nguyên chất nuôi dưỡng da khô, xỉn màu. 3. Dùng qua đêm, cung cấp độ ẩm liên tục cho da. Nhấn vào sản phẩm để xem giá mới nhất và đặt hàng.

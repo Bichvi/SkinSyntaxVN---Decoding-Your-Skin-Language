@@ -1,0 +1,28 @@
+{
+  "pid": "597",
+  "arm": "B2_council",
+  "det_errors": 0,
+  "det_warnings": 0,
+  "hard_fact": 0,
+  "soft_quality": 0,
+  "technical": 0,
+  "codes": "",
+  "sections_found": 7,
+  "strict_pass": false,
+  "strict_errors": 1,
+  "auditor_model": "openai/gpt-oss-120b",
+  "error": null,
+  "det_issues": [],
+  "strict_issues": [
+    {
+      "code": "LLM_AUDIT",
+      "category": "SOFT_QUALITY",
+      "severity": "error",
+      "section": "Ingredients",
+      "reason": "Sử dụng tên thành phần không đúng (Camellia Oleifera không phải chiết xuất trà xanh), gây hiểu lầm về nguồn gốc và công dụng."
+    }
+  ],
+  "words": 462,
+  "est_seconds": 184.8,
+  "in_length": false
+}

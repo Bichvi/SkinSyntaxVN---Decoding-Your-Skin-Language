@@ -1,0 +1,22 @@
+{
+ "R01|semantic": {
+  "llm_context_precision_without_reference": 0.99999999998,
+  "answer_relevancy": 0.7857379501170276,
+  "faithfulness": 0.7407407407407407
+ },
+ "R01|hybrid_rrf": {
+  "llm_context_precision_without_reference": 0.8874999999778125,
+  "answer_relevancy": 0.7861591413661058,
+  "faithfulness": 0.75
+ },
+ "R01|hybrid_rerank": {
+  "llm_context_precision_without_reference": null,
+  "answer_relevancy": 0.8046773941707623,
+  "faithfulness": null
+ },
+ "R02|semantic": {
+  "llm_context_precision_without_reference": null,
+  "answer_relevancy": 0.8247786572102267,
+  "faithfulness": null
+ }
+}

@@ -1,0 +1,28 @@
+{
+  "pid": "18",
+  "arm": "B2_council",
+  "det_errors": 0,
+  "det_warnings": 0,
+  "hard_fact": 0,
+  "soft_quality": 0,
+  "technical": 0,
+  "codes": "",
+  "sections_found": 7,
+  "strict_pass": false,
+  "strict_errors": 1,
+  "auditor_model": "openai/gpt-oss-120b",
+  "error": null,
+  "det_issues": [],
+  "strict_issues": [
+    {
+      "code": "LLM_AUDIT",
+      "category": "SOFT_QUALITY",
+      "severity": "error",
+      "section": "Ingredients",
+      "reason": "Sản phẩm không có công nghệ Glyco Micellar trong thành phần gốc, thông tin này sai lệch."
+    }
+  ],
+  "words": 294,
+  "est_seconds": 117.6,
+  "in_length": true
+}

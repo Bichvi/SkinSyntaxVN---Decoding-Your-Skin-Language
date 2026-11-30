@@ -2022,7 +2022,8 @@ class QuanTri {
         $maKhDigits = preg_replace('/\D+/', '', trim((string)($filters['ma_kh'] ?? '')));
         $limit = max(10, min(200, (int)($filters['limit'] ?? 60)));
 
-        $filter = ['$or' => [
+        // Quản trị viên kiểm duyệt cần thấy cả đánh giá đang ẩn để có thể duyệt lại.
+        $filter = !empty($filters['bao_gom_an']) ? [] : ['$or' => [
             ['trang_thai' => ['$exists' => false]],
             ['trang_thai' => 'hien_thi'],
             ['trang_thai' => 'active'],

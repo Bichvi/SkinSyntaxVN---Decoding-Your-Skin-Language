@@ -1,7 +1,18 @@
 from __future__ import annotations
 
+import difflib
+import logging
 import os
+import time
+import uuid
 from typing import Any
+
+logger = logging.getLogger("ai_idol.script_council")
+
+WRITER_ROLE = "Biên kịch livestream skincare của Syna"
+REVIEWER_ROLE = "Biên tập trưởng và phản biện quảng cáo mỹ phẩm"
+WRITER_TEMPERATURE = 0.65
+REVIEWER_TEMPERATURE = 0.25
 
 
 _DATA_GUARD = (
@@ -108,7 +119,18 @@ def max_tokens_for(purpose: str) -> int:
     return max(300, min(int(os.getenv("AI_IDOL_CREW_MAX_TOKENS", "650")), 900))
 
 
-def build_script_council(payload: dict[str, Any]):
+def council_agent_specs() -> list[dict[str, Any]]:
+    writer_model = os.getenv("AI_IDOL_GROQ_MODEL", "openai/gpt-oss-20b").strip()
+    reviewer_model = os.getenv("AI_IDOL_CREW_REVIEW_MODEL", writer_model).strip()
+    return [
+        {"step": 1, "agent": "writer", "role": WRITER_ROLE, "model": writer_model,
+         "temperature": WRITER_TEMPERATURE},
+        {"step": 2, "agent": "editor", "role": REVIEWER_ROLE, "model": reviewer_model,
+         "temperature": REVIEWER_TEMPERATURE},
+    ]
+
+
+def build_script_council(payload: dict[str, Any], on_task_done=None):
     """Create a small two-agent council without loading tools, memory or embeddings."""
 
     from crewai import Agent, Crew, Process, Task
@@ -119,25 +141,26 @@ def build_script_council(payload: dict[str, Any]):
         raise RuntimeError("GROQ_API_KEY is not configured for Script Council")
 
     purpose = str(payload["source"].get("purpose") or "live_only")
-    writer_model = os.getenv("AI_IDOL_GROQ_MODEL", "openai/gpt-oss-20b").strip()
-    reviewer_model = os.getenv("AI_IDOL_CREW_REVIEW_MODEL", writer_model).strip()
+    specs = council_agent_specs()
+    writer_model = specs[0]["model"]
+    reviewer_model = specs[1]["model"]
     max_tokens = max_tokens_for(purpose)
 
     writer_llm = GroqCrewLLM(
         model=writer_model,
         api_key=api_key,
-        temperature=0.65,
+        temperature=WRITER_TEMPERATURE,
         max_tokens=max_tokens,
     )
     reviewer_llm = GroqCrewLLM(
         model=reviewer_model,
         api_key=api_key,
-        temperature=0.25,
+        temperature=REVIEWER_TEMPERATURE,
         max_tokens=max_tokens,
     )
 
     writer = Agent(
-        role="Biên kịch livestream skincare của Syna",
+        role=WRITER_ROLE,
         goal="Viết lời dẫn tự nhiên, có nhịp điệu, đúng dữ liệu và dễ đọc bằng giọng máy",
         backstory=(
             "Bạn hiểu thương hiệu SkinSyntax với tinh thần Làm dịu, phục hồi, chữa lành. "
@@ -149,7 +172,7 @@ def build_script_council(payload: dict[str, Any]):
         verbose=False,
     )
     reviewer = Agent(
-        role="Biên tập trưởng và phản biện quảng cáo mỹ phẩm",
+        role=REVIEWER_ROLE,
         goal="Phản biện bản nháp rồi trả ra một kịch bản cuối an toàn, hấp dẫn và nói tự nhiên",
         backstory=(
             "Bạn loại bỏ lời sáo rỗng, lặp ý, khẳng định quá mức và dữ kiện không có nguồn. "
@@ -162,6 +185,7 @@ def build_script_council(payload: dict[str, Any]):
     )
 
     source = payload["source"]
+    callback_kwargs = {"callback": on_task_done} if on_task_done is not None else {}
     headed = purpose in ("product_video", "live_and_product")
     writer_task = Task(
         description=writer_description(purpose, str(source.get("narration_styles") or "")),
@@ -170,6 +194,7 @@ def build_script_council(payload: dict[str, Any]):
             if headed else "Một bản nháp tiếng Việt dạng văn xuôi, chỉ gồm lời Syna sẽ đọc."
         ),
         agent=writer,
+        **callback_kwargs,
     )
     editor_task = Task(
         description=editor_description(purpose),
@@ -179,6 +204,7 @@ def build_script_council(payload: dict[str, Any]):
         ),
         agent=reviewer,
         context=[writer_task],
+        **callback_kwargs,
     )
 
     crew = Crew(
@@ -194,12 +220,84 @@ def build_script_council(payload: dict[str, Any]):
     return crew, source
 
 
-def run_script_council(payload: dict[str, Any]) -> str:
-    crew, inputs = build_script_council(payload)
-    result = crew.kickoff(inputs=inputs)
-    script = str(getattr(result, "raw", result) or "").strip()
-    if script.startswith("```") and script.endswith("```"):
-        script = script.strip("`").removeprefix("text").strip()
-    if len(script) < 80:
-        raise RuntimeError("Script Council returned an empty or too-short script")
+def _ms(seconds: float) -> int:
+    return int(round(seconds * 1000))
+
+
+def _words(text: str) -> int:
+    return len(text.split())
+
+
+def council_log_lines(request_id, specs, start, finish_times, outputs, final_script, purpose, product, end=None):
+    """Pure formatter: returns the per-step and summary log lines (never includes script text)."""
+    lines = []
+    prev = start
+    last_finish = finish_times[-1] if finish_times else None
+    for i, spec in enumerate(specs):
+        text = str(outputs[i]) if i < len(outputs) and outputs[i] is not None else ""
+        if i < len(finish_times):
+            duration = _ms(finish_times[i] - prev)
+            prev = finish_times[i]
+        else:
+            duration = "n/a"
+        lines.append(
+            f'[SCRIPT-COUNCIL] req={request_id} step={spec["step"]}/{len(specs)} agent={spec["agent"]} '
+            f'role="{spec["role"]}" model={spec["model"]} temp={spec["temperature"]} '
+            f'duration_ms={duration} output_chars={len(text)} output_words={_words(text)}'
+        )
+    draft = str(outputs[0]) if outputs and outputs[0] is not None else ""
+    changed = round((1 - difflib.SequenceMatcher(None, draft, final_script).ratio()) * 100, 1)
+    if end is None:
+        end = last_finish if last_finish is not None else start
+    lines.append(
+        f"[SCRIPT-COUNCIL] req={request_id} done total_ms={_ms(end - start)} "
+        f"draft_chars={len(draft)} final_chars={len(final_script)} editor_changed_pct={changed}"
+    )
+    return lines
+
+
+def run_script_council(payload: dict[str, Any], request_id: str | None = None) -> str:
+    request_id = request_id or uuid.uuid4().hex[:8]
+    start = time.monotonic()
+    finish_times: list[float] = []
+
+    def on_task_done(_output=None):
+        finish_times.append(time.monotonic())
+
+    source = payload.get("source") or {}
+    purpose = str(source.get("purpose") or "live_only")
+    product = str(source.get("name") or "")[:60]
+    try:
+        logger.info('[SCRIPT-COUNCIL] req=%s start purpose=%s product="%s" agents=2', request_id, purpose, product)
+    except Exception:
+        pass
+
+    try:
+        crew, inputs = build_script_council(payload, on_task_done=on_task_done)
+        result = crew.kickoff(inputs=inputs)
+        script = str(getattr(result, "raw", result) or "").strip()
+        if script.startswith("```") and script.endswith("```"):
+            script = script.strip("`").removeprefix("text").strip()
+        if len(script) < 80:
+            raise RuntimeError("Script Council returned an empty or too-short script")
+    except Exception as exc:
+        try:
+            logger.warning(
+                "[SCRIPT-COUNCIL] req=%s failed after_ms=%d completed_steps=%d error=%s",
+                request_id, _ms(time.monotonic() - start), len(finish_times), type(exc).__name__,
+            )
+        except Exception:
+            pass
+        raise
+
+    try:
+        outputs = [getattr(t, "raw", None) for t in (getattr(result, "tasks_output", None) or [])]
+        lines = council_log_lines(
+            request_id, council_agent_specs(), start, list(finish_times), outputs, script, purpose, product,
+            end=time.monotonic(),
+        )
+        for line in lines:
+            logger.info(line)
+    except Exception as exc:
+        logger.warning("[SCRIPT-COUNCIL] req=%s metrics_failed error=%s", request_id, type(exc).__name__)
     return script

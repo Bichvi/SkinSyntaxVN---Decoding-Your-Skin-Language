@@ -175,6 +175,38 @@ $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) =
                             </div>
                         <?php endif; ?>
 
+                        <?php if (current_role() === 'admin'): ?>
+                            <?php
+                            $moderationStatus = (string)($selectedReview['trang_thai'] ?? 'hien_thi');
+                            $moderationLabel = $moderationStatus === 'an' ? 'Đang ẩn' : 'Đang hiển thị';
+                            $moderationFields = '<input type="hidden" name="ma_danh_gia" value="' . h((string)($selectedReview['ma_danh_gia'] ?? '')) . '">'
+                                . '<input type="hidden" name="row_ref" value="' . h((string)($selectedReview['_source'] ?? 'danh_gia_san_pham')) . '">';
+                            ?>
+                            <div class="mb-3 p-3 border rounded-3 bg-white">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="fw-semibold me-1">Kiểm duyệt:</span>
+                                    <span class="badge <?= $moderationStatus === 'an' ? 'text-bg-secondary' : 'text-bg-success' ?>"><?= h($moderationLabel) ?></span>
+                                    <div class="ms-auto d-flex flex-wrap gap-2">
+                                        <?php if ($moderationStatus === 'an'): ?>
+                                            <form method="post" action="index.php?r=admin_review_duyet" class="d-inline">
+                                                <?= $moderationFields ?>
+                                                <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-check2-circle me-1"></i>Duyệt</button>
+                                            </form>
+                                        <?php else: ?>
+                                            <form method="post" action="index.php?r=admin_review_an" class="d-inline">
+                                                <?= $moderationFields ?>
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye-slash me-1"></i>Ẩn</button>
+                                            </form>
+                                        <?php endif; ?>
+                                        <form method="post" action="index.php?r=admin_review_xoa" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa đánh giá này không?');">
+                                            <?= $moderationFields ?>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Xóa</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
                         <form method="post" action="index.php?r=staff_review_reply" class="row g-2">
                             <input type="hidden" name="ma_danh_gia" value="<?= h((string)($selectedReview['ma_danh_gia'] ?? '')) ?>">
                             <input type="hidden" name="row_ref" value="<?= h((string)($selectedReview['_source'] ?? 'danh_gia_san_pham')) ?>">

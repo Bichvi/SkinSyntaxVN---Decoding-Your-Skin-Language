@@ -37,7 +37,7 @@ P("Với SkinSyntaxVN, dữ liệu hành vi còn ít trong giai đoạn đầu n
 H3("2.1.3  Các thuật toán áp dụng trong đề tài")
 H4("2.1.3.1  Xếp hạng có trọng số")
 P("Để xếp hạng sản phẩm phổ biến một cách công bằng, nhóm dùng công thức trung bình có trọng số kiểu Bayes thay cho điểm đánh giá trung bình thông thường. "
-  "Công thức này kéo điểm của sản phẩm có ít lượt đánh giá về gần mức trung bình chung, tránh trường hợp một sản phẩm chỉ có một đánh giá 5 sao đứng đầu.")
+  "Công thức này kéo điểm của sản phẩm có ít lượt đánh giá về gần mức trung bình chung, tránh trường hợp một sản phẩm chỉ có một đánh giá 5 sao đứng đầu [2].")
 EQ("WR = v/(v + m) · R + m/(v + m) · C", "2.1")
 P("Trong đó, R là điểm trung bình của sản phẩm, v là số lượt đánh giá, m là số lượt đánh giá tối thiểu và C là điểm trung bình của toàn bộ danh mục. "
   "Trong cài đặt hiện tại, m được chọn bằng phân vị thứ 75 của số lượt đánh giá.")
@@ -49,7 +49,7 @@ EQ("cos(A, B) = (A · B) / ( ||A|| · ||B|| )", "2.3")
 P("Trong đó, tf(t, d) là số lần từ t xuất hiện trong tài liệu d, N là tổng số sản phẩm và df(t) là số sản phẩm chứa từ t.")
 H4("2.1.3.3  Hệ số Jaccard trên tập thành phần")
 P("Đối với mỹ phẩm, hai sản phẩm có bảng thành phần giống nhau thường có công dụng tương tự. "
-  "Nhóm dùng hệ số Jaccard để đo mức trùng lặp giữa hai tập thành phần A và B, làm cơ sở tạo quan hệ tương tự trong đồ thị tri thức.")
+  "Nhóm dùng hệ số Jaccard để đo mức trùng lặp giữa hai tập thành phần A và B, làm cơ sở tạo quan hệ tương tự trong đồ thị tri thức [13].")
 EQ("J(A, B) = |A ∩ B| / |A ∪ B|", "2.4")
 H4("2.1.3.4  Kết hợp lai theo trọng số")
 P("Điểm cuối cùng của một sản phẩm là tổng có trọng số của nhiều tín hiệu thành phần theo mô hình lai trọng số của Burke [3]. "
@@ -144,6 +144,12 @@ P("Neo4j là hệ quản trị cơ sở dữ liệu đồ thị theo mô hình �
   "Ngôn ngữ truy vấn Cypher mô tả mẫu đồ thị bằng cú pháp trực quan, ví dụ (p:Product)-[:CONTAINS]->(i:Ingredient).")
 P("Trong đề tài, MongoDB vẫn là nguồn dữ liệu gốc, còn Neo4j là bản dẫn xuất phục vụ gợi ý và giải thích. "
   "Một tiến trình đồng bộ định kỳ chuyển dữ liệu sản phẩm sang đồ thị, sau đó tính các cạnh tương tự bằng hệ số Jaccard ở công thức (2.4).")
+P("Hình 2.4 là lược đồ thực tế do Neo4j trích xuất bằng thủ tục db.schema.visualization(), gồm 8 nhãn nút và 11 loại quan hệ. "
+  "Tại thời điểm chụp, cơ sở dữ liệu có 7.322 nút và 121.275 cạnh. "
+  "Hình 2.5 là kết quả một truy vấn Cypher lấy cặp sản phẩm có cạnh SIMILAR_TO điểm cao nhất theo lý do thành phần chung, kèm 20 nút Ingredient mà cả hai cùng chứa qua cạnh CONTAINS. "
+  "Đường đi này cũng chính là căn cứ để hệ thống giải thích vì sao hai sản phẩm được gợi ý cùng nhau.")
+F("Hình 2.4 Lược đồ đồ thị thực tế trong Neo4j (db.schema.visualization)", "")
+F("Hình 2.5 Truy vấn Cypher: cặp sản phẩm SIMILAR_TO và các thành phần chung qua cạnh CONTAINS", "")
 
 # ---------------- 2.4 ----------------
 H2("2.4  LangChain và LangGraph")
@@ -157,7 +163,7 @@ P("LangGraph là thư viện trong hệ sinh thái LangChain, mô hình hóa lu�
 P("Nhóm chọn LangGraph vì chatbot tư vấn không đi theo một chuỗi cố định mà phải rẽ nhánh theo ý định người dùng. "
   "Câu hỏi về thành phần cần truy vấn đồ thị, yêu cầu đặt hàng cần xác thực OTP, còn câu hỏi chung chỉ cần RAG. "
   "Với LangGraph, các nhánh này được khai báo tường minh, dễ kiểm thử và dễ theo dõi hơn so với một chuỗi điều kiện lồng nhau.")
-F("Hình 2.4 Đồ thị trạng thái điều phối chatbot",
+F("Hình 2.6 Đồ thị trạng thái điều phối chatbot",
   "Vẽ: START → route (phân loại ý định) → [agent (gọi công cụ: tìm kiếm, đồ thị, giỏ hàng, đặt hàng) | legacy (RAG truyền thống)] → finish → END.")
 
 # ---------------- 2.5 ----------------

@@ -1,0 +1,20 @@
+{
+  "pid": "2239",
+  "arm": "B2_council",
+  "det_errors": 0,
+  "det_warnings": 0,
+  "hard_fact": 0,
+  "soft_quality": 0,
+  "technical": 0,
+  "codes": "",
+  "sections_found": 7,
+  "strict_pass": null,
+  "strict_errors": null,
+  "auditor_model": "openai/gpt-oss-120b",
+  "error": "LLMRateLimited: Groq is unavailable: openai/gpt-oss-120b: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kryxxrqveqmby9tnar9f71k5` service tier `on_",
+  "det_issues": [],
+  "strict_issues": [],
+  "words": 321,
+  "est_seconds": 128.4,
+  "in_length": true
+}

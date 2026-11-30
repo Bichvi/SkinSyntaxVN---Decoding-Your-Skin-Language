@@ -1,0 +1,26 @@
+{
+ "pid": "3271",
+ "pair": "A_vs_B2",
+ "order": 1,
+ "arm_X": "A_single",
+ "arm_Y": "B2_council",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 5,\n    \"naturalness\": 5,\n    \"appeal\": 4,\n    \"compliance\": 4\n  },\n  \"Y\": {\n    \"accuracy\": 3,\n    \"naturalness\": 4,\n    \"appeal\": 4,\n    \"compliance\": 4\n  },\n  \"preferred\": \"X\",\n  \"reason\": \"X chính xác hơn vì không bịa thêm loại mặt nạ Sodium Hyaluronate như Y.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 5,
+   "naturalness": 5,
+   "appeal": 4,
+   "compliance": 4
+  },
+  "Y": {
+   "accuracy": 3,
+   "naturalness": 4,
+   "appeal": 4,
+   "compliance": 4
+  },
+  "preferred": "X",
+  "reason": "X chính xác hơn vì không bịa thêm loại mặt nạ Sodium Hyaluronate như Y."
+ },
+ "error": null
+}

@@ -1,0 +1,20 @@
+{
+  "pid": "4695",
+  "arm": "B1_writer",
+  "det_errors": 0,
+  "det_warnings": 0,
+  "hard_fact": 0,
+  "soft_quality": 0,
+  "technical": 0,
+  "codes": "",
+  "sections_found": 7,
+  "strict_pass": true,
+  "strict_errors": 0,
+  "auditor_model": "openai/gpt-oss-120b",
+  "error": null,
+  "det_issues": [],
+  "strict_issues": [],
+  "words": 313,
+  "est_seconds": 125.2,
+  "in_length": true
+}

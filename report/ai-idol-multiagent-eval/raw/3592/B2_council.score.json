@@ -1,0 +1,28 @@
+{
+  "pid": "3592",
+  "arm": "B2_council",
+  "det_errors": 0,
+  "det_warnings": 0,
+  "hard_fact": 0,
+  "soft_quality": 0,
+  "technical": 0,
+  "codes": "",
+  "sections_found": 7,
+  "strict_pass": false,
+  "strict_errors": 1,
+  "auditor_model": "openai/gpt-oss-120b",
+  "error": null,
+  "det_issues": [],
+  "strict_issues": [
+    {
+      "code": "LLM_AUDIT",
+      "category": "SOFT_QUALITY",
+      "severity": "error",
+      "section": "Ingredients",
+      "reason": "Nội dung mô tả thành phần Niacinamide và AHA (Alicic Acid) không có trong danh sách thành phần gốc của sản phẩm, gây hiểu lầm về công dụng thực tế."
+    }
+  ],
+  "words": 372,
+  "est_seconds": 148.8,
+  "in_length": true
+}

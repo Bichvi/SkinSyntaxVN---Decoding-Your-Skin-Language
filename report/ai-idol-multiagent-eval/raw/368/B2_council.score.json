@@ -1,0 +1,28 @@
+{
+  "pid": "368",
+  "arm": "B2_council",
+  "det_errors": 0,
+  "det_warnings": 0,
+  "hard_fact": 0,
+  "soft_quality": 0,
+  "technical": 0,
+  "codes": "",
+  "sections_found": 7,
+  "strict_pass": false,
+  "strict_errors": 1,
+  "auditor_model": "openai/gpt-oss-120b",
+  "error": null,
+  "det_issues": [],
+  "strict_issues": [
+    {
+      "code": "LLM_AUDIT",
+      "category": "SOFT_QUALITY",
+      "severity": "error",
+      "section": "Ingredients",
+      "reason": "Liệt kê các hoạt chất không có trong thông tin sản phẩm gốc, gây hiểu lầm về thành phần thực tế của sản phẩm."
+    }
+  ],
+  "words": 373,
+  "est_seconds": 149.2,
+  "in_length": true
+}

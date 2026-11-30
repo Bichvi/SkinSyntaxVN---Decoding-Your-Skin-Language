@@ -6,10 +6,11 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Polygon, Circle, Rectangle
 
 plt.rcParams["font.family"] = "Arial"
+plt.rcParams["svg.fonttype"] = "none"   # giữ chữ thật trong SVG để sửa được
 FS = 8.5
-ACT = ("#dae8fc", "#6c8ebf")   # draw.io xanh
-DEC = ("#fff2cc", "#d6b656")   # draw.io vàng
-NOTE = ("#f5f5f5", "#666666")
+ACT = ("#7ACFF4", "#2C5F7C")   # xanh biển
+DEC = ("#7ACFF4", "#2C5F7C")   # cùng màu với ô hành động
+NOTE = ("#7ACFF4", "#2C5F7C")
 DATA = ("#d5e8d4", "#82b366")  # draw.io xanh lá
 EXT = ("#f8cecc", "#b85450")   # draw.io đỏ nhạt
 
@@ -63,9 +64,9 @@ class Diagram:
         self.ax.text(x, y - 0.05, text, ha="center", va="center", fontsize=FS)
         self._add(key, x, y, w, h, "box")
 
-    def dec(self, key, x, y, text="", w=1.5, h=0.9):
+    def dec(self, key, x, y, text="", w=1.5, h=0.9, style=DEC):
         self.ax.add_patch(Polygon([(x, y + h / 2), (x + w / 2, y), (x, y - h / 2), (x - w / 2, y)],
-                                  closed=True, fc=DEC[0], ec=DEC[1], lw=1))
+                                  closed=True, fc=style[0], ec=style[1], lw=1))
         if text:
             self.ax.text(x, y, text, ha="center", va="center", fontsize=FS - 0.5, linespacing=1.1)
         self._add(key, x, y, w, h, "dia")

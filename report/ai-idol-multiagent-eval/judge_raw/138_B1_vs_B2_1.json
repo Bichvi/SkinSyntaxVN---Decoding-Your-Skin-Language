@@ -1,0 +1,26 @@
+{
+ "pid": "138",
+ "pair": "B1_vs_B2",
+ "order": 1,
+ "arm_X": "B1_writer",
+ "arm_Y": "B2_council",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 2,\n    \"naturalness\": 3,\n    \"appeal\": 3,\n    \"compliance\": 2\n  },\n  \"Y\": {\n    \"accuracy\": 2,\n    \"naturalness\": 3,\n    \"appeal\": 3,\n    \"compliance\": 3\n  },\n  \"preferred\": \"Y\",\n  \"reason\": \"Cả hai đều bịa số liệu độ ẩm và dùng từ 'tuyệt đối'. Y tốt hơn vì không có lời kêu gọi mua gấp 'ngay hôm nay'.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 2,
+   "naturalness": 3,
+   "appeal": 3,
+   "compliance": 2
+  },
+  "Y": {
+   "accuracy": 2,
+   "naturalness": 3,
+   "appeal": 3,
+   "compliance": 3
+  },
+  "preferred": "Y",
+  "reason": "Cả hai đều bịa số liệu độ ẩm và dùng từ 'tuyệt đối'. Y tốt hơn vì không có lời kêu gọi mua gấp 'ngay hôm nay'."
+ },
+ "error": null
+}

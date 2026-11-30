@@ -1,0 +1,26 @@
+{
+ "pid": "4786",
+ "pair": "A_vs_B2",
+ "order": 2,
+ "arm_X": "B2_council",
+ "arm_Y": "A_single",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 5,\n    \"naturalness\": 4,\n    \"appeal\": 3,\n    \"compliance\": 4\n  },\n  \"Y\": {\n    \"accuracy\": 4,\n    \"naturalness\": 4,\n    \"appeal\": 4,\n    \"compliance\": 4\n  },\n  \"preferred\": \"X\",\n  \"reason\": \"X chính xác hơn về giá và thông tin sản phẩm, Y có lỗi chính tả và thiếu phần kết thúc.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 5,
+   "naturalness": 4,
+   "appeal": 3,
+   "compliance": 4
+  },
+  "Y": {
+   "accuracy": 4,
+   "naturalness": 4,
+   "appeal": 4,
+   "compliance": 4
+  },
+  "preferred": "X",
+  "reason": "X chính xác hơn về giá và thông tin sản phẩm, Y có lỗi chính tả và thiếu phần kết thúc."
+ },
+ "error": null
+}

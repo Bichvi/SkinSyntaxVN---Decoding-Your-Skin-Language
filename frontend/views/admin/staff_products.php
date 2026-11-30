@@ -149,6 +149,10 @@ if ($totalPages <= 7) {
                                                 <i class="bi <?= $isHidden ? 'bi-eye me-1' : 'bi-eye-slash me-1' ?>"></i><?= $isHidden ? 'Hiện' : 'Ẩn' ?>
                                             </button>
                                         </form>
+                                        <form method="POST" action="index.php?r=staff_product_delete" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này không?');">
+                                            <input type="hidden" name="id" value="<?= h($item['ma_san_pham'] ?? $item['id'] ?? '') ?>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-0.5" style="border-radius: 4px; font-size: 0.78rem;" title="Xóa"><i class="bi bi-trash me-1"></i>Xóa</button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

@@ -1,0 +1,52 @@
+{
+  "SP01": {
+    "P": "A_single",
+    "Q": "B2_council",
+    "pid": "3911"
+  },
+  "SP02": {
+    "P": "B2_council",
+    "Q": "A_single",
+    "pid": "775"
+  },
+  "SP03": {
+    "P": "A_single",
+    "Q": "B2_council",
+    "pid": "18"
+  },
+  "SP04": {
+    "P": "A_single",
+    "Q": "B2_council",
+    "pid": "2131"
+  },
+  "SP05": {
+    "P": "B2_council",
+    "Q": "A_single",
+    "pid": "560"
+  },
+  "SP06": {
+    "P": "B2_council",
+    "Q": "A_single",
+    "pid": "597"
+  },
+  "SP07": {
+    "P": "A_single",
+    "Q": "B2_council",
+    "pid": "3271"
+  },
+  "SP08": {
+    "P": "A_single",
+    "Q": "B2_council",
+    "pid": "5294"
+  },
+  "SP09": {
+    "P": "A_single",
+    "Q": "B2_council",
+    "pid": "1467"
+  },
+  "SP10": {
+    "P": "A_single",
+    "Q": "B2_council",
+    "pid": "3244"
+  }
+}

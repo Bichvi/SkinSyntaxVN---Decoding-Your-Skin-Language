@@ -42,7 +42,10 @@ def retrieve_knowledge(snapshot: dict) -> str:
         f"Thành phần {ingredients}. Tác dụng cho {skin_type}."
     )
     try:
-        embedding = _get_embedding_model().encode(query, normalize_embeddings=True).tolist()
+        # The shared Chroma collection stores unnormalized vectors with L2 distance (built by the
+        # chatbot's indexer). A normalized query sits far from every document, so the ranking
+        # degenerates to "smallest-norm documents" and every product got the same 3 hits.
+        embedding = _get_embedding_model().encode(query, normalize_embeddings=False).tolist()
         result = _get_collection().query(
             query_embeddings=[embedding],
             n_results=3,

@@ -1,0 +1,13 @@
+{
+  "pid": "3090",
+  "model": "openai/gpt-oss-20b",
+  "gen_seconds": 11.16,
+  "llm_calls": 2,
+  "error": null,
+  "request_id": "eval-3090",
+  "arm": "B2_council",
+  "writer_ms": 2428,
+  "editor_ms": 8684,
+  "total_ms": 11159,
+  "editor_changed_pct": 0.3
+}

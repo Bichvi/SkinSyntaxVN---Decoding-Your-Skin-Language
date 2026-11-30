@@ -1,0 +1,467 @@
+{
+  "seed": 20261128,
+  "description": "24 hồ sơ da tổng hợp sinh bằng make_profiles.py (random.Random(seed)). Giá trị loại da, vấn đề da, mục tiêu, thành phần tránh, ngân sách lấy từ biểu mẫu khảo sát và AuthController.",
+  "profiles": [
+    {
+      "id": "P01",
+      "skin_type": "Da nhạy cảm",
+      "concerns": [
+        "Da khô căng, bong tróc",
+        "Thâm mụn, sạm nám, tàn nhang"
+      ],
+      "goal": "Phục hồi màng bảo vệ da, cấp ẩm",
+      "avoid_ingredients": [],
+      "avoid_source": "survey",
+      "budget": 1500000,
+      "sensitivity": "Rất dễ",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P02",
+      "skin_type": "Da khô",
+      "concerns": [
+        "Da khô căng, bong tróc"
+      ],
+      "goal": "Phục hồi màng bảo vệ da, cấp ẩm",
+      "avoid_ingredients": [],
+      "avoid_source": "survey",
+      "budget": 500000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P03",
+      "skin_type": "Da dầu/Hỗn hợp dầu",
+      "concerns": [
+        "Mụn ẩn, mụn đầu đen"
+      ],
+      "goal": "Phục hồi màng bảo vệ da, cấp ẩm",
+      "avoid_ingredients": [
+        "Paraben"
+      ],
+      "avoid_source": "survey",
+      "budget": 500000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P04",
+      "skin_type": "Da dầu/Hỗn hợp dầu",
+      "concerns": [
+        "Thâm mụn, sạm nám, tàn nhang",
+        "Mụn viêm, sưng đỏ"
+      ],
+      "goal": "Dưỡng sáng, mờ thâm nám",
+      "avoid_ingredients": [
+        "Silicone",
+        "Paraben"
+      ],
+      "avoid_source": "survey",
+      "budget": null,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P05",
+      "skin_type": "Da thường/Mọi loại da",
+      "concerns": [
+        "Thâm mụn, sạm nám, tàn nhang",
+        "Lão hóa, nếp nhăn"
+      ],
+      "goal": "Sạch mụn, giảm viêm",
+      "avoid_ingredients": [
+        "Fragrance/Parfum"
+      ],
+      "avoid_source": "survey",
+      "budget": 500000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P06",
+      "skin_type": "Da mụn",
+      "concerns": [
+        "Thâm mụn, sạm nám, tàn nhang",
+        "Lão hóa, nếp nhăn",
+        "Mụn ẩn, mụn đầu đen"
+      ],
+      "goal": "Chống lão hóa, trẻ hóa da",
+      "avoid_ingredients": [
+        "Silicone",
+        "Fragrance/Parfum"
+      ],
+      "avoid_source": "survey",
+      "budget": 1000000,
+      "sensitivity": "Rất dễ",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P07",
+      "skin_type": "Da khô/Hỗn hợp khô",
+      "concerns": [
+        "Da khô căng, bong tróc",
+        "Lão hóa, nếp nhăn",
+        "Mụn viêm, sưng đỏ"
+      ],
+      "goal": "Phục hồi màng bảo vệ da, cấp ẩm",
+      "avoid_ingredients": [
+        "Fragrance/Parfum"
+      ],
+      "avoid_source": "survey",
+      "budget": 200000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P08",
+      "skin_type": "Da khô/Hỗn hợp khô",
+      "concerns": [
+        "Lão hóa, nếp nhăn",
+        "Da khô căng, bong tróc"
+      ],
+      "goal": "Chống lão hóa, trẻ hóa da",
+      "avoid_ingredients": [
+        "Silicone",
+        "Mineral Oil"
+      ],
+      "avoid_source": "survey",
+      "budget": 500000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P09",
+      "skin_type": "Da khô/Hỗn hợp khô",
+      "concerns": [
+        "Thâm mụn, sạm nám, tàn nhang",
+        "Da khô căng, bong tróc",
+        "Mụn viêm, sưng đỏ"
+      ],
+      "goal": "Dưỡng sáng, mờ thâm nám",
+      "avoid_ingredients": [
+        "BHA"
+      ],
+      "avoid_source": "free_text",
+      "budget": null,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P10",
+      "skin_type": "Da khô",
+      "concerns": [
+        "Da khô căng, bong tróc",
+        "Thâm mụn, sạm nám, tàn nhang",
+        "Lão hóa, nếp nhăn"
+      ],
+      "goal": "Phục hồi màng bảo vệ da, cấp ẩm",
+      "avoid_ingredients": [
+        "Mineral Oil"
+      ],
+      "avoid_source": "survey",
+      "budget": null,
+      "sensitivity": "Rất dễ",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P11",
+      "skin_type": "Da dầu/Hỗn hợp dầu",
+      "concerns": [
+        "Mụn viêm, sưng đỏ",
+        "Lỗ chân lông to",
+        "Thâm mụn, sạm nám, tàn nhang"
+      ],
+      "goal": "Sạch mụn, giảm viêm",
+      "avoid_ingredients": [
+        "Alcohol",
+        "Paraben"
+      ],
+      "avoid_source": "survey",
+      "budget": 1000000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P12",
+      "skin_type": "Da hỗn hợp thiên dầu",
+      "concerns": [
+        "Mụn ẩn, mụn đầu đen"
+      ],
+      "goal": "Sạch mụn, giảm viêm",
+      "avoid_ingredients": [
+        "Paraben"
+      ],
+      "avoid_source": "survey",
+      "budget": 1000000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P13",
+      "skin_type": "Da thường/Mọi loại da",
+      "concerns": [
+        "Da khô căng, bong tróc",
+        "Thâm mụn, sạm nám, tàn nhang",
+        "Mụn ẩn, mụn đầu đen"
+      ],
+      "goal": "Phục hồi màng bảo vệ da, cấp ẩm",
+      "avoid_ingredients": [
+        "Alcohol"
+      ],
+      "avoid_source": "survey",
+      "budget": 1500000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P14",
+      "skin_type": "Da dầu/Hỗn hợp dầu",
+      "concerns": [
+        "Mụn ẩn, mụn đầu đen",
+        "Thâm mụn, sạm nám, tàn nhang"
+      ],
+      "goal": "Dưỡng sáng, mờ thâm nám",
+      "avoid_ingredients": [
+        "Paraben",
+        "Essential Oil"
+      ],
+      "avoid_source": "survey",
+      "budget": 500000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P15",
+      "skin_type": "Da mụn",
+      "concerns": [
+        "Mụn ẩn, mụn đầu đen",
+        "Lão hóa, nếp nhăn",
+        "Mụn viêm, sưng đỏ"
+      ],
+      "goal": "Sạch mụn, giảm viêm",
+      "avoid_ingredients": [
+        "Fragrance/Parfum"
+      ],
+      "avoid_source": "survey",
+      "budget": 1500000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P16",
+      "skin_type": "Da thường/Mọi loại da",
+      "concerns": [
+        "Lão hóa, nếp nhăn",
+        "Thâm mụn, sạm nám, tàn nhang"
+      ],
+      "goal": "Chống lão hóa, trẻ hóa da",
+      "avoid_ingredients": [
+        "AHA",
+        "Paraben"
+      ],
+      "avoid_source": "free_text",
+      "budget": 500000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P17",
+      "skin_type": "Da dầu/Hỗn hợp dầu",
+      "concerns": [
+        "Lỗ chân lông to"
+      ],
+      "goal": "Sạch mụn, giảm viêm",
+      "avoid_ingredients": [
+        "Retinol",
+        "Fragrance/Parfum"
+      ],
+      "avoid_source": "free_text",
+      "budget": 200000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P18",
+      "skin_type": "Da hỗn hợp thiên dầu",
+      "concerns": [
+        "Mụn viêm, sưng đỏ",
+        "Mụn ẩn, mụn đầu đen"
+      ],
+      "goal": "Sạch mụn, giảm viêm",
+      "avoid_ingredients": [
+        "AHA",
+        "Retinol"
+      ],
+      "avoid_source": "free_text",
+      "budget": 1000000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P19",
+      "skin_type": "Da mụn",
+      "concerns": [
+        "Mụn ẩn, mụn đầu đen",
+        "Lão hóa, nếp nhăn",
+        "Thâm mụn, sạm nám, tàn nhang"
+      ],
+      "goal": "Sạch mụn, giảm viêm",
+      "avoid_ingredients": [
+        "Mineral Oil",
+        "Alcohol"
+      ],
+      "avoid_source": "survey",
+      "budget": null,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P20",
+      "skin_type": "Da nhạy cảm",
+      "concerns": [
+        "Thâm mụn, sạm nám, tàn nhang"
+      ],
+      "goal": "Dưỡng sáng, mờ thâm nám",
+      "avoid_ingredients": [],
+      "avoid_source": "survey",
+      "budget": 1000000,
+      "sensitivity": "Rất dễ",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P21",
+      "skin_type": "Da nhạy cảm",
+      "concerns": [
+        "Thâm mụn, sạm nám, tàn nhang"
+      ],
+      "goal": "Dưỡng sáng, mờ thâm nám",
+      "avoid_ingredients": [
+        "Alcohol"
+      ],
+      "avoid_source": "survey",
+      "budget": 200000,
+      "sensitivity": "Rất dễ",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P22",
+      "skin_type": "Da khô/Hỗn hợp khô",
+      "concerns": [
+        "Da khô căng, bong tróc",
+        "Mụn ẩn, mụn đầu đen",
+        "Thâm mụn, sạm nám, tàn nhang"
+      ],
+      "goal": "Phục hồi màng bảo vệ da, cấp ẩm",
+      "avoid_ingredients": [
+        "Alcohol"
+      ],
+      "avoid_source": "survey",
+      "budget": null,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P23",
+      "skin_type": "Da nhạy cảm",
+      "concerns": [
+        "Mụn viêm, sưng đỏ",
+        "Thâm mụn, sạm nám, tàn nhang"
+      ],
+      "goal": "Sạch mụn, giảm viêm",
+      "avoid_ingredients": [],
+      "avoid_source": "survey",
+      "budget": 200000,
+      "sensitivity": "Rất dễ",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    },
+    {
+      "id": "P24",
+      "skin_type": "Da hỗn hợp thiên dầu",
+      "concerns": [
+        "Mụn ẩn, mụn đầu đen",
+        "Lỗ chân lông to",
+        "Thâm mụn, sạm nám, tàn nhang"
+      ],
+      "goal": "Sạch mụn, giảm viêm",
+      "avoid_ingredients": [
+        "Alcohol"
+      ],
+      "avoid_source": "survey",
+      "budget": 1000000,
+      "sensitivity": "Khỏe mạnh, hiếm khi",
+      "owned_product_ids": [],
+      "gioi_tinh": "Nữ",
+      "nam_sinh": "2000",
+      "profile_source": "account"
+    }
+  ]
+}

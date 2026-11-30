@@ -1,0 +1,8 @@
+{
+  "pid": "138",
+  "arm": "A_single",
+  "model": "openai/gpt-oss-20b",
+  "gen_seconds": 8.35,
+  "llm_calls": 1,
+  "error": null
+}

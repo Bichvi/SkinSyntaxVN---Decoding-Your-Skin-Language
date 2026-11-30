@@ -1,0 +1,26 @@
+{
+ "pid": "2239",
+ "pair": "B1_vs_B2",
+ "order": 2,
+ "arm_X": "B2_council",
+ "arm_Y": "B1_writer",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 2,\n    \"naturalness\": 4,\n    \"appeal\": 3,\n    \"compliance\": 5\n  },\n  \"Y\": {\n    \"accuracy\": 2,\n    \"naturalness\": 4,\n    \"appeal\": 3,\n    \"compliance\": 3\n  },\n  \"preferred\": \"X\",\n  \"reason\": \"Cả hai đều bịa thành phần (glycerin, HA) không có trong DATA. X tuân thủ tốt hơn vì không có lời kêu gọi mua hàng thúc ép.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 2,
+   "naturalness": 4,
+   "appeal": 3,
+   "compliance": 5
+  },
+  "Y": {
+   "accuracy": 2,
+   "naturalness": 4,
+   "appeal": 3,
+   "compliance": 3
+  },
+  "preferred": "X",
+  "reason": "Cả hai đều bịa thành phần (glycerin, HA) không có trong DATA. X tuân thủ tốt hơn vì không có lời kêu gọi mua hàng thúc ép."
+ },
+ "error": null
+}

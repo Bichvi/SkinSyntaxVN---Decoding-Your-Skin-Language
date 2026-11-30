@@ -1,0 +1,26 @@
+{
+ "pid": "143",
+ "pair": "A_vs_B2",
+ "order": 1,
+ "arm_X": "A_single",
+ "arm_Y": "B2_council",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 2,\n    \"naturalness\": 4,\n    \"appeal\": 3,\n    \"compliance\": 4\n  },\n  \"Y\": {\n    \"accuracy\": 2,\n    \"naturalness\": 3,\n    \"appeal\": 3,\n    \"compliance\": 3\n  },\n  \"preferred\": \"X\",\n  \"reason\": \"X tự nhiên hơn, Y bịa thông tin NASA và kích thước RO không có trong data.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 2,
+   "naturalness": 4,
+   "appeal": 3,
+   "compliance": 4
+  },
+  "Y": {
+   "accuracy": 2,
+   "naturalness": 3,
+   "appeal": 3,
+   "compliance": 3
+  },
+  "preferred": "X",
+  "reason": "X tự nhiên hơn, Y bịa thông tin NASA và kích thước RO không có trong data."
+ },
+ "error": null
+}

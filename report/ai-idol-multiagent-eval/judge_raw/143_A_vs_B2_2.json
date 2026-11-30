@@ -1,0 +1,26 @@
+{
+ "pid": "143",
+ "pair": "A_vs_B2",
+ "order": 2,
+ "arm_X": "B2_council",
+ "arm_Y": "A_single",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 2,\n    \"naturalness\": 4,\n    \"appeal\": 4,\n    \"compliance\": 4\n  },\n  \"Y\": {\n    \"accuracy\": 2,\n    \"naturalness\": 3,\n    \"appeal\": 3,\n    \"compliance\": 3\n  },\n  \"preferred\": \"X\",\n  \"reason\": \"X tự nhiên hơn, cấu trúc rõ ràng. Y sai dung tích (500 lít) và dùng từ ngữ tuyệt đối.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 2,
+   "naturalness": 4,
+   "appeal": 4,
+   "compliance": 4
+  },
+  "Y": {
+   "accuracy": 2,
+   "naturalness": 3,
+   "appeal": 3,
+   "compliance": 3
+  },
+  "preferred": "X",
+  "reason": "X tự nhiên hơn, cấu trúc rõ ràng. Y sai dung tích (500 lít) và dùng từ ngữ tuyệt đối."
+ },
+ "error": null
+}

@@ -76,6 +76,60 @@ class RankedDocument:
         )
 
 
+def _metadata_matches(metadata: Optional[Dict[str, Any]], where: Optional[Dict[str, Any]]) -> bool:
+    """Evaluate a Chroma-style ``where`` filter against a metadata dict.
+
+    Supports $and, $or, plain equality and $eq/$ne/$gt/$gte/$lt/$lte/$in/$nin.
+    Missing field -> False (Chroma excludes docs lacking the key). Unknown
+    operators or malformed filters -> False (conservative: never leak a doc).
+    """
+    if not where:
+        return True
+    if not isinstance(where, dict) or not isinstance(metadata, dict):
+        return False
+    for key, cond in where.items():
+        if key in ("$and", "$or"):
+            if not isinstance(cond, (list, tuple)):
+                return False
+            results = (_metadata_matches(metadata, sub) for sub in cond)
+            ok = all(results) if key == "$and" else any(results)
+            if not ok:
+                return False
+            continue
+        if isinstance(key, str) and key.startswith("$"):
+            return False
+        if key not in metadata:
+            return False
+        value = metadata[key]
+        if not isinstance(cond, dict):
+            cond = {"$eq": cond}
+        for op, operand in cond.items():
+            try:
+                if op == "$eq":
+                    ok = value == operand
+                elif op == "$ne":
+                    ok = value != operand
+                elif op == "$gt":
+                    ok = value > operand
+                elif op == "$gte":
+                    ok = value >= operand
+                elif op == "$lt":
+                    ok = value < operand
+                elif op == "$lte":
+                    ok = value <= operand
+                elif op == "$in":
+                    ok = value in operand
+                elif op == "$nin":
+                    ok = value not in operand
+                else:
+                    return False
+            except TypeError:
+                return False
+            if not ok:
+                return False
+    return True
+
+
 class BM25Search:
     """
     BM25 sparse keyword search.
@@ -546,9 +600,21 @@ class HybridSearchPipeline:
         
         # Stage 2: Lexical (BM25) search
         lexical_results = self.bm25_index.search(query, k=k_total) if self.bm25_index else []
+        bm25_docs_lookup = {}
+        if self.bm25_index and hasattr(self.bm25_index, 'documents'):
+            bm25_docs_lookup = {d.get('id'): d for d in self.bm25_index.documents if d.get('id')}
+        if filters:
+            # BM25 ignores Chroma `where`; enforce the same filter on lexical hits.
+            before = len(lexical_results)
+            lexical_results = [
+                (doc_id, score) for doc_id, score in lexical_results
+                if doc_id in bm25_docs_lookup
+                and _metadata_matches(bm25_docs_lookup[doc_id].get('metadata') or {}, filters)
+            ]
+            logger.info(f"[LEXICAL] Dropped {before - len(lexical_results)} documents not matching filters")
         metrics["lexical_results"] = len(lexical_results)
         logger.info(f"[LEXICAL] Found {len(lexical_results)} documents")
-        
+
         # Create document map
         documents_map = {}
         for doc_id, doc, score in semantic_hits:
@@ -559,21 +625,19 @@ class HybridSearchPipeline:
                 semantic_score=score,
             )
             documents_map[doc_id] = ranked_doc
-            
+
         # Add lexical-only documents to documents_map
-        if self.bm25_index and hasattr(self.bm25_index, 'documents'):
-            bm25_docs_lookup = {d.get('id'): d for d in self.bm25_index.documents if d.get('id')}
-            for doc_id, bm25_score in lexical_results:
-                if doc_id not in documents_map and doc_id in bm25_docs_lookup:
-                    bm25_doc = bm25_docs_lookup[doc_id]
-                    ranked_doc = RankedDocument(
-                        doc_id=doc_id,
-                        content=bm25_doc.get('content', ''),
-                        metadata=bm25_doc.get('metadata', {}),
-                        bm25_score=float(bm25_score)
-                    )
-                    documents_map[doc_id] = ranked_doc
-        
+        for doc_id, bm25_score in lexical_results:
+            if doc_id not in documents_map and doc_id in bm25_docs_lookup:
+                bm25_doc = bm25_docs_lookup[doc_id]
+                ranked_doc = RankedDocument(
+                    doc_id=doc_id,
+                    content=bm25_doc.get('content', ''),
+                    metadata=bm25_doc.get('metadata', {}),
+                    bm25_score=float(bm25_score)
+                )
+                documents_map[doc_id] = ranked_doc
+
         # Stage 3: RRF fusion
         fused_docs = self.rrf.fuse(semantic_results, lexical_results, documents_map)
         metrics["fused_results"] = len(fused_docs)

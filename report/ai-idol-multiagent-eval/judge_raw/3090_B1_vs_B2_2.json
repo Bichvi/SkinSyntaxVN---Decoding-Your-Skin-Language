@@ -1,0 +1,26 @@
+{
+ "pid": "3090",
+ "pair": "B1_vs_B2",
+ "order": 2,
+ "arm_X": "B2_council",
+ "arm_Y": "B1_writer",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 2,\n    \"naturalness\": 4,\n    \"appeal\": 3,\n    \"compliance\": 3\n  },\n  \"Y\": {\n    \"accuracy\": 2,\n    \"naturalness\": 4,\n    \"appeal\": 3,\n    \"compliance\": 3\n  },\n  \"preferred\": \"tie\",\n  \"reason\": \"Cả hai kịch bản đều bịa thành phần (Allium Cepa, Panthenol...) và dùng từ 'điều trị' vi phạm compliance.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 2,
+   "naturalness": 4,
+   "appeal": 3,
+   "compliance": 3
+  },
+  "Y": {
+   "accuracy": 2,
+   "naturalness": 4,
+   "appeal": 3,
+   "compliance": 3
+  },
+  "preferred": "tie",
+  "reason": "Cả hai kịch bản đều bịa thành phần (Allium Cepa, Panthenol...) và dùng từ 'điều trị' vi phạm compliance."
+ },
+ "error": null
+}

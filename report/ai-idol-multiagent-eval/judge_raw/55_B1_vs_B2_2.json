@@ -1,0 +1,26 @@
+{
+ "pid": "55",
+ "pair": "B1_vs_B2",
+ "order": 2,
+ "arm_X": "B2_council",
+ "arm_Y": "B1_writer",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 5,\n    \"naturalness\": 4,\n    \"appeal\": 4,\n    \"compliance\": 5\n  },\n  \"Y\": {\n    \"accuracy\": 5,\n    \"naturalness\": 4,\n    \"appeal\": 4,\n    \"compliance\": 4\n  },\n  \"preferred\": \"X\",\n  \"reason\": \"Kịch bản X tuân thủ tiêu chí compliance tốt hơn do không sử dụng cụm từ thúc ép mua hàng như 'ngay hôm nay'.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 5,
+   "naturalness": 4,
+   "appeal": 4,
+   "compliance": 5
+  },
+  "Y": {
+   "accuracy": 5,
+   "naturalness": 4,
+   "appeal": 4,
+   "compliance": 4
+  },
+  "preferred": "X",
+  "reason": "Kịch bản X tuân thủ tiêu chí compliance tốt hơn do không sử dụng cụm từ thúc ép mua hàng như 'ngay hôm nay'."
+ },
+ "error": null
+}

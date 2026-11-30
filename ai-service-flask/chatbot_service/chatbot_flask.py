@@ -146,6 +146,23 @@ def get_vectorstore(): # tải dữ liệu sản phẩm từ ChromaDB (double-ch
     return cached if cached is not False else None
 
 
+def _load_bm25_documents(vs) -> list:  # đọc toàn bộ tài liệu từ Chroma để dựng chỉ mục BM25.
+    try:
+        result = vs._collection.get(include=["documents", "metadatas"])
+        ids = result.get("ids") or []
+        docs = result.get("documents") or []
+        metas = result.get("metadatas") or []
+        bm25_docs = [
+            {"id": doc_id, "content": content or "", "metadata": meta or {}}
+            for doc_id, content, meta in zip(ids, docs, metas)
+        ]
+        print(f"[OK] BM25 populated — {len(bm25_docs):,} docs")
+        return bm25_docs
+    except Exception as e:
+        print(f"[WARN] BM25 population failed: {e} — keyword search disabled")
+        return []
+
+
 def get_hybrid_pipeline(): #kết hợp tìm kiếm ngữ nghĩa và keyword.
     global _hybrid_pipeline
     vs = get_vectorstore()
@@ -158,13 +175,17 @@ def get_hybrid_pipeline(): #kết hợp tìm kiếm ngữ nghĩa và keyword.
             if pipeline is None or getattr(pipeline, 'vectorstore', None) is None:
                 pipeline = HybridSearchPipeline(
                     vectorstore=vs,
-                    bm25_index=BM25Search(),
+                    bm25_index=BM25Search(_load_bm25_documents(vs)),
                     alpha=0.5,
                 )
                 _hybrid_pipeline = pipeline  # gán sau khi dựng xong
                 print("[OK] Hybrid pipeline loaded (RRF + Vietnamese reranker)")
     elif vs and pipeline.vectorstore != vs:
-        pipeline.vectorstore = vs
+        with _hybrid_pipeline_lock:
+            if pipeline.vectorstore != vs:
+                # Đổi vectorstore thì phải dựng lại BM25 cho khớp dữ liệu mới.
+                pipeline.bm25_index = BM25Search(_load_bm25_documents(vs))
+                pipeline.vectorstore = vs
     return pipeline
 
 

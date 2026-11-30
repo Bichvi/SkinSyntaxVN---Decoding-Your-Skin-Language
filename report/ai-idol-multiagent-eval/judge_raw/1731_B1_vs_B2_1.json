@@ -1,0 +1,26 @@
+{
+ "pid": "1731",
+ "pair": "B1_vs_B2",
+ "order": 1,
+ "arm_X": "B1_writer",
+ "arm_Y": "B2_council",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 5,\n    \"naturalness\": 4,\n    \"appeal\": 3,\n    \"compliance\": 4\n  },\n  \"Y\": {\n    \"accuracy\": 5,\n    \"naturalness\": 4,\n    \"appeal\": 3,\n    \"compliance\": 5\n  },\n  \"preferred\": \"Y\",\n  \"reason\": \"Y tuân thủ tốt hơn vì không dùng từ thúc ép mua hàng như X.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 5,
+   "naturalness": 4,
+   "appeal": 3,
+   "compliance": 4
+  },
+  "Y": {
+   "accuracy": 5,
+   "naturalness": 4,
+   "appeal": 3,
+   "compliance": 5
+  },
+  "preferred": "Y",
+  "reason": "Y tuân thủ tốt hơn vì không dùng từ thúc ép mua hàng như X."
+ },
+ "error": null
+}

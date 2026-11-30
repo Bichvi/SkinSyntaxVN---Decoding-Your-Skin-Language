@@ -1,0 +1,26 @@
+{
+ "pid": "1217",
+ "pair": "B1_vs_B2",
+ "order": 2,
+ "arm_X": "B2_council",
+ "arm_Y": "B1_writer",
+ "model": "qwen/qwen3.8-27b",
+ "raw": "{\n  \"X\": {\n    \"accuracy\": 2,\n    \"naturalness\": 3,\n    \"appeal\": 3,\n    \"compliance\": 4\n  },\n  \"Y\": {\n    \"accuracy\": 2,\n    \"naturalness\": 3,\n    \"appeal\": 3,\n    \"compliance\": 4\n  },\n  \"preferred\": \"tie\",\n  \"reason\": \"Cả hai kịch bản đều bịa thông tin kích thước và độ dày không có trong dữ liệu, nội dung còn lại tương đương.\"\n}",
+ "parsed": {
+  "X": {
+   "accuracy": 2,
+   "naturalness": 3,
+   "appeal": 3,
+   "compliance": 4
+  },
+  "Y": {
+   "accuracy": 2,
+   "naturalness": 3,
+   "appeal": 3,
+   "compliance": 4
+  },
+  "preferred": "tie",
+  "reason": "Cả hai kịch bản đều bịa thông tin kích thước và độ dày không có trong dữ liệu, nội dung còn lại tương đương."
+ },
+ "error": null
+}

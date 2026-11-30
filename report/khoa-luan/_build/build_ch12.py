@@ -63,6 +63,26 @@ hp = doc.sections[0].header.paragraphs[0]
 hp.text = "Khóa luận tốt nghiệp – SkinSyntaxVN"; hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
 for rr in hp.runs: rr.font.size = Pt(10); rr.font.italic = True
 
+
+# kiểu chú thích riêng cho hình và bảng để Word lập danh mục hình, danh mục bảng
+from docx.enum.style import WD_STYLE_TYPE
+CAP_F, CAP_T = "Caption Hinh", "Caption Bang"
+for _n in (CAP_F, CAP_T):
+    _s = st.add_style(_n, WD_STYLE_TYPE.PARAGRAPH); _s.base_style = st["Caption"]
+    set_font(_s, 13, False, False); set_para(_s, 6, 12, 1.15, WD_ALIGN_PARAGRAPH.CENTER)
+
+def FIELD(instr, placeholder="Nhấn chuột phải, chọn Update Field để cập nhật."):
+    p = doc.add_paragraph(style="Normal")
+    r = p.add_run()
+    for tag, txt in (("begin", None), (None, instr), ("separate", None)):
+        if tag:
+            e = OxmlElement("w:fldChar"); e.set(qn("w:fldCharType"), tag)
+        else:
+            e = OxmlElement("w:instrText"); e.set(qn("xml:space"), "preserve"); e.text = txt
+        r._r.append(e)
+    p.add_run(placeholder)
+    e = OxmlElement("w:fldChar"); e.set(qn("w:fldCharType"), "end"); p.add_run()._r.append(e)
+
 TOKEN = re.compile(r"(\[\[.*?\]\]|\*\*.*?\*\*)")
 
 def runs(p, text, size=None):
@@ -94,7 +114,7 @@ def shade(cell, hexcolor):
     tcPr.append(sh)
 
 def T(caption, header, rows, widths=None, size=11):
-    runs(doc.add_paragraph(style="Caption"), caption).paragraph_format.keep_with_next = True
+    runs(doc.add_paragraph(style=CAP_T), caption).paragraph_format.keep_with_next = True
     t = doc.add_table(rows=1, cols=len(header)); t.style = "Table Grid"; t.alignment = WD_TABLE_ALIGNMENT.CENTER
     for i, h in enumerate(header):
         c = t.rows[0].cells[i]; c.text = ""
@@ -113,7 +133,7 @@ def T(caption, header, rows, widths=None, size=11):
             for i, w in enumerate(widths): row.cells[i].width = Cm(w)
     doc.add_paragraph(style="Normal").paragraph_format.space_before = Pt(0)
 
-FIG_DIR = __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(sys.argv[0])), "figs")
+FIG_DIR = __import__("os").environ.get("FIG_DIR") or __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(sys.argv[0])), "figs")
 
 def F(caption, todo):
     import os
@@ -128,14 +148,14 @@ def F(caption, todo):
             p.add_run().add_picture(img, height=Cm(19))
         else:
             p.add_run().add_picture(img, width=Cm(15))
-        runs(doc.add_paragraph(style="Caption"), caption)
+        runs(doc.add_paragraph(style=CAP_F), caption)
         return
     t = doc.add_table(rows=1, cols=1); t.style = "Table Grid"; t.alignment = WD_TABLE_ALIGNMENT.CENTER
     c = t.rows[0].cells[0]; c.width = Cm(15)
     p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.LEFT; p.paragraph_format.line_spacing = 1.15
     runs(p, "[[CHÈN HÌNH – nhóm tự vẽ bằng draw.io/StarUML/Figma, không dùng AI vẽ.]] " + todo, 11)
     for _ in range(3): c.add_paragraph()
-    runs(doc.add_paragraph(style="Caption"), caption)
+    runs(doc.add_paragraph(style=CAP_F), caption)
 
 def EQ(formula, num):
     p = doc.add_paragraph(style="Normal")

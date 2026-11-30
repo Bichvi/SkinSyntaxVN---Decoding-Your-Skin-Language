@@ -1476,6 +1476,7 @@ class QuanTriController {
             'ma_van_don' => trim((string)($_GET['ma_van_don'] ?? '')),
             'sdt_khach_hang' => trim((string)($_GET['sdt_khach_hang'] ?? '')),
             'limit' => max(10, min(200, (int)($_GET['limit'] ?? 60))),
+            'bao_gom_an' => current_role() === 'admin',
         ];
 
         $reviews = $this->model->listReviews($q, $filters);
