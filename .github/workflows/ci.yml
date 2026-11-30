@@ -66,6 +66,9 @@ jobs:
       - name: SSM environment renderer tests
         run: python scripts/tests/test_render_ssm_env.py
 
+      - name: Production deployment opt-in contract
+        run: python scripts/tests/test_release_policy.py
+
       - name: Shell syntax and destructive-command guard
         run: |
           bash -n scripts/deploy.sh scripts/bootstrap-production-cicd.sh scripts/configure-main-protection.sh scripts/sync-production-env-from-ssm.sh scripts/tests/test_deploy_contract.sh

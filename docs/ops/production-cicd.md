@@ -13,8 +13,9 @@
   approval is required, stale approval is dismissed, conversations must be
   resolved, and force-push/deletion are disabled.
 - A merge to `main` starts `Production Release`. It builds only affected image
-  groups, pushes `sha-<40 hex>` tags and pins their immutable digests, then invokes the one
-  production EC2 instance through AWS Systems Manager Run Command.
+  groups and pushes `sha-<40 hex>` tags. Production deploy is OFF by default.
+  Only an explicit `PRODUCTION_DEPLOY_ENABLED=true` opt-in in Environment
+  `production` permits the SSM deploy job, which pins immutable image digests.
 - Production never runs `docker build`, `docker compose down`, `down -v`, a
   database migration, or a broad Docker prune as part of a release.
 - Only services that were already running are eligible for replacement. A
@@ -138,6 +139,7 @@ Set these as Environment variables, not secrets; none contains credentials:
 
 | Variable | Example/meaning |
 | --- | --- |
+| `PRODUCTION_DEPLOY_ENABLED` | Default: absent or `false`. Only exact lowercase `true` permits deployment. |
 | `AWS_REGION` | Region containing the existing EC2 instance |
 | `AWS_ROLE_ARN` | GitHub OIDC role allowed to run one SSM document on one instance |
 | `EC2_INSTANCE_ID` | Existing production instance only |
@@ -146,6 +148,51 @@ Set these as Environment variables, not secrets; none contains credentials:
 
 No AWS access key is stored in GitHub. The workflow requests a short-lived token
 through OIDC. `GITHUB_TOKEN` pushes GHCR images for the same repository.
+
+### Deployment opt-in (default OFF)
+
+After separate owner approval, go to Settings -> Environments -> production ->
+Environment variables and create `PRODUCTION_DEPLOY_ENABLED` with value
+`false`. Do not define this name at repository/organization scope: the `vars`
+context also contains inherited values, and an inherited `true` would be an
+opt-in. This change prepares the workflow; it does not create/change GitHub
+settings or enable deployment automatically.
+
+Environment variables become available only once a job enters its Environment,
+so `authorize` reads the flag on a runner in `production`, without OIDC/AWS
+permissions. It emits canonical `enabled=true` only for exact lowercase `true`.
+The `deploy` job's `if` requires that output and repeats the main/event/CI/build
+checks. Its first step checks the flag again before requesting AWS credentials;
+if it changed to OFF after authorization, the job fails without deploying.
+An Environment with required reviewers can pause `authorize` even while the
+flag is OFF; this is an authorization check, not an EC2 deployment. Review
+requirements may also apply to `deploy`. Never bypass them to test a release.
+`workflow_dispatch` with `deploy=false` skips both jobs and needs no production
+Environment/AWS variables or approvals for build-only.
+
+| Event/ref | Deploy input | Flag | Deploy job |
+| --- | --- | --- | --- |
+| Push/merge `main` | n/a | absent, `false`, any other value | SKIPPED after opt-in check |
+| Push/merge `main` | n/a | `true` | Eligible after CI/build and Environment protection |
+| Dispatch `main` | `false` (default) | any | SKIPPED |
+| Dispatch `main` | `true` | absent or not exact `true` | SKIPPED |
+| Dispatch `main` | `true` | `true` | Eligible after CI/build and Environment protection |
+| Other branch/tag/event | any | any | SKIPPED |
+
+Failed/cancelled CI, plan, build or authorization never enables deployment.
+An empty release also skips deployment. Eligible deployments still require all
+existing AWS variables, public preflight, host health, disk gate and rollback
+prerequisites. Setting the flag OFF does not cancel an already running SSM
+command; monitor that command and its journal before starting another release.
+Enable exact `true` only after acceptance and approval; set it back to `false`
+to block subsequent automatic/manual deployment requests. Do not use the legacy
+`deploy.yml` workflow on the current default branch for any build-only test.
+
+`python scripts/tests/test_release_policy.py` tests the real workflow conditions
+over 486 event/ref/input/status combinations, default-closed/exact shell opt-in,
+cancelled runs, empty releases, build-only skipping the Environment, and the
+second flag check before AWS credentials. CI runs this contract on every PR
+and push to the CI/CD branch. It is not a live production deployment test.
 
 ## 5. One-time AWS/SSM setup
 
@@ -232,16 +279,17 @@ verified. Never add `docker-compose.local.yml`.
 
 ## 7. Normal release
 
-### Pre-merge build-only verification
+### Build-only verification after approved workflow registration
 
-Push `chore/production-cicd` runs the standalone CI workflow; it does not
-trigger Production Release. After CI passes, the intended manual invocation
-is:
+Push `chore/production-cicd` runs standalone CI only. It does not register
+Production Release for manual dispatch. Once an owner-approved change places
+this guarded workflow on default branch `main`, leave the Environment opt-in
+absent/`false` and run:
 
 ```bash
 gh workflow run production-release.yml \
   --repo Bichvi/SkinSyntaxVN---Decoding-Your-Skin-Language \
-  --ref chore/production-cicd \
+  --ref main \
   -f force_rebuild_all=true -f deploy=false
 ```
 
@@ -249,19 +297,23 @@ First verify that GitHub permits dispatching this workflow. GitHub requires a
 `workflow_dispatch` workflow to exist on the default branch. At preparation
 time `main` only registered the legacy `deploy.yml`, so dispatch can be blocked
 until an owner-approved registration mechanism is in place. Pushing this
-branch does not authorize merging to `main`, changing production triggers,
-dispatching the legacy workflow, or enabling deploy. Do not use a merge to
-`main` as a build test: the production workflow has an automatic main trigger.
-If dispatch is available, select this branch, force all eight groups and keep
-deploy unchecked; verify the deploy job is skipped. Package visibility stays
-at its current setting and must not be changed by this verification.
+branch does not authorize merging to `main`, dispatching the legacy workflow,
+or enabling deploy. The registration/merge is a separate approved step; this
+work does not modify `main`. With the new opt-in absent/`false`, that future
+merge builds/pushes images but skips the deploy job. In Actions -> Production
+Release -> Run workflow, select `main`, check `force_rebuild_all`, and leave
+`deploy` unchecked. Verify eight Build jobs succeed and both `authorize` and
+`deploy` are skipped for that manual run. Package visibility stays unchanged.
+Never dispatch the currently registered legacy workflow as a substitute.
 
 ### Production release after acceptance
 
 1. Developers push and test on `dev`.
 2. Open `dev` -> `main` PR. CI validates PHP/Python syntax, shell safety,
    all Compose variants, and the immutable-image contract.
-3. Reviewer performs acceptance and approves. Merge the PR on GitHub.
+3. Reviewer performs acceptance and approves. Merge the PR on GitHub only after
+   the separate registration/merge approval. By default this is build-only;
+   do not set the deployment opt-in until production acceptance is complete.
 4. `Production Release` computes the diff from the previous `main` SHA. Only
    affected images are built. BuildKit cache remains in GitHub Actions; EC2 does
    not build. Release manifests pin each commit tag to the registry's
