@@ -90,7 +90,9 @@ cp .env.example .env
 python scripts/sync_env.py  
 ```
 
-Repo này **track luôn `.env`** (dự án cá nhân). Clone xong có thể chạy ngay; chỉnh secret trực tiếp trong `.env` nếu cần.
+Repository **không track `.env`**. Chỉ commit `.env.example`; secret local nằm
+trong `.env`, còn production dùng file quyền 0600 hoặc AWS Systems Manager
+Parameter Store. Không đưa credential vào source code, workflow hay log.
 
 ### 2. Chuẩn bị dữ liệu
 

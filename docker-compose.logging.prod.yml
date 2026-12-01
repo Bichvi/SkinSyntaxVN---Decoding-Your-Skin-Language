@@ -1,0 +1,26 @@
+# Bound local JSON logs prevent a 30 GB root volume from filling indefinitely.
+x-production-logging: &production-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  mongodb: { logging: *production-logging }
+  chromadb: { logging: *production-logging }
+  neo4j: { logging: *production-logging }
+  redis: { logging: *production-logging }
+  ai-service: { logging: *production-logging }
+  search-worker: { logging: *production-logging }
+  catalog-worker: { logging: *production-logging }
+  ai-idol-agent-service: { logging: *production-logging }
+  ai-idol-service: { logging: *production-logging }
+  ai-idol-worker: { logging: *production-logging }
+  ai-idol-control-worker: { logging: *production-logging }
+  ai-idol-broadcast-worker: { logging: *production-logging }
+  ai-idol-beat: { logging: *production-logging }
+  php-backend: { logging: *production-logging }
+  nginx: { logging: *production-logging }
+  voice-service: { logging: *production-logging }
+  livekit-voice-agent: { logging: *production-logging }
+  caddy: { logging: *production-logging }

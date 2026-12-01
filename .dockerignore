@@ -13,13 +13,15 @@ report/
 **/.pytest_cache
 **/.mypy_cache
 **/*.pyo
+**/tests/
+**/test_*.py
+**/*_test.py
 **/.venv
 **/venv
 **/node_modules
 
 spiders/
-database/chroma_db/
-database/*.csv
+database/
 **/*.sqlite
 **/*.sqlite3
 ai-service-flask/default.sqlite
@@ -39,8 +41,16 @@ backend/storage/cache/
 backend/vendor/
 ai-idol-service/storage/
 frontend/public/uploads/
-**/.env
-**/.envexp
-**/.env.local
-
-database/import_*.py
+backend/public/uploads/
+uploads/
+# Never send local/runtime secrets to BuildKit. Examples are intentionally
+# excluded too: production configuration is injected at runtime via SSM.
+**/.env*
+**/*credential*.json
+**/*credentials*.json
+**/*secret*.json
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/id_rsa*
