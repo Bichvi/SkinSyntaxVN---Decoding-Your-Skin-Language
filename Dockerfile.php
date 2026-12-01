@@ -1,6 +1,7 @@
 FROM php:8.2-fpm-alpine
 
-ADD --chmod=0755 https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
+COPY --from=ghcr.io/mlocati/php-extension-installer@sha256:35821db0661308f64aa18483bb3af56bedc3b40090ff441ed961327d1ccbceb8 \
+    /usr/bin/install-php-extensions /usr/local/bin/
 
 RUN install-php-extensions \
     mongodb \
@@ -25,6 +26,10 @@ ENV FRONTEND_ROOT=/var/www/frontend
 COPY docker/php/zz-skinsyntax-fpm.conf /usr/local/etc/php-fpm.d/zz-skinsyntax-fpm.conf
 COPY docker/php/zz-skinsyntax-session.ini /usr/local/etc/php/conf.d/zz-skinsyntax-session.ini
 COPY docker/php/zz-skinsyntax-opcache.ini /usr/local/etc/php/conf.d/zz-skinsyntax-opcache.ini
+# Production-safe pool/session defaults are baked into the immutable image.
+# Local Compose bind mounts may still override them for development.
+COPY docker/php/production/php-fpm.web.conf /usr/local/etc/php-fpm.d/zz-skinsyntax-fpm.conf
+COPY docker/php/production/php-session.web.ini /usr/local/etc/php/conf.d/zz-skinsyntax-session.ini
 
 COPY backend/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh && chmod +x /usr/local/bin/docker-entrypoint.sh
