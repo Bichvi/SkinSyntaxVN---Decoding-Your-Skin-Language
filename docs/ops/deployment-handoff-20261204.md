@@ -11,6 +11,60 @@ Lấy SHA chính xác từ commit `perf(storefront): preserve prefetch and move 
 
 ## Chủ website cần cung cấp cho người vận hành
 
+### Trường hợp AWS của chủ website, GitHub Settings do người bạn quản lý
+
+Quyền GitHub và AWS độc lập. Sở hữu AWS không tự cấp quyền vào Settings repository. Với repository tài khoản cá nhân, cấu hình Environment cần repository owner; với repository organization cần quyền admin. Nếu người bạn cũng thiếu quyền này thì owner repository phải thực hiện hoặc cấp quyền phù hợp theo mô hình repository, không chia sẻ tài khoản đăng nhập.
+
+Tài liệu chính thức: [GitHub Environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), [GitHub OIDC với AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws).
+
+Prompt riêng để gửi người có quyền Settings:
+
+```text
+Nhờ bạn chuẩn bị cấu hình CI/CD trong Settings repository SkinSyntaxVN.
+AWS/EC2 thuộc tài khoản của mình; bạn quản lý phần GitHub bằng tài khoản của bạn.
+Đợt này chỉ cấu hình và kiểm tra build-only, chưa bật deploy, chưa merge main.
+
+1. Xác minh bạn có quyền cấu hình Environment: owner nếu repo cá nhân,
+   admin nếu repo organization. Không có quyền thì báo owner thực hiện.
+2. Đọc workflow production-release.yml và docs/ops/production-cicd.md.
+3. Vào Settings -> Environments -> production; tạo nếu chưa có.
+   Giữ lại cấu hình hiện có hợp lệ, chỉ cho branch main deploy và đặt reviewer.
+4. Trong Environment variables của production, kiểm tra/điền:
+   PRODUCTION_DEPLOY_ENABLED=false
+   AWS_REGION=[region EC2 do mình cung cấp]
+   AWS_ROLE_ARN=[role OIDC được mình phê duyệt]
+   EC2_INSTANCE_ID=[EC2 hiện có của mình]
+   PRODUCTION_URL=https://skinsyntaxvn.app
+   PRODUCTION_APP_DIR=[đường dẫn project thật trên EC2]
+   GHCR_VISIBILITY=[public/private theo package hiện có]
+   Không đặt biến deploy-enabled=true ở repository/organization scope.
+5. Trong Settings -> Rules/Branches, kiểm tra main yêu cầu PR, CI check
+   "Validate source and deployment config" và review; không bypass để merge.
+   Kiểm tra Actions/package permissions đủ cho workflow build/push GHCR,
+   không cấp quyền rộng toàn bộ workflow nếu không cần.
+6. Phần AWS: mình hoặc người được mình cấp quyền sẽ kiểm tra OIDC provider,
+   IAM role trust đúng repository + environment production và SSM cho đúng EC2.
+   Dùng templates ops/aws/github-oidc-trust.json và github-ssm-deploy-policy.json
+   sau review; thay placeholder và kiểm tra định dạng sub thực tế.
+   Không copy trust policy mù quáng: một số repository dùng immutable subject IDs.
+   Không dùng AWS root login, AWS_ACCESS_KEY_ID hoặc AWS_SECRET_ACCESS_KEY
+   để thay OIDC; không cần gửi file .env qua GitHub/chat.
+7. Giữ .env production hiện có trên server; chưa di chuyển secret sang nơi khác.
+   Nếu GHCR private cần pull token riêng thì báo lại trước, dùng quyền read:packages
+   và lưu qua cơ chế bảo mật hiện có, không nhét token vào Environment variables.
+8. Xác nhận CI của dev đã pass. Build-only Production Release phải dùng ref main
+   đã được review; deploy=false. Nếu chưa có quyền/phê duyệt release main thì
+   dừng ở cấu hình, không tự merge hoặc chạy deploy để kiểm tra quyền.
+9. Gửi lại danh sách tên biến đã cấu hình (không giá trị secret), branch protection,
+   reviewer, kết quả build-only và bước AWS/host còn thiếu. Không ghi nhận Settings
+   hoàn thành đồng nghĩa production sẵn sàng: còn schema, source parity, host bootstrap,
+   transaction test và rollback gates trong báo cáo.
+```
+
+Thông tin chủ AWS cần gửi để chuẩn bị: region, instance ID, role ARN sau khi role được phê duyệt, domain, đường dẫn project và cách truy cập quản trị đã cấp quyền. Những ID/ARN này không thay thế credential đăng nhập; không cần gửi mật khẩu AWS root, private key hoặc `.env` localhost. Nếu chưa có role, gửi template để chủ AWS review/tạo qua tài khoản riêng hoặc phiên IAM được cấp quyền.
+
+Không có thay đổi Settings, IAM, secret, Environment hoặc triển khai production nào được thực hiện chỉ bằng việc thêm prompt này.
+
 1. Link repository, quyền collaborator phù hợp, nhánh `dev`, SHA đã review và báo cáo trên. Dùng tài khoản GitHub của người vận hành; không chia sẻ mật khẩu/PAT của chủ website.
 2. Domain `skinsyntaxvn.app`, cách truy cập host được cấp quyền (ưu tiên phiên SSM/IAM hiện có; SSH chỉ khi host đang dùng), AWS region và instance ID, đường dẫn checkout/release, Compose project name và danh sách overlay thực tế theo đúng thứ tự. Không cần tăng EC2 hoặc tạo dịch vụ.
 3. SHA/image digest đang chạy, phương thức deploy hiện tại, dịch vụ nào đang chạy/on-demand, dirty changes trên host, vị trí named volumes/bind mounts và cách rollback/backup đang có. Giữ uploads, PHP sessions, Redis/Mongo/Neo4j volumes, media và dữ liệu khách.
