@@ -78,7 +78,12 @@ if ($prev === null) { unset($_ENV['SEARCH_RANKING_ENABLED']); } else { $_ENV['SE
 
 // ---------------------------------------------------------------- client intent
 $ok = SearchRecommendClient::validateIntentResponse([
-    'intent' => ['x' => 1],
+    'intent' => [
+        'skin_types' => ['da_dau', 'da_nhay_cam', 123],
+        'price' => ['min_vnd' => null, 'max_vnd' => 500000],
+        'confidence' => 1.4,
+    ],
+    'catalog_q' => 'kem chong nang cho da dau',
     'corrected_q' => ' Torriden sữa rửa mặt ',
     'corrections' => [
         ['from' => 'toriden', 'to' => 'Torriden', 'type' => 'fuzzy'],
@@ -89,6 +94,12 @@ $ok = SearchRecommendClient::validateIntentResponse([
     ],
 ]);
 $check('intent: giữ correction hợp lệ, bỏ loại lạ/sai kiểu', is_array($ok) && count($ok['corrections']) === 2 && $ok['corrected_q'] === 'Torriden sữa rửa mặt');
+$check('intent: giữ ràng buộc catalog đã kiểm tra', $ok['intent']['skin_types'] === ['da_dau', 'da_nhay_cam'] && $ok['intent']['price'] === ['min_vnd' => null, 'max_vnd' => 500000] && $ok['intent']['confidence'] === 1.0);
+$constraints = SearchRecommendClient::catalogConstraintsFromIntent($ok);
+$check('intent: đổi giá/loại da sang khóa filter hiện có', $constraints === ['price_min' => '', 'price_max' => '500000', 'skins' => ['dau', 'nhay_cam']]);
+$check('intent: câu catalog bỏ phần giá đã được parser nhận diện', SearchRecommendClient::catalogQueryFromIntent($ok, 'fallback') === 'kem chong nang cho da dau');
+$check('intent: response cũ hoặc không có giá giữ nguyên q', SearchRecommendClient::catalogQueryFromIntent(['intent' => ['price' => null], 'catalog_q' => 'kem'], 'kem dưới 500k') === 'kem dưới 500k' && SearchRecommendClient::catalogQueryFromIntent(null, 'serum') === 'serum');
+$check('intent: thiếu hoặc giá trị lạ -> không tự tạo filter', SearchRecommendClient::catalogConstraintsFromIntent(null) === ['price_min' => '', 'price_max' => '', 'skins' => []] && SearchRecommendClient::catalogConstraintsFromIntent(['intent' => ['skin_types' => ['unknown'], 'price' => ['max_vnd' => '500000']]]) === ['price_min' => '', 'price_max' => '', 'skins' => []]);
 $check('intent: thiếu corrected_q hoặc corrections -> null', SearchRecommendClient::validateIntentResponse(['corrections' => []]) === null && SearchRecommendClient::validateIntentResponse(['corrected_q' => 'a']) === null && SearchRecommendClient::validateIntentResponse(['corrected_q' => 'a', 'corrections' => ['k' => 1]]) === null);
 $long = SearchRecommendClient::validateIntentResponse(['corrected_q' => str_repeat('a', 500), 'corrections' => [['from' => str_repeat('b', 300), 'to' => 'x', 'type' => 'fuzzy']]]);
 $check('intent: cắt độ dài', mb_strlen($long['corrected_q']) === 200 && mb_strlen($long['corrections'][0]['from']) === 80);

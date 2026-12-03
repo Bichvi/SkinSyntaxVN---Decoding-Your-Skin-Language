@@ -18,14 +18,7 @@ class RewardCheckin
         }
         $name = self::COLLECTION;
         $this->col = $db->$name;
-        if (!$ensureIndexes) {
-            return;
-        }
-        try {
-            $this->col->createIndex(['ma_kh' => 1, 'date_vn' => 1], ['unique' => true]);
-        } catch (\Throwable $e) {
-            error_log('RewardCheckin ensureIndexes failed: ' . $e->getCode());
-        }
+        // Legacy argument retained; index provisioning is an explicit CLI action.
     }
 
     /** @return bool true nếu ghi mới, false nếu hôm nay đã điểm danh (trùng khóa). */

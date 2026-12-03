@@ -17,6 +17,7 @@ require_once __DIR__ . '/../services/ProductReviewCsrf.php';
 require_once __DIR__ . '/../services/ProductReviewInvitations.php';
 require_once __DIR__ . '/../services/AuthThrottle.php';
 require_once __DIR__ . '/../services/PhoneVerificationService.php';
+require_once __DIR__ . '/../models/CustomerAftercare.php';
 
 class TaiKhoanController {
     private  $pdo;
@@ -315,7 +316,13 @@ class TaiKhoanController {
     public function hoso(): void {
         $user = $this->requireLogin();
         $pendingReviewTab = ($_GET['tab'] ?? '') === 'review-pending';
-        if (!$pendingReviewTab) {
+        $showCustomerAftercare = current_role() === 'khach_hang';
+        $aftercareTab = $showCustomerAftercare && ($_GET['tab'] ?? '') === 'aftercare';
+        if ($aftercareTab) {
+            header('Cache-Control: private, no-store');
+            header('X-SS-No-Store-Page: 1');
+        }
+        if (!$pendingReviewTab && !$aftercareTab) {
             $this->hoaDonModel->cancelExpiredQrOrders(24);
             $this->hoaDonModel->cancelExpiredVnpayOrders(15);
         }
@@ -514,6 +521,21 @@ class TaiKhoanController {
 
         // Live search chỉ cập nhật vùng đơn hàng; hồ sơ da/giỏ hàng không hiển thị lại nên không cần tải.
         $liveOnlyOrders = $this->isLiveFilterRequest();
+        $aftercareCount = null;
+        $aftercarePage = null;
+        $orderAftercare = [];
+        $aftercareCustomer = (int)($khachHang['ma_kh'] ?? 0);
+        if ($showCustomerAftercare && $aftercareCustomer > 0) {
+            $customerAftercare = new CustomerAftercare($this->pdo);
+            try {
+                $orderIds = array_map(static fn($order) => (int)$order['ma_hoa_don'], $orders);
+                $orderAftercare = $customerAftercare->latestForOrders($aftercareCustomer, $orderIds);
+                if (!$liveOnlyOrders) $aftercareCount = $customerAftercare->activeCount($aftercareCustomer);
+                if ($aftercareTab) $aftercarePage = $customerAftercare->page($aftercareCustomer, $_GET);
+            } catch (Throwable $error) {
+                error_log('Customer aftercare unavailable: ' . get_class($error));
+            }
+        }
         // Khu vực tài khoản chỉ quản lý hồ sơ chính của chính khách hàng.
         $skinProfiles = [];
         $skinProfile = $liveOnlyOrders ? null : $this->model->getSkinProfileByEmail((string)$account['email']);
@@ -538,6 +560,11 @@ class TaiKhoanController {
             'orderPage' => $orderPage,
             'reviewSentCount' => $reviewSentCount,
             'pendingReviewTab' => $pendingReviewTab,
+            'showCustomerAftercare' => $showCustomerAftercare,
+            'aftercareTab' => $aftercareTab,
+            'aftercareCount' => $aftercareCount,
+            'aftercarePage' => $aftercarePage,
+            'orderAftercare' => $orderAftercare,
             'reviewPending' => $reviewPending,
             'noticeCount' => $noticeCount,
             'invitePreference' => $invitePreference, 'reviewHistory' => $reviewHistory, 'customerReviews' => $customerReviews,
@@ -1089,23 +1116,33 @@ class TaiKhoanController {
         $currentCustomer = $this->model->getKhachHangByEmail($email) ?? [];
         $soDienThoai = trim((string)($currentCustomer['so_dien_thoai'] ?? ''));
         $diaChi = trim((string)($_POST['dia_chi'] ?? ''));
-        $namSinhRaw = trim((string)($_POST['nam_sinh'] ?? ''));
+        $birthFields = [];
+        if (array_key_exists('ngay_sinh', $_POST)) {
+            if (!$this->validAccountSecurityPost()) {
+                $this->json(['ok' => false, 'message' => 'Phiên bảo mật đã hết hạn. Vui lòng tải lại trang.'], 403);
+            }
+            try {
+                $birthFields['ngay_sinh'] = AccountBirthday::parse($_POST['ngay_sinh']);
+            } catch (InvalidArgumentException $error) {
+                $this->json(['ok' => false, 'message' => $error->getMessage()], 422);
+            }
+        }
 
         if ($hoTen === '') {
             $this->json(['ok' => false, 'message' => 'Họ tên không được để trống.'], 422);
         }
 
-        $namSinh = null;
-        if ($namSinhRaw !== '') {
-            if (!ctype_digit($namSinhRaw)) {
-                $this->json(['ok' => false, 'message' => 'Năm sinh không hợp lệ.'], 422);
+        if (!$birthFields && array_key_exists('nam_sinh', $_POST)) {
+            $raw = $_POST['nam_sinh'];
+            $namSinhRaw = is_string($raw) ? trim($raw) : null;
+            $birthFields['nam_sinh'] = null;
+            if ($namSinhRaw !== '') {
+                $year = (int)$namSinhRaw;
+                if ($namSinhRaw === null || !ctype_digit($namSinhRaw) || $year < 1900 || $year > (int)AccountBirthday::today()) {
+                    $this->json(['ok' => false, 'message' => 'Năm sinh không hợp lệ.'], 422);
+                }
+                $birthFields['nam_sinh'] = $year;
             }
-            $year = (int)$namSinhRaw;
-            $currentYear = (int)date('Y');
-            if ($year < 1900 || $year > $currentYear) {
-                $this->json(['ok' => false, 'message' => 'Năm sinh không hợp lệ.'], 422);
-            }
-            $namSinh = $year;
         }
 
         $ok = $this->model->saveThongTinKhachHang($email, [
@@ -1113,8 +1150,7 @@ class TaiKhoanController {
             'gioi_tinh' => $gioiTinh,
             'so_dien_thoai' => $soDienThoai,
             'dia_chi' => $diaChi,
-            'nam_sinh' => $namSinh,
-        ]);
+        ] + $birthFields);
 
         if (!$ok) {
             $this->json(['ok' => false, 'message' => 'Không thể cập nhật thông tin tài khoản.'], 500);
@@ -1122,7 +1158,8 @@ class TaiKhoanController {
 
         $_SESSION['user']['ho_ten'] = $hoTen;
 
-        $this->json(['ok' => true, 'message' => 'Đã cập nhật thông tin tài khoản.']);
+        $updated = $this->model->getKhachHangByEmail($email) ?? [];
+        $this->json(['ok' => true, 'message' => 'Đã cập nhật thông tin tài khoản.', 'profile' => AccountBirthday::fields($updated)]);
     }
 
     public function guiOtpDienThoai(): void {

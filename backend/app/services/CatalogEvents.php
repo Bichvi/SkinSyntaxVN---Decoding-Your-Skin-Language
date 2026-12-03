@@ -60,6 +60,16 @@ final class CatalogEvents
         if ($id === '') {
             return false;
         }
+        // Order stock edges are emitted after commit by the existing order
+        // flow. Clear public display snapshots now, instead of waiting for the
+        // asynchronous graph/catalog worker. Admin mutations already do this.
+        if ($type === self::TYPE_STOCK && ($extra['source'] ?? '') === 'order' && class_exists('SanPham')) {
+            try {
+                SanPham::invalidateProductCache($id);
+            } catch (\Throwable $error) {
+                error_log('CatalogEvents: stock cache invalidation skipped: ' . get_class($error));
+            }
+        }
         try {
             $redis = $redis ?? RedisLite::shared();
             if ($redis === null) {

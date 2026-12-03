@@ -1,4 +1,13 @@
 <?php
+$backendRoot = is_dir(__DIR__ . '/backend/app')
+    ? realpath(__DIR__ . '/backend')
+    : (is_dir(__DIR__ . '/../../backend/app')
+        ? realpath(__DIR__ . '/../../backend')
+        : (is_dir(__DIR__ . '/../app')
+            ? realpath(__DIR__ . '/..')
+            : (is_dir('/var/www/html/app') ? '/var/www/html' : realpath(__DIR__))));
+require_once $backendRoot . '/app/services/StorefrontLoadingShell.php';
+StorefrontLoadingShell::respondIfNeeded(__DIR__);
 // frontend/public/index.php - Primary Public Web Entry Point
 ini_set('memory_limit', '256M');
 @set_time_limit(120);
@@ -23,14 +32,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
     && session_status() === PHP_SESSION_ACTIVE) {
     session_write_close();
 }
-
-$backendRoot = is_dir(__DIR__ . '/backend/app')
-    ? realpath(__DIR__ . '/backend')
-    : (is_dir(__DIR__ . '/../../backend/app')
-        ? realpath(__DIR__ . '/../../backend')
-        : (is_dir(__DIR__ . '/../app')
-            ? realpath(__DIR__ . '/..')
-            : (is_dir('/var/www/html/app') ? '/var/www/html' : realpath(__DIR__))));
 
 require_once $backendRoot . '/app/config/config.php';
 
@@ -125,6 +126,12 @@ set_exception_handler(static function (Throwable $exception): void {
     ss_render_db_unavailable();
     exit;
 });
+
+// Validate account status/version before routing, even when the session file persists.
+require_once $backendRoot . '/app/services/AccountAccess.php';
+AccountAccess::enforceWebRequest($pdo);
+StorefrontLoadingShell::preparePublicCache();
+StorefrontLoadingShell::releasePrefetchSession();
 
 $r = $_GET['r'] ?? 'home';
 if ($r === 'pwa_manifest' || $r === 'pwa_sw') {
@@ -388,6 +395,16 @@ switch ($r) {
     case 'reward_milestone_claim':
         require_once $backendRoot . '/app/controllers/RewardController.php';
         (new RewardController($pdo))->milestoneClaim();
+        break;
+
+    case 'customer_notifications':
+        require_once $backendRoot . '/app/controllers/CustomerNotificationController.php';
+        (new CustomerNotificationController($pdo))->list();
+        break;
+
+    case 'customer_notifications_read':
+        require_once $backendRoot . '/app/controllers/CustomerNotificationController.php';
+        (new CustomerNotificationController($pdo))->markRead();
         break;
 
     case 'them_gio_hang_ajax':

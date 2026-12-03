@@ -50,7 +50,7 @@ function RootLayoutNav() {
   return (
     <MobileAuthProvider>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <Stack>
+        <Stack screenOptions={{ headerShadowVisible: false, headerTintColor: colorScheme === 'dark' ? '#A1D9B4' : '#2D5A27', headerStyle: { backgroundColor: colorScheme === 'dark' ? '#202D26' : '#FFFFFF' }, headerTitleStyle: { fontSize: 17, fontWeight: '700' }, contentStyle: { backgroundColor: colorScheme === 'dark' ? '#141D19' : '#F9FBF8' } }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="assistant" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
@@ -62,6 +62,13 @@ function RootLayoutNav() {
           <Stack.Screen name="favorites" options={{ title: 'Yêu thích' }} />
           <Stack.Screen name="vouchers" options={{ title: 'Ví voucher' }} />
           <Stack.Screen name="loyalty" options={{ title: 'Điểm thành viên' }} />
+          <Stack.Screen name="product/[id]" options={{ title: 'Chi tiết sản phẩm' }} />
+          <Stack.Screen name="checkout" options={{ title: 'Kiểm tra đơn hàng' }} />
+          <Stack.Screen name="saved-routines" options={{ title: 'Routine đã lưu' }} />
+          <Stack.Screen name="settings" options={{ title: 'Cài đặt' }} />
+          <Stack.Screen name="notifications" options={{ title: 'Thông báo' }} />
+          <Stack.Screen name="livestream" options={{ title: 'Livestream' }} />
+          <Stack.Screen name="help" options={{ title: 'Hỗ trợ & chính sách' }} />
         </Stack>
       </ThemeProvider>
     </MobileAuthProvider>

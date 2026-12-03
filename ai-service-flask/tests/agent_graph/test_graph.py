@@ -176,6 +176,30 @@ def test_completed_advice_turn_is_eligible_for_survey():
     assert events[-1] == ("done", {"survey_eligible": True})
 
 
+def test_product_fit_uses_profile_and_fetches_exact_product_even_if_router_asks_again():
+    router = ScriptedRouter(RouterOutput(
+        intents=[Intent(label="PRODUCT_INFO", confidence=1)],
+        needs_clarification="Bạn có thể cho biết loại da của bạn?",
+    ))
+    model = ScriptedChatModel(responses=[
+        scripted_tool_call("get_product", {"product_id": "191"}, "fit-product"),
+        AIMessage(content="Serum Klairs chứa vitamin C; với da dầu của bạn, cần thử trên vùng nhỏ trước."),
+    ])
+    ctx = context()
+    ctx.current_product_id = "191"
+    ctx.graph_tools = FakeGraphTools({"products": [{"id": "191", "name": "Serum Klairs Vitamin C", "price": 296000}]})
+    graph = build_graph(router, lambda tools: model.bind_tools(tools), lambda *_args: {"answer": "unused"})
+    events = list(run_turn(graph, message="Sản phẩm này có hợp da tôi không?", ctx=ctx, history=[],
+                           recent_turns=[], legacy_payload={}, skin_profile={"skin_type": "Da dầu", "concerns": ["Thâm"]}))
+    assert '"skin_type":"Da dầu"' in router.calls[0][0].content
+    assert '"191"' in router.calls[0][0].content
+    assert '"skin_type":"Da dầu"' in model.calls[0][0].content
+    assert '"191"' in model.calls[0][0].content
+    assert ctx.graph_tools.calls == [("explain_product", {"product_id": "191"})]
+    assert not any(kind == "ui" and data.get("kind") == "clarify" for kind, data in events)
+    assert any(kind == "token" and "Klairs" in data.get("text", "") for kind, data in events)
+
+
 def test_store_support_goes_to_legacy():
     router = ScriptedRouter(output("STORE_SUPPORT"))
     model = ScriptedChatModel(responses=[AIMessage(content="should not run")])

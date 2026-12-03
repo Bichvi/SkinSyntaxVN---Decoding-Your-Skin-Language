@@ -154,5 +154,24 @@ check('c6 after=ts(140) returns 10 newer items', count($newer) === 10, (string)c
 check('c7 after window starts at 141 and ends at 150', ($newer[0]['message'] ?? '') === 'msg 141' && ($newer[9]['message'] ?? '') === 'msg 150');
 check('c8 after newest returns nothing', $model->getLichSuChat('room1', 100, 'all', $base + 150) === []);
 
+$db = new FakeDb();
+$db->phien_live->docs = [
+    ['ma_phong'=>'private', 'quyen_xem'=>'private', 'trang_thai'=>'live', 'stream_state'=>'live', 'stream_last_seen'=>time()],
+    ['ma_phong'=>'upcoming', 'trang_thai'=>'scheduled'],
+    ['ma_phong'=>'stale', 'trang_thai'=>'live', 'stream_state'=>'live', 'stream_last_seen'=>time()-400],
+    ['ma_phong'=>'active', 'trang_thai'=>'live', 'stream_state'=>'live', 'stream_last_seen'=>time()],
+    ['ma_phong'=>'ended', 'trang_thai'=>'ended'],
+];
+$model = new PhienLive($db);
+$public = array_filter($model->getAllLives(), static fn($live)=>($live['quyen_xem']??'public') !== 'private');
+$expected = null;
+foreach ($public as $live) {
+    if ($live['status'] === 'live') { $expected = $live; break; }
+}
+check('homepage selection matches original live priority', $model->findHomepageLive() === $expected);
+$db->phien_live->docs = array_filter($db->phien_live->docs, static fn($live)=>$live['ma_phong'] !== 'active');
+check('homepage falls back to original upcoming order', ($model->findHomepageLive()['ma_phong']??'') === 'upcoming');
+$db->phien_live->docs = [];
+check('homepage empty history is empty', $model->findHomepageLive() === null);
 echo $failures === 0 ? "\nALL PASSED\n" : "\n$failures FAILED\n";
 exit($failures === 0 ? 0 : 1);

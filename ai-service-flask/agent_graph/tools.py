@@ -50,6 +50,7 @@ class ToolContext:
     turn_shown_ids: set[str] = field(default_factory=set)
     # The customer's message of this turn (used to keep the open draft's receiver when it is not mentioned).
     message: str = ""
+    current_product_id: str | None = None
 
 
 class _Args(BaseModel):

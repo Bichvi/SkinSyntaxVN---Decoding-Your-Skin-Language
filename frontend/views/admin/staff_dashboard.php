@@ -277,6 +277,8 @@ $initialChar = mb_strtoupper(mb_substr(trim($staffName), 0, 1));
         </div>
     </div>
 
+    <?php require __DIR__ . '/partials/aftercare-work-queue.php'; ?>
+
     <!-- CHARTS SECTION (DYNAMIC WORKLOAD VISUALIZATIONS) -->
     <div class="row g-4 mb-4">
         <!-- Workload & support activity chart -->

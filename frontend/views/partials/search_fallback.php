@@ -38,7 +38,7 @@ $ssfExpAttr = (!empty($ssfExp['id']) && !empty($ssfExp['variant']))
       <i class="fas fa-magnifying-glass ssf-banner-icon" aria-hidden="true"></i>
       <div>
         <h3 class="ssf-banner-title">Chưa có sản phẩm khớp chính xác với «<?= $ssfE($ssfQ) ?>»</h3>
-        <p class="ssf-banner-desc">Đây là những lựa chọn gần nhất SkinSyntax gợi ý cho bạn.</p>
+        <p class="ssf-banner-desc">Bạn có thể thử từ khóa khác hoặc tham khảo các gợi ý bên dưới.</p>
       </div>
     </div>
   <?php endif; ?>

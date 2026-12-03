@@ -201,13 +201,6 @@ if (is_logged_in() && current_role() === 'khach_hang') {
       will-change: transform, opacity;
     }
 
-    @media (min-width: 768px) {
-    .support-chat-widget.is-expanded .support-chat-widget__panel {
-      width: min(860px, calc(100vw - 32px));
-      max-height: min(90vh, 940px) !important;
-    }
-    }
-
     .support-chat-widget__panel[hidden] {
       display: none !important;
     }
@@ -219,6 +212,32 @@ if (is_logged_in() && current_role() === 'khach_hang') {
       box-shadow: 0 34px 70px rgba(15, 23, 42, 0.24);
     }
 
+    body.support-chat-expanded {
+      overflow: hidden;
+    }
+
+    .support-chat-widget.is-open.is-expanded {
+      inset: 0 !important;
+      bottom: var(--chat-keyboard-offset, 0px) !important;
+      top: auto !important;
+      width: auto;
+      height: 100vh;
+      height: var(--chat-viewport-height, 100dvh);
+      z-index: 2050 !important;
+      align-items: stretch;
+    }
+
+    .support-chat-widget.is-open.is-expanded .support-chat-widget__panel {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      transform: none;
+      transition: none;
+    }
+
     .support-chat-widget__panel-head {
       display: flex;
       justify-content: space-between;
@@ -227,6 +246,12 @@ if (is_logged_in() && current_role() === 'khach_hang') {
       padding: 18px 20px;
       background: #F3F7F4;
       border-bottom: 1px solid var(--border);
+    }
+
+    .support-chat-widget.is-expanded .support-chat-widget__panel-head {
+      padding-top: max(18px, env(safe-area-inset-top));
+      padding-right: max(20px, env(safe-area-inset-right));
+      padding-left: max(20px, env(safe-area-inset-left));
     }
 
     .support-chat-widget__panel-title {
@@ -266,8 +291,8 @@ if (is_logged_in() && current_role() === 'khach_hang') {
     }
 
     .support-chat-widget__stream {
-      flex: 1;
-      min-height: 340px;
+      flex: 1 1 340px;
+      min-height: 0;
       max-height: 520px;
       overflow-y: auto;
       padding: 18px;
@@ -275,7 +300,13 @@ if (is_logged_in() && current_role() === 'khach_hang') {
     }
 
     .support-chat-widget.is-expanded .support-chat-widget__stream {
-      max-height: 66vh;
+      min-height: 0;
+      max-height: none;
+      overscroll-behavior: contain;
+    }
+
+    .support-chat-widget.is-expanded .support-chat-widget__empty {
+      min-height: 100%;
     }
 
     .support-chat-widget__empty {
@@ -346,9 +377,17 @@ if (is_logged_in() && current_role() === 'khach_hang') {
     }
 
     .support-chat-widget__form {
+      position: relative;
+      flex-shrink: 0;
       border-top: 1px solid var(--border);
       padding: 16px 18px 18px;
       background: #fff;
+    }
+
+    .support-chat-widget.is-expanded .support-chat-widget__form {
+      padding-right: max(18px, env(safe-area-inset-right));
+      padding-bottom: max(18px, env(safe-area-inset-bottom));
+      padding-left: max(18px, env(safe-area-inset-left));
     }
 
     .support-chat-widget__composer {
@@ -408,7 +447,12 @@ if (is_logged_in() && current_role() === 'khach_hang') {
     }
 
     .support-chat-widget__sticker-tray {
-      margin-top: 10px;
+      position: absolute;
+      inset-inline: 10px;
+      bottom: calc(100% + 8px);
+      z-index: 1;
+      max-height: min(180px, 40vh);
+      overflow-y: auto;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -509,7 +553,7 @@ if (is_logged_in() && current_role() === 'khach_hang') {
           detail: {
             open: widget.classList.contains('is-open'),
             height: widget.offsetHeight || 0,
-            bottom: parseFloat(window.getComputedStyle(widget).bottom || '22') || 22,
+            bottom: parseFloat(window.getComputedStyle(widget).bottom) || 0,
           }
         }));
       };
@@ -522,8 +566,12 @@ if (is_logged_in() && current_role() === 'khach_hang') {
 
       var syncExpandedState = function () {
         var expanded = widget.classList.contains('is-expanded');
+        var open = widget.classList.contains('is-open');
+        document.body.classList.toggle('support-chat-expanded', expanded && open);
         if (expandButton) {
           expandButton.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+          expandButton.setAttribute('aria-label', expanded ? 'Thu nhỏ chat hỗ trợ' : 'Phóng to chat hỗ trợ');
+          expandButton.setAttribute('title', expanded ? 'Thu nhỏ' : 'Phóng to');
           expandButton.innerHTML = expanded
             ? '<i class="fa-solid fa-compress"></i>'
             : '<i class="fa-solid fa-expand"></i>';
@@ -547,11 +595,11 @@ if (is_logged_in() && current_role() === 'khach_hang') {
         window.requestAnimationFrame(function () {
           trigger.setAttribute('aria-expanded', 'true');
           widget.classList.add('is-open');
+          syncExpandedState();
           scrollToBottom();
           if (textarea) {
-            textarea.focus();
+            textarea.focus({ preventScroll: true });
           }
-          emitLayoutState();
         });
       };
 
@@ -576,17 +624,25 @@ if (is_logged_in() && current_role() === 'khach_hang') {
           return;
         }
         trigger.setAttribute('aria-expanded', 'false');
+        var wasExpanded = widget.classList.contains('is-expanded');
+        if (wasExpanded) {
+          panel.hidden = true;
+        }
         widget.classList.remove('is-open');
+        widget.classList.remove('is-expanded');
         closeStickerTray();
-        emitLayoutState();
+        trigger.focus({ preventScroll: true });
+        syncExpandedState();
         if (closeTimer) {
           window.clearTimeout(closeTimer);
         }
-        closeTimer = window.setTimeout(function () {
-          panel.hidden = true;
-          closeTimer = null;
-          emitLayoutState();
-        }, 280);
+        if (!wasExpanded) {
+          closeTimer = window.setTimeout(function () {
+            panel.hidden = true;
+            closeTimer = null;
+            emitLayoutState();
+          }, 280);
+        }
         try {
           window.sessionStorage.removeItem(reopenStorageKey);
         } catch (error) {
@@ -673,18 +729,15 @@ if (is_logged_in() && current_role() === 'khach_hang') {
 
       try {
         if (window.sessionStorage.getItem(reopenStorageKey) === '1') {
+          widget.classList.toggle('is-expanded', window.sessionStorage.getItem(expandedStorageKey) === '1');
           openWidget();
           window.sessionStorage.removeItem(reopenStorageKey);
-        }
-        if (widget.classList.contains('is-open') && window.sessionStorage.getItem(expandedStorageKey) === '1') {
-          widget.classList.add('is-expanded');
         }
       } catch (error) {
       }
 
       scrollToBottom();
       syncExpandedState();
-      emitLayoutState();
 
       window.addEventListener('resize', function () {
         emitLayoutState();

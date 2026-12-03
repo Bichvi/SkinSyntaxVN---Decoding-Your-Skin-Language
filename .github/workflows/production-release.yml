@@ -78,7 +78,7 @@ jobs:
             echo 'Previous commit is not a verified deployed baseline; rebuilding all groups.'
             force=true
           fi
-          if grep -Eq '^(\.github/workflows/production-release\.yml|\.dockerignore|docker-compose\.images\.prod\.yml|scripts/deploy\.sh)$' /tmp/changed.txt; then
+          if grep -Eq '^(\.github/workflows/production-release\.yml|\.dockerignore|docker-compose\.images\.prod\.yml|scripts/(deploy\.sh|send-production-release\.sh|release_disk\.py|validate_production_compose\.py))$' /tmp/changed.txt; then
             force=true
           fi
 
@@ -121,6 +121,10 @@ jobs:
     if: needs.plan.outputs.has_images == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      # Build archives use billable Actions artifact storage. Job logs and image
+      # digests remain available without retaining a separate .dockerbuild file.
+      DOCKER_BUILD_RECORD_UPLOAD: "false"
     permissions:
       contents: read
       packages: write
@@ -150,9 +154,56 @@ jobs:
           cache-to: type=gha,mode=min,scope=${{ matrix.name }}
           provenance: mode=min
 
+  measure:
+    name: Measure release disk budget
+    needs: [plan, build]
+    if: >-
+      always() &&
+      needs.plan.result == 'success' &&
+      needs.plan.outputs.has_images == 'true' &&
+      needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      image_refs: ${{ steps.measure.outputs.image_refs }}
+      disk_manifest: ${{ steps.measure.outputs.disk_manifest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: measure
+        env:
+          IMAGE_NAMES: ${{ needs.plan.outputs.image_names }}
+          REGISTRY_PREFIX: ${{ needs.plan.outputs.registry_prefix }}
+        run: |
+          set -euo pipefail
+          refs=()
+          mappings=()
+          for name in $IMAGE_NAMES; do
+            tag="$REGISTRY_PREFIX/skinsyntax-$name:sha-$GITHUB_SHA"
+            manifest=$(docker buildx imagetools inspect "$tag" --format '{{json .Manifest}}')
+            digest=$(jq -er '.digest' <<<"$manifest")
+            [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]]
+            refs+=("$tag@$digest")
+            mappings+=("$name=$tag@$digest")
+          done
+          echo '### Release image disk estimate' >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/release_disk.py measure /tmp/skinsyntax-image-layers.json.gz "${refs[@]}" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "image_refs=${mappings[*]}"
+            echo "disk_manifest=$(base64 -w0 /tmp/skinsyntax-image-layers.json.gz)"
+          } >> "$GITHUB_OUTPUT"
+
   authorize:
     name: Check production deployment opt-in
-    needs: [validate, plan, build]
+    needs: [validate, plan, build, measure]
     if: >-
       always() &&
       !cancelled() &&
@@ -160,6 +211,7 @@ jobs:
       needs.validate.result == 'success' &&
       needs.plan.result == 'success' &&
       (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+      (needs.measure.result == 'success' || needs.measure.result == 'skipped') &&
       (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true)) &&
       (needs.plan.outputs.has_images == 'true' || needs.plan.outputs.reconcile_config == 'true')
     runs-on: ubuntu-latest
@@ -187,7 +239,7 @@ jobs:
 
   deploy:
     name: Deploy production through SSM
-    needs: [validate, plan, build, authorize]
+    needs: [validate, plan, build, measure, authorize]
     if: >-
       always() &&
       !cancelled() &&
@@ -197,6 +249,7 @@ jobs:
       needs.authorize.result == 'success' &&
       needs.authorize.outputs.enabled == 'true' &&
       (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+      (needs.measure.result == 'success' || needs.measure.result == 'skipped') &&
       (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true)) &&
       (needs.plan.outputs.has_images == 'true' || needs.plan.outputs.reconcile_config == 'true')
     runs-on: ubuntu-latest
@@ -207,6 +260,8 @@ jobs:
       packages: read
       id-token: write
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
       - name: Verify required deployment variables
         env:
           PRODUCTION_DEPLOY_ENABLED: ${{ vars.PRODUCTION_DEPLOY_ENABLED }}
@@ -215,6 +270,8 @@ jobs:
           EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
           PRODUCTION_APP_DIR: ${{ vars.PRODUCTION_APP_DIR }}
+          GHCR_VISIBILITY: ${{ vars.GHCR_VISIBILITY }}
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
         run: |
           set -euo pipefail
           # Recheck after Environment approval, before any AWS credentials.
@@ -224,110 +281,31 @@ jobs:
           : "${EC2_INSTANCE_ID:?Set production variable EC2_INSTANCE_ID}"
           : "${PRODUCTION_URL:?Set production variable PRODUCTION_URL}"
           : "${PRODUCTION_APP_DIR:?Set production variable PRODUCTION_APP_DIR}"
+          : "${GHCR_VISIBILITY:?Set production variable GHCR_VISIBILITY to public or private}"
           [[ $PRODUCTION_URL == https://* ]]
           [[ $PRODUCTION_APP_DIR == /* ]]
+          [[ $GHCR_VISIBILITY == public || $GHCR_VISIBILITY == private ]]
+          [[ $REPOSITORY_PRIVATE == false ]] || { echo 'Raw commit bundle download requires a public repository'; exit 1; }
 
       - name: Public preflight
         env:
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
-        run: curl --fail --silent --show-error --location --max-time 30 --output /dev/null "$PRODUCTION_URL/"
+        run: curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 30 --output /dev/null "$PRODUCTION_URL/"
 
       - uses: aws-actions/configure-aws-credentials@ff717079ee2060e4bcee96c4779b553acc87447c # v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Calculate disk headroom and deploy
+      - name: Deploy measured images through SSM
         env:
           EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
           PRODUCTION_APP_DIR: ${{ vars.PRODUCTION_APP_DIR }}
-          IMAGE_NAMES: ${{ needs.plan.outputs.image_names }}
-          REGISTRY_PREFIX: ${{ needs.plan.outputs.registry_prefix }}
+          IMAGE_REFS: ${{ needs.measure.outputs.image_refs }}
+          HAS_IMAGES: ${{ needs.plan.outputs.has_images }}
+          DISK_MANIFEST: ${{ needs.measure.outputs.disk_manifest }}
           RECONCILE_CONFIG: ${{ needs.plan.outputs.reconcile_config }}
           EXPECTED_BASE: ${{ needs.plan.outputs.expected_base }}
-        run: |
-          set -euo pipefail
-          declare -A keys=(
-            [edge]=EDGE_IMAGE [php]=PHP_IMAGE [web]=WEB_IMAGE [ai]=AI_IMAGE
-            [ai-idol]=AI_IDOL_IMAGE [ai-idol-agent]=AI_IDOL_AGENT_IMAGE
-            [voice]=VOICE_IMAGE [livekit-agent]=LIVEKIT_IMAGE
-          )
-          args=(--release-sha "$GITHUB_SHA" --app-dir "$PRODUCTION_APP_DIR" --production-url "$PRODUCTION_URL")
-          [[ -z $EXPECTED_BASE ]] || args+=(--expected-base-sha "$EXPECTED_BASE")
-          compressed=0
-          unpacked=0
-          for name in $IMAGE_NAMES; do
-            tag="$REGISTRY_PREFIX/skinsyntax-$name:sha-$GITHUB_SHA"
-            manifest=$(docker buildx imagetools inspect "$tag" --format '{{json .Manifest}}')
-            digest=$(jq -r '.digest // empty' <<<"$manifest")
-            [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]]
-            ref="$tag@$digest"
-            args+=(--image "${keys[$name]}=$ref")
-            raw=$(docker buildx imagetools inspect --raw "$ref")
-            platform_digest=$(jq -r '.manifests[]? | select(.platform.os == "linux" and .platform.architecture == "amd64" and (.platform."os.version" // "") == "") | .digest' <<<"$raw" | head -n 1)
-            if [[ -n $platform_digest ]]; then
-              raw=$(docker buildx imagetools inspect --raw "$tag@$platform_digest")
-            fi
-            bytes=$(jq '[.layers[]?.size // empty] | add // 0' <<<"$raw")
-            ((bytes > 0))
-            compressed=$((compressed + bytes))
-            # Measure the actual uncompressed image on the disposable runner;
-            # compression ratios are not a safe predictor of EC2 disk demand.
-            docker pull --platform linux/amd64 "$ref" >/dev/null
-            image_bytes=$(docker image inspect --format '{{.Size}}' "$ref")
-            [[ $image_bytes =~ ^[0-9]+$ && $image_bytes -gt 0 ]]
-            unpacked=$((unpacked + image_bytes))
-          done
-          # Pre-pull gate only. EC2 checks the fixed 2048 MiB reserve after pull.
-          # Existing current/rollback images are already reflected in df(1).
-          # Reserve both compressed and actual uncompressed images, including
-          # duplicate/shared layers conservatively, plus 2 GiB operating space.
-          required_mb=$(((compressed + unpacked + 1048575) / 1048576 + 2048))
-          ((required_mb < 4096)) && required_mb=4096
-          args+=(--required-free-mb "$required_mb")
-          [[ $RECONCILE_CONFIG == true ]] && args+=(--reconcile-config)
-
-          printf -v quoted_args ' %q' "${args[@]}"
-          raw_base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA"
-          compose_files="docker-compose.yml docker-compose.prod.yml docker-compose.web.prod.yml docker-compose.cache.prod.yml docker-compose.logging.prod.yml docker-compose.auth.prod.yml docker-compose.agent.prod.yml docker-compose.voice.prod.yml docker-compose.images.prod.yml"
-          remote="set -euo pipefail; tmp=\$(mktemp -d /tmp/skinsyntax-release.XXXXXXXX); trap 'rm -rf \"\$tmp\"' EXIT; base='$raw_base'; for file in $compose_files; do curl -fsSLo \"\$tmp/\$file\" \"\$base/\$file\"; done; curl -fsSLo \"\$tmp/deploy.sh\" \"\$base/scripts/deploy.sh\"; chmod 700 \"\$tmp/deploy.sh\"; bash \"\$tmp/deploy.sh\" --compose-dir \"\$tmp\" --compose-overlay \"\$tmp/docker-compose.images.prod.yml\"$quoted_args"
-          # AWS-RunShellScript uses /bin/sh; explicitly enter Bash for arrays,
-          # pipefail and the escaped release arguments.
-          printf -v remote_command 'bash -c %q' "$remote"
-          jq -n --arg command "$remote_command" '{commands:[$command],executionTimeout:["1500"]}' > /tmp/ssm-parameters.json
-          command_id=$(aws ssm send-command \
-            --instance-ids "$EC2_INSTANCE_ID" \
-            --document-name AWS-RunShellScript \
-            --timeout-seconds 60 \
-            --comment "SkinSyntax production $GITHUB_SHA" \
-            --parameters file:///tmp/ssm-parameters.json \
-            --query 'Command.CommandId' --output text)
-          deadline=$((SECONDS + 1560))
-          status=Pending
-          while ((SECONDS < deadline)); do
-            status=$(aws ssm get-command-invocation \
-              --command-id "$command_id" --instance-id "$EC2_INSTANCE_ID" \
-              --query Status --output text 2>/dev/null || printf Pending)
-            case "$status" in
-              Success|Cancelled|Failed|TimedOut|Cancelling) break ;;
-            esac
-            sleep 10
-          done
-          if [[ $status != Success && $status != Cancelled && $status != Failed && $status != TimedOut && $status != Cancelling ]]; then
-            aws ssm cancel-command --command-id "$command_id" >/dev/null || true
-            status=TimedOut
-          fi
-          result=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$EC2_INSTANCE_ID" \
-            --query '{Status:Status,Output:StandardOutputContent,Error:StandardErrorContent}' --output json)
-          printf '%s\n' "$result"
-          status=$(jq -r '.Status' <<<"$result")
-          [[ $status == Success ]]
+          GHCR_VISIBILITY: ${{ vars.GHCR_VISIBILITY }}
+        run: bash scripts/send-production-release.sh

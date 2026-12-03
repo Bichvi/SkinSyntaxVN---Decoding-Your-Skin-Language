@@ -27,7 +27,6 @@ final class MongoChatDraftStore implements ChatDraftStore
 {
     private const TYPE_MAP = ['root' => 'array', 'document' => 'array', 'array' => 'array'];
     private $collection;
-    private bool $indexEnsured = false;
 
     public function __construct($db)
     {
@@ -36,20 +35,17 @@ final class MongoChatDraftStore implements ChatDraftStore
 
     public function insert(array $d): void
     {
-        $this->ensureIndex();
         $this->collection->insertOne($d);
     }
 
     public function find(string $id): ?array
     {
-        $this->ensureIndex();
         $doc = $this->collection->findOne(['_id' => $id], ['typeMap' => self::TYPE_MAP]);
         return $doc === null ? null : (array)$doc;
     }
 
     public function countOpen(string $sub, int $now): int
     {
-        $this->ensureIndex();
         return $this->collection->countDocuments([
             'sub' => $sub,
             'used_at' => null,
@@ -59,7 +55,6 @@ final class MongoChatDraftStore implements ChatDraftStore
 
     public function markUsed(string $id, int $now): bool
     {
-        $this->ensureIndex();
         $result = $this->collection->findOneAndUpdate(
             ['_id' => $id, 'used_at' => null],
             ['$set' => ['used_at' => $now]],
@@ -70,7 +65,6 @@ final class MongoChatDraftStore implements ChatDraftStore
 
     public function release(string $id): void
     {
-        $this->ensureIndex();
         $this->collection->findOneAndUpdate(
             ['_id' => $id],
             ['$set' => ['used_at' => null]],
@@ -78,16 +72,6 @@ final class MongoChatDraftStore implements ChatDraftStore
         );
     }
 
-    private function ensureIndex(): void
-    {
-        if ($this->indexEnsured) return;
-        $this->indexEnsured = true;
-        try {
-            $this->collection->createIndex(['expires_at' => 1], ['expireAfterSeconds' => 0]);
-        } catch (Throwable $e) {
-            // Index creation is best-effort; the application still checks expiry.
-        }
-    }
 }
 
 final class ChatDraftService

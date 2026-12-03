@@ -5,26 +5,9 @@ declare(strict_types=1);
 class ProductVideo {
     private $db;
     private const COLLECTION = 'ai_product_videos';
-    private static bool $indexesEnsured = false;
 
     public function __construct($db) {
         $this->db = $db;
-        $this->ensureIndexes();
-    }
-
-    private function ensureIndexes(): void {
-        if (self::$indexesEnsured) {
-            return;
-        }
-        try {
-            $col = $this->db->{self::COLLECTION};
-            $col->createIndex(['associated_product_ids' => 1, 'is_published' => 1]);
-            $col->createIndex(['video_id' => 1]);
-            $col->createIndex(['display_priority' => -1, 'created_at' => -1]);
-            self::$indexesEnsured = true;
-        } catch (Throwable $e) {
-            // Index creation failure is non-fatal
-        }
     }
 
     private function toObjectId(string $id): ?\MongoDB\BSON\ObjectId {

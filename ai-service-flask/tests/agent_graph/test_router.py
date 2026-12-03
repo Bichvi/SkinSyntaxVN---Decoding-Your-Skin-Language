@@ -36,6 +36,18 @@ def test_order_code_fast_routes():
     assert result.entities.order_code == "DH1234"
 
 
+def test_router_receives_known_skin_profile_and_current_product():
+    router = FakeRouter(output("PRODUCT_INFO"))
+    classify("Sản phẩm này có hợp da tôi không?", ConvState(), [], router,
+             skin_profile={"skin_type": "Da dầu", "concerns": ["Mụn"], "email": "private@example.test"},
+             current_product_id="191")
+    prompt = router.messages[0].content
+    assert '"skin_type":"Da dầu"' in prompt
+    assert '"concerns":["Mụn"]' in prompt
+    assert '"191"' in prompt
+    assert "private@example.test" not in prompt
+
+
 def test_draft_open_payment_change_is_buy():
     result = classify("đổi sang vnpay", ConvState(pending="draft_open:DR1"), [], FakeRouter())
     assert result.intents[0].label == "BUY"

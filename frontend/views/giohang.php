@@ -8,7 +8,7 @@ if (!function_exists('format_vnd')) {
 }
 
 $items = $items ?? [];
-$shippingThreshold = 700000;
+$shippingThreshold = 0; // No confirmed free-shipping programme; checkout uses 30,000 VND/order.
 $total = 0;
 
 foreach ($items as $item) {
@@ -186,14 +186,7 @@ $freeShipPercent = $shippingThreshold > 0 ? min(100, (int)round(($total / $shipp
 
           <div class="free-ship-box" id="freeShipBox" data-threshold="<?= (int)$shippingThreshold ?>">
             <div class="free-ship-text" id="freeShipText">
-              <?php if ($remainingToFreeShip > 0): ?>
-                Mua thêm <strong><?= format_vnd($remainingToFreeShip) ?></strong> để được Miễn phí giao hàng
-              <?php else: ?>
-                Bạn đã được miễn phí giao hàng
-              <?php endif; ?>
-            </div>
-            <div class="progress free-ship-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $freeShipPercent ?>">
-              <div class="progress-bar" id="freeShipProgressBar" style="width: <?= $freeShipPercent ?>%"></div>
+              Phí giao hàng <strong><?= format_vnd(30000) ?>/đơn</strong>, được xác nhận tại thanh toán.
             </div>
           </div>
 
@@ -203,12 +196,12 @@ $freeShipPercent = $shippingThreshold > 0 ? min(100, (int)round(($total / $shipp
           </div>
           <div class="summary-row">
             <span>Phí vận chuyển</span>
-            <strong id="shippingValue"><?= $remainingToFreeShip > 0 ? format_vnd(30000) : 'Miễn phí' ?></strong>
+            <strong id="shippingValue"><?= format_vnd(30000) ?></strong>
           </div>
           <div class="summary-divider"></div>
           <div class="summary-row summary-total">
             <span>Tổng cộng</span>
-            <strong id="totalValue"><?= format_vnd($remainingToFreeShip > 0 ? $total + 30000 : $total) ?></strong>
+            <strong id="totalValue"><?= format_vnd($total + 30000) ?></strong>
           </div>
 
           <button type="button" class="btn btn-checkout-gradient w-100" id="checkoutButton">Thanh toán</button>
@@ -641,7 +634,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     const freeShipRemaining = Math.max(0, shippingThreshold - subtotal);
-    const shippingFee = freeShipRemaining > 0 ? 30000 : 0;
+    const shippingFee = selectedCount > 0 ? 30000 : 0;
     const total = subtotal + shippingFee;
     const progressPercent = shippingThreshold > 0 ? Math.min(100, Math.round((subtotal / shippingThreshold) * 100)) : 100;
 
@@ -664,11 +657,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (totalValue) totalValue.textContent = formatVnd(totals.total);
 
     if (freeShipText) {
-      if (totals.freeShipRemaining > 0) {
-        freeShipText.innerHTML = 'Mua thêm <strong>' + formatVnd(totals.freeShipRemaining) + '</strong> để được Miễn phí giao hàng';
-      } else {
-        freeShipText.textContent = 'Bạn đã được miễn phí giao hàng';
-      }
+      freeShipText.textContent = 'Phí giao hàng ' + formatVnd(30000) + '/đơn, được xác nhận tại thanh toán.';
     }
 
     if (freeShipProgressBar) {

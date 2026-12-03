@@ -229,7 +229,8 @@ def _post_process(
 
 
 def classify(
-    message: str, state: ConvState, recent_turns: list[dict], llm, *, scanned_product_name: str | None = None
+    message: str, state: ConvState, recent_turns: list[dict], llm, *, scanned_product_name: str | None = None,
+    skin_profile: dict | None = None, current_product_id: str | None = None,
 ) -> RouterOutput:
     """Classify using the structured runnable passed as ``llm`` and its ``.invoke()`` method."""
     has_scanned = bool(scanned_product_name)
@@ -245,6 +246,11 @@ def classify(
         ]),
         recent_turns=_json(recent_turns[-4:]),
         scanned_product=_json(scanned_product_name) if scanned_product_name else "none",
+        skin_profile=_json({
+            key: value for key, value in (skin_profile or {}).items()
+            if key in {"skin_type", "concerns", "goal", "budget_max", "avoid_ingredients", "sensitivity"}
+        }),
+        current_product_id=_json(current_product_id) if current_product_id else "none",
     )
     try:
         messages = [SystemMessage(content=system_prompt), HumanMessage(content=message)]

@@ -1,11 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CartTabIcon } from '@/src/components/CartTabIcon';
 
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -13,10 +16,10 @@ export default function TabLayout() {
         tabBarActiveTintColor: Colors[colorScheme].tint,
         tabBarInactiveTintColor: Colors[colorScheme].tabIconDefault,
         tabBarStyle: {
-          borderTopColor: '#D9E7DE',
+          borderTopColor: colorScheme === 'dark' ? '#394E43' : '#D9E7DE',
           backgroundColor: colorScheme === 'dark' ? '#202D26' : '#FFFFFF',
-          height: 62,
-          paddingBottom: 5,
+          height: 62 + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 5),
           paddingTop: 5,
         },
         tabBarLabelStyle: { fontSize: 10, fontWeight: '700' },
@@ -27,7 +30,7 @@ export default function TabLayout() {
         options={{
           title: 'Trang chủ',
           tabBarIcon: ({ color }) => (
-            <Ionicons name="home-outline" color={color} size={24} />
+            <Ionicons name={color === Colors[colorScheme].tint ? 'home' : 'home-outline'} color={color} size={24} />
           ),
         }}
       />
@@ -53,8 +56,8 @@ export default function TabLayout() {
         name="cart"
         options={{
           title: 'Giỏ hàng',
-          tabBarIcon: ({ color }) => (
-            <Ionicons name="bag-outline" color={color} size={24} />
+          tabBarIcon: ({ color, focused }) => (
+            <CartTabIcon color={color} focused={focused} />
           ),
         }}
       />

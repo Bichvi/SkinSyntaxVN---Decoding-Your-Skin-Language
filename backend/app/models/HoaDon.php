@@ -4,6 +4,7 @@
 class HoaDon {
     private $db;
     private string $lastStockError = '';
+    private array $committedStockEvents = [];
     private const POINT_VALUE_VND = 1000;
     private const VIP_THRESHOLD = 500;
     private const DIAMOND_THRESHOLD = 1500;
@@ -156,7 +157,7 @@ class HoaDon {
                 return false;
             }
             $field = $this->productStockField($product);
-            $stock = (isset($product[$field]) && $product[$field] !== null && $product[$field] !== '') ? (int)$product[$field] : 300;
+            $stock = (isset($product[$field]) && $product[$field] !== null && $product[$field] !== '') ? (int)$product[$field] : 0;
             if ($stock < $quantity) {
                 $this->lastStockError = 'Sản phẩm ' . (string)($product['ten_san_pham'] ?? ('#' . $productId)) . ' chỉ còn ' . $stock . ' sản phẩm trong kho.';
                 return false;
@@ -169,7 +170,7 @@ class HoaDon {
             $product = $this->findProductForStock($productId);
             $field = $product ? $this->productStockField($product) : 'so_luong_ton_kho';
             $filter = $this->productLookupFilter($productId);
-            $before = (isset($product[$field]) && $product[$field] !== null && $product[$field] !== '') ? (int)$product[$field] : 300;
+            $before = (isset($product[$field]) && $product[$field] !== null && $product[$field] !== '') ? (int)$product[$field] : 0;
             $after = max(0, $before - $quantity);
             $set = [
                 $field => $after,
@@ -211,6 +212,10 @@ class HoaDon {
      */
     private function emitStockEdge(string $productId, int $before, int $after): void {
         if (($before > 0) === ($after > 0)) {
+            return;
+        }
+        if ($this->db instanceof CommerceSessionDatabase) {
+            $this->committedStockEvents[]=[$productId,$before,$after];
             return;
         }
         try {
@@ -306,7 +311,7 @@ class HoaDon {
         return $kh ? max(0, (int)($kh['diemtl'] ?? 0)) : 0;
     }
 
-    private function videoBonusPoints(int $maKh): int {
+    private function videoBonusPoints(int $maKh, array $options = []): int {
         try {
             $rulesFile = __DIR__ . '/../services/RewardRules.php';
             $ledgerFile = __DIR__ . '/RewardLedger.php';
@@ -316,21 +321,21 @@ class HoaDon {
             }
             require_once $rulesFile;
             require_once $ledgerFile;
-            return RewardRules::pointsFromXu((new RewardLedger($this->db, false))->sumXu($maKh));
+            return RewardRules::pointsFromXu((new RewardLedger($this->db, false))->sumXu($maKh, null, $options));
         } catch (\Throwable $e) {
             error_log('loyalty video xu error ma_kh=' . $maKh . ' ' . get_class($e));
             return 0;
         }
     }
 
-    public function syncLoyaltyForCustomer(int $maKh): void {
-        $this->syncCustomerLoyaltyByMaKh($maKh);
+    public function syncLoyaltyForCustomer(int $maKh, array $options = []): void {
+        $this->syncCustomerLoyaltyByMaKh($maKh, $options);
     }
 
-    private function syncCustomerLoyaltyByMaKh(int $maKh): void {
+    private function syncCustomerLoyaltyByMaKh(int $maKh, array $options = []): void {
         if ($maKh <= 0) return;
 
-        $orders = $this->db->hoa_don->find(['ma_kh' => $maKh]);
+        $orders = $this->db->hoa_don->find(['ma_kh' => $maKh], $options);
         $totalPoints = 0;
 
         foreach ($orders as $order) {
@@ -341,15 +346,15 @@ class HoaDon {
             $diemSuDung = (int)($order['diem_su_dung'] ?? 0);
 
             if ($daTich) {
-                $totalPoints += $diemCong;
+                $totalPoints += max(0, $diemCong - (int)($order['commerce_revoked_order_points'] ?? 0));
             }
             if (!$daHoan) {
-                $totalPoints -= $diemSuDung;
+                $totalPoints -= max(0, $diemSuDung - (int)($order['commerce_returned_points'] ?? 0));
             }
         }
 
-        $reviewBonusPoints = $this->db->danh_gia->countDocuments(['ma_kh' => $maKh]);
-        $totalPoints = max(0, $totalPoints + $reviewBonusPoints + $this->videoBonusPoints($maKh));
+        $reviewBonusPoints = $this->db->danh_gia->countDocuments(['ma_kh' => $maKh, 'commerce_reward_revoked' => ['$ne' => true]], $options);
+        $totalPoints = max(0, $totalPoints + $reviewBonusPoints + $this->videoBonusPoints($maKh, $options));
 
         $tier = $this->normalizeCustomerTier($totalPoints);
         
@@ -359,15 +364,15 @@ class HoaDon {
                 'diemtl' => $totalPoints,
                 'loaikh' => $tier,
                 'updated_at' => new \MongoDB\BSON\UTCDateTime()
-            ]]
+            ]], $options
         );
         if (class_exists('TaiKhoan', false)) { TaiKhoan::forgetRequestCache(); }
     }
 
-    public function syncLoyaltyForOrder(int $orderId): void {
+    public function syncLoyaltyForOrder(int $orderId, array $options = []): void {
         if ($orderId <= 0) return;
 
-        $order = $this->getOrderById($orderId);
+        $order = $this->getOrderById($orderId, null, $options);
         if (!$order) return;
 
         $maKh = (int)($order['ma_kh'] ?? 0);
@@ -408,20 +413,20 @@ class HoaDon {
             $updateFields['updated_at'] = new \MongoDB\BSON\UTCDateTime();
             $this->db->hoa_don->updateOne(
                 ['ma_hoa_don' => $orderId],
-                ['$set' => $updateFields]
+                ['$set' => $updateFields], $options
             );
-            $this->syncCustomerLoyaltyByMaKh($maKh);
+            $this->syncCustomerLoyaltyByMaKh($maKh, $options);
         }
     }
 
-    public function getOrderById(int $orderId, ?string $email = null): ?array {
+    public function getOrderById(int $orderId, ?string $email = null, array $options = []): ?array {
         if ($orderId <= 0) return null;
 
-        $order = $this->db->hoa_don->findOne(['ma_hoa_don' => $orderId]);
+        $order = $this->db->hoa_don->findOne(['ma_hoa_don' => $orderId], $options);
         if (!$order) return null;
         $order = (array) $order;
 
-        $kh = $this->db->khach_hang->findOne(['ma_kh' => $order['ma_kh']]);
+        $kh = $this->db->khach_hang->findOne(['ma_kh' => $order['ma_kh']], $options);
         if ($kh) {
             $order['ho_ten'] = $kh['ho_ten'];
             $order['email'] = $kh['email'];
@@ -437,6 +442,19 @@ class HoaDon {
     }
 
     public function markPaidByTransfer(int $orderId, int $amount, ?string $transactionReference = null, ?string $transferContent = null): array {
+        require_once __DIR__.'/../services/CommerceSessionDatabase.php';
+        if (!$this->db instanceof CommerceSessionDatabase) {
+            $database=method_exists($this->db,'raw')?$this->db->raw():$this->db;
+            if ($database instanceof \MongoDB\Database && $orderId>0) {
+                require_once __DIR__.'/../services/CommerceAftercare.php';
+                try {
+                    return (new CommerceAftercare($database))->locked($orderId,function($order,$opts) use($database,$orderId,$amount,$transactionReference,$transferContent) {
+                        $database->commerce_payment_guard->updateOne(['_id'=>'references'],['$inc'=>['revision'=>1]],$opts+['upsert'=>true]);
+                        return (new self(new CommerceSessionDatabase($database,$opts['session'])))->markPaidByTransfer($orderId,$amount,$transactionReference,$transferContent);
+                    });
+                } catch (DomainException $e) {return ['ok'=>false,'message'=>'Không tìm thấy đơn hàng hợp lệ.'];}
+            }
+        }
         if ($orderId <= 0) {
             return ['ok' => false, 'message' => 'Ma don hang khong hop le.'];
         }
@@ -452,6 +470,7 @@ class HoaDon {
         }
 
         $paymentStatus = $this->normalizePaymentStatus($order['status_thanh_toan'] ?? '');
+        if (in_array((string)($order['payment_status'] ?? ''), ['paid','partially_refunded','refunded'], true)) $paymentStatus='paid';
         if ($paymentStatus === 'paid') {
             return [
                 'ok' => true,
@@ -462,9 +481,6 @@ class HoaDon {
         }
 
         $orderStatus = $this->normalizeOrderStatus($order['trang_thai'] ?? '');
-        if ($orderStatus === 'cancelled') {
-            return ['ok' => false, 'message' => 'Don hang da huy, khong the doi soat thanh toan.'];
-        }
 
         $expectedAmount = (int)($order['tong_tien'] ?? 0);
         if ($amount !== $expectedAmount || $expectedAmount <= 0) {
@@ -491,6 +507,8 @@ class HoaDon {
                 return ['ok' => false, 'message' => 'Giao dịch này đã được dùng để đối soát một đơn hàng khác.'];
             }
         }
+
+        if ($orderStatus==='cancelled') return $this->recordLateCancelledPayment($order,$transactionReference);
 
         try {
             $updateHoaDon = [
@@ -533,6 +551,19 @@ class HoaDon {
     }
 
     public function updateVnpayPaymentStatus(int $orderId, string $status, ?string $transactionId = null, ?string $payDate = null, ?string $responseMessage = null): array {
+        require_once __DIR__.'/../services/CommerceSessionDatabase.php';
+        if (!$this->db instanceof CommerceSessionDatabase) {
+            $database=method_exists($this->db,'raw')?$this->db->raw():$this->db;
+            if ($database instanceof \MongoDB\Database && $orderId>0) {
+                require_once __DIR__.'/../services/CommerceAftercare.php';
+                try {
+                    return (new CommerceAftercare($database))->locked($orderId,function($order,$opts) use($database,$orderId,$status,$transactionId,$payDate,$responseMessage) {
+                        $database->commerce_payment_guard->updateOne(['_id'=>'references'],['$inc'=>['revision'=>1]],$opts+['upsert'=>true]);
+                        return (new self(new CommerceSessionDatabase($database,$opts['session'])))->updateVnpayPaymentStatus($orderId,$status,$transactionId,$payDate,$responseMessage);
+                    });
+                } catch (DomainException $e) {return ['ok'=>false,'message'=>'Không tìm thấy đơn hàng hợp lệ.'];}
+            }
+        }
         if ($orderId <= 0) {
             return ['ok' => false, 'message' => 'Mã đơn hàng không hợp lệ.'];
         }
@@ -575,10 +606,9 @@ class HoaDon {
         }
 
         if ($status === 'paid') {
-            if ($this->normalizeOrderStatus($order['trang_thai'] ?? '') === 'cancelled') {
-                return ['ok' => false, 'message' => 'Đơn hàng đã hủy, không thể ghi nhận thanh toán VNPAY.'];
+            if (in_array((string)($order['payment_status'] ?? ''), ['partially_refunded','refunded'], true)) {
+                return ['ok'=>true,'already_paid'=>true,'order_id'=>$orderId,'message'=>'Giữ nguyên khoản thanh toán đã được đối soát.'];
             }
-
             if ($currentPaymentStatus === 'paid') {
                 return [
                     'ok' => true,
@@ -587,6 +617,10 @@ class HoaDon {
                     'order_id' => $orderId,
                 ];
             }
+            if ($transactionId && $this->db->hoa_don->findOne(['ma_hoa_don'=>['$ne'=>$orderId],'transaction_id'=>(string)$transactionId])) {
+                return ['ok'=>false,'message'=>'Giao dịch này đã được dùng để đối soát một đơn hàng khác.'];
+            }
+            if ($this->normalizeOrderStatus($order['trang_thai'] ?? '')==='cancelled') return $this->recordLateCancelledPayment($order,(string)$transactionId);
 
             $updateData['status_thanh_toan'] = 'Đã thanh toán';
             $updateData['payment_status'] = 'paid';
@@ -611,6 +645,9 @@ class HoaDon {
                 'order_id' => $orderId,
             ];
         } else {
+            if (in_array(strtolower((string)($order['payment_status'] ?? '')),['paid','partially_refunded','refunded'],true)) {
+                return ['ok'=>true,'already_paid'=>true,'order_id'=>$orderId,'message'=>'Giữ nguyên khoản thanh toán đã được đối soát.'];
+            }
             $updateData['payment_status'] = $status === 'cancelled' ? 'cancelled' : 'failed';
             $updateData['status_thanh_toan'] = $status === 'cancelled' ? 'Thanh toán đã hủy' : 'Thanh toán thất bại';
 
@@ -624,7 +661,58 @@ class HoaDon {
         }
     }
 
+    /** An authenticated payment arriving after cancellation must not revive stock/order fulfilment. */
+    private function recordLateCancelledPayment(array $order,string $reference): array {
+        $id=(int)$order['ma_hoa_don'];$now=new \MongoDB\BSON\UTCDateTime();
+        $event=['action'=>'late_payment','actor_id'=>'payment_callback','actor_role'=>'system','actor_name'=>'Hệ thống đối soát',
+            'at'=>$now,'note'=>'Thanh toán đến sau khi đơn đã hủy; giữ nguyên hủy và chờ nhân viên hoàn tiền.'];
+        $this->db->hoa_don->updateOne(['ma_hoa_don'=>$id],['$set'=>['payment_status'=>'paid','status_thanh_toan'=>'Đã thanh toán',
+            'transaction_id'=>$reference,'payment_time'=>date('Y-m-d H:i:s'),'refund_status'=>'pending','updated_at'=>$now],
+            '$push'=>['order_history'=>$event]]);
+        $this->db->order_aftercare->updateOne(['_id'=>'cancel:'.$id],['$setOnInsert'=>['order_id'=>$id,'customer_id'=>(int)$order['ma_kh'],
+            'kind'=>'cancellation','status'=>'refund_pending','reason'=>'Thanh toán đến sau khi hủy đơn','description'=>$event['note'],
+            'items'=>[],'refund_amount'=>(int)$order['tong_tien'],'created_at'=>$now,'updated_at'=>$now,'history'=>[$event]]],['upsert'=>true]);
+        return ['ok'=>true,'order_id'=>$id,'refund_pending'=>true,'message'=>'Đã ghi nhận thanh toán đến sau khi hủy đơn. Đơn vẫn đã hủy và chờ nhân viên hoàn tiền.'];
+    }
+
     public function taoDonHang(array $payload): int {
+        require_once __DIR__ . '/../services/CommerceSessionDatabase.php';
+        if ($this->db instanceof CommerceSessionDatabase) return $this->createOrderInTransaction($payload);
+        $database=method_exists($this->db,'raw')?$this->db->raw():$this->db;
+        if (!$database instanceof \MongoDB\Database) return $this->createOrderInTransaction($payload);
+        $email=strtolower(trim((string)($payload['email'] ?? '')));
+        $key=(string)($payload['checkout_key'] ?? bin2hex(random_bytes(16)));
+        if ($email==='' || !preg_match('/^[a-f0-9]{32,64}$/D',$key)) throw new InvalidArgumentException('Phiên đặt hàng không hợp lệ.');
+        $checkoutId=hash('sha256',$email.':'.$key);
+        $session=$database->getManager()->startSession();
+        try {
+            $result=0;$events=[];$created=false;
+            \MongoDB\with_transaction($session,function() use ($database,$session,$payload,$checkoutId,&$result,&$events,&$created) {
+                $events=[];$created=false;
+                $opts=['session'=>$session];
+                // Serialize numeric legacy ID allocation and points/stock reservations across checkouts.
+                $database->commerce_checkout_guard->updateOne(['_id'=>'orders'],['$inc'=>['revision'=>1]],$opts+['upsert'=>true]);
+                $existing=$database->commerce_checkout_keys->findOne(['_id'=>$checkoutId],$opts);
+                if ($existing) {$result=(int)$existing['order_id'];return;}
+                $model=new self(new CommerceSessionDatabase($database,$session));
+                $id=$model->createOrderInTransaction($payload);
+                $events=$model->committedStockEvents;$created=true;
+                $database->commerce_checkout_keys->insertOne(['_id'=>$checkoutId,'order_id'=>$id,'created_at'=>new \MongoDB\BSON\UTCDateTime()],$opts);
+                $result=$id;
+            },['writeConcern'=>new \MongoDB\Driver\WriteConcern('majority')]);
+            foreach ($events as $event) $this->emitStockEdge(...$event);
+            if ($created) {
+                require_once __DIR__.'/../services/InteractionLogger.php';
+                foreach ($database->chi_tiet_hoa_don->find(['ma_hoa_don'=>$result]) as $line) {
+                    try {InteractionLogger::logPurchase((string)$line['ma_san_pham'],(int)$database->hoa_don->findOne(['ma_hoa_don'=>$result])['ma_kh'],$result,(int)$line['so_luong']);}
+                    catch (Throwable $e) {error_log('Committed purchase interaction: '.get_class($e));}
+                }
+            }
+            return $result;
+        } finally {$session->endSession();}
+    }
+
+    private function createOrderInTransaction(array $payload): int {
         $email = trim((string)($payload['email'] ?? ''));
         $hoTenMacDinh = trim((string)($payload['ho_ten_mac_dinh'] ?? ''));
         $tenNguoiNhan = trim((string)($payload['ten_nguoi_nhan'] ?? ''));
@@ -671,17 +759,23 @@ class HoaDon {
         if (empty($lineItems)) {
             throw new RuntimeException('Khong co san pham hop le de tao hoa don.');
         }
-        if ($applyLiveOffers && $subtotal !== $tamTinhInput) {
+        if ($tamTinhInput>0 && $subtotal !== $tamTinhInput) {
             throw new RuntimeException('Giá sản phẩm trong phiên live vừa thay đổi. Vui lòng kiểm tra lại giỏ hàng.');
         }
 
-        $tamTinh = $tamTinhInput > 0 ? $tamTinhInput : $subtotal;
+        $tamTinh = $subtotal;
+        if ($maVoucher !== null && $maVoucher>0) {
+            require_once __DIR__.'/Voucher.php';
+            $validated=(new Voucher($this->db))->validateForCheckout($maGiamGia,$subtotal);
+            if (empty($validated['ok']) || (int)($validated['voucher']['ma_voucher'] ?? 0)!==$maVoucher
+                || (int)($validated['discount'] ?? 0)!==$soTienGiam) throw new RuntimeException('Voucher đã thay đổi hoặc không còn khả dụng. Vui lòng kiểm tra lại.');
+        }
         $soTienGiam = min($tamTinh, $soTienGiam);
         $availablePoints = $this->getCustomerAvailablePoints($maKh);
         $maxDiscountableAmount = max(0, $tamTinh - $soTienGiam);
         $maxPointsByAmount = (int)floor($maxDiscountableAmount / self::POINT_VALUE_VND);
         $diemSuDung = min($diemSuDung, $availablePoints, $maxPointsByAmount);
-        $tienGiamDiem = min($maxDiscountableAmount, $tienGiamDiemInput > 0 ? $tienGiamDiemInput : ($diemSuDung * self::POINT_VALUE_VND));
+        $tienGiamDiem = min($maxDiscountableAmount, $diemSuDung * self::POINT_VALUE_VND);
         $tongTien = max(0, $tamTinh - $soTienGiam - $tienGiamDiem) + $phiVanChuyen;
         
         $maHoaDonMoi = $this->getNextNumericId('hoa_don', 'ma_hoa_don');
@@ -754,15 +848,12 @@ class HoaDon {
                 ]);
 
                 // Phase B: Unified Interaction Logging
-                InteractionLogger::logPurchase($item['ma_san_pham'], $maKh, $maHoaDonMoi, (int)($item['so_luong'] ?? 1));
+                if (!$this->db instanceof CommerceSessionDatabase) InteractionLogger::logPurchase($item['ma_san_pham'], $maKh, $maHoaDonMoi, (int)($item['so_luong'] ?? 1));
             }
 
             // 3. Cập nhật Voucher
             if ($maVoucher !== null && $maVoucher > 0) {
-                $this->db->voucher->updateOne(
-                    ['ma_voucher' => $maVoucher],
-                    ['$inc' => ['so_luong_da_dung' => 1], '$set' => ['updated_at' => new \MongoDB\BSON\UTCDateTime()]]
-                );
+                if (!(new Voucher($this->db))->consumeVoucher($maVoucher)) throw new RuntimeException('Voucher đã hết lượt sử dụng. Vui lòng kiểm tra lại.');
             }
 
             // 4. Đồng bộ điểm Loyalty
@@ -803,23 +894,13 @@ class HoaDon {
         foreach ($cursor as $order) {
             $orderId = (int)($order['ma_hoa_don'] ?? 0);
             if ($orderId <= 0) continue;
-            $items = iterator_to_array($this->db->chi_tiet_hoa_don->find(['ma_hoa_don' => $orderId]));
-            if (!empty($order['da_tru_ton_kho']) && empty($order['da_hoan_ton_kho'])) {
-                $this->restoreStockForItems($items);
+            require_once __DIR__ . '/../services/CommerceAftercare.php';
+            $ok=(new CommerceAftercare($this->db))->transition($orderId,'cancelled',
+                'Quá hạn thanh toán QR', ['role'=>'system','id'=>'payment_expiry','name'=>'Hệ thống']);
+            if ($ok) {
+                $this->recordAdminOrderNotification($orderId,'cancelled',(array)$order);
+                $count++;
             }
-            $this->db->hoa_don->updateOne(['ma_hoa_don' => $orderId], ['$set' => [
-                'trang_thai' => 'Đã hủy',
-                'trang_thai_normalized' => 'cancelled',
-                'payment_status' => 'cancelled',
-                'status_thanh_toan' => 'Quá hạn thanh toán',
-                'ly_do_huy' => 'Qua han thanh toan QR 24 gio',
-                'cancel_reason' => 'Qua han thanh toan QR 24 gio',
-                'cancelled_at' => new \MongoDB\BSON\UTCDateTime(),
-                'da_hoan_ton_kho' => true,
-                'updated_at' => new \MongoDB\BSON\UTCDateTime(),
-            ]]);
-            $this->recordAdminOrderNotification($orderId, 'cancelled', (array)$order);
-            $count++;
         }
         return $count;
     }
@@ -838,23 +919,13 @@ class HoaDon {
         foreach ($cursor as $order) {
             $orderId = (int)($order['ma_hoa_don'] ?? 0);
             if ($orderId <= 0) continue;
-            $items = iterator_to_array($this->db->chi_tiet_hoa_don->find(['ma_hoa_don' => $orderId]));
-            if (!empty($order['da_tru_ton_kho']) && empty($order['da_hoan_ton_kho'])) {
-                $this->restoreStockForItems($items);
+            require_once __DIR__ . '/../services/CommerceAftercare.php';
+            $ok=(new CommerceAftercare($this->db))->transition($orderId,'cancelled',
+                'Quá hạn thanh toán VNPAY', ['role'=>'system','id'=>'payment_expiry','name'=>'Hệ thống']);
+            if ($ok) {
+                $this->recordAdminOrderNotification($orderId,'cancelled',(array)$order);
+                $count++;
             }
-            $this->db->hoa_don->updateOne(['ma_hoa_don' => $orderId], ['$set' => [
-                'trang_thai' => 'Đã hủy',
-                'trang_thai_normalized' => 'cancelled',
-                'payment_status' => 'cancelled',
-                'status_thanh_toan' => 'Quá hạn thanh toán VNPAY',
-                'ly_do_huy' => 'Qua han thanh toan VNPAY 15 phut',
-                'cancel_reason' => 'Qua han thanh toan VNPAY 15 phut',
-                'cancelled_at' => new \MongoDB\BSON\UTCDateTime(),
-                'da_hoan_ton_kho' => true,
-                'updated_at' => new \MongoDB\BSON\UTCDateTime(),
-            ]]);
-            $this->recordAdminOrderNotification($orderId, 'cancelled', (array)$order);
-            $count++;
         }
         return $count;
     }

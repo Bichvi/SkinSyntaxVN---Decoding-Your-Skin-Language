@@ -1,4 +1,13 @@
 <?php
+$backendRoot = is_dir(__DIR__ . '/backend/app')
+    ? realpath(__DIR__ . '/backend')
+    : (is_dir(__DIR__ . '/../../backend/app')
+        ? realpath(__DIR__ . '/../../backend')
+        : (is_dir(__DIR__ . '/../app')
+            ? realpath(__DIR__ . '/..')
+            : (is_dir('/var/www/html/app') ? '/var/www/html' : realpath(__DIR__))));
+require_once $backendRoot . '/app/services/StorefrontLoadingShell.php';
+StorefrontLoadingShell::respondIfNeeded(__DIR__);
 // frontend/public/index.php - Primary Public Web Entry Point
 ini_set('memory_limit', '256M');
 @set_time_limit(120);
@@ -15,14 +24,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
     && session_status() === PHP_SESSION_ACTIVE) {
     session_write_close();
 }
-
-$backendRoot = is_dir(__DIR__ . '/backend/app')
-    ? realpath(__DIR__ . '/backend')
-    : (is_dir(__DIR__ . '/../../backend/app')
-        ? realpath(__DIR__ . '/../../backend')
-        : (is_dir(__DIR__ . '/../app')
-            ? realpath(__DIR__ . '/..')
-            : (is_dir('/var/www/html/app') ? '/var/www/html' : realpath(__DIR__))));
 
 require_once $backendRoot . '/app/config/config.php';
 
@@ -91,6 +92,12 @@ set_exception_handler(static function (Throwable $exception): void {
     echo '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SkinSyntaxVN - Tạm thời gián đoạn</title><style>body{font-family:Arial,sans-serif;background:#f7faf8;color:#183b2b;margin:0;display:grid;place-items:center;min-height:100vh}.box{max-width:560px;margin:24px;padding:32px;border:1px solid #c8dacf;border-radius:14px;background:#fff;box-shadow:0 8px 30px rgba(24,59,43,.08)}h1{font-size:22px;margin:0 0 12px}p{line-height:1.6;color:#52645b}.btn{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:8px;background:#183b2b;color:#fff;text-decoration:none;font-weight:700}</style></head><body><main class="box"><h1>Dữ liệu đang tạm thời chưa kết nối được</h1><p>Hệ thống không lấy được dữ liệu từ máy chủ MongoDB trong lúc này. Vui lòng đợi vài giây rồi thử tải lại trang.</p><a class="btn" href="javascript:location.reload()">Thử lại</a></main></body></html>';
     exit;
 });
+
+// Validate account status/version before routing, even when the session file persists.
+require_once $backendRoot . '/app/services/AccountAccess.php';
+AccountAccess::enforceWebRequest($pdo);
+StorefrontLoadingShell::preparePublicCache();
+StorefrontLoadingShell::releasePrefetchSession();
 
 $r = $_GET['r'] ?? 'home';
 if ($r === 'pwa_manifest' || $r === 'pwa_sw') {

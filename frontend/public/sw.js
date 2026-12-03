@@ -1,19 +1,22 @@
 const CACHE_PREFIX = 'skinsyntax-static-';
-const CACHE_NAME = CACHE_PREFIX + 'v2';
-const ASSET_ROOT = new URL('assets/', self.registration.scope).pathname;
+const CACHE_NAME = CACHE_PREFIX + 'v17';
+const ASSET_ROOT = new URL(self.skinSyntaxAssetPath || 'assets/', self.registration.scope).pathname;
 importScripts(
-  new URL('assets/js/storefront-swr-contract.js?v=2', self.registration.scope).href,
-  new URL('assets/js/home-preview-worker.js?v=2', self.registration.scope).href
+  ASSET_ROOT + 'js/product-prefetch-worker.js?v=6',
+  ASSET_ROOT + 'js/loading-shell-worker.js?v=9',
+  ASSET_ROOT + 'js/storefront-swr-contract.js?v=3',
+  ASSET_ROOT + 'js/home-preview-worker.js?v=10'
 );
 
 self.addEventListener('install', (event) => {
+  event.waitUntil(self.skinSyntaxLoadingShell.precache(CACHE_NAME).catch(() => undefined));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+      keys.filter((key) => key === 'skinsyntax-pages-v1' || (key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME))
         .map((key) => caches.delete(key))
     )).then(() => self.clients.claim())
   );
@@ -23,6 +26,7 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (self.skinSyntaxProductPrefetch.handle(event, url)) return;
 
   if (request.mode === 'navigate' && url.pathname === new URL('index.php', self.registration.scope).pathname
     && url.searchParams.get('r') === 'dangxuat') {

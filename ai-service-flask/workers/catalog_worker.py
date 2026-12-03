@@ -69,6 +69,9 @@ def build_scheduler() -> Scheduler:
 def run(stop: threading.Event, *, consumer: bool = True) -> None:
     scheduler = build_scheduler()
     _mark_started()
+    # Schema changes require an explicit operator action after read-only preflight.
+    # Starting/restarting a worker must never silently migrate production.
+    logger.info("Neo4j schema is operator-managed; preflight: python -m graph_sync.preflight")
     if consumer:
         threading.Thread(target=_warm_embedding, daemon=True, name="embedding-warmup").start()
         thread = threading.Thread(

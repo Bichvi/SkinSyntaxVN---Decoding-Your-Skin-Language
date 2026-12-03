@@ -52,12 +52,11 @@ def create_app(pipeline: RecommendationPipeline | None = None) -> Flask:
         parsed = RecommendRequest.from_payload(payload)
         cache = app.extensions["recommendation_cache"]
         key = cache.key(parsed.model_dump(mode="json"))
-        cached = cache.get(key)
-        if cached is not None:
-            cached["cached"] = True
-            return jsonify(cached)
-        response = get_pipeline().recommend(parsed).to_dict()
-        cache.set(key, response)
+        # The factory captures this app object (no request/session proxies).
+        # Construct the pipeline only on a miss or background refresh.
+        response, cached = cache.remember(key, lambda: get_pipeline().recommend(parsed).to_dict())
+        if cached:
+            response["cached"] = True
         return jsonify(response)
 
     @app.get("/health")

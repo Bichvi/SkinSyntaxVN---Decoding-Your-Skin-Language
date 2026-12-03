@@ -1,8 +1,10 @@
 (function () {
   'use strict';
+  function initHomeRoutine() {
   // Đổi tab loại da của khối routine mẫu: tải lưới HTML qua home_routine rồi thay vào.
   var root = document.getElementById('home-routine');
-  if (!root) return;
+  if (!root || root.dataset.ssRoutineBound) return;
+  root.dataset.ssRoutineBound='1';
   var grid = document.getElementById('home-routine-grid');
   if (!grid) return;
   var base = (root.getAttribute('data-base-url') || '').replace(/\/+$/, '');
@@ -69,4 +71,7 @@
 
   var initial = root.querySelector('[data-skin-key][aria-selected="true"]');
   current = initial ? initial.getAttribute('data-skin-key') : '';
+  }
+  document.addEventListener('home-secondary:ready',initHomeRoutine);
+  initHomeRoutine();
 })();

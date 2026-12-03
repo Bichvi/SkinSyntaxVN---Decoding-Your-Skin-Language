@@ -5,6 +5,7 @@ final class SearchReasonFormatter
 {
     public const MAX_PARAMS = 3;
     public const MAX_PARAM_LEN = 40;
+    private const MAX_INGREDIENT_NAME_LEN = 80;
 
     private static ?array $config = null;
 
@@ -42,7 +43,13 @@ final class SearchReasonFormatter
             if ($p === '') {
                 continue;
             }
-            $p = mb_substr($p, 0, self::MAX_PARAM_LEN, 'UTF-8');
+            if ($code === 'shared_ingredients') {
+                if (mb_strlen($p, 'UTF-8') > self::MAX_INGREDIENT_NAME_LEN) {
+                    continue;
+                }
+            } else {
+                $p = mb_substr($p, 0, self::MAX_PARAM_LEN, 'UTF-8');
+            }
             $clean[] = (string)($labels[$p] ?? $p);
         }
         if (strpos($template, '%s') === false) {

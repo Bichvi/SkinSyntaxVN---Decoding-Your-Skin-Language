@@ -10,7 +10,6 @@ require_once __DIR__ . '/LiveKitConfig.php';
  */
 class LiveKitEgressService {
     private const DEDICATED_PREFIX = 'LIVE_RECORDING_R2_';
-    private const STORAGE_FIELDS = ['ACCOUNT_ID', 'ENDPOINT', 'BUCKET', 'ACCESS_KEY_ID', 'SECRET_ACCESS_KEY'];
     private string $host = '';
     private string $apiKey = '';
     private string $apiSecret = '';
@@ -38,8 +37,14 @@ class LiveKitEgressService {
         $r2Endpoint = rtrim(LiveKitConfig::env($prefix . 'ENDPOINT'), '/');
         if ($r2Endpoint === '' && $r2Account !== '') $r2Endpoint = "https://{$r2Account}.r2.cloudflarestorage.com";
 
-        if ($r2Bucket !== '' && preg_match('~^https://~i', $r2Endpoint) &&
-            (!$requireCredentials || ($r2Key !== '' && $r2Secret !== ''))) {
+        $endpointValid = preg_match('~^https://([a-f0-9]{32})(?:\.(?:eu|fedramp))?\.r2\.cloudflarestorage\.com$~D', $r2Endpoint, $match);
+        $accountValid = $r2Account === '' || (preg_match('/^[a-f0-9]{32}$/D', $r2Account) &&
+            $endpointValid && hash_equals($r2Account, $match[1]));
+        $credentialsValid = preg_match('/^[a-f0-9]{32}$/D', $r2Key) && preg_match('/^[a-f0-9]{64}$/D', $r2Secret);
+        if ($endpointValid && $accountValid &&
+            preg_match('/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/D', $r2Bucket) &&
+            (!$requireCredentials || $credentialsValid) &&
+            in_array(LiveKitConfig::env($prefix . 'REGION'), ['', 'auto'], true)) {
             return [
                 'access_key' => $r2Key,
                 'secret' => $r2Secret,
@@ -61,7 +66,8 @@ class LiveKitEgressService {
         $legacy = self::readStorage('R2_', 'skinsyntax-videos', false);
         $dedicated = self::readStorage(self::DEDICATED_PREFIX);
         $service->s3Config = null;
-        if ($dedicated === null || !preg_match('~^https://[a-z0-9]+(?:\.[a-z0-9-]+)?\.r2\.cloudflarestorage\.com$~D', $dedicated['endpoint']) ||
+        if ($dedicated === null || LiveKitConfig::env(self::DEDICATED_PREFIX . 'ACCOUNT_ID') === '' ||
+            $dedicated['bucket'] !== 'skinsyntax-live-recordings' ||
             ($legacy !== null && self::bucketIdentity($legacy) === self::bucketIdentity($dedicated))) {
             return $service;
         }
@@ -71,11 +77,7 @@ class LiveKitEgressService {
     }
 
     public static function forNewRecording(): self {
-        foreach (self::STORAGE_FIELDS as $field) {
-            if (LiveKitConfig::env(self::DEDICATED_PREFIX . $field) !== '') return self::dedicatedRecordingStorage();
-        }
-        // Existing private installations can continue to use their R2 configuration for Egress.
-        return LiveKitConfig::env('R2_PUBLIC_BASE_URL') === '' ? new self() : self::dedicatedRecordingStorage();
+        return self::dedicatedRecordingStorage();
     }
 
     public static function forRecording(array $live): self {
@@ -89,7 +91,31 @@ class LiveKitEgressService {
     public function storageTarget(): string { return $this->storageTarget; }
 
     public function isStorageConfigured(): bool {
-        return $this->s3Config !== null && $this->host !== '' && $this->apiKey !== '' && $this->apiSecret !== '';
+        // Structural readiness only. checkRecordingReadiness verifies credentials before StartEgress.
+        return $this->s3Config !== null && LiveKitConfig::valid() &&
+            ($this->storageTarget === '' || ($this->validRecordingWebhook() &&
+                LiveKitConfig::env('LIVE_RECORDING_PLAYBACK_SECRET') !== ''));
+    }
+
+    private function validRecordingWebhook(): bool {
+        $url = LiveKitConfig::env('LIVEKIT_EGRESS_WEBHOOK_URL');
+        $parts = parse_url($url);
+        return filter_var($url, FILTER_VALIDATE_URL) !== false && is_array($parts) && ($parts['scheme'] ?? '') === 'https' &&
+            !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass']) &&
+            !isset($parts['fragment']) && !preg_match('/[\s\x00-\x1f]/', $url) &&
+            $this->webhookApiKey === $this->apiKey && $this->webhookApiSecret === $this->apiSecret;
+    }
+
+    /** Read-only checks. Never starts an Egress or writes an object. */
+    public function checkRecordingReadiness(): array {
+        if (!$this->isStorageConfigured() || $this->storageTarget === '' ||
+            !$this->validRecordingWebhook() || LiveKitConfig::env('LIVE_RECORDING_PLAYBACK_SECRET') === '') {
+            return ['ok' => false, 'code' => 'recording_configuration'];
+        }
+        $head = $this->headObject('');
+        if (empty($head['ok'])) return ['ok' => false, 'code' => 'recording_storage', 'http' => (int)($head['status'] ?? 0)];
+        $response = $this->postTwirp('livekit.RoomService/ListRooms', []);
+        return LiveKitConfig::diagnosis($response['status']) + ['http' => $response['status']];
     }
 
     public function getStorageConfig(): ?array { return $this->s3Config; }
@@ -237,6 +263,11 @@ class LiveKitEgressService {
 
     public function startRoomRecording(string $roomName, string $liveId): array {
         if (!$this->isStorageConfigured()) return ['ok' => false, 'code' => 'egress_not_configured', 'message' => 'Cấu hình LiveKit/R2 chưa đầy đủ.'];
+        $ready = $this->checkRecordingReadiness();
+        if (empty($ready['ok'])) {
+            return ['ok' => false, 'code' => $ready['code'], 'status_code' => $ready['http'] ?? 0,
+                'message' => 'Chưa xác minh được cấu hình recording, R2 hoặc LiveKit.'];
+        }
 
         $filePath = 'live-recordings/live_' . self::safeLiveId($liveId) . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.mp4';
         $payload = [
@@ -340,10 +371,15 @@ class LiveKitEgressService {
             'duration' => max(0, $duration),
             'size' => max(0, (int)($file['size'] ?? $info['size'] ?? 0)),
             'mime' => trim((string)($file['mime_type'] ?? $file['mimeType'] ?? '')),
-            'started_at' => (int)($file['started_at'] ?? $info['started_at'] ?? 0),
-            'ended_at' => (int)($file['ended_at'] ?? $info['ended_at'] ?? 0),
+            'started_at' => self::egressTimestamp($file['started_at'] ?? $file['startedAt'] ?? $info['started_at'] ?? $info['startedAt'] ?? 0),
+            'ended_at' => self::egressTimestamp($file['ended_at'] ?? $file['endedAt'] ?? $info['ended_at'] ?? $info['endedAt'] ?? 0),
             'error' => trim((string)($info['error'] ?? $file['error'] ?? '')),
         ];
+    }
+
+    private static function egressTimestamp($value): int {
+        $value = max(0, (int)$value);
+        return $value > 1000000000000 ? intdiv($value, 1000000000) : $value;
     }
 
     private static function encodePath(string $path): string {
@@ -358,7 +394,7 @@ class LiveKitEgressService {
         $url = $endpoint . $uri;
         $host = (string)parse_url($endpoint, PHP_URL_HOST);
         $now = gmdate('Ymd\THis\Z');
-        $date = gmdate('Ymd');
+        $date = substr($now, 0, 8);
         $payloadHash = hash('sha256', '');
         $headers = ['host' => $host, 'x-amz-content-sha256' => $payloadHash, 'x-amz-date' => $now];
         if ($range !== null && $range !== '') $headers['range'] = $range;
@@ -435,7 +471,7 @@ class LiveKitEgressService {
         if (empty($request['ok'])) return ['ok' => false, 'status' => 503, 'error' => $request['error'] ?? 'R2 unavailable'];
         $status = 0; $headers = []; $allowBody = false; $headersDispatched = false;
         $dispatchHeaders = static function () use (&$headersDispatched, &$status, &$headers, $onHeaders): void {
-            if (!$headersDispatched && $status >= 200 && $status < 300) {
+            if (!$headersDispatched && (($status >= 200 && $status < 300) || $status === 416)) {
                 $headersDispatched = true;
                 $onHeaders($status, $headers);
             }
@@ -448,8 +484,8 @@ class LiveKitEgressService {
             CURLOPT_HEADERFUNCTION => static function ($curl, string $line) use (&$status, &$headers, &$allowBody, $dispatchHeaders): int {
                 $trimmed = trim($line);
                 if (preg_match('/^HTTP\/\S+\s+(\d+)/i', $trimmed, $m)) {
-                    $status = (int)$m[1]; $allowBody = $status >= 200 && $status < 300;
-                } elseif (strpos($line, ':') !== false && $status >= 200 && $status < 300) {
+                    $status = (int)$m[1]; $allowBody = $status >= 200 && $status < 300; $headers = [];
+                } elseif (strpos($line, ':') !== false && (($status >= 200 && $status < 300) || $status === 416)) {
                     [$name, $value] = explode(':', $line, 2); $name = strtolower(trim($name));
                     if (in_array($name, ['content-type', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified', 'content-disposition'], true)) $headers[$name] = trim($value);
                 } elseif ($trimmed === '') {
@@ -463,6 +499,6 @@ class LiveKitEgressService {
             },
         ]);
         $result = curl_exec($ch); $error = curl_error($ch); $dispatchHeaders(); curl_close($ch);
-        return ['ok' => $result !== false && $status >= 200 && $status < 300, 'status' => $status, 'headers' => $headers, 'error' => $error];
+        return ['ok' => $result !== false && (($status >= 200 && $status < 300) || $status === 416), 'status' => $status, 'headers' => $headers, 'error' => $error];
     }
 }

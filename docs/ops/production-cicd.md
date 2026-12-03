@@ -1,8 +1,12 @@
 # Production CI/CD runbook
 
+> Audit trực tiếp ngày 02/12/2026 ghi nhận CI và 8 image GHCR đã PASS,
+> deploy SSM còn BLOCKED bởi quyền GitHub, OIDC và bootstrap host.
+> [Kết quả hiện tại, kiểm thử và bước tiếp theo](cicd-readiness-20261202.md).
+
 > Canonical target design for the 30 GB EC2 deployment. This runbook does not
 > authorize a production deployment, database migration, volume deletion, or
-> branch merge. Last repository audit: 2026-11-30, `dev` at `82c1592`.
+> branch merge. Repository and reported host inventory updated December 1, 2026.
 
 ## 1. Release policy
 
@@ -69,46 +73,23 @@ Git history retains it for audit.
 
 ## 3. Current production gate
 
-The last successful resource evidence in the repository recorded a 29 GiB root
-filesystem with about 6 GiB free, 2 vCPU, and no swap. On 2026-11-30 a fresh
-external probe returned HTTPS 200 in about 7 seconds. SSH reached
-`3.25.6.79` but rejected the available keys, so current Docker images, cache,
-volumes, logs, and SSM managed-node status are **not verified**.
+The operator's December 1 inventory records Ubuntu 24.04, Compose project
+`skinsyntax`, 11 active Compose containers and the independent
+`skinsyntax-syna-renderer`. The 29 GB filesystem has about 5.6 GB free.
+Docker reports about 17.98 GB of images, 7.984 GB of build cache and 1.352 GB
+of volumes. The instance is SSM Online under `SkinSyntaxVN-EC2-SSM-Role`.
+The production checkout is on `main` at `490e7c7`, with 24 tracked changes
+and 15 untracked entries. Four services are known to bind application source.
+The seven external override files remain on the host. Their contents and
+credential values are outside this repository.
 
-Do not enable automatic deployment until an operator runs these read-only checks
-through the EC2 console or SSM:
-
-```bash
-date -Is
-uname -m
-df -h /
-df -i /
-docker system df -v
-docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
-docker volume ls
-docker inspect -f '{{.Name}} state={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} restarts={{.RestartCount}} oom={{.State.OOMKilled}}' $(docker ps -aq --filter label=com.docker.compose.project=skinsyntax)
-```
-
-For each running container, count recent fatal conditions without exporting raw
-application logs or user content:
-
-```bash
-for id in $(docker ps -q --filter label=com.docker.compose.project=skinsyntax); do
-  name=$(docker inspect -f '{{.Name}}' "$id")
-  count=$(docker logs --since 10m "$id" 2>&1 | grep -Eic 'panic|fatal|out of memory|oom-kill|no space left|uncaught exception' || true)
-  printf '%s fatal-patterns=%s\n' "$name" "$count"
-done
-```
-
-Stop and investigate when a required container is unhealthy/restarting, an OOM
-occurred, HTTP/HTTPS fails, the recent fatal count is non-zero, inode space is
-low, or free bytes are below the release workflow's calculated threshold. Do not
-use `docker system prune`, `docker volume prune`, or delete an unknown image to
-make room. Identify exact unused build cache or an image not referenced by the
-current/rollback manifests and obtain operator approval before removing it.
-The workflow currently builds `linux/amd64`; confirm `uname -m` is `x86_64`
-before the first build. Change and retest the platform explicitly if the existing
-instance is ARM.
+Before the first immutable release, review the actual files in the running
+source binds and reconcile every intended production-only code change into
+the release PR. A Git commit and a dirty checkout are different inputs even
+when their base commits match. Preserve that checkout and the legacy bind
+paths throughout the rollback window. Review Caddyfile and Nginx/proxy
+configuration against the image sources as well. Keep deployment disabled if
+any production behavior is unaccounted for.
 
 ## 4. One-time GitHub setup
 
@@ -145,6 +126,7 @@ Set these as Environment variables, not secrets; none contains credentials:
 | `EC2_INSTANCE_ID` | Existing production instance only |
 | `PRODUCTION_URL` | `https://skinsyntaxvn.app` |
 | `PRODUCTION_APP_DIR` | `/home/ubuntu/SkinSyntaxVN---Decoding-Your-Skin-Language` |
+| `GHCR_VISIBILITY` | `public` for anonymous pulls. Use `private` to authenticate when any selected package requires it. Match the host setting. |
 
 No AWS access key is stored in GitHub. The workflow requests a short-lived token
 through OIDC. `GITHUB_TOKEN` pushes GHCR images for the same repository.
@@ -212,12 +194,9 @@ service.
 4. Attach the policy in `ops/aws/github-ssm-deploy-policy.json` after replacing
    the account, region, and one instance ID placeholders. It permits only
    `AWS-RunShellScript` on that instance plus reading the command result.
-5. Store every production environment entry as a Standard-tier SecureString at
-   `/skinsyntax/production/env/KEY`. Install AWS CLI on the existing host, then
-   run `AWS_REGION=<region> scripts/sync-production-env-from-ssm.sh`. The script
-   reads only that path, validates parameter names and required keys, writes
-   `.env` atomically at mode 0600, and never prints values. Never pass secret
-   values in Run Command text because command history is retained.
+5. Keep the existing production `.env` for this cutover. A subsequent
+   migration to Parameter Store is a separate operation. Never place secret
+   values in Run Command text because AWS retains the command history.
 6. GHCR package visibility is separate from repository visibility: first
    publication defaults to private. For each of the eight packages, the owner
    must explicitly choose visibility after build-only publication. Public
@@ -226,14 +205,11 @@ service.
 7. For private packages, use a classic PAT with only `read:packages`, owned by
    an account granted Read access to every package (authorize organization SSO
    if required). Store it as a Standard SecureString outside `/env/`, e.g.
-   `/skinsyntax/production/ghcr/read-token`. Retrieve it on EC2 with its instance
-   role and pipe directly to `docker login ghcr.io --username <account>
-   --password-stdin`; do not put the token in SSM command text, source, or logs.
-   SSM executes as root: login/configure Docker for that same effective user,
-   or explicitly configure the same protected `DOCKER_CONFIG` for deploy and
-   rollback. Docker stores login credentials reversibly unless a credential
-   helper is configured; restrict the config directory to 0700 and file to
-   0600. Expired/revoked PATs require operator rotation and re-login.
+   `/skinsyntax/production/ghcr/read-token`. Grant the existing role
+   `ssm:GetParameter` for that exact ARN. Put only the parameter name, region
+   and username in deploy.conf. EC2 pipes the decrypted value to Docker's
+   standard input and uses a temporary protected configuration. Rotate an
+   expired or revoked token in Parameter Store.
 8. Runner login with `GITHUB_TOKEN` does not log EC2 in, and AWS IAM/OIDC does
    not authenticate to GHCR. Existing packages must grant this repository
    Actions access; build needs Write and deploy needs Read. Verify each exact
@@ -248,43 +224,52 @@ the project owner's AWS administrator and is intentionally not automatic.
 
 ## 6. One-time host bootstrap
 
-Before enabling the `production` environment, copy the reviewed repository files
-to the existing checkout and record the current image references without
-restarting anything:
+Stage the reviewed scripts outside the legacy checkout, for example in
+`/opt/skinsyntax-release-tools`. Include `bootstrap-production-cicd.sh`,
+`deploy.sh`, `validate_production_compose.py` and `release_disk.py`.
+Use the checked-out files from the reviewed release commit.
+
+Fill `ops/production/deploy.conf.example` on the host. Use `git rev-parse HEAD`
+as the checkout owner, `sha256sum` for the seven listed external overrides,
+and the ordered paths from the running containers' Compose metadata:
 
 ```bash
-cd /home/ubuntu/SkinSyntaxVN---Decoding-Your-Skin-Language
-chmod 700 scripts/bootstrap-production-cicd.sh scripts/deploy.sh
-SKINSYNTAX_BOOTSTRAP_AI_IDOL_IMAGE=<reviewed-fallback-ref> \
-SKINSYNTAX_BOOTSTRAP_AI_IDOL_AGENT_IMAGE=<reviewed-fallback-ref> \
-SKINSYNTAX_BOOTSTRAP_LIVEKIT_IMAGE=<reviewed-fallback-ref> \
-./scripts/bootstrap-production-cicd.sh
+docker ps --filter label=com.docker.compose.project=skinsyntax \
+  --format '{{.ID}} {{.Names}} {{.Label "com.docker.compose.project.config_files"}}'
 ```
 
-Fallback variables are needed only for services with no current container. Use
-the corresponding first GHCR SHA tag after a build-only workflow. The script
-creates `.deploy/current.env` and `.deploy/previous.env` at mode 0600 and refuses
-to overwrite an existing manifest. Review both files; they contain image names,
-not application secrets.
-
-If production uses optional overlays, create root-owned mode 0644 or stricter
-`/etc/skinsyntax/deploy.conf`, for example:
+The effective legacy stack must reproduce each active container's Compose
+configuration hash. With several rolling updates, paths may appear on
+different containers. Bootstrap checks that every configured path appears
+and that its ordering agrees with the labels where paths are shared. Use the
+full active stack and stop for reconciliation if any service hash differs.
+The template uses the operator's reported overlay order and must be checked
+before installation.
 
 ```bash
-SKINSYNTAX_PRODUCTION_OVERLAYS="docker-compose.agent.prod.yml docker-compose.voice.prod.yml"
+sudo install -d -m 0755 /etc/skinsyntax
+sudo install -o root -g root -m 0600 /tmp/reviewed-deploy.conf /etc/skinsyntax/deploy.conf
+sudo bash /opt/skinsyntax-release-tools/bootstrap-production-cicd.sh --audit-only
 ```
 
-Add `docker-compose.auth.prod.yml` only after SMTP SecureStrings and delivery are
-verified. Never add `docker-compose.local.yml`.
+Audit-only checks the checkout, the active project and its images, exact
+override checksums, and the independent renderer. It reports disk, containers,
+mounts and volumes without exposing environment values. After review, run
+the same command without `--audit-only`. It writes the verified state under
+`/var/lib/skinsyntax-deploy`, including the original image IDs, a frozen
+repository Compose list and checksums for the approved config and `.env`.
+Bootstrap leaves all running containers, named volumes and the checkout
+untouched. Do not use `sync-production-env-from-ssm.sh` to change the
+production `.env` during this cutover. A checksum mismatch blocks deployment
+and rollback until the approved files are restored.
 
 ## 7. Normal release
 
-### Build-only verification after approved workflow registration
+### Build-only verification
 
-Push `chore/production-cicd` runs standalone CI only. It does not register
-Production Release for manual dispatch. Once an owner-approved change places
-this guarded workflow on default branch `main`, leave the Environment opt-in
-absent/`false` and run:
+The production workflow is registered on `main`. Publish the reviewed
+CI/CD changes through the normal PR process when authorized. Leave
+`PRODUCTION_DEPLOY_ENABLED` absent or `false`, then run:
 
 ```bash
 gh workflow run production-release.yml \
@@ -293,18 +278,31 @@ gh workflow run production-release.yml \
   -f force_rebuild_all=true -f deploy=false
 ```
 
-First verify that GitHub permits dispatching this workflow. GitHub requires a
-`workflow_dispatch` workflow to exist on the default branch. At preparation
-time `main` only registered the legacy `deploy.yml`, so dispatch can be blocked
-until an owner-approved registration mechanism is in place. Pushing this
-branch does not authorize merging to `main`, dispatching the legacy workflow,
-or enabling deploy. The registration/merge is a separate approved step; this
-work does not modify `main`. With the new opt-in absent/`false`, that future
-merge builds/pushes images but skips the deploy job. In Actions -> Production
-Release -> Run workflow, select `main`, check `force_rebuild_all`, and leave
-`deploy` unchecked. Verify eight Build jobs succeed and both `authorize` and
-`deploy` are skipped for that manual run. Package visibility stays unchanged.
-Never dispatch the currently registered legacy workflow as a substitute.
+Check the run's commit SHA, eight successful Build jobs, the image
+measurements in the Actions summary, and skipped `authorize` and `deploy`
+jobs. On December 1, a prior push run built eight images with deploy skipped.
+That run used the prior source revision and executed `authorize`.
+[Prior run](https://github.com/Bichvi/SkinSyntaxVN---Decoding-Your-Skin-Language/actions/runs/46662001068)
+
+The amd64 registry manifests for this prior run account for the following
+compressed bytes before cross-image deduplication. The figures come from
+manifest metadata and include no EC2-specific reuse estimate.
+
+| Image | Compressed MiB at `c731711` |
+| --- | ---: |
+| edge | 17.7 |
+| php | 136.9 |
+| web | 74.3 |
+| ai | 1,369.5 |
+| ai-idol | 1,152.4 |
+| ai-idol-agent | 321.8 |
+| voice | 511.8 |
+| livekit-agent | 246.4 |
+
+Repeat the build-only measurement for the new PR. Once the owner authorizes
+an EC2 inspection, use the measured manifest against the existing Docker
+image inventory to determine the exact selection and the conservative
+additional-space estimate before any pull.
 
 ### Production release after acceptance
 
@@ -323,61 +321,40 @@ Never dispatch the currently registered legacy workflow as a substitute.
    otherwise all image groups are rebuilt so a failed/build-only release cannot
    cause later commits to skip changes absent from production. Manual host
    rollbacks must be followed by `force_rebuild_all=true` on the next release.
-5. The release runs the same CI checks again on the exact `main` commit before
-   any image build. The workflow then sums compressed image manifests and
-   pulls the digest-pinned images on the runner to measure uncompressed size,
-   reserves compressed plus uncompressed size and 2 GiB operating headroom,
-   with a 4 GiB minimum before pull. After pull, only the fixed 2 GiB operating
-   reserve is checked, not the pre-pull image budget a second time. The
-   current and rollback images are already accounted for in the host's used
-   space reported by `df`.
-6. SSM downloads only the release script and image overlay from the exact commit
-   SHA. The host script verifies current health, recent fatal patterns, HTTPS,
-   disk, and the merged Compose config before pulling.
-7. If the post-pull reserve is below 2 GiB, the transaction fails and restores
-   the preceding release using local images. It pulls and recreates only changed services that were already running,
-   waits for container health, then checks internal Nginx and public HTTPS.
-8. Before mutation it journals the last committed image manifest, Compose
-   bundle and running-service set. On failure it restores that snapshot and
-   rechecks dependencies, logs and HTTPS. A 25-minute SSM execution timeout
-   terminates a stuck command; if the host loses power or connectivity before
-   the trap can run, the next deploy/rollback first restores the journaled
-   release and then clears the in-progress marker.
-
-The before-pull gate is `ceil((compressed + uncompressed) / MiB) + 2048`,
-with the workflow's 4096 MiB minimum. The after-pull gate is exactly 2048 MiB.
-For example, an 8192 MiB before-pull budget followed by 3000 MiB free after
-pull is valid; 2000 MiB after pull fails and invokes rollback. Automatic
-rollback does not rerun the image-download disk budget; it uses retained local
-images. Manual rollback requires only the 2048 MiB operating reserve. If disk
-exhaustion prevents even recovery metadata/container creation, the journal is
-retained and operator intervention is required. Rollback cannot guarantee
-recovery on a completely full or unavailable filesystem.
-
-Verification uses `scripts/tests/test_deploy_contract.sh`: sufficient budget
-before pull, below-budget rejection before pull without container changes,
-remaining space below the original budget but above 2 GiB after pull, and
-post-pull space below 2 GiB triggering rollback, plus recreate and HTTPS
-failure recovery. The tests use fake Docker and
-disk readings; they do not demonstrate EC2 capacity or live registry access.
-
-After interruption recovery, current/previous both point to the recovered
-release to avoid mixed metadata from a partially committed transaction. Older
-rollback history requires operator review. A timeout/disconnected command is
-an unknown outcome until its SSM status and host journal have been inspected;
-do not rerun blindly. A hard power loss cannot run a shell trap: recovery occurs
-on the next explicit deploy/rollback invocation, not automatically on boot.
-
-Production deployment concurrency is one and never cancels an in-progress
-release. CI runs on `dev` never obtains AWS credentials.
+5. The measurement job publishes eight per-image sizes for a full rebuild.
+   It pins the digest that EC2 will receive and records the registry sizes and
+   actual unpacked layer tar sizes. The host budgets only images used by
+   affected running services. Existing local layer chains are reused, including
+   layers in the rollback images. Shared compressed blobs and unpacked chains
+   are counted once. The gate requires the estimated missing bytes plus
+   2048 MiB. The existing rollback images already occupy space in `df`;
+   the post-pull check still requires 2048 MiB before any recreation.
+6. SSM downloads the release code and Compose bundle by full commit SHA,
+   checks them against the runner's SHA-256 manifest, and starts a transient
+   systemd unit on the existing host. Journald carries the host result. Use
+   the SSM command ID and unit name printed in Actions to inspect an uncertain
+   outcome with `journalctl -u <unit>`. Loss of the runner or SSM connection
+   leaves the host unit responsible for completion or rollback.
+7. The candidate uses the same project and external override order. The
+   candidate image and mount overlays remove application source binds. The
+   comparison blocks drift in running service environment, network and named
+   volume mappings, and unknown mounts. It preserves reviewed runtime and
+   data binds. An active Catalog Worker that still writes its dictionary into
+   the legacy checkout blocks release pending an approved output-path change.
+8. After recreation the host verifies container health, Nginx/PHP, AI,
+   Search Worker heartbeat, Voice, Redis, local MongoDB, ChromaDB, Neo4j,
+   public and local-edge HTTPS, and the independent renderer's presence.
+   A failed check or recreate restores the prior configuration and images.
+   systemd also attempts recovery if the main deploy process terminates
+   before completing it. Power loss leaves the journal for explicit recovery
+   after the host returns.
 
 ## 8. Manual rollback
 
 From an approved SSM session or Run Command:
 
 ```bash
-cd /home/ubuntu/SkinSyntaxVN---Decoding-Your-Skin-Language
-sudo ./scripts/deploy.sh --rollback \
+sudo bash /opt/skinsyntax-release-tools/deploy.sh --rollback \
   --app-dir /home/ubuntu/SkinSyntaxVN---Decoding-Your-Skin-Language \
   --production-url https://skinsyntaxvn.app
 ```
@@ -394,21 +371,21 @@ Verify the preceding release's images exist locally before enabling releases.
 If recovery fails, keep the in-progress journal and investigate; do not delete
 it or claim rollback succeeded merely because the SSM command has ended.
 
-Keep runtime `.env`, approved overlay selection in `/etc/skinsyntax/deploy.conf`,
-and legacy source/config bind files unchanged during a release and rollback
-drill. Those host-managed inputs are not a versioned secret/config snapshot.
-The initial legacy rollback also needs the original local image tags and
-reviewed source checkout; bootstrap alone does not freeze that checkout.
+Keep the checksummed runtime `.env`, external overlays and deploy.conf
+available throughout the rollback window. The first rollback uses the exact
+legacy local image IDs and the original source bind paths. Restore any
+changed host-managed files from your approved backup before retrying.
+A failed restore retains the journal. Use the same tool with
+`--recover-only` to recover an interrupted transaction before proceeding.
 
 After rollback, open an incident PR. Do not force-push `main`. Either revert the
 bad commit through a PR or fix forward through a new reviewed PR.
 
 ## 9. Image and log retention
 
-- EC2 keeps current and previous image manifests. After a successful release,
-  the deploy script removes only exact `ghcr.io/*/skinsyntax-*` tags that appear
-  in neither manifest and are referenced by no container. It never calls a
-  Docker prune command and Docker refuses removal of an in-use image.
+- EC2 keeps current and previous image manifests. An insufficient disk budget
+  blocks release. Image, cache or volume removal requires a separate operator
+  decision and lies outside the release pipeline.
 - Automatic GHCR deletion is deliberately not enabled yet. A generic "keep two
   newest" policy can delete the actual production/rollback image after a
   build-only or failed release. GHCR currently charges neither container
@@ -447,8 +424,9 @@ Automatic production deployment remains disabled in practice until all items are
 complete:
 
 - Repository admin applies and verifies `main` protection.
-- AWS admin supplies region, instance ID, OIDC role, instance profile, and an
-  online SSM managed node.
+- AWS admin verifies region, instance ID and the deploy role's OIDC trust
+  and SSM permissions. The instance profile and SSM Online status were
+  reported in the December 1 production inventory.
 - Operator provides the fresh disk/image/cache/volume/container/log audit.
 - Build-only run creates all eight first GHCR images and package visibility is
   chosen.

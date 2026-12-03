@@ -29,3 +29,34 @@ Nguồn phương pháp [Introduction to Information Retrieval, đánh giá xếp
 ## Phản hồi 5 mức
 
 Module hiện dùng bộ câu hỏi theo vai trò và chức năng. Xem [phương pháp khảo sát, câu hỏi và quy trình thu thập](thesis/evaluation/README.md).
+
+## Kiểm thử RCM trên catalog local ngày 01/12/2026
+
+### Luồng dữ liệu và thay đổi
+
+- Autocomplete `r=api_smart_search` tiếp tục lấy ứng viên từ catalog và chỉ mục Redis, với cùng JSON cho web và mobile. Khi gửi truy vấn, `r=tatca` tái sử dụng `GET /api/search/intent` nội bộ để lấy khoảng giá và các loại da mà catalog hỗ trợ. Bộ lọc người dùng chọn có ưu tiên theo từng chiều. Trường tùy chọn `catalog_q` bỏ biểu thức giá đã nhận diện khỏi phần tìm từ khóa. Nếu Flask quá hạn hoặc trả bản hợp đồng cũ, PHP dùng đường tìm kiếm từ khóa sẵn có. `catalog-v1` phân biệt cache intent có trường mới.
+- Khối tương tự PDP theo `SIMILAR_PRODUCTS_ENABLED` và dùng breaker riêng. AI ưu tiên cạnh Neo4j, sau đó dùng ChromaDB. PHP lấy lại tên, giá, tồn kho và khả năng hiển thị từ MongoDB trước khi dựng thẻ. Nếu thiếu ứng viên hiển thị được, PHP dùng catalog cùng danh mục và loại các ID đã có, sản phẩm gốc và sản phẩm trong giỏ. Khối trả `204` nếu vẫn dưới hai ứng viên. Khối mua kèm/routine chạy theo endpoint riêng.
+- Lý do hiển thị phân biệt cùng danh mục, cùng thương hiệu và chung hoạt chất. Tên INCI trong giới hạn hiển thị được giữ nguyên. Danh sách catalog hiện “Chưa có đánh giá” khi thiếu điểm hoặc số lượt đánh giá hợp lệ.
+
+### Môi trường và phạm vi
+
+Kiểm thử chính chạy với PHP runner tạm ở `127.0.0.1:8182`, `DB_MODE=local`, MongoDB nội bộ Docker và AI service local. Health nội bộ báo Redis, MongoDB, Neo4j và ChromaDB hoạt động. Neo4j và ChromaDB đều có 6.376 sản phẩm, khớp số kỳ vọng từ MongoDB (6.377 bản ghi tổng).
+
+Các lượt baseline đầu tiên đi qua `:8080`. PHP ở profile đó dùng URI Atlas, dù web server chạy local. GET tìm kiếm và PDP có thể ghi log tương tác hoặc tăng bộ đếm lượt xem theo luồng sẵn có. Việc ghi thành công từng bản ghi Atlas chưa được xác minh. Lượt kiểm thử tiếp theo chuyển sang runner MongoDB local.
+
+### Kết quả
+
+| Hạng mục | Trạng thái | Bằng chứng và giới hạn |
+|---|---|---|
+| Smart Search, giá và loại da | PASS | Playwright gửi “kem chống nắng dưới 500 nghìn”. Trang đầu có 24 thẻ, giá bán cao nhất 480.000đ. Ca thêm “da dầu mụn” có 5 thẻ, tối đa 473.000đ. Bộ lọc tay 700.000đ có kết quả vượt 500.000đ. Ca `sort=price_asc` đúng thứ tự trên trang đầu. |
+| Hoạt chất, vấn đề da và phủ định | PARTIAL | “serum niacinamide giảm thâm” trả một sản phẩm catalog 299.000đ. Intent nhận diện `fragrance` trong “không hương liệu”, nhưng đường kết quả chính chưa xác minh loại trừ hương liệu trên toàn bộ INCI. Mẫu nhỏ chưa đủ đo độ chính xác hoặc recall theo nhu cầu da. |
+| Autocomplete và 0 kết quả | PASS | API và Playwright trả 5 ứng viên cho `niacinamide`. API trả 0 ứng viên cho truy vấn vô nghĩa. Trang kết quả chính báo chưa có kết quả khớp, với gợi ý tách riêng. Hai URL ảnh catalog bên ngoài trả 404 trong autocomplete, có xử lý ảnh dự phòng ở phía trình duyệt. |
+| Trang chủ | PASS với khách vãng lai | Chrome/Playwright tải thẻ từ catalog và mở chi tiết lý do. Các nhánh cá nhân hóa theo hồ sơ hoặc lịch sử tài khoản chưa được kiểm thử E2E. |
+| PDP, mua kèm và fallback | PASS cho ca kiểm tra | PDP 261 hiện 8 kem chống nắng, có lý do hoạt chất và nút mua khả dụng. Nút Đổi sản phẩm gọi HTTP 200. Khi cưỡng bức PHP client lỗi kết nối trong tiến trình local, PDP dùng cùng danh mục và đặt cờ degraded. API ID sai trả 400, ID không tồn tại trả 204, endpoint mua kèm trả 200. |
+| ChromaDB và tồn kho | PARTIAL | Gọi trực tiếp nhánh Chroma local cho 261 trả 72 ứng viên. Kiểm thử đơn vị của partial xác nhận sản phẩm hết hàng vô hiệu hóa nút mua. Snapshot local có 0 bản ghi với `so_luong_ton_kho=0` hoặc `trang_thai_kho=het_hang`, nên chưa có ca PDP hết hàng E2E. |
+| Độ trễ | PARTIAL | Sáu lượt tuần tự local qua HTTP cho autocomplete `niacinamide` mất 28–472 ms và PDP similar 261 mất 173–425 ms. Các trang kết quả kiểm tra mất 436–1.589 ms. Một lần intent cold vượt timeout 300 ms. Lần khởi tạo Chroma trong tiến trình Python mới mất khoảng 15,8 giây, gồm tải model từ cache. Các mẫu này chưa đủ để kết luận p95 hay SLA. |
+| Kiểm thử hồi quy backend | PASS | PHP 423 ca ở 10 bộ test mục tiêu. Python 402 ca PASS, 19 SKIP và 42 subtest PASS khi chạy các bộ search, homepage và hồi quy chatbot. Các ca skip thuộc phần tích hợp có điều kiện. |
+| Cá nhân hóa và chất lượng tư vấn SYNA | BLOCKED | Playwright mở được ô hỏi SYNA trên PDP ở chế độ khách. Chưa có phiên kiểm thử local được xác nhận có hồ sơ da phù hợp để kiểm thử cá nhân hóa hoặc chất lượng câu trả lời theo hồ sơ. |
+| Tính ngân sách trước bản vá | FAIL trước sửa, PASS sau sửa ở local | Ca “da dầu mụn dưới 500 nghìn” trên baseline từng hiển thị 524.000đ và 620.000đ. Ca truy vấn ngắn từng trả 0 khi biểu thức giá bị dùng như từ khóa. |
+
+Chạy lại Python từ gốc repo bằng `python -m pytest ai-service-flask/tests/search_service ai-service-flask/tests/home_service ai-service-flask/tests/test_chat_regressions.py ai-service-flask/tests/test_chat_response_cache.py -q`. Các test PHP tương ứng nằm trong `backend/tests/unit`, gồm `SearchSuggestTest.php`, `SearchRankingTest.php`, `SearchMoreTest.php`, `SearchFallbackTest.php`, `SimilarProductsTest.php`, `CatalogFilterTest.php`, `HomeCardReasonTest.php`, `HomeReasonDetailTest.php`, `HomeWhyFitCopyTest.php` và `SearchOpsClientTest.php`.

@@ -281,6 +281,8 @@ class RewardService
                     $label = 'Xem đủ ' . (int) ($meta['milestone_min'] ?? 0) . ' phút';
                 } elseif ($source === 'review') {
                     $label = 'Đánh giá sản phẩm';
+                } elseif ($source === 'review_reversal') {
+                    $label = 'Thu hồi Xu đánh giá: hoàn hàng hoặc đánh giá bị từ chối';
                 } else {
                     $label = 'Xem video';
                 }

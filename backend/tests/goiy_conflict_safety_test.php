@@ -59,6 +59,7 @@ final class GoiyConflictSafetyTestRunner
 function renderGoiy(array $llamaRecommendation): array
 {
     $isLoggedIn = true;
+    $hasSurvey = true;
     $showPublicDiscovery = false;
     $recommendationProfile = ['skin_type' => 'da dầu', 'concerns' => []];
     ob_start();

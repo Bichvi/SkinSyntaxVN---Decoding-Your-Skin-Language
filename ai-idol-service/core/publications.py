@@ -140,18 +140,7 @@ _index_ready = False
 
 
 def _ensure_publish_key_index(db) -> None:
-    """Create the unique publish_key index once per process; tolerate it existing or the call failing."""
-    global _index_ready
-    if _index_ready:
-        return
-    try:
-        db.ai_product_videos.create_index(
-            "publish_key", unique=True, name="uniq_publish_key",
-            partialFilterExpression={"publish_key": {"$type": "string"}},  # legacy/admin records have no key
-        )
-    except Exception as exc:
-        logger.warning("[PRODUCT-PAGE] publish_key index not ensured: %s", redact_secrets(exc))
-    _index_ready = True
+    """Compatibility no-op. Unique publication keys are provisioned by CLI."""
 
 
 def _script_version(video: dict[str, Any]) -> int:
@@ -187,7 +176,6 @@ def _publish(video_id: str) -> dict[str, Any] | None:
         if existing.get("publish_key") in (None, publish_key):
             return None  # published once already, perhaps edited or unpublished since: not ours to change
 
-    _ensure_publish_key_index(db)
     campaign = _campaign(video)
     record = {**_publication(video, video_id, product_id, campaign), "publish_key": publish_key}
     # $setOnInsert: if another worker created the record meanwhile, nothing is overwritten.

@@ -41,7 +41,6 @@ class VideoWatchSession {
         } else {
             $this->db = $db;
         }
-        $this->ensureIndexes();
     }
 
     public function getLastErrorMessage(): ?string {
@@ -52,19 +51,7 @@ class VideoWatchSession {
         $this->lastErrorMessage = $message;
     }
 
-    private function ensureIndexes(): void {
-        try {
-            $col = $this->db->{self::COLLECTION};
-            $col->createIndex(['watch_session_id' => 1], ['unique' => true]);
-            $col->createIndex(['video_id' => 1, 'campaign_id' => 1]);
-            $col->createIndex(['publication_id' => 1]);
-            $col->createIndex(['customer_id' => 1]);
-            $col->createIndex(['guest_session_id' => 1]);
-            $col->createIndex(['updated_at' => -1]);
-        } catch (Throwable $e) {
-            // Index creation non-fatal
-        }
-    }
+
 
     private function toObjectId(string $id): ?\MongoDB\BSON\ObjectId {
         $id = trim($id);

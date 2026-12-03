@@ -77,6 +77,10 @@ final class MobileStoreFakeCollection
     private function matches(array $row, array $filter): bool
     {
         foreach ($filter as $key => $expected) {
+            if ($expected instanceof \MongoDB\BSON\Regex) {
+                if (!preg_match('~' . str_replace('~', '\\~', $expected->getPattern()) . '~' . $expected->getFlags(), (string)($row[$key] ?? ''))) return false;
+                continue;
+            }
             if ($key === 'items' && isset($expected['$elemMatch'])) {
                 $found = false;
                 foreach ($row['items'] ?? [] as $item) {
@@ -112,6 +116,8 @@ function mobileStoreAssert(bool $condition, string $message): void
 }
 
 $db = new MobileStoreFakeDb();
+$db->nguoidung->insertOne(['_id' => 'fixture-account-42', 'email' => 'fixture42@example.test']);
+$db->khach_hang->insertOne(['ma_kh' => 42, 'email' => 'fixture42@example.test']);
 $sessions = new MobileSessionStore($db);
 $issued = $sessions->issue(42);
 $stored = $db->mobile_sessions->findOne(['customer_id' => 42]);
