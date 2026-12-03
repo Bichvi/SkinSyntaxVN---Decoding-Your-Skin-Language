@@ -121,7 +121,8 @@ $check('chạm trần -> OK, xu_awarded 0, có dòng reward_checkins streak 1',
     $r['ok'] === true && $r['code'] === 'OK' && $r['xu_awarded'] === 0 && count($rows) === 1 && $rows[0]['streak_day'] === 1 && $rows[0]['ma_kh'] === 11 && strpos($r['message'], 'đã đủ 300 xu') !== false);
 $check('điểm danh lần 2 trong ngày -> ALREADY_CHECKED_IN', $svc3->checkin($u5)['code'] === 'ALREADY_CHECKED_IN' && count($db3->reward_checkins->docs) === 1);
 $check('summary sau điểm danh ở trần: checked_in_today, ngày 1 done', ($x = $svc3->summary($u5))['checkin']['checked_in_today'] === true && $x['checkin']['days'][0]['state'] === 'done');
-$check('reward_checkins có unique index {ma_kh, date_vn}', $db3->reward_checkins->indexes[0]['unique'] === true && array_keys($db3->reward_checkins->indexes[0]['keys']) === ['ma_kh', 'date_vn']);
+require_once __DIR__.'/../../app/services/MongoSchemaPlan.php';
+$check('checkin không DDL và manifest giữ unique {ma_kh, date_vn}', $db3->reward_checkins->indexes === [] && count(array_filter(MongoSchemaPlan::definitions(), static fn($s)=>$s['collection']==='reward_checkins' && $s['keys']===['ma_kh'=>1,'date_vn'=>1] && !empty($s['options']['unique'])))===1);
 
 $now3 = strtotime('2026-11-15 17:00:00 UTC'); // 16/11 giờ VN
 $sec5('2026-11-16', 60);

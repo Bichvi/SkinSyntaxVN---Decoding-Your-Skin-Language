@@ -43,6 +43,8 @@ $notificationChats = $notificationCenter['chats'] ?? [];
 $orderNotificationRoute = user_can_access_route('admin_orders') ? 'admin_orders' : 'staff_orders';
 $canSeeAiIdolAlerts = user_can_access_route('admin_ai_idol');
 $isAdmin = $currentRole === 'admin';
+$canSeeAftercare = in_array($currentRole, ['admin', 'nhanvien'], true)
+    && (int)((current_user() ?? [])['ma_nv'] ?? 0) > 0;
 
 $formatAdminNoticeDate = static function ($value): string {
     if ($value instanceof \MongoDB\BSON\UTCDateTime) {
@@ -128,6 +130,14 @@ $menuGroups = [
                 'label' => 'Đơn hàng',
                 'meta' => 'Giám sát & xử lý đơn',
                 'active' => strpos($currentRoute, 'admin_order') === 0 || strpos($currentRoute, 'staff_order') === 0,
+            ],
+            [
+                'route' => 'admin_aftercare',
+                'icon' => 'bi bi-arrow-left-right',
+                'label' => 'Đổi trả & hoàn tiền',
+                'meta' => 'Yêu cầu đổi trả & phiếu hoàn tiền',
+                'active' => in_array($currentRoute, ['admin_aftercare', 'order_aftercare'], true),
+                'visible' => $canSeeAftercare,
             ],
             [
                 'route' => 'admin_lives',
@@ -256,14 +266,14 @@ foreach ($menuGroups as $group) {
         <?php foreach ($menuGroups as $group): ?>
             <?php
             $accessibleItems = array_filter($group['items'], static function ($item) {
-                return user_can_access_route($item['route']);
+                return ($item['visible'] ?? true) && user_can_access_route($item['route']);
             });
             if (empty($accessibleItems)) continue;
             ?>
             <div class="sidebar-section-label"><?= h($group['title']) ?></div>
             <?php foreach ($accessibleItems as $item): ?>
-                <a href="index.php?r=<?= h($item['route']) ?>" class="sidebar-menu-link <?= $item['active'] ? 'menu-active' : '' ?>" data-admin-sidebar-link="1" title="<?= h($item['label']) ?>">
-                    <i class="<?= h($item['icon']) ?>"></i>
+                <a href="index.php?r=<?= h($item['route']) ?>" class="sidebar-menu-link <?= $item['active'] ? 'menu-active' : '' ?>" data-admin-sidebar-link="1" title="<?= h($item['label']) ?>"<?= $item['active'] ? ' aria-current="' . ($currentRoute === $item['route'] ? 'page' : 'location') . '"' : '' ?>>
+                    <i class="<?= h($item['icon']) ?>" aria-hidden="true"></i>
                     <span class="menu-link-text">
                         <span><?= h($item['label']) ?></span>
                     </span>

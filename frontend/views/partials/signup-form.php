@@ -1,4 +1,10 @@
 <?php
+// AuthController loads SignupTurnstile in all three public entry points.
+$signupTurnstile = SignupTurnstile::fromEnv();
+if (empty($_SESSION['signup_form_token'])) $_SESSION['signup_form_token'] = bin2hex(random_bytes(32));
+$signupOtpState = $_SESSION['signup_email_otp'] ?? [];
+$signupOtpActive = is_array($signupOtpState) && ($signupOtpState['turnstile_verified'] ?? false) === true
+    && (int)($signupOtpState['expires_at'] ?? 0) > time();
 $signupError = $showAuthModalFlash && $authModalMode === 'register' ? (string)$flashErrorMessage : '';
 $signupErrorField = match (true) {
     str_starts_with($signupError, 'Captcha') => 'captcha',
@@ -15,7 +21,9 @@ $signupErrorField = match (true) {
 
 <form class="signup-form" method="post" action="<?= h(BASE_URL . '/index.php?r=xulydangky') ?>" id="authRegisterForm"
       data-otp-url="<?= h(BASE_URL . '/index.php?r=gui_otp_dang_ky') ?>"
-      data-captcha-url="<?= h(BASE_URL . '/index.php?r=gui_captcha_dang_ky') ?>">
+      data-otp-email="<?= h($signupOtpActive ? (string)$signupOtpState['email'] : '') ?>"
+      data-otp-cooldown="<?= $signupOtpActive ? max(0, 60 - (time() - (int)$signupOtpState['sent_at'])) : 0 ?>">
+  <input type="hidden" name="signup_token" value="<?= h($_SESSION['signup_form_token']) ?>">
   <div class="signup-error signup-form-message" data-signup-error="" role="alert"><?= $signupErrorField === '' ? h($signupError) : '' ?></div>
 
   <fieldset class="signup-section">
@@ -92,17 +100,16 @@ $signupErrorField = match (true) {
 
   <fieldset class="signup-section">
     <legend>Xác thực email</legend>
-    <p class="signup-hint">Điền thông tin bắt buộc ở trên và mã captcha, rồi bấm Gửi mã OTP.</p>
+    <p class="signup-hint">Hoàn tất xác minh bảo mật, rồi bấm Gửi mã OTP. Mã được gửi đến email bạn đã nhập.</p>
     <div class="signup-field">
-      <label for="authRegisterCaptchaInput">Mã captcha</label>
-      <div class="signup-captcha-row">
-        <input class="form-control" type="text" id="authRegisterCaptchaInput" name="captcha"
-               autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="authRegisterCaptchaError" required>
-        <span class="signup-captcha-code" id="authRegisterCaptchaCode"><?= h($signupCaptchaSeed) ?></span>
-        <button class="signup-secondary signup-refresh" id="authRegisterCaptchaRefresh" type="button" aria-label="Làm mới captcha">
-          <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
-        </button>
-      </div>
+      <span class="signup-security-label" id="authRegisterSecurityLabel">Xác minh bảo mật</span>
+      <div class="signup-turnstile" id="authRegisterTurnstile" tabindex="-1"
+           role="group" aria-labelledby="authRegisterSecurityLabel" aria-describedby="authRegisterCaptchaError"
+           data-sitekey="<?= h($signupTurnstile->siteKey()) ?>"></div>
+      <p class="signup-hint" id="authRegisterSecurityStatus" role="status"><?= $signupTurnstile->configured() ? 'Đang chuẩn bị xác minh…' : 'Xác minh bảo mật chưa sẵn sàng. Vui lòng thử lại sau.' ?></p>
+      <button class="signup-secondary" id="authRegisterSecurityRetry" type="button" hidden>Thử lại xác minh</button>
+      <?php if ($signupTurnstile->testing()): ?><p class="signup-hint">Môi trường thử nghiệm: xác minh bảo mật đang dùng chế độ kiểm thử.</p><?php endif; ?>
+      <noscript><p class="signup-error">Vui lòng bật JavaScript để xác minh bảo mật và nhận mã OTP.</p></noscript>
       <p class="signup-error" id="authRegisterCaptchaError" data-signup-error="captcha" aria-live="polite"><?= $signupErrorField === 'captcha' ? h($signupError) : '' ?></p>
     </div>
     <div class="signup-otp-action">

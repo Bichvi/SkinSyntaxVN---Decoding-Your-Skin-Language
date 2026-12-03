@@ -24,7 +24,7 @@ export const palette = {
   dark: {
     background: '#141D19', surface: '#202D26', surfaceTint: '#26372E',
     text: '#F3F8F4', muted: '#B7C7BE', border: '#394E43',
-    brand: '#A1D9B4', brandStrong: '#B7E7C7', secondary: '#A5CEB3', accent: '#79A98A',
+    brand: '#A1D9B4', brandStrong: '#2D5A3B', secondary: '#A5CEB3', accent: '#79A98A',
     warning: '#F2C28C', warningSurface: '#3A2C1E',
   },
 } as const;

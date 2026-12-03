@@ -449,6 +449,12 @@ def chat_agent():
             for item in recent_turns
         ],
     }
+    product_id = data.get("current_product_id")
+    current_product_id = (
+        product_id if isinstance(product_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", product_id) else None
+    )
+    if current_product_id:
+        legacy_payload["current_product_id"] = current_product_id
     php = PhpClient(config.PHP_INTERNAL_URL, config.INTERNAL_SECRET, raw_agent_token) if claims is not None and raw_agent_token else None
     context = ToolContext(
         claims=claims,
@@ -459,6 +465,7 @@ def chat_agent():
         graph_tools=None,
         scanned_product=_scanned_product(data.get("scanned_product")),
         message=message,
+        current_product_id=current_product_id,
     )
 
     def generate() -> Iterator[str]:

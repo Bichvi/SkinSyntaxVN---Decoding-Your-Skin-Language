@@ -3,8 +3,8 @@
 // Không ghi tên hãng kiểu "shop chưa có sản phẩm của X". Escape ở view, không escape ở đây.
 return [
     'sections' => [
-        'category_alt' => 'Lựa chọn tương đương cùng công dụng',
-        'same_brand'   => 'Cùng dòng sản phẩm bạn đang quan tâm',
+        'category_alt' => 'Khám phá sản phẩm cùng danh mục',
+        'same_brand'   => 'Sản phẩm cùng thương hiệu',
         'personalized' => 'Hợp với làn da của bạn',
         'skin_more'    => 'Khám phá thêm cho làn da của bạn', // gợi ý hợp da chung, không theo từ khóa
         'semantic'     => 'Có thể bạn đang tìm',
@@ -18,8 +18,8 @@ return [
         'shared_ingredients' => 'Chung hoạt chất %s',
         'fits_skin_type'     => 'Hợp %s',
         'targets_concern'    => 'Hỗ trợ %s',
-        'same_category'      => 'Cùng công dụng',
-        'same_brand'         => 'Cùng dòng sản phẩm',
+        'same_category'      => 'Cùng danh mục',
+        'same_brand'         => 'Cùng thương hiệu',
         'semantic_match'     => 'Gần với từ khóa',
         'trending'           => 'Bán chạy',
         'bought_together'    => 'Thường mua cùng',

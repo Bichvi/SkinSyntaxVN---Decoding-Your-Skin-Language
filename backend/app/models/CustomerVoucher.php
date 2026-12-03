@@ -46,7 +46,6 @@ class CustomerVoucher {
         $this->client = $client ?? ($mongoClient instanceof \MongoDB\Client ? $mongoClient : null);
 
         $this->voucherModel = new Voucher($this->db);
-        $this->ensureIndexes();
     }
 
     public function getLastErrorMessage(): ?string {
@@ -57,51 +56,8 @@ class CustomerVoucher {
         $this->lastErrorMessage = $message;
     }
 
-    /**
-     * Ensures required MongoDB indexes.
-     * Upgrades unique index from rigid (campaign_id, customer_id) to (campaign_id, customer_id, claim_seq)
-     * so that admin configurations with user_limit > 1 are fully supported without key collision.
-     */
-    public function ensureIndexes(): void {
-        try {
-            $col = $this->db->{self::COLLECTION};
-
-            // Inspect and drop legacy rigid index if present
-            try {
-                $indexes = $col->listIndexes();
-                foreach ($indexes as $idx) {
-                    if ($idx->getName() === 'campaign_id_1_customer_id_1') {
-                        $col->dropIndex('campaign_id_1_customer_id_1');
-                        break;
-                    }
-                }
-            } catch (\Throwable $dropEx) {
-                // Ignore drop errors
-            }
-
-            // Populate claim_seq = 1 for any legacy records missing claim_seq
-            try {
-                $col->updateMany(['claim_seq' => ['$exists' => false]], ['$set' => ['claim_seq' => 1]]);
-            } catch (\Throwable $migEx) {
-                // Ignore migration errors
-            }
-
-            // 1. Compound Unique index supporting user_limit: prevents duplicate claim for the same slot
-            $col->createIndex(['campaign_id' => 1, 'customer_id' => 1, 'claim_seq' => 1], ['unique' => true]);
-
-            // 2. Unique index: A watch session can only ever be claimed once
-            $col->createIndex(['watch_session_id' => 1], ['unique' => true]);
-
-            // 3. Unique voucher code
-            $col->createIndex(['voucher_code' => 1], ['unique' => true]);
-
-            // 4. Index for customer wallet querying
-            $col->createIndex(['customer_id' => 1, 'status' => 1]);
-            $col->createIndex(['created_at' => -1]);
-        } catch (\Throwable $e) {
-            // Index creation non-fatal if already exists
-        }
-    }
+    /** @deprecated Provision schema with bin/provision-mongodb.php. No runtime DDL. */
+    public function ensureIndexes(): void {}
 
     private function generateVoucherCode(string $prefix = 'SYNA-'): string {
         for ($i = 0; $i < 5; $i++) {

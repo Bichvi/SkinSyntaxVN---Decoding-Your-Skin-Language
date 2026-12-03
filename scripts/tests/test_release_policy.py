@@ -56,6 +56,7 @@ class ReleasePolicyTest(unittest.TestCase):
             "github.ref": "refs/heads/main", "github.event_name": "push",
             "inputs.deploy": False, "needs.validate.result": "success",
             "needs.plan.result": "success", "needs.build.result": "success",
+            "needs.measure.result": "success",
             "needs.plan.outputs.has_images": "true", "needs.plan.outputs.reconcile_config": "false",
             "needs.authorize.result": "success", "needs.authorize.outputs.enabled": "false",
         }
@@ -100,6 +101,9 @@ class ReleasePolicyTest(unittest.TestCase):
             "needs.plan.result": "failure", "needs.authorize.outputs.enabled": "true",
         })))
         self.assertFalse(condition("deploy", self.context(**{
+            "needs.measure.result": "failure", "needs.authorize.outputs.enabled": "true",
+        })))
+        self.assertFalse(condition("deploy", self.context(**{
             "needs.plan.outputs.has_images": "false", "needs.authorize.outputs.enabled": "true",
         })))
         self.assertTrue(condition("deploy", self.context(**{
@@ -140,7 +144,8 @@ class ReleasePolicyTest(unittest.TestCase):
         for flag in ("", "false", "true"):
             env = dict(os.environ, PRODUCTION_DEPLOY_ENABLED=flag, AWS_REGION="test-region",
                        AWS_ROLE_ARN="test-role", EC2_INSTANCE_ID="test-instance",
-                       PRODUCTION_URL="https://example.invalid", PRODUCTION_APP_DIR="/test/app")
+                       PRODUCTION_URL="https://example.invalid", PRODUCTION_APP_DIR="/test/app",
+                       GHCR_VISIBILITY="public", REPOSITORY_PRIVATE="false")
             result = subprocess.run([shell, "-c", source], env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode == 0, flag == "true")
         self.assertLess(deploy.index("[[ ${PRODUCTION_DEPLOY_ENABLED:-} == true ]]"),

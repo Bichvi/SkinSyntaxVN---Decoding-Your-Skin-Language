@@ -5001,7 +5001,8 @@ $renderDetailFavorite = static function (string $position) use ($productIdForFor
 (function () {
   try {
     var nav = performance.getEntriesByType('navigation')[0];
-    if (!nav || nav.deliveryType !== 'navigational-prefetch') return;
+    var wasPrefetched = !!document.querySelector('meta[name="ss-swr-cache"]') || <?= json_encode(strtolower(trim((string)($_SERVER['HTTP_PURPOSE'] ?? ''))) === 'prefetch') ?>;
+    if (!nav || (nav.deliveryType !== 'navigational-prefetch' && !wasPrefetched)) return;
     var meta = document.getElementById('productViewMeta');
     if (!meta || !meta.dataset.productViewId) return;
     var key = 'pva:' + Math.round(nav.startTime + (performance.timeOrigin || 0)) + ':' + location.href;

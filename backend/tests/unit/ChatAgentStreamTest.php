@@ -185,6 +185,13 @@ $check('guest_outbound_has_no_profile', !array_key_exists('profile', $out));
 $out = $streamWithProfile(true, ['id' => 7, 'email' => 'a@b.test'], static fn(string $e): ?array => [], '{"message":"x"}');
 $check('empty_resolved_profile_is_omitted', !array_key_exists('profile', $out));
 
+$out = $streamWithProfile(false, [], null, '{"message":"x","current_product_id":"191"}');
+$check('outbound_preserves_current_product_id', ($out['current_product_id'] ?? null) === '191');
+foreach (['<script>', ['191'], str_repeat('a', 65)] as $invalidProductId) {
+    $out = $streamWithProfile(false, [], null, json_encode(['message' => 'x', 'current_product_id' => $invalidProductId]));
+    $check('outbound_drops_invalid_product_id_' . md5(json_encode($invalidProductId)), !isset($out['current_product_id']));
+}
+
 // ---------- scanned_product từ SESSION (chụp nhãn) ----------
 $snapOk = ['name' => 'NIVEA', 'ingredients' => ['Aqua', 'Glycerin'], 'scanned_at' => 10000];
 $sk = LabelScanController::SESSION_KEY;

@@ -8,6 +8,7 @@ function current_role(): string { return $GLOBALS['role']; }
 function current_user(): array { return $GLOBALS['user']; }
 require_once __DIR__ . '/../../app/controllers/LiveController.php';
 $audience = new ReflectionMethod(LiveController::class, 'liveAudience');
+$canView = new ReflectionMethod(LiveController::class, 'canViewLive');
 $controller = new LiveController(null);
 $room = ['publisher_staff_id' => 'fixture-host', 'live_staff' => [
     'fixture-mod' => ['moderate' => true],
@@ -28,6 +29,11 @@ foreach ($cases as [$role, $user, $publish, $moderate, $pin, $voucher]) {
     $ok = $actual['publish'] === $publish && $actual['moderate'] === $moderate &&
         $actual['pin'] === $pin && $actual['voucher'] === $voucher;
     echo ($ok ? 'PASS' : 'FAIL') . ' role=' . $role . ' publication, moderation, product and voucher boundaries' . PHP_EOL;
+    if (!$ok) $fail++;
+    $allowed = $publish || $moderate || $pin || $voucher;
+    $ok = $canView->invoke($controller, $room + ['quyen_xem' => 'private']) === $allowed &&
+        $canView->invoke($controller, $room + ['quyen_xem' => 'public']) === true;
+    echo ($ok ? 'PASS' : 'FAIL') . ' private replay audience for ' . $role . PHP_EOL;
     if (!$ok) $fail++;
 }
 

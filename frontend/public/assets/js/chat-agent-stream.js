@@ -100,7 +100,11 @@
       credentials: 'same-origin',
       signal: request.controller.signal,
       headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-      body: JSON.stringify({ message: String(options.message || ''), conversation_id: options.conversationId || undefined })
+      body: JSON.stringify({
+        message: String(options.message || ''),
+        conversation_id: options.conversationId || undefined,
+        current_product_id: options.currentProductId || undefined
+      })
     }).then(readResponse).catch(function (error) {
       if (request.aborted || isAbortError(error)) return { aborted: true };
       if (activeRequest === request) activeRequest = null;
@@ -677,7 +681,9 @@
     var data = payload.payload || {};
     container.textContent = '';
     if (payload.kind === 'clarify') {
-      addText(container, 'p', data.question || 'Bạn muốn chọn phương án nào?');
+      if (!actions || !actions.questionHandled) {
+        addText(container, 'p', data.question || 'Bạn muốn chọn phương án nào?');
+      }
       (Array.isArray(data.options) ? data.options : []).forEach(function (option) {
         var button = document.createElement('button'); button.type = 'button'; button.textContent = String(option);
         button.addEventListener('click', function () { if (actions && actions.onSend) actions.onSend(String(option)); });

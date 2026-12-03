@@ -1,6 +1,7 @@
 <div class="header-notice-content" data-header-notices
-     data-summary-url="<?= h(BASE_URL . '/index.php?r=reward_summary') ?>"
-     data-read-key="<?= h($notificationKey) ?>">
+     data-list-url="<?= h(BASE_URL . '/index.php?r=customer_notifications') ?>"
+     data-read-url="<?= h(BASE_URL . '/index.php?r=customer_notifications_read') ?>"
+     data-notice-view="<?= !empty($fullNotificationList) ? 'full' : 'compact' ?>">
   <div class="header-notice-actions">
     <?php if (!empty($fullNotificationList)): ?>
       <div class="header-notice-filters" role="group" aria-label="Lọc thông báo">
@@ -14,13 +15,17 @@
   </div>
   <p class="header-notice-status" data-notice-status role="status"></p>
   <button class="header-notice-retry" data-notice-retry type="button" hidden>Thử lại</button>
-  <a class="header-notice-item" data-notice-item href="<?= h(BASE_URL . '/index.php?r=phan_thuong') ?>" hidden>
-    <i class="fas fa-gift" aria-hidden="true"></i>
-    <span>
-      <strong>Điểm danh nhận Xu</strong>
-      <small>Bạn có thể điểm danh hôm nay.</small>
-    </span>
-    <span class="header-notice-unread" data-notice-unread hidden>Chưa đọc</span>
-  </a>
-  <noscript><a href="<?= h(BASE_URL . '/index.php?r=phan_thuong') ?>">Xem trạng thái điểm danh</a></noscript>
+  <div class="header-notice-list" data-notice-list></div>
+  <template data-notice-template>
+    <a class="header-notice-item" data-notice-item>
+      <span class="header-notice-icon" data-notice-icon aria-hidden="true"><i class="far fa-bell"></i></span>
+      <span class="header-notice-copy">
+        <strong data-notice-title></strong>
+        <small data-notice-message></small>
+        <time data-notice-time></time>
+      </span>
+      <span class="header-notice-unread" data-notice-unread aria-label="Chưa đọc"></span>
+    </a>
+  </template>
+  <noscript><a href="<?= h(BASE_URL . '/index.php?r=hoso&tab=orders#tab-orders') ?>">Xem trạng thái đơn hàng</a></noscript>
 </div>

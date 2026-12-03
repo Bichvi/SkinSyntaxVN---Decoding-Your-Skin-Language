@@ -75,9 +75,11 @@ class GoiYContentBased {
         $isRoutine = filter_var($post['is_routine'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         // Lấy danh sách sản phẩm mẫu từ MongoDB
+        $profileStarted=microtime(true);
         $products = $isRoutine
             ? $this->fetchRoutineCandidateProducts($limit, $budgetMin, $budgetMax)
             : $this->fetchCandidateProducts($limit * $fetchMultiplier, $budgetMin, $budgetMax);
+        if(class_exists('StorefrontTiming',false))StorefrontTiming::finish('routine.candidates',$profileStarted);
         if (!$products) {
             return [];
         }
@@ -88,7 +90,7 @@ class GoiYContentBased {
         )));
 
         // Mảng $scored chứa sản phẩm đã qua lọc và đã được tính điểm phù hợp.
-        $scored = [];
+        $profileStarted=microtime(true);$scored = [];
         foreach ($products as $product) {
             // Bỏ sản phẩm hết hàng, bị ẩn, ngừng bán hoặc không còn khả dụng.
             if (!$this->isProductSellable($product)) {
@@ -132,6 +134,7 @@ class GoiYContentBased {
             $scored[] = $scoredItem;
         }
 
+        if(class_exists('StorefrontTiming',false))StorefrontTiming::finish('routine.score',$profileStarted);
         usort($scored, function (array $a, array $b) {
             // Điểm bằng nhau thì ưu tiên sản phẩm bán chạy, đánh giá cao; tên chỉ là
             // tie-break cuối để thứ tự ổn định (trước đây chọn theo ABC).

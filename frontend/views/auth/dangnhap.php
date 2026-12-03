@@ -131,17 +131,19 @@ $facebookEnabled = !empty($facebookEnabled);
           <p style="color: #64748B; font-size: 0.86rem; margin-bottom: 20px;">Đăng nhập với mạng xã hội hoặc tài khoản email của bạn.</p>
 
           <div class="row g-2 mb-3">
-            <div class="col-6">
+            <div class="col-6 last-used-login-option" data-login-method="google">
               <a class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2 py-2 <?= $googleEnabled ? '' : 'disabled' ?>" href="<?= BASE_URL ?>/index.php?r=auth_social&provider=google" style="border-radius: 6px; font-weight: 600; border-color: var(--border); color: #0F172A; background: #FFF; font-size: 0.84rem;">
                 <i class="fa-brands fa-google text-danger"></i>
                 <span>Google</span>
               </a>
+              <span class="last-used-login-badge" data-last-used-badge hidden>Dùng gần đây</span>
             </div>
-            <div class="col-6">
+            <div class="col-6 last-used-login-option" data-login-method="facebook">
               <a class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 py-2 <?= $facebookEnabled ? '' : 'disabled' ?>" href="<?= BASE_URL ?>/index.php?r=auth_social&provider=facebook" style="border-radius: 6px; font-weight: 600; background: #3b5998; border: none; color: #fff; font-size: 0.84rem;">
                 <i class="fa-brands fa-facebook-f"></i>
                 <span>Facebook</span>
               </a>
+              <span class="last-used-login-badge" data-last-used-badge hidden>Dùng gần đây</span>
             </div>
           </div>
 
@@ -178,7 +180,10 @@ $facebookEnabled = !empty($facebookEnabled);
               <a href="<?= BASE_URL ?>/index.php?r=quen_mat_khau" class="small fw-semibold" style="color: #183B2B; text-decoration: none;">Quên mật khẩu?</a>
             </div>
 
-            <button class="btn w-100 py-2.5 fw-semibold" type="submit" style="background: #183B2B; color: #fff; border-radius: 6px; font-size: 0.9rem; border: none;">Đăng nhập</button>
+            <div class="last-used-login-option" data-login-method="email">
+              <button class="btn w-100 py-2.5 fw-semibold" type="submit" style="background: #183B2B; color: #fff; border-radius: 6px; font-size: 0.9rem; border: none;">Đăng nhập</button>
+              <span class="last-used-login-badge" data-last-used-badge hidden>Dùng gần đây</span>
+            </div>
           </form>
         </div>
       </div>

@@ -1,7 +1,22 @@
+<?php
+$successfulLoginMethod = null;
+$successfulLoginMethodCandidate = is_logged_in() ? ($homeSuccessfulLoginMethod ?? $_SESSION['successful_login_method'] ?? null) : null;
+if (is_string($successfulLoginMethodCandidate)
+    && in_array($successfulLoginMethodCandidate, ['google', 'facebook', 'email'], true)) {
+  $successfulLoginMethod = $successfulLoginMethodCandidate;
+  unset($_SESSION['successful_login_method']);
+}
+?>
+<script>
+  window.SkinSyntaxLastUsedLogin = {
+    successfulMethod: <?= json_encode($successfulLoginMethod, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
+  };
+</script>
+<script src="<?= BASE_URL ?>/assets/js/last-used-login.js?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/js/last-used-login.js') ?: '1' ?>" defer></script>
 <script src="<?= BASE_URL ?>/assets/js/bootstrap.bundle.min.js"></script>
 <script src="<?= BASE_URL ?>/assets/js/live-search.js"></script>
 <script src="<?= BASE_URL ?>/assets/js/smart-search.js"></script>
-<script src="<?= BASE_URL ?>/assets/js/live-filter.js?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/js/live-filter.js') ?: '1' ?>"></script>
+<script src="<?= h($loadingAssets ?? BASE_URL . '/assets') ?>/js/live-filter.js?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/js/live-filter.js') ?: '1' ?>"></script>
 <script>
   window.SkinSyntaxFavoriteConfig = {
     loggedIn: <?= is_logged_in() ? 'true' : 'false' ?>,
@@ -97,8 +112,12 @@
 <?php
 global $pdo;
 if ($pdo !== null) {
-  require __DIR__ . '/../components/ai_chat_widget.php';
-  require __DIR__ . '/../components/support_chat_widget.php';
+  $chatTemplateStarted=microtime(true);
+  if(!class_exists('StorefrontTiming',false) || !StorefrontTiming::controlled('view.chatbot'))require __DIR__ . '/../components/ai_chat_widget.php';
+  if(class_exists('StorefrontTiming',false))StorefrontTiming::finish('view.chatbot',$chatTemplateStarted);
+  $chatTemplateStarted=microtime(true);
+  if(!class_exists('StorefrontTiming',false) || !StorefrontTiming::controlled('view.support_chat'))require __DIR__ . '/../components/support_chat_widget.php';
+  if(class_exists('StorefrontTiming',false))StorefrontTiming::finish('view.support_chat',$chatTemplateStarted);
 }
 ?>
 <script src="<?= BASE_URL ?>/assets/js/chat-purchase.js?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/js/chat-purchase.js') ?: '1' ?>"></script>
@@ -394,7 +413,7 @@ if ($pdo !== null) {
 </script>
 
 <?php
-$salePopupProducts = function_exists('get_top_10_sale_products') ? get_top_10_sale_products() : [];
+$salePopupEnabled = function_exists('get_top_10_sale_products');
 ?>
 
 <!-- Context-aware discounted product suggestion -->
@@ -461,7 +480,7 @@ $salePopupProducts = function_exists('get_top_10_sale_products') ? get_top_10_sa
 }
 </style>
 
-<?php if (!empty($salePopupProducts)): ?>
+<?php if ($salePopupEnabled): ?>
 <div id="topSalesToast" class="top-sales-toast shadow-lg rounded-4 p-3 d-flex align-items-center gap-3" inert style="position: fixed; bottom: 24px; left: 24px; z-index: 1040; background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(14px); border: 1.5px solid #C5DAC8; box-shadow: 0 16px 36px rgba(33, 84, 39, 0.2); width: 380px; max-width: calc(100vw - 48px); transform: translateY(160px); opacity: 0; transition: opacity 0.25s ease, transform 0.35s ease; pointer-events: auto;">
   <a id="topSalesToastLink" href="#" class="d-block flex-shrink-0 position-relative" style="width: 64px; height: 64px; border-radius: 12px; overflow: hidden; background: #F8FAF8; border: 1px solid #E2EADF;">
     <img id="topSalesToastImg" src="<?= h(default_placeholder_image()) ?>" alt="Sản phẩm ưu đãi" data-image-placeholder="<?= h(default_placeholder_image()) ?>" onerror="this.onerror=null; this.src=this.dataset.imagePlaceholder;" style="width: 100%; height: 100%; object-fit: cover;">
@@ -528,8 +547,17 @@ window.unmuteSalesToast = function() {
   window.dispatchEvent(new Event('salesToastMuteChanged'));
 };
 
-document.addEventListener('DOMContentLoaded', function () {
-  const topSalesData = <?= json_encode($salePopupProducts, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) ?: '[]' ?>;
+document.addEventListener('DOMContentLoaded', async function () {
+  let topSalesData;
+  try {
+    if (document.readyState !== 'complete') await new Promise(resolve => window.addEventListener('load', resolve, {once:true}));
+    await new Promise(resolve => 'requestIdleCallback' in window ? requestIdleCallback(resolve, {timeout:3000}) : setTimeout(resolve, 0));
+    if (document.hidden) return;
+    const response = await fetch(<?= json_encode(BASE_URL . '/index.php?r=home&sale_toast=1', JSON_UNESCAPED_SLASHES) ?>,
+      {credentials:'same-origin',cache:'no-store',priority:'low',signal:AbortSignal.timeout(5000)});
+    if (!response.ok) return;
+    topSalesData = await response.json();
+  } catch { return; }
   const toast = document.getElementById('topSalesToast');
   const imgEl = document.getElementById('topSalesToastImg');
   const badgeEl = document.getElementById('topSalesToastBadge');
@@ -596,60 +624,20 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 <?php endif; ?>
 <?php
-$storefrontCacheScope = is_logged_in() && current_role() === 'khach_hang'
-    ? hash('sha256', "storefront-tab-v1\0" . session_id() . "\0" . (string)(current_user()['id'] ?? ''))
-    : '';
+$storefrontCacheScope = is_callable(['StorefrontLoadingShell','sessionCacheScope'])
+    ? StorefrontLoadingShell::sessionCacheScope() : '';
 ?>
-<script src="<?= h(BASE_URL . '/assets/js/storefront-swr-contract.js?v=2') ?>" defer></script>
-<script src="<?= h(BASE_URL . '/assets/js/home-preview.js?v=2') ?>" data-storefront-client
-        data-base="<?= h(BASE_URL . '/index.php') ?>" data-private-scope="<?= h($storefrontCacheScope) ?>" defer></script>
-<script>
-  // Tải trước (prefetch) khi rê chuột ~200 ms / chạm vào link xem: chỉ các route đọc, không tác dụng phụ.
-  // Trình duyệt không hỗ trợ Speculation Rules: không làm gì.
-  (function () {
-    try {
-      if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'))) return;
-      var base = <?= json_encode(rtrim((string)(parse_url(BASE_URL, PHP_URL_PATH) ?? ''), '/')) ?>;
-      var esc = function (s) { return s.replace(/[\\{}()*+?:]/g, '\\$&'); };
-      var idx = esc(base) + '/index.php';
-      var viewRoutes = 'home|tatca|danhmuc|danhsach|product_collection|flash_sale|goiy|yeu_thich';
-      var rules = {
-        prefetch: [{
-          source: 'document',
-          eagerness: 'moderate',
-          where: {
-            and: [
-              { or: [
-                // Trang chủ không query.
-                { href_matches: { pathname: esc(base) + '/', search: '' } },
-                { href_matches: { pathname: idx, search: '' } },
-                // Route xem (không có q= vì tìm kiếm ghi lịch sử/log).
-                { and: [
-                  { href_matches: { pathname: idx, search: 'r=(' + viewRoutes + ')(&.*)?' } },
-                  { not: { href_matches: { search: '*q=*' } } }
-                ] },
-                // Chi tiết sản phẩm (server bỏ qua tác dụng phụ khi tải trước; beacon ghi lượt xem khi mở thật).
-                { href_matches: { pathname: idx, search: 'r=chitiet(&.*)?' } }
-              ] },
-              { not: { selector_matches: '[data-no-prefetch], [target=_blank], [download]' } }
-            ]
-          }
-        }]
-      };
-      var s = document.createElement('script');
-      s.type = 'speculationrules';
-      s.textContent = JSON.stringify(rules);
-      document.head.appendChild(s);
-    } catch (e) {}
-  })();
-</script>
+<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/storefront-swr-contract.js?v=3') ?>" defer></script>
+<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/home-preview.js?v=4') ?>" data-storefront-client
+        data-base="<?= h(BASE_URL . '/index.php') ?>" data-private-scope="<?= h($storefrontCacheScope) ?>" data-prefetch="on" defer></script>
+<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/product-prefetch.js?v=4') ?>" defer></script>
 <script defer src="<?= BASE_URL ?>/assets/js/page-refresh.js?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/js/page-refresh.js') ?: '1' ?>"></script>
 <script>
   if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost')) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('<?= h(BASE_URL . '/index.php?r=pwa_sw') ?>', { scope: '<?= h(BASE_URL . '/') ?>' })
-        .catch(function (error) { console.debug('SkinSyntax PWA unavailable:', error); });
-    });
+    // The footer is already parsed. Do not wait for every external image/chat
+    // resource to finish before enabling the first hover/navigation cache.
+    navigator.serviceWorker.register('<?= h(BASE_URL . '/index.php?r=pwa_sw') ?>', { scope: '<?= h(BASE_URL . '/') ?>' })
+      .catch(function (error) { console.debug('SkinSyntax PWA unavailable:', error); });
   }
 </script>
 </body>

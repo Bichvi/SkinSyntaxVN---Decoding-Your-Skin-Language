@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../services/ProductReviewReward.php';
 
 class DanhGia {
+    // Reuse the unfiltered read within one model/request for page and star stats.
+    private array $reviewReadCache = [];
     private $db;
 
     public function __construct($db) {
@@ -169,7 +171,7 @@ class DanhGia {
      * Badge "Đã mua hàng" chỉ được bật khi review liên kết được tới đúng khách,
      * đơn hoàn thành và đúng dòng sản phẩm. Không tin cờ da_mua_hang lưu sẵn.
      */
-    private function isVerifiedPurchaseReview(array $review, string $productId): bool {
+    private function isVerifiedPurchaseReview(array $review, string $productId, ?array $evidence = null): bool {
         $customerId = $review['ma_khach_hang'] ?? $review['ma_kh'] ?? null;
         $orderId = $this->orderIdFromReview($review);
         $orderItemId = $this->orderItemIdFromReview($review);
@@ -180,6 +182,7 @@ class DanhGia {
             return false;
         }
 
+        if ($evidence === null) {
         $order = $this->db->hoa_don->findOne([
             '$and' => [
                 ['ma_hoa_don' => ['$in' => $orderIds]],
@@ -189,6 +192,14 @@ class DanhGia {
                 ]],
             ],
         ], ['projection' => ['ma_hoa_don' => 1, 'trang_thai' => 1, 'trang_thai_normalized' => 1]]);
+        } else {
+            $order = null;
+            foreach ($evidence['orders'] as $row) {
+                $row = (array)$row;
+                if ($this->docMatchesProduct($row,['ma_hoa_don'],$orderIds)
+                    && $this->docMatchesProduct($row,['ma_kh','ma_khach_hang'],$customerIds)) { $order=$row; break; }
+            }
+        }
         if (!$order) {
             return false;
         }
@@ -196,6 +207,7 @@ class DanhGia {
             return false;
         }
 
+        if ($evidence === null) {
         $orderItem = $this->db->chi_tiet_hoa_don->findOne([
             '$and' => [
                 ['$or' => [
@@ -209,6 +221,15 @@ class DanhGia {
                 $this->orderItemProductFilter($productId),
             ],
         ], ['projection' => ['ma_san_pham' => 1, 'id_san_pham' => 1, 'product_id' => 1]]);
+        } else {
+            $orderItem = null;
+            foreach ($evidence['items'] as $row) {
+                $row = (array)$row;
+                if ($this->docMatchesProduct($row,['ma_chi_tiet_hoa_don','id_chi_tiet_hoa_don','idChiTietHoaDon','order_item_id','id'],$orderItemIds)
+                    && $this->docMatchesProduct($row,['ma_hoa_don'],$orderIds)
+                    && $this->docMatchesProduct($row,['ma_san_pham','id_san_pham','product_id'],$this->productIdCandidates($productId))) { $orderItem=$row; break; }
+            }
+        }
 
         return $orderItem !== null && $this->matchesIdCandidates(
             $orderItem['ma_san_pham'] ?? $orderItem['id_san_pham'] ?? $orderItem['product_id'] ?? null,
@@ -249,6 +270,10 @@ class DanhGia {
 
         $star = (int)($filters['star'] ?? 0);
         $hasImage = !empty($filters['has_image']);
+        $unfiltered = ($star < 1 || $star > 5) && !$hasImage;
+        if ($unfiltered && array_key_exists($productId, $this->reviewReadCache)) {
+            return $this->reviewReadCache[$productId];
+        }
 
         $newFilter = $this->visibleFilter($productId);
         if ($star >= 1 && $star <= 5) {
@@ -283,10 +308,19 @@ class DanhGia {
         if ($hasImage) {
             $legacyFilter['$and'][] = ['hinh_anh.0' => ['$exists' => true]];
         }
-        foreach ($this->db->danh_gia->find($legacyFilter, ['sort' => ['ngay_danh_gia' => -1, 'ma_danh_gia' => -1]]) as $doc) {
+        $legacyRows = iterator_to_array($this->db->danh_gia->find($legacyFilter, ['sort' => ['ngay_danh_gia' => -1, 'ma_danh_gia' => -1]]));
+        $legacyIds = [];
+        foreach ($legacyRows as $doc) { if ((int)($doc['ma_danh_gia'] ?? 0) > 0) $legacyIds[] = (int)$doc['ma_danh_gia']; }
+        $migrated = [];
+        if ($legacyIds) {
+            foreach ($this->db->danh_gia_san_pham->find(['legacy_ma_danh_gia'=>['$in'=>$legacyIds]], ['projection'=>['legacy_ma_danh_gia'=>1]]) as $doc) {
+                $migrated[(int)$doc['legacy_ma_danh_gia']] = true;
+            }
+        }
+        foreach ($legacyRows as $doc) {
             $legacy = (array)$doc;
             $legacyId = (int)($legacy['ma_danh_gia'] ?? 0);
-            if ($legacyId > 0 && $this->db->danh_gia_san_pham->findOne(['legacy_ma_danh_gia' => $legacyId])) {
+            if ($legacyId > 0 && isset($migrated[$legacyId])) {
                 continue;
             }
             $this->normalizeReviewDate($legacy);
@@ -317,7 +351,32 @@ class DanhGia {
                 ?: strcmp($a['_source'], $b['_source']);
         });
 
+        if ($unfiltered) $this->reviewReadCache[$productId] = $items;
         return $items;
+    }
+
+    /** Request-local evidence only; never cache orders or customer data in Redis. */
+    private function reviewEvidenceForPage(array $reviews, string $productId): array {
+        $orders=[]; $customers=[]; $items=[];
+        foreach ($reviews as $review) {
+            $owner=$this->scalarIdCandidates($review['ma_khach_hang'] ?? $review['ma_kh'] ?? null);
+            $order=$this->scalarIdCandidates($this->orderIdFromReview($review));
+            $item=$this->scalarIdCandidates($this->orderItemIdFromReview($review));
+            if (!$owner || !$order || !$item) continue;
+            $customers=array_merge($customers,$owner);$orders=array_merge($orders,$order);$items=array_merge($items,$item);
+        }
+        if (!$orders) return ['orders'=>[],'items'=>[]];
+        $itemFields=['ma_chi_tiet_hoa_don','id_chi_tiet_hoa_don','idChiTietHoaDon','order_item_id','id'];
+        return [
+            'orders'=>iterator_to_array($this->db->hoa_don->find(['$and'=>[
+                ['ma_hoa_don'=>['$in'=>$orders]],
+                ['$or'=>[['ma_kh'=>['$in'=>$customers]],['ma_khach_hang'=>['$in'=>$customers]]]],
+            ]], ['projection'=>array_fill_keys(['ma_hoa_don','ma_kh','ma_khach_hang','trang_thai','trang_thai_normalized'],1)])),
+            'items'=>iterator_to_array($this->db->chi_tiet_hoa_don->find(['$and'=>[
+                ['$or'=>array_map(static fn($field)=>[$field=>['$in'=>$items]],$itemFields)],
+                ['ma_hoa_don'=>['$in'=>$orders]], $this->orderItemProductFilter($productId),
+            ]], ['projection'=>array_fill_keys(array_merge($itemFields,['ma_hoa_don','ma_san_pham','id_san_pham','product_id']),1)])),
+        ];
     }
 
     public function getReviewPage(string $productId, array $filters = [], int $page = 1, int $limit = 5): array {
@@ -327,8 +386,9 @@ class DanhGia {
         $totalPages = max(1, (int)ceil($total / $limit));
         $page = min(max(1, $page), $totalPages);
         $pageItems = array_slice($items, ($page - 1) * $limit, $limit);
+        $evidence = $this->reviewEvidenceForPage($pageItems,$productId);
         foreach ($pageItems as &$review) {
-            $review['da_mua_hang'] = $this->isVerifiedPurchaseReview($review, $productId);
+            $review['da_mua_hang'] = $this->isVerifiedPurchaseReview($review, $productId, $evidence);
         }
         unset($review);
         return [
@@ -758,6 +818,7 @@ class DanhGia {
     }
 
     public function addReview(string $productId, int $customerId, array $data, ?callable $storeMedia = null): array {
+        $this->reviewReadCache = [];
         $productId = trim((string)$productId);
         $content = is_string($data['noi_dung'] ?? null) ? trim($data['noi_dung']) : '';
         $title = is_string($data['tieu_de'] ?? null) ? trim($data['tieu_de']) : '';

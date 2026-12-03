@@ -1,6 +1,6 @@
 # SkinSyntaxVN Mobile
 
-**Trạng thái API:** source có native route `r=mobile_api`, nhưng kiểm tra read-only ngày 26-11-2026 cho thấy `https://skinsyntaxvn.app/index.php?r=mobile_api&action=catalog.product&id=5689` hiện trả HTML 404. Vì vậy đăng nhập, cart, favorites và các API account chưa dùng được trên Production cho tới khi backend được deploy. Catalog cũ vẫn có thể đọc qua API hiện hữu; điều đó không chứng minh API native đã hoạt động.
+**Trạng thái ngày 01-12-2026:** GET công khai `r=mobile_api&action=catalog.product&id=5689` hiện trả HTTP 200 JSON. Source có UI native cho product detail và preview checkout, filter sheet và theme sáng/tối trong phiên. Màn đăng nhập mở đúng trang đăng ký website dùng chung tài khoản; form đăng ký native và tạo đơn native chưa có API. Authenticated sync vẫn cần kiểm chứng bằng tài khoản sandbox. Xem feature mapping và giới hạn trong `../docs/mobile/README.md`.
 
 ## iPhone với Expo Go
 
@@ -50,7 +50,7 @@ Khi mở link HTTPS của Metro bằng trình duyệt, Expo Web đọc catalog v
 - Màn Trang chủ và Khám phá hỗ trợ danh sách, ảnh, giá, tìm kiếm, nhóm sản phẩm, lọc thương hiệu trong kết quả và xem nhanh chi tiết. Bottom tabs dùng Ionicons, còn splash và app icon dùng ảnh mascot SYNA của website.
 - `MobileAuthProvider` gọi API tài khoản chung. Web giữ token trong cookie `HttpOnly` do Expo API route quản lý; iOS/Android giữ token trong SecureStore. API trả về khách hàng theo `ma_kh` và không cấp token cho admin/staff.
 - Native screens đã có cho profile, địa chỉ, hồ sơ da/khảo sát, orders, favorites, cart, vouchers và loyalty. Cần xác minh mọi thao tác ghi/đọc trên Mongo local hoặc sandbox bằng cùng một tài khoản trước khi coi là đồng bộ E2E.
-- Checkout và đăng ký native chưa có. Không gọi `NguoiDung::taoMoi()` vì code hiện tại xóa user/customer/orders cùng email; checkout website còn dựa session và các side effects hiện hữu. Routine web giữ consultation tạm trong PHP session; chatbot native chưa lưu lịch sử vào account.
+- Checkout và form đăng ký native chưa có. Màn đăng nhập đưa người dùng đến route đăng ký thật của website rồi cho phép quay lại đăng nhập bằng cùng email. App không gọi `NguoiDung::taoMoi()` trực tiếp vì code hiện tại có thể xóa user/customer/orders cùng email; checkout website còn dựa session và các side effects hiện hữu. Routine web giữ consultation tạm trong PHP session; chatbot native chưa lưu lịch sử vào account.
 
 Xem [bảng feature mapping và kết quả kiểm thử đầy đủ](../docs/mobile/README.md).
 

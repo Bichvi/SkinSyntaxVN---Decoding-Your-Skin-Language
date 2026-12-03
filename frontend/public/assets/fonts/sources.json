@@ -1,0 +1,43 @@
+{
+  "source": "Google Fonts",
+  "license": "SIL Open Font License 1.1",
+  "downloaded": "2026-12-03",
+  "fonts": [
+    {
+      "name": "jakarta-vi-v1.woff2",
+      "url": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko50yyygA.woff2"
+    },
+    {
+      "name": "jakarta-ext-v1.woff2",
+      "url": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko40yyygA.woff2"
+    },
+    {
+      "name": "jakarta-latin-v1.woff2",
+      "url": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2"
+    },
+    {
+      "name": "jakarta-italic-vi-v1.woff2",
+      "url": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIuaomQNQcsA88c7O9yZ4KMCoOg4Koz4yGqhMva.woff2"
+    },
+    {
+      "name": "jakarta-italic-ext-v1.woff2",
+      "url": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIuaomQNQcsA88c7O9yZ4KMCoOg4Koz4yCqhMva.woff2"
+    },
+    {
+      "name": "jakarta-italic-latin-v1.woff2",
+      "url": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIuaomQNQcsA88c7O9yZ4KMCoOg4Koz4y6qhA.woff2"
+    },
+    {
+      "name": "quicksand-vi-v1.woff2",
+      "url": "https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hJFQNcOM.woff2"
+    },
+    {
+      "name": "quicksand-ext-v1.woff2",
+      "url": "https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hJVQNcOM.woff2"
+    },
+    {
+      "name": "quicksand-latin-v1.woff2",
+      "url": "https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hK1QN.woff2"
+    }
+  ]
+}

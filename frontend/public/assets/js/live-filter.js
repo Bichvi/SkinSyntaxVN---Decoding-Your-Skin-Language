@@ -58,17 +58,35 @@
       lastQuery = url.search;
       if (controller) controller.abort();
       controller = new AbortController();
+      const requestController = controller;
+      let fallbackTimer;
       setBusy(form, true);
       try {
-        const response = await fetch(url.toString(), {
+        const requestOptions = {
           credentials: "same-origin",
           headers: commit
             ? { "X-Requested-With": "live-filter", "X-Live-Commit": "1" }
             : { "X-Requested-With": "live-filter" },
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+          signal: requestController.signal,
+        };
+        let doc;
+        if (window.SkinSyntaxLoading) {
+          await window.SkinSyntaxLoading.request(url.toString(), requestOptions, {
+            target: document.querySelector(targetSelector),
+            retry: () => run({ commit }),
+            validate: ({ response, data }) => {
+              if (!response.headers.get("Content-Type")?.includes("text/html")) return false;
+              doc = new DOMParser().parseFromString(data, "text/html");
+              return Boolean(doc.querySelector(targetSelector));
+            },
+          });
+        } else {
+          fallbackTimer = setTimeout(() => requestController.abort(), 20000);
+          const response = await fetch(url.toString(), requestOptions);
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          doc = new DOMParser().parseFromString(await response.text(), "text/html");
+        }
+        if (requestController.signal.aborted || controller !== requestController) return;
         // Nhớ phần tử đang focus (có id) để trả focus nếu vùng bị thay mới
         const active = document.activeElement;
         const activeId = active && active.id ? active.id : "";
@@ -84,12 +102,16 @@
         window.history.replaceState(null, "", url.toString());
         form.dispatchEvent(new CustomEvent("live-filter:updated", { bubbles: true }));
       } catch (error) {
-        if (error.name !== "AbortError") {
+        if (!requestController.signal.aborted) {
           lastQuery = null;  // lần gõ tiếp theo sẽ thử lại
           console.warn("live-filter:", error.message);
         }
       } finally {
-        setBusy(form, false);
+        clearTimeout(fallbackTimer);
+        if (controller === requestController) {
+          controller = null;
+          setBusy(form, false);
+        }
       }
     }
 

@@ -12,7 +12,7 @@ async function run() {
     const guest = await browser.newPage({ serviceWorkers: 'block' });
     await guest.goto(new URL('/index.php?r=home', base).href);
     assert.equal(await guest.locator('[data-header-notices]').count(), 0);
-    assert.equal((await guest.request.get(new URL('/index.php?r=reward_summary', base).href)).status(), 401);
+    assert.equal((await guest.request.get(new URL('/index.php?r=customer_notifications', base).href)).status(), 401);
     await guest.close();
 
     for (const width of [1440, 360]) {
@@ -22,19 +22,33 @@ async function run() {
       let rewardStatus = 503;
       let ready = true;
       let requests = 0;
-      await page.route('**/index.php?r=reward_summary', (route) => {
+      let readRequests = 0;
+      const read = new Set();
+      const notification = {
+        id: 'order:1001:confirmed:paid', type: 'order', title: 'Đơn #1001 đã được duyệt',
+        message: 'Đơn hàng đã được xác nhận và đang chờ lấy hàng.',
+        created_at: new Date().toISOString(), timestamp: Math.floor(Date.now() / 1000), href: '/index.php?r=hoso&tab=orders#tab-orders'
+      };
+      await page.route('**/index.php?r=customer_notifications', (route) => {
         requests++;
-        return route.fulfill({ status: rewardStatus, json: { ok: rewardStatus === 200, checkin: { can_checkin: ready } } });
+        const items = ready ? [{ ...notification, read: read.has(notification.id) }] : [];
+        return route.fulfill({ status: rewardStatus, json: { ok: rewardStatus === 200, csrf: 'a'.repeat(64), items, unread_count: items.filter((item) => !item.read).length, window_days: 30 } });
       });
-      await page.route('**/index.php?r=phan_thuong', (route) => route.fulfill({ body: 'Rewards destination' }));
+      await page.route('**/index.php?r=customer_notifications_read', async (route) => {
+        readRequests++;
+        const body = route.request().postDataJSON();
+        for (const id of body.ids || []) read.add(id);
+        return route.fulfill({ json: { ok: true, marked: (body.ids || []).length, unread_count: 0, csrf: 'a'.repeat(64) } });
+      });
+      await page.route('**/index.php?r=hoso*', (route) => route.fulfill({ body: 'Orders destination' }));
       const home = new URL('/index.php?r=home', base).href;
       await page.goto(home, { waitUntil: 'domcontentloaded' });
-      assert.equal(requests, 0);
+      assert.ok(requests >= 1, 'Notification badge loads without opening the menu');
       const desktop = width >= 992;
       const trigger = desktop ? page.locator('#headerNoticeToggle') : page.locator('.header-notice-mobile summary');
       const panel = desktop ? page.locator('#headerNoticeMenu') : page.locator('.header-notice-mobile');
       const inbox = page.getByRole('dialog', { name: 'Thông báo' });
-      const notice = (container) => container.getByRole('link', { name: /Điểm danh nhận Xu/ });
+      const notice = (container) => container.getByRole('link', { name: /Đơn #1001 đã được duyệt/ });
       const open = async () => {
         if (!desktop) await page.locator('#headerAccountDropdown').click();
         await trigger.focus();
@@ -62,10 +76,10 @@ async function run() {
       if (process.env.NOTICE_TEST_SCREENSHOTS === '1') {
         await inbox.screenshot({ path: `output/playwright/notification-inbox-${width}.png` });
       }
-      const beforeMark = requests;
+      const beforeMark = readRequests;
       await inbox.getByRole('button', { name: 'Đánh dấu tất cả đã đọc' }).click();
       await inbox.getByText('Bạn không có thông báo chưa đọc.').waitFor();
-      assert.equal(requests, beforeMark, 'Read state updates immediately without fetching');
+      assert.equal(readRequests, beforeMark + 1, 'Read state persists through the customer API');
       assert.equal(await page.locator('[data-notice-dot]:not([hidden])').count(), 0);
       assert.equal(page.url(), home);
 
@@ -81,7 +95,7 @@ async function run() {
       await notice(panel).waitFor();
       assert.equal(await panel.locator('[data-notice-unread]').isVisible(), false);
       await notice(panel).click();
-      await page.waitForURL('**/index.php?r=phan_thuong');
+      await page.waitForURL('**/index.php?r=hoso*');
 
       ready = false;
       await page.goto(home, { waitUntil: 'domcontentloaded' });
@@ -90,7 +104,7 @@ async function run() {
       await page.close();
       console.log(`PASS ${width}px: keyboard, retry, fresh inbox, unread filter, instant mark-all, focus return, persistence, destination, empty state`);
     }
-    console.log('PASS guest: notification control absent, rewards API returns 401');
+    console.log('PASS guest: notification control absent, customer notifications API returns 401');
   } finally {
     await browser.close();
   }

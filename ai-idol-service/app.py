@@ -6,7 +6,7 @@ from agents.structured_query import FilterError, run_structured_query
 from config import AGENT_ENABLED, AVATARS_DIR, BACKGROUNDS_DIR, PORT, logger
 from core.campaigns import CampaignConflict, CampaignNotFound, approve_external_platform, cancel_campaign, companion_campaign_id, create_campaign, get_campaign, list_campaigns, reschedule_campaign, retry_campaign
 from core.agent_runs import create_agent_run, get_agent_run, list_agent_runs, update_agent_run
-from core.state_machine import create_job, ensure_indexes, get_job, get_db, object_id, utcnow
+from core.state_machine import create_job, get_job, get_db, object_id, utcnow
 from core.pipeline import start_pipeline_thread
 from core.health import dependency_status
 from core.product_videos import list_product_videos, set_video_visibility
@@ -17,11 +17,6 @@ from tasks import prepare_campaign_task, generate_job_task, process_agent_run_ta
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 40 * 1024 * 1024
-
-try:
-    ensure_indexes()
-except Exception as exc:
-    logger.warning("[APP] Index initialization deferred: %s", exc)
 
 
 @app.route("/api/health", methods=["GET"])

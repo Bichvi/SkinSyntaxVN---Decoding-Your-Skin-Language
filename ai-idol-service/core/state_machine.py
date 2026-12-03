@@ -24,20 +24,7 @@ def get_db():
 
 
 def ensure_indexes() -> None:
-    db = get_db()
-    db.ai_idol_jobs.create_index([("status", ASCENDING), ("updated_at", ASCENDING)])
-    db.ai_idol_jobs.create_index("campaign_id")
-    db.ai_idol_campaigns.create_index([("status", ASCENDING), ("scheduled_at", ASCENDING)])
-    db.ai_idol_campaigns.create_index("idempotency_key", unique=True, sparse=True)
-    db.ai_idol_segments.create_index([("campaign_id", ASCENDING), ("position", ASCENDING)], unique=True)
-    db.ai_idol_broadcasts.create_index([("campaign_id", ASCENDING), ("platform", ASCENDING)], unique=True)
-    db.ai_idol_agent_runs.create_index([("status", ASCENDING), ("updated_at", ASCENDING)])
-    db.ai_idol_agent_runs.create_index("campaign_id", sparse=True)
-    db.ai_idol_agent_runs.create_index("idempotency_key", unique=True, sparse=True)
-    db.ai_idol_videos.create_index(
-        [("product_id", ASCENDING), ("product_page_ready_at", DESCENDING)],
-        partialFilterExpression={"product_page_ready_at": {"$exists": True}},
-    )
+    """Compatibility no-op. Use backend/bin/provision-mongodb.php explicitly."""
 
 
 def object_id(value: str) -> ObjectId:

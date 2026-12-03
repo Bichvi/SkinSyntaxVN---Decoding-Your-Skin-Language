@@ -461,7 +461,7 @@ LUA;
      * Protect a public catalog cache miss with a short lease in the value key.
      * The existing catalog invalidation removes the value or the lease alike.
      */
-    public function rememberCatalogPage(string $key, int $ttl, callable $load): array
+    public function rememberCatalogPage(string $key, int $ttl, callable $load, int $waitMs = 150): array
     {
         $hit = $this->get($key);
         if (is_array($hit) && isset($hit['items'])) return $hit;
@@ -483,7 +483,7 @@ LUA;
         if (!$owner) {
             // Give the producer a bounded head start before falling back to MongoDB.
             unset($this->l1MemoryCache[$fullKey]);
-            for ($attempt = 0; $attempt < 3; $attempt++) {
+            for ($attempt = 0; $attempt < (int)ceil(max(150, min(10000, $waitMs)) / 50); $attempt++) {
                 usleep(50000);
                 $hit = $this->get($key);
                 if (is_array($hit) && isset($hit['items'])) return $hit;
@@ -518,6 +518,31 @@ LUA;
                 $this->lastError = 'Catalog cache commit unavailable: ' . get_class($error);
             }
         }
+    }
+
+    /**
+     * Public catalog data only. Soft expiry serves stale data before refreshing
+     * after the response. CAS prevents an admin invalidation being undone.
+     */
+    public function rememberPublicData(string $key, int $freshSeconds, int $staleSeconds, callable $load): array
+    {
+        if (!str_starts_with($key, 'catalog:')) {
+            throw new InvalidArgumentException('Public data keys must use catalog: for invalidation.');
+        }
+        $freshSeconds = max(1, min(600, $freshSeconds));
+        $hardTtl = $freshSeconds + max(0, min(600, $staleSeconds));
+        $build = static fn(): array => [
+            'items' => $load(),
+            '__fresh_until' => time() + $freshSeconds,
+        ];
+        $entry = $this->rememberCatalogPage($key, $hardTtl, $build, 10000);
+        if (($entry['__fresh_until'] ?? 0) <= time()) {
+            require_once __DIR__ . '/AfterResponse.php';
+            AfterResponse::defer(function () use ($key, $entry, $build, $hardTtl): void {
+                $this->refreshIfCurrent($key, $entry, static fn(): array => [$build(), $hardTtl]);
+            });
+        }
+        return $entry['items'];
     }
 
     /**

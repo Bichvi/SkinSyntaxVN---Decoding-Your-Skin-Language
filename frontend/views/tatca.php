@@ -485,7 +485,10 @@ $activeCount = count($activeChips);
         $giaBan = (string)($p['gia_ban'] ?? '');
         $giaThiTruong = trim((string)($p['gia_thi_truong'] ?? ''));
         $phanTramGiam = function_exists('product_discount_percent') ? product_discount_percent($p) : null;
-        $rating = isset($p['diem_danh_gia']) && (float)$p['diem_danh_gia'] > 0 ? (float)$p['diem_danh_gia'] : 4.9;
+        $brandName = trim((string)($p['thuong_hieu'] ?? ''));
+        $rating = (float)($p['diem_danh_gia'] ?? 0);
+        $reviewCount = (int)($p['so_luong_danh_gia'] ?? 0);
+        $hasRating = $rating > 0 && $rating <= 5 && $reviewCount > 0;
         $isOutOfStock = function_exists('product_is_out_of_stock') ? product_is_out_of_stock($p) : false;
         $isLcp = ($idx === 0);
         $isAboveFold = ($idx < 4);
@@ -515,16 +518,22 @@ $activeCount = count($activeChips);
             </div>
 
             <div class="product-meta p-3 d-flex flex-column flex-grow-1">
-              <div class="brand text-uppercase fw-bold mb-2 align-self-start" style="font-size: 0.68rem; color: #183B2B; background: #EBF2EE; padding: 2px 7px; border-radius: 4px; letter-spacing: 0.04em; font-weight: 700; display: inline-block;"><?= h($p['thuong_hieu'] ?? 'SkinSyntax') ?></div>
+              <?php if ($brandName !== ''): ?>
+                <div class="brand text-uppercase fw-bold mb-2 align-self-start" style="font-size: 0.68rem; color: #183B2B; background: #EBF2EE; padding: 2px 7px; border-radius: 4px; letter-spacing: 0.04em; font-weight: 700; display: inline-block;"><?= h($brandName) ?></div>
+              <?php endif; ?>
               <a class="name fw-semibold mb-2 text-decoration-none" href="<?= BASE_URL ?>/index.php?r=chitiet&id=<?= h($productId) ?>" style="color: #0F172A; font-size: 0.88rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em;">
                 <?= h($p['ten_san_pham'] ?? '') ?>
               </a>
 
               <div class="d-flex align-items-center gap-1 mb-2" style="font-size: 0.76rem;">
-                <span class="d-inline-flex align-items-center gap-1 text-warning font-weight-bold">
-                  <i class="fas fa-star" style="color: #F59E0B; font-size: 0.72rem;"></i> <?= number_format($rating, 1) ?>
-                </span>
-                <span class="text-muted small ms-1">(<?= (int)($p['so_luong_danh_gia'] ?? 128) ?>)</span>
+                <?php if ($hasRating): ?>
+                  <span class="d-inline-flex align-items-center gap-1 text-warning font-weight-bold">
+                    <i class="fas fa-star" aria-hidden="true" style="color: #F59E0B; font-size: 0.72rem;"></i> <?= number_format($rating, 1) ?>
+                  </span>
+                  <span class="text-muted small ms-1">(<?= $reviewCount ?>)</span>
+                <?php else: ?>
+                  <span class="text-muted">Chưa có đánh giá</span>
+                <?php endif; ?>
               </div>
 
               <div class="price-wrap mb-3 mt-auto d-flex align-items-baseline gap-2">

@@ -5,7 +5,7 @@ final class ContentArticle {
  public const COLLECTION='content_articles';
  private $db;
  public function __construct($db){$this->db=$db;}
- public function ensureIndexes(): void { $this->db->{self::COLLECTION}->createIndex(['slug'=>1],['unique'=>true]); $this->db->{self::COLLECTION}->createIndex(['status'=>1,'published_at'=>-1]); $this->db->{self::COLLECTION}->createIndex(['category_slug'=>1,'status'=>1]); $this->db->{self::COLLECTION}->createIndex(['updated_at'=>-1]); }
+ public function ensureIndexes(): void { /* Compatibility: schema is provisioned only by CLI. */ }
  public function list(array $filter=[],int $page=1,int $perPage=30):array{$page=max(1,$page);$q=trim((string)($filter['q']??''));$f=[];if($q!=='')$f['$or']=[['title'=>new MongoDB\BSON\Regex(preg_quote($q),'i')],['slug'=>new MongoDB\BSON\Regex(preg_quote($q),'i')]];if(($filter['status']??'')!=='')$f['status']=$filter['status'];if(($filter['category_slug']??'')!=='')$f['category_slug']=$filter['category_slug'];$total=$this->db->{self::COLLECTION}->countDocuments($f);$rows=[];foreach($this->db->{self::COLLECTION}->find($f,['sort'=>['updated_at'=>-1],'skip'=>($page-1)*$perPage,'limit'=>min(100,$perPage)])as$d)$rows[]=(array)$d;return['items'=>$rows,'total'=>$total,'page'=>$page,'pages'=>max(1,(int)ceil($total/max(1,$perPage)))];}
  private function publicFilter(): array {
   return ['status' => 'published', 'published_at' => ['$lte' => new MongoDB\BSON\UTCDateTime()]];

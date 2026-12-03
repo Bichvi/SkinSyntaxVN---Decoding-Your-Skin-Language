@@ -1,3 +1,1 @@
-import { useColorScheme as useColorSchemeCore } from 'react-native';
-
-export const useColorScheme = () => useColorSchemeCore() === 'dark' ? 'dark' : 'light';
+export { useThemePreference as useColorScheme } from '@/src/theme/preference';

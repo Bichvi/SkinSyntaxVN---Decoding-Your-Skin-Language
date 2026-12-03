@@ -48,11 +48,12 @@ $meta = $service->egressFileMetadata([
 $check('file metadata extracts path, duration seconds and size',
     $meta['file_path'] === 'live-recordings/live_8_test.mp4' && $meta['duration'] === 3 && $meta['size'] === 12345);
 
-putenv('R2_ENDPOINT=https://fixture.r2.cloudflarestorage.com');
+putenv('R2_ACCOUNT_ID=' . str_repeat('a', 32));
+putenv('R2_ENDPOINT=https://' . str_repeat('a', 32) . '.r2.cloudflarestorage.com');
 putenv('R2_BUCKET=private-fixture');
 putenv('R2_REGION=auto');
-putenv('R2_ACCESS_KEY_ID=fixture-key');
-putenv('R2_SECRET_ACCESS_KEY=fixture-secret');
+putenv('R2_ACCESS_KEY_ID=' . str_repeat('b', 32));
+putenv('R2_SECRET_ACCESS_KEY=' . str_repeat('c', 64));
 $signer = new LiveKitEgressService();
 $upload = $signer->signBrowserObject('PUT', 'live-recordings/test.mp4', 64);
 parse_str((string)parse_url($upload ?? '', PHP_URL_QUERY), $uploadGrant);
@@ -67,18 +68,18 @@ $check('browser replay grant allows arbitrary Range and never exposes the signin
 
 putenv('R2_PUBLIC_BASE_URL=https://fixture.r2.dev');
 $check('new recordings are not routed to the shared public bucket', LiveKitEgressService::forNewRecording()->getStorageConfig() === null);
-putenv('LIVE_RECORDING_R2_ACCOUNT_ID=fixture');
-putenv('LIVE_RECORDING_R2_ACCESS_KEY_ID=private-fixture-key');
-putenv('LIVE_RECORDING_R2_SECRET_ACCESS_KEY=private-fixture-secret');
+putenv('LIVE_RECORDING_R2_ACCOUNT_ID=' . str_repeat('a', 32));
+putenv('LIVE_RECORDING_R2_ACCESS_KEY_ID=' . str_repeat('d', 32));
+putenv('LIVE_RECORDING_R2_SECRET_ACCESS_KEY=' . str_repeat('e', 64));
 putenv('LIVE_RECORDING_R2_BUCKET=private-fixture');
 $check('same account and bucket as shared storage is rejected', LiveKitEgressService::forNewRecording()->getStorageConfig() === null);
-putenv('LIVE_RECORDING_R2_BUCKET=recordings-fixture');
+putenv('LIVE_RECORDING_R2_BUCKET=skinsyntax-live-recordings');
 $dedicated = LiveKitEgressService::forNewRecording();
 $target = ['recording_storage_target' => $dedicated->storageTarget()];
 $check('new recording and playback use the dedicated destination',
-    ($dedicated->getStorageConfig()['bucket'] ?? '') === 'recordings-fixture' &&
+    ($dedicated->getStorageConfig()['bucket'] ?? '') === 'skinsyntax-live-recordings' &&
     $target['recording_storage_target'] !== '' &&
-    (LiveKitEgressService::forRecording($target)->getStorageConfig()['bucket'] ?? '') === 'recordings-fixture');
+    (LiveKitEgressService::forRecording($target)->getStorageConfig()['bucket'] ?? '') === 'skinsyntax-live-recordings');
 $check('existing replay still reads the original bucket',
     (LiveKitEgressService::forRecording([])->getStorageConfig()['bucket'] ?? '') === 'private-fixture');
 putenv('LIVE_RECORDING_R2_BUCKET=different-fixture');

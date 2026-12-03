@@ -170,6 +170,9 @@ class FakeCollection
             if (is_array($cond) && self::isOpArray($cond)) {
                 foreach ($cond as $op => $arg) {
                     switch ($op) {
+                        case '$ne':
+                            if (self::str($val) === self::str($arg)) return false;
+                            break;
                         case '$in':
                             $hit = false;
                             foreach ($arg as $a) {

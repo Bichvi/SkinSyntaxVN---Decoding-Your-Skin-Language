@@ -124,7 +124,21 @@ def test_describe_intent_is_cached(monkeypatch, snap):
     assert first == second and first["corrected_q"] == "Torriden sữa rửa mặt"
     assert len(calls) == 1
     assert any(k.startswith("search:intent:v1:g7:") for k in mem.data)
-    assert set(first) == {"intent", "corrected_q", "corrections"}
+    assert set(first) == {"intent", "corrected_q", "corrections", "catalog_q"}
+    assert first["catalog_q"] == "toriden srm"
+
+
+def test_describe_intent_catalog_query_removes_only_price(monkeypatch, snap):
+    monkeypatch.setattr(service, "_intent_cache", service.RedisJsonCache(redis_factory=lambda: None, ttl=600))
+
+    class Dict:
+        def snapshot_nowait(self):
+            return snap
+
+    monkeypatch.setattr("search_service.dictionary.get_default_dictionary", lambda: Dict())
+    out = service.describe_intent("kem chống nắng cho da dầu dưới 500 nghìn")
+    assert out["intent"]["price"] == {"min_vnd": None, "max_vnd": 500000}
+    assert out["catalog_q"] == "kem chong nang cho da dau"
 
 
 @pytest.fixture

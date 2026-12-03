@@ -102,6 +102,14 @@ $_SESSION['live_csrf'] = $csrfToken;
       border-radius: 12px;
       overflow: hidden;
     }
+    .studio-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,30%);gap:16px;align-items:start}
+    .studio-workspace>div{min-width:0}
+    .studio-chat-column{position:sticky;top:80px}
+    .studio-chat-column .studio-chat-container{height:calc(100dvh - 100px);min-height:300px}
+    .studio-workspace:fullscreen{background:var(--studio-bg);padding:12px;overflow:auto;grid-template-columns:minmax(0,1fr) minmax(245px,28%)}
+    .studio-workspace:fullscreen .studio-chat-column{top:0}
+    .studio-workspace:fullscreen .studio-chat-container{height:calc(100dvh - 24px)}
+    @media(max-width:740px){.studio-workspace:not(:fullscreen){grid-template-columns:minmax(0,1fr)}.studio-workspace:not(:fullscreen) .studio-chat-column{position:static}}
     .studio-chat-messages {
       flex: 1;
       overflow-y: auto;
@@ -384,12 +392,13 @@ $_SESSION['live_csrf'] = $csrfToken;
       <button type="button" class="btn-close" onclick="document.getElementById('studioAlertBox').style.display='none'"></button>
     </div>
 
-    <div class="row g-3">
+    <div class="studio-workspace" id="studioWorkspace">
       <!-- ==================== CỘT TRÁI: VIDEO PREVIEW & ĐIỀU KHIỂN ==================== -->
-      <div class="col-lg-8">
+      <div>
         <!-- 16:9 PREVIEW BOX -->
         <div class="studio-video-container mb-3 position-relative">
           <video id="studioPreviewVideo" autoplay playsinline muted></video>
+          <button type="button" id="studioFullscreen" class="btn btn-dark btn-sm position-absolute top-0 end-0 m-3" aria-label="Toàn màn hình Studio cùng khung chat"><i class="bi bi-arrows-fullscreen" aria-hidden="true"></i></button>
 
           <!-- OVERLAY LIVE BADGE -->
           <div class="position-absolute top-0 start-0 p-3 d-flex align-items-center gap-2">
@@ -821,6 +830,12 @@ $_SESSION['live_csrf'] = $csrfToken;
                   <div>
                     <strong class="d-block text-light"><i class="bi bi-robot text-success me-2"></i>Trợ lý SYNA trong phiên livestream</strong>
                     <small class="text-muted">SYNA chỉ trả lời khi người xem gọi @syna kèm câu hỏi.</small>
+                    <?php if ($canPublish): ?>
+                      <label class="form-check form-switch mt-2">
+                        <input class="form-check-input" type="checkbox" id="studioSynaToggle" <?= !empty($live['bat_ai_cohost']) ? 'checked' : '' ?>>
+                        <span class="form-check-label">Bật trợ lý trong chat</span>
+                      </label>
+                    <?php endif; ?>
                   </div>
                   <button type="button" class="btn btn-sm btn-success rounded-pill px-3 fw-bold" onclick="sendSynaReminder()">
                     <i class="bi bi-chat-heart-fill me-1"></i>Gửi lời nhắc hỏi SYNA vào chat
@@ -894,7 +909,7 @@ $_SESSION['live_csrf'] = $csrfToken;
       </div>
 
       <!-- ==================== CỘT PHẢI: CHAT REALTIME (YOUTUBE LIVE STYLE) ==================== -->
-      <div class="col-lg-4">
+      <div class="studio-chat-column">
         <div class="studio-chat-container">
           <!-- CHAT HEADER -->
           <div class="p-2.5 border-bottom border-secondary d-flex align-items-center justify-content-between bg-dark">
@@ -987,6 +1002,7 @@ $_SESSION['live_csrf'] = $csrfToken;
     let catalogSearchTimer = null;
     let catalogSearchController = null;
     let pinEndsAt = <?= (int)(strtotime((string)($live['deal_ket_thuc'] ?? '')) ?: 0) ?>;
+    let pinWaiting = <?= !empty($live['pin_waiting_for_live']) ? 'true' : 'false' ?>;
     let pinServerOffsetMs = 0;
 
     async function fetchStudioJson(url, options = {}) {
@@ -1010,6 +1026,30 @@ $_SESSION['live_csrf'] = $csrfToken;
 
     // 1. KHỞI TẠO STUDIO
     document.addEventListener('DOMContentLoaded', async () => {
+      const synaToggle = document.getElementById('studioSynaToggle');
+      synaToggle?.addEventListener('change', async () => {
+        const enabled = synaToggle.checked;
+        synaToggle.disabled = true;
+        try {
+          const body = new URLSearchParams({csrf: CSRF_TOKEN, room_id: LIVE_ID, action: 'syna', enabled: enabled ? '1' : '0'});
+          const data = await fetchStudioJson(BASE_URL + '/index.php?r=api_live_manage', {method: 'POST', body});
+          if (!data.ok) throw new Error(data.message || 'Chưa cập nhật được trợ lý SYNA.');
+          showStudioNotice(enabled ? 'Đã bật SYNA trong chat.' : 'Đã tắt SYNA trong chat.');
+        } catch (error) {
+          synaToggle.checked = !enabled;
+          showStudioAlert(error.message);
+        } finally {
+          synaToggle.disabled = false;
+        }
+      });
+      document.getElementById('studioFullscreen')?.addEventListener('click', async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.getElementById('studioWorkspace').requestFullscreen();
+        } catch {
+          showStudioAlert('Trình duyệt chưa mở được chế độ toàn màn hình.');
+        }
+      });
       if (CAN_PUBLISH) {
         initPreviewMedia();
         refreshMediaDevices();
@@ -2025,8 +2065,8 @@ $_SESSION['live_csrf'] = $csrfToken;
       }
       if (!pinEndsAt) {
         badge.hidden = false;
-        badge.textContent = 'Không giới hạn';
-        if (rowCountdown) rowCountdown.textContent = 'Không giới hạn';
+        badge.textContent = pinWaiting ? 'Bắt đầu khi lên sóng' : 'Không giới hạn';
+        if (rowCountdown) rowCountdown.textContent = badge.textContent;
         return;
       }
       const serverNow = Math.floor((Date.now() + pinServerOffsetMs) / 1000);
@@ -2045,6 +2085,7 @@ $_SESSION['live_csrf'] = $csrfToken;
         const data = payload.data;
         pinServerOffsetMs = Number(data.server_time || 0) * 1000 - Date.now();
         pinEndsAt = Number(data.pin_ends_at || 0);
+        pinWaiting = Boolean(data.pin_waiting_for_live);
         currentPinnedProductId = data.pinned_product_id || data.expired_pinned_product_id || '';
         document.getElementById('btnUnpinProduct').hidden = !currentPinnedProductId;
         const pinnedName = data.pinned_product?.ten_san_pham || (data.expired_pinned_product_id ? 'Đã hết thời gian ghim' : 'Chưa có sản phẩm ghim');
@@ -2100,6 +2141,7 @@ $_SESSION['live_csrf'] = $csrfToken;
         if (data.ok) {
           currentPinnedProductId = productId;
           pinEndsAt = Number(data.pin_ends_at || 0);
+          pinWaiting = Boolean(data.pin_waiting_for_live);
           document.getElementById('currentPinnedTxt').textContent = productName || ('Sản phẩm ' + productId);
           broadcastDataChannel({ type: 'pin_product', product_id: productId, price: price, pin_ends_at: pinEndsAt });
           await refreshStudioProducts();

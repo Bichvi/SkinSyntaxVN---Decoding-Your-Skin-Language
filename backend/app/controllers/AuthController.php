@@ -6,14 +6,20 @@ require_once __DIR__ . "/../models/TaiKhoan.php";
 require_once __DIR__ . "/../services/AuthThrottle.php";
 require_once __DIR__ . "/../services/Mailer.php";
 require_once __DIR__ . "/../services/SocialOAuth.php";
+require_once __DIR__ . "/../services/AccountAccess.php";
+require_once __DIR__ . "/../services/SignupTurnstile.php";
 
 class AuthController {
     private $pdo;
     private NguoiDung $model;
+    private AccountAccess $accountAccess;
+    private ?Closure $oauthTransport;
 
-    public function __construct($pdo) {
+    public function __construct($pdo, ?callable $oauthTransport = null) {
         $this->pdo = $pdo;
         $this->model = new NguoiDung($pdo);
+        $this->accountAccess = new AccountAccess($pdo);
+        $this->oauthTransport = $oauthTransport === null ? null : Closure::fromCallable($oauthTransport);
     }
 
     private function render(string $view, array $data = []) {
@@ -57,16 +63,9 @@ class AuthController {
         return $canonical;
     }
 
-    private function issueSignupCaptcha(): string {
-        $captcha = strtolower(substr(bin2hex(random_bytes(4)), 0, 4));
-        $_SESSION['signup_captcha'] = $captcha;
-        return $captcha;
-    }
-
-    private function validateSignupCaptcha(string $captcha): bool {
-        $expectedCaptcha = strtolower(trim((string)($_SESSION['signup_captcha'] ?? '')));
-        $captcha = strtolower(trim($captcha));
-        return $captcha !== '' && $expectedCaptcha !== '' && hash_equals($expectedCaptcha, $captcha);
+    private function validSignupToken(mixed $token): bool {
+        $expected = $_SESSION['signup_form_token'] ?? '';
+        return is_string($token) && is_string($expected) && $expected !== '' && hash_equals($expected, $token);
     }
 
     private function sendHtmlEmail(string $to, string $subject, string $html): bool {
@@ -205,6 +204,7 @@ class AuthController {
     }
 
     private function loginCustomerSession(array $user): void {
+        $context = $this->requireLoginContext('nguoidung', $user);
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
         }
@@ -217,6 +217,24 @@ class AuthController {
             'avatar_key' => $user['avatar_key'] ?? '',
             'avatar_version' => $user['avatar_version'] ?? '',
         ];
+        $_SESSION['auth_context'] = $context;
+    }
+
+    private function requireLoginContext(string $collection, array $account): array {
+        try {
+            return $this->accountAccess->contextForAccount($collection, $account);
+        } catch (AccountAccessDenied $error) {
+            unset($_SESSION['user'], $_SESSION['auth_context'], $_SESSION['oauth_pending_link']);
+            set_flash('error', 'Tài khoản hiện đang bị tạm khóa hoặc ngừng hoạt động.');
+            header('Location: ' . BASE_URL . '/index.php?auth=login');
+            exit;
+        }
+    }
+
+    private function recordSuccessfulLoginMethod(string $method): void {
+        if (in_array($method, ['google', 'facebook', 'email'], true)) {
+            $_SESSION['successful_login_method'] = $method;
+        }
     }
 
     private function redirectCustomerAfterLogin(): void {
@@ -291,6 +309,8 @@ class AuthController {
 
     private function completeLocalSocialLogin(string $provider): void {
         $identity = $this->getLocalSocialIdentity($provider);
+        $existing = $this->model->timTheoEmail($identity['email']);
+        if ($existing) $this->requireLoginContext('nguoidung', $existing);
         $account = $this->model->findOrCreateCustomerAccount($identity['ho_ten'], $identity['email']);
         if (!$account) {
             set_flash('error', 'Khong the khoi tao tai khoan dang nhap local cho ' . ucfirst($provider) . '.');
@@ -299,6 +319,7 @@ class AuthController {
         }
 
         $this->loginCustomerSession($account);
+        $this->recordSuccessfulLoginMethod($provider);
         set_flash('success', 'Đăng nhập local bằng ' . ucfirst($provider) . ' thành công.');
         $this->redirectCustomerAfterLogin();
     }
@@ -310,6 +331,8 @@ class AuthController {
         if (!$account || !isset($account['_id'])) {
             $this->oauthFail('Không xác định được tài khoản đang đăng nhập để liên kết.');
         }
+        if (!$this->accountAccess->validateWebSession($_SESSION)) $this->oauthFail('Phiên đăng nhập đã hết hạn.');
+        $this->requireLoginContext('nguoidung', $account);
         $subject = 'local:' . hash('sha256', $provider . '|' . $email);
         if (!$this->model->linkSocialCustomer($provider, $subject, $account['_id'])) {
             $this->oauthFail('Không thể liên kết tài khoản ' . ucfirst($provider) . ' trong môi trường local.');
@@ -356,6 +379,8 @@ class AuthController {
                 exit;
             }
 
+            $context = $this->requireLoginContext('nhan_vien', $staff);
+
             $roleName = $this->normalizeStaffRole($staff);
             unset($_SESSION['oauth_pending_link']);
             if (session_status() === PHP_SESSION_ACTIVE) {
@@ -373,7 +398,9 @@ class AuthController {
                 'avatar_key' => $staff['avatar_key'] ?? '',
                 'avatar_version' => $staff['avatar_version'] ?? '',
             ];
+            $_SESSION['auth_context'] = $context;
 
+            $this->recordSuccessfulLoginMethod('email');
             set_flash('success', 'Đăng nhập thành công.');
             $target = $roleName === 'admin' ? 'admin_dashboard' : 'staff_dashboard';
             header("Location: " . BASE_URL . "/index.php?r={$target}");
@@ -388,6 +415,7 @@ class AuthController {
 
         if ($u && password_verify($matkhau, (string)$u['mat_khau'])) {
             $this->loginCustomerSession($u);
+            $this->recordSuccessfulLoginMethod('email');
 
             set_flash('success', 'Đăng nhập thành công.');
             $this->linkPendingSocialLogin($u);
@@ -410,33 +438,45 @@ class AuthController {
             exit;
         }
 
-        $email = trim((string)($_POST['email'] ?? ''));
-        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            set_flash('error', 'Vui lòng nhập email hợp lệ để nhận liên kết đặt lại mật khẩu.');
-            header('Location: ' . BASE_URL . '/index.php?auth=forgot');
+        $returnToSettings = (string)($_POST['return_to'] ?? '') === 'hoso_settings'
+            && !empty($_SESSION['user']['email']);
+        $redirectAfterRequest = static function (string $fallbackUrl) use ($returnToSettings): void {
+            $targetUrl = $returnToSettings
+                ? BASE_URL . '/index.php?r=hoso#tab-settings'
+                : $fallbackUrl;
+            header('Location: ' . $targetUrl);
             exit;
+        };
+        $setResetFlash = static function (string $type, string $message) use ($returnToSettings): void {
+            set_flash($returnToSettings ? 'password_reset_' . $type : $type, $message);
+        };
+
+        // Từ trang hồ sơ, luôn dùng email của phiên đăng nhập thay vì tin vào dữ liệu form.
+        $email = $returnToSettings
+            ? trim((string)$_SESSION['user']['email'])
+            : trim((string)($_POST['email'] ?? ''));
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $setResetFlash('error', 'Vui lòng nhập email hợp lệ để nhận liên kết đặt lại mật khẩu.');
+            $redirectAfterRequest(BASE_URL . '/index.php?auth=forgot');
         }
 
         // Giới hạn gửi mail đặt lại (áp dụng dù email có tồn tại hay không).
         $t = AuthThrottle::check('reset', $email);
         if (!$t['allowed']) {
-            set_flash('error', AuthThrottle::message($t['retry_after']));
-            header('Location: ' . BASE_URL . '/index.php?auth=forgot');
-            exit;
+            $setResetFlash('error', AuthThrottle::message($t['retry_after']));
+            $redirectAfterRequest(BASE_URL . '/index.php?auth=forgot');
         }
 
         $account = $this->model->timTheoEmail($email);
         if (!$account) {
-            set_flash('success', 'Nếu email tồn tại trong hệ thống, liên kết đặt lại mật khẩu sẽ được gửi tới hộp thư của bạn.');
-            header('Location: ' . BASE_URL . '/index.php?r=dangnhap');
-            exit;
+            $setResetFlash('success', 'Nếu email tồn tại trong hệ thống, liên kết đặt lại mật khẩu sẽ được gửi tới hộp thư của bạn.');
+            $redirectAfterRequest(BASE_URL . '/index.php?r=dangnhap');
         }
 
         $token = $this->model->createPasswordResetToken($email);
         if (!$token) {
-            set_flash('error', 'Không thể tạo yêu cầu đặt lại mật khẩu lúc này.');
-            header('Location: ' . BASE_URL . '/index.php?auth=forgot');
-            exit;
+            $setResetFlash('error', 'Không thể tạo yêu cầu đặt lại mật khẩu lúc này.');
+            $redirectAfterRequest(BASE_URL . '/index.php?auth=forgot');
         }
 
         $resetUrl = $this->buildRouteUrl('dat_lai_mat_khau', ['token' => $token]);
@@ -452,14 +492,12 @@ class AuthController {
             . '</div>';
 
         if (!$this->sendHtmlEmail($email, $subject, $html)) {
-            set_flash('error', 'Không gửi được email đặt lại mật khẩu. Vui lòng cấu hình máy chủ mail cho PHP/XAMPP để sử dụng chức năng này.');
-            header('Location: ' . BASE_URL . '/index.php?auth=forgot');
-            exit;
+            $setResetFlash('error', 'Không gửi được email đặt lại mật khẩu. Vui lòng cấu hình máy chủ mail cho PHP/XAMPP để sử dụng chức năng này.');
+            $redirectAfterRequest(BASE_URL . '/index.php?auth=forgot');
         }
 
-        set_flash('success', 'Liên kết đặt lại mật khẩu đã được gửi tới email của bạn.');
-        header('Location: ' . BASE_URL . '/index.php?r=dangnhap');
-        exit;
+        $setResetFlash('success', 'Đã gửi email khôi phục mật khẩu. Vui lòng kiểm tra hộp thư đến.');
+        $redirectAfterRequest(BASE_URL . '/index.php?r=dangnhap');
     }
 
     public function datLaiMatKhau(): void {
@@ -618,11 +656,13 @@ class AuthController {
 
         if ($linkIntent) {
             try {
+                if (!$this->accountAccess->validateWebSession($_SESSION)) $this->oauthFail('Phiên đăng nhập đã hết hạn.');
                 $account = $this->model->timTheoEmail((string)$flow['customer_email']);
                 if (!$account || !isset($account['_id'])
                     || (string)$account['_id'] !== (string)$flow['customer_id']) {
                     $this->oauthFail('Tài khoản đang đăng nhập không còn khớp với yêu cầu liên kết.');
                 }
+                $this->requireLoginContext('nguoidung', $account);
                 $linkedAccount = $this->model->findSocialCustomer($provider, $identity['subject']);
                 if ($linkedAccount && (string)($linkedAccount['_id'] ?? '') !== (string)$account['_id']) {
                     $this->oauthFail('Tài khoản ' . ucfirst($provider) . ' này đã liên kết với một tài khoản SkinSyntax khác.');
@@ -653,7 +693,9 @@ class AuthController {
             if (!$existing || !isset($existing['_id'])) {
                 $this->oauthFail('Hãy liên hệ SkinSyntax để xác minh hồ sơ hiện có của email này.');
             }
+            $context = $this->requireLoginContext('nguoidung', $existing);
             $_SESSION['oauth_pending_link'] = [
+                'auth_version' => $context['auth_version'],
                 'provider' => $provider,
                 'subject' => $identity['subject'],
                 'email' => $email,
@@ -671,10 +713,12 @@ class AuthController {
     }
 
     private function finishSocialLogin(array $account, string $provider): never {
+        $this->requireLoginContext('nguoidung', $account);
         unset($_SESSION['oauth_pending_link']);
         require_once __DIR__ . '/../services/AccountCartBridge.php';
         AccountCartBridge::attachLoginMerge($this->pdo);
         $this->loginCustomerSession($account);
+        $this->recordSuccessfulLoginMethod($provider);
         set_flash('success', 'Đăng nhập bằng ' . ucfirst($provider) . ' thành công.');
         $this->redirectCustomerAfterLogin();
         exit;
@@ -688,10 +732,13 @@ class AuthController {
         $email = $pending['email'];
         try {
             $account = $this->model->timTheoEmail($email);
-            if (!$account || (string)$account['_id'] !== $pending['customer_id'] || $this->model->timNhanVienTheoEmail($email)) {
+            if (!$account || (string)$account['_id'] !== $pending['customer_id']
+                || AccountAccess::version($pending) !== AccountAccess::version($account)
+                || $this->model->timNhanVienTheoEmail($email)) {
                 unset($_SESSION['oauth_pending_link']);
                 $this->oauthFail('Tài khoản đã thay đổi. Vui lòng bắt đầu lại.');
             }
+            $this->requireLoginContext('nguoidung', $account);
             $action = $_POST['oauth_link_action'] ?? '';
             if ($action === 'send_code') {
                 $this->sendSocialLinkCode($pending);
@@ -751,6 +798,7 @@ class AuthController {
     }
 
     private function oauthJson(string $url, array $options = []): array {
+        if ($this->oauthTransport !== null) return ($this->oauthTransport)($url, $options);
         $result = $this->httpRequest($url, $options);
         if ($result['status'] !== 200) return [];
         $payload = json_decode($result['body'], true);
@@ -802,7 +850,7 @@ class AuthController {
         $link = $_SESSION['oauth_pending_link'] ?? null;
         unset($_SESSION['oauth_pending_link']);
         if (!is_array($link)) return;
-        if (!$this->validSocialLinkPost($link)) {
+        if (!$this->validSocialLinkPost($link) || AccountAccess::version($link) !== AccountAccess::version($account)) {
             set_flash('error', 'Phiên xác nhận liên kết đã hết hạn. Hãy mở lại nút đăng nhập Google hoặc Facebook để thử lại.');
             return;
         }
@@ -894,9 +942,9 @@ class AuthController {
 
     public function guiCaptchaDangKy(): void {
         $this->jsonResponse([
-            'ok' => true,
-            'captcha' => $this->issueSignupCaptcha(),
-        ]);
+            'ok' => false,
+            'message' => 'Vui lòng tải lại trang để dùng xác minh bảo mật mới.',
+        ], 410);
     }
 
     public function guiOtpDangKy(): void {
@@ -910,24 +958,23 @@ class AuthController {
             $data = $_POST;
         }
 
-        $email = trim((string)($data['email'] ?? ''));
-        $captcha = trim((string)($data['captcha'] ?? ''));
+        if (!$this->validSignupToken($data['signup_token'] ?? null)) {
+            $this->jsonResponse(['ok' => false, 'field' => '', 'message' => 'Phiên đăng ký đã hết hạn. Vui lòng tải lại trang.'], 403);
+        }
+        $email = is_string($data['email'] ?? null) ? strtolower(trim($data['email'])) : '';
         if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->jsonResponse(['ok' => false, 'message' => 'Vui lòng nhập email hợp lệ để nhận OTP.'], 422);
-        }
-
-        if (!$this->validateSignupCaptcha($captcha)) {
-            $this->jsonResponse([
-                'ok' => false,
-                'message' => 'Captcha không đúng. Vui lòng nhập lại rồi bấm lấy mã.',
-                'captcha' => $this->issueSignupCaptcha(),
-            ], 422);
         }
 
         // Giới hạn gửi OTP đăng ký (không phụ thuộc cooldown theo phiên).
         $t = AuthThrottle::check('signup_otp', $email);
         if (!$t['allowed']) {
             $this->jsonResponse(['ok' => false, 'message' => AuthThrottle::message($t['retry_after']), 'retry_after' => $t['retry_after']], 429);
+        }
+
+        $verification = SignupTurnstile::fromEnv()->verify($data['cf-turnstile-response'] ?? null);
+        if (!$verification['ok']) {
+            $this->jsonResponse(['ok' => false, 'field' => 'captcha', 'message' => $verification['message']], $verification['status']);
         }
 
         if ($this->model->timTheoEmail($email)) {
@@ -959,6 +1006,7 @@ class AuthController {
             'expires_at' => time() + (10 * 60),
             'sent_at' => time(),
             'verified' => false,
+            'turnstile_verified' => true,
         ];
 
         $this->jsonResponse([
@@ -968,12 +1016,21 @@ class AuthController {
     }
 
     public function xulydangky() {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            http_response_code(405);
+            header('Allow: POST');
+            return;
+        }
+        if (!$this->validSignupToken($_POST['signup_token'] ?? null)) {
+            set_flash('error', 'Phiên đăng ký đã hết hạn. Vui lòng tải lại trang.');
+            header('Location: ' . BASE_URL . '/index.php?auth=register');
+            exit;
+        }
         $hoTen = trim($_POST['ho_ten'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $matkhau = $_POST['mat_khau'] ?? '';
         $matkhau2 = $_POST['mat_khau2'] ?? '';
         $otp = trim((string)($_POST['otp'] ?? ''));
-        $captcha = strtolower(trim((string)($_POST['captcha'] ?? '')));
 
         $_SESSION['signup_old'] = $this->buildSignupOldInput();
 
@@ -983,14 +1040,8 @@ class AuthController {
             exit;
         }
 
-        if (!$this->validateSignupCaptcha($captcha)) {
-            set_flash('error', 'Captcha không đúng. Vui lòng nhập lại.');
-            header('Location: ' . BASE_URL . '/index.php?auth=register');
-            exit;
-        }
-
         $otpState = $this->buildSignupOtpSession();
-        if ($otp === '' || empty($otpState)) {
+        if ($otp === '' || ($otpState['turnstile_verified'] ?? false) !== true) {
             set_flash('error', 'Vui lòng nhập mã OTP đã được gửi về email.');
             header('Location: ' . BASE_URL . '/index.php?auth=register');
             exit;
@@ -1002,7 +1053,7 @@ class AuthController {
             exit;
         }
 
-        if ((int)($otpState['expires_at'] ?? 0) < time()) {
+        if ((int)($otpState['expires_at'] ?? 0) <= time()) {
             $this->clearSignupOtp();
             set_flash('error', 'OTP đã hết hạn. Vui lòng lấy mã mới.');
             header('Location: ' . BASE_URL . '/index.php?auth=register');
@@ -1069,7 +1120,7 @@ class AuthController {
             exit;
         }
         unset($_SESSION['signup_old']);
-        unset($_SESSION['signup_captcha']);
+        unset($_SESSION['signup_captcha'], $_SESSION['signup_form_token']);
         $this->clearSignupOtp();
 
         $_SESSION['pending_survey'] = [
@@ -1279,7 +1330,7 @@ class AuthController {
     }
 
     public function dangxuat() {
-        unset($_SESSION['user']);
+        unset($_SESSION['user'], $_SESSION['auth_context']);
         $_SESSION['flash'] = [];
         set_flash('success', 'Đã đăng xuất.');
         header("Location: " . BASE_URL . "/index.php?r=home");

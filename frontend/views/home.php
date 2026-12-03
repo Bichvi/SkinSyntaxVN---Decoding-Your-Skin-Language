@@ -10,45 +10,6 @@ $isLoggedIn = (bool)($isLoggedIn ?? false);
 $hasSurvey = (bool)($hasSurvey ?? false);
 $favoriteProductIds = array_values(array_unique(array_map('strval', (array)($favoriteProductIds ?? []))));
 
-// Extract user display name for mascot greeting (Priority: nickname -> display_name -> first_name -> preferred_name -> ten -> ho_ten -> 'bạn')
-$sessionUser = is_array($_SESSION['user'] ?? null) ? $_SESSION['user'] : [];
-$displayNameCandidate = trim((string)(
-    $sessionUser['nickname'] ?? 
-    $sessionUser['display_name'] ?? 
-    $sessionUser['first_name'] ?? 
-    $sessionUser['preferred_name'] ?? 
-    $sessionUser['ten'] ?? 
-    $sessionUser['ho_ten'] ?? 
-    $userProfile['ho_ten'] ?? 
-    $sessionUser['name'] ?? ''
-));
-
-$synaGreetingName = 'bạn';
-if ($displayNameCandidate !== '') {
-    $parts = preg_split('/\s+/', $displayNameCandidate);
-    if (count($parts) >= 3) {
-        $synaGreetingName = implode(' ', array_slice($parts, -2));
-    } else {
-        $synaGreetingName = $displayNameCandidate;
-    }
-}
-
-// Build speech bubble sentence sequence
-if ($isLoggedIn && $synaGreetingName !== 'bạn') {
-    $synaSpeechSentences = [
-        "Hi " . $synaGreetingName . ", mừng bạn ghé SYNA nha!",
-        "Hôm nay da bạn thế nào rồi?",
-        "Da đang khô, nổi mụn hay cần phục hồi?",
-        "Khám phá làn da của bạn, SYNA tìm vài món phù hợp nhé!"
-    ];
-} else {
-    $synaSpeechSentences = [
-        "Hi bạn, mừng bạn ghé SYNA nha!",
-        "Hôm nay da bạn thế nào rồi?",
-        "Da đang khô, nổi mụn hay cần phục hồi?",
-        "Khám phá làn da của bạn, SYNA tìm vài món phù hợp nhé!"
-    ];
-}
 
 // Prepare products for sections (Phase 2D.2: Real campaign-driven Flash Sale with Personalized Deal Ranking)
 $flashSaleCampaign = $primaryFlashCampaign ?? null;
@@ -282,102 +243,15 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
 };
 ?>
 
+<?php if(empty($homeIntroStreamed)): ?>
 <div class="container mt-4 home-shell">
+<?php require __DIR__.'/partials/home_hero.php'; ?>
+<?php endif; ?>
+<script>document.querySelector('[data-home-primary-stream-placeholder]')?.remove();</script>
   <?php if ($dbUnavailableMessage !== ''): ?>
-    <div class="alert alert-warning border-0 shadow-sm mb-4" style="border-radius: 12px; background: #FFFBEB; color: #B45309;"><?= h($dbUnavailableMessage) ?></div>
+    <div data-storefront-unavailable class="alert alert-warning border-0 shadow-sm mb-4" style="border-radius: 12px; background: #FFFBEB; color: #B45309;"><?= h($dbUnavailableMessage) ?></div>
   <?php endif; ?>
 
-  <!-- 1. HERO SECTION -->
-  <section class="hero-skinsyntax mb-5" data-syna-hero data-syna-base-url="<?= h(BASE_URL) ?>" data-syna-speech="<?= h(json_encode($synaSpeechSentences, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>" data-syna-survey-completed="<?= !empty($synaSurveyCompleted) ? '1' : '0' ?>" style="background: linear-gradient(120deg, #174C3A 0%, #215F47 58%, #174333 100%) !important; border-radius: 20px; color: #FFFFFF !important; padding: 40px 44px; position: relative; overflow: hidden; box-shadow: 0 12px 32px rgba(23, 76, 58, 0.18); min-height: 440px;">
-    <div class="row align-items-center">
-      <div class="col-lg-7 col-md-7">
-        <div class="hero-skincare-badge mb-3" style="background: rgba(255,255,255,0.14) !important; border: 1px solid rgba(255,255,255,0.28) !important; color: #FFFFFF !important;">
-          <span class="badge-dot" style="background: #84A98C !important;"></span>
-          <span>Skincare cho phiên bản tốt hơn mỗi ngày</span>
-        </div>
-        
-        <h1 class="hero-headline mb-3" style="color: #FFFFFF !important;">
-          Skincare hiểu<br>làn da của bạn.
-        </h1>
-        
-        <p class="hero-description mb-4" style="color: rgba(255,255,255,0.85) !important;">
-          Khám phá mỹ phẩm phù hợp dựa trên hồ sơ da, vấn đề da và routine cá nhân của bạn.
-        </p>
-
-        <div class="d-flex flex-wrap align-items-center gap-3 mb-4 pb-2">
-          <a href="<?= BASE_URL ?>/index.php?r=tatca" class="btn btn-hero-primary" style="background: #FFFFFF !important; color: #174C3A !important; font-weight: 700; font-size: 0.92rem; padding: 11px 24px; border-radius: 10px; border: none; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
-            Khám phá sản phẩm
-          </a>
-          <a href="<?= BASE_URL ?>/index.php?r=khaosat" class="btn btn-hero-secondary" style="background: rgba(255,255,255,0.15) !important; color: #FFFFFF !important; font-weight: 700; font-size: 0.92rem; padding: 11px 24px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.35) !important; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
-            Khám phá làn da của bạn
-          </a>
-          <a href="<?= BASE_URL ?>/index.php?r=khaosatnhanh" class="btn btn-hero-quick" style="background: #D8F3DC !important; color: #174C3A !important; font-weight: 800; font-size: 0.92rem; padding: 11px 20px; border-radius: 10px; border: 1px solid rgba(216,243,220,0.9) !important; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;" aria-label="Khảo sát nhanh tình trạng da hôm nay">
-            <span aria-hidden="true">⚡</span>&nbsp;Khảo sát nhanh
-          </a>
-        </div>
-
-        <div class="hero-trust-items row row-cols-1 row-cols-sm-3 g-3 pt-3 border-top" style="border-top-color: rgba(255,255,255,0.2) !important;">
-          <div class="col d-flex align-items-center gap-2.5">
-            <div class="trust-icon-box" style="background: rgba(255,255,255,0.16) !important; color: #FFFFFF !important;">
-              <i class="fas fa-shield-halved"></i>
-            </div>
-            <div>
-              <div class="trust-title" style="color: #FFFFFF !important;">Sản phẩm chính hãng</div>
-              <div class="trust-subtitle" style="color: rgba(255,255,255,0.72) !important;">An tâm mua sắm</div>
-            </div>
-          </div>
-
-          <div class="col d-flex align-items-center gap-2.5">
-            <div class="trust-icon-box" style="background: rgba(255,255,255,0.16) !important; color: #FFFFFF !important;">
-              <i class="fas fa-truck-fast"></i>
-            </div>
-            <div>
-              <div class="trust-title" style="color: #FFFFFF !important;">Giao hàng nhanh</div>
-              <div class="trust-subtitle" style="color: rgba(255,255,255,0.72) !important;">Toàn quốc</div>
-            </div>
-          </div>
-
-          <div class="col d-flex align-items-center gap-2.5">
-            <div class="trust-icon-box" style="background: rgba(255,255,255,0.16) !important; color: #FFFFFF !important;">
-              <i class="fas fa-headset"></i>
-            </div>
-            <div>
-              <div class="trust-title" style="color: #FFFFFF !important;">Hỗ trợ tận tâm</div>
-              <div class="trust-subtitle" style="color: rgba(255,255,255,0.72) !important;">Luôn đồng hành cùng bạn</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SYNA INTERACTIVE MASCOT STAGE COMPONENT -->
-      <div class="col-lg-5 col-md-5 mt-4 mt-md-0 text-center d-flex align-items-center justify-content-center">
-        <div class="syna-mascot-stage" data-syna-mascot>
-          <div class="syna-visual-bg"></div>
-
-          <div class="syna-speech-bubble-wrap">
-            <div class="syna-speech-bubble" role="status" aria-live="polite">
-              <span class="syna-typewriter-text" id="synaTypewriterText"></span><span class="syna-typewriter-cursor"></span>
-            </div>
-            <div class="syna-stage-actions">
-              <button type="button" class="syna-ask-button" data-syna-open-chat aria-label="Mở chatbot và hỏi SYNA">
-                <i class="fas fa-comment-dots" aria-hidden="true"></i>
-                <span>Hỏi SYNA</span>
-              </button>
-              <span class="syna-stage-hint">Tư vấn theo nhu cầu của bạn</span>
-            </div>
-          </div>
-
-          <div class="syna-mascot-img-wrap">
-            <button type="button" class="syna-mascot-button" id="synaMascotButton" data-syna-open-chat aria-label="Mở chatbot SYNA">
-              <img src="<?= BASE_URL ?>/assets/images/syna_talking_2.png" alt="SYNA, trợ lý chăm sóc da của SkinSyntax" class="syna-mascot-img state-idle" id="synaMascotImg" width="270" height="275" decoding="async" fetchpriority="high">
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <script src="<?= BASE_URL ?>/assets/js/syna-mascot.js?v=<?= @filemtime(dirname(__DIR__) . '/public/assets/js/syna-mascot.js') ?: '1' ?>" defer></script>
   <!-- 2. KHÁM PHÁ NHANH: từ khóa phổ biến + hoạt chất (thay khối 6 thẻ nhu cầu cũ) -->
   <?php require __DIR__ . '/partials/home_discovery.php'; ?>
   <!-- 2. DYNAMIC CATALOG CATEGORIES -->
@@ -458,6 +332,7 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
     </div>
   </section>
 
+<div data-home-secondary="for-you">
   <!-- 3. UNIVERSAL ADAPTIVE FOR-YOU SECTION (PHASE A) -->
   <?php if (!empty($forYouProducts)): ?>
     <?php
@@ -502,6 +377,10 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
           $sectionKicker = 'GỢI Ý NỔI BẬT';
           $sectionTitle = 'Sản phẩm nổi bật tại SkinSyntax';
           $sectionSub = 'Khám phá những lựa chọn được đánh giá cao tại SkinSyntax.';
+      }
+      if (!empty($homeSectionsDeferred)) {
+          $sectionKicker='SẢN PHẨM MỚI';$sectionTitle='Khám phá mỹ phẩm vừa lên kệ';
+          $sectionSub='Sản phẩm đang có tại SkinSyntax. Gợi ý theo sở thích được cập nhật riêng.';
       }
 
       // Các hàng phụ cũng dùng cùng tín hiệu recommender, tránh tiêu đề cố định
@@ -598,7 +477,7 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
       <?php if (!$hasSurvey): ?>
         <div class="mt-3 pt-2 text-center text-md-start border-top d-flex flex-column flex-md-row align-items-center justify-content-between gap-2" style="border-color: #F1F5F9 !important;">
           <span class="text-muted small" style="font-size: 0.8rem;">
-            <i class="fas fa-info-circle text-success me-1"></i> Gợi ý tự động thích ứng theo tìm kiếm, sản phẩm vừa xem và giỏ hàng của bạn.
+            <i class="fas fa-info-circle text-success me-1"></i> Khám phá những sản phẩm phù hợp với nhu cầu chăm sóc da của bạn.
           </span>
           <a href="<?= BASE_URL ?>/index.php?r=khaosat" class="text-decoration-none fw-semibold text-success small" style="font-size: 0.8rem;">
             Hoàn thành khảo sát da &rarr;
@@ -607,9 +486,14 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
       <?php endif; ?>
     </section>
   <?php endif; ?>
+</div>
 
-  <?php include __DIR__ . '/partials/home_graph_seen.php'; ?>
+  <div data-home-graph-slot="seen"><?php if (!empty($homeGraphDeferred) && !empty($homeGraphHasSeen)): ?><div data-home-graph-placeholder aria-label="Đang chuẩn bị gợi ý theo sản phẩm đã xem"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div><?php else: include __DIR__ . '/partials/home_graph_seen.php'; endif; ?></div>
 
+<div data-home-secondary="flash">
+<?php if (!empty($homeSectionsDeferred) && empty($homePublicReady)): ?>
+<div data-home-secondary-placeholder aria-label="Đang tải nội dung bổ sung"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div>
+<?php else: ?>
   <!-- 4. FLASH SALE (Personalized Carousel UX Extension: All valid campaign products) -->
   <?php if (!empty($flashSaleCampaign) && !empty($flashSaleProducts)): ?>
     <section class="mb-5 p-4 text-white position-relative" style="background: #183B2B; border-radius: 16px; border: 1px solid #2D6A4F;" data-flash-sale-countdown data-flash-sale-carousel data-end-timestamp="<?= (int)($flashSaleCampaign['end_at_ts'] ?? 0) ?>">
@@ -692,9 +576,15 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
       </div>
     </section>
   <?php endif; ?>
+<?php endif; ?>
+</div>
 
-  <?php include __DIR__ . '/partials/home_graph_skin.php'; ?>
+  <div data-home-graph-slot="skin"><?php if (!empty($homeGraphDeferred) && !empty($homeGraphHasSkin)): ?><div data-home-graph-placeholder aria-label="Đang chuẩn bị gợi ý theo loại da"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div><?php else: include __DIR__ . '/partials/home_graph_skin.php'; endif; ?></div>
 
+<div data-home-secondary="sales">
+<?php if (!empty($homeSectionsDeferred) && empty($homePublicReady)): ?>
+<div data-home-secondary-placeholder aria-label="Đang tải nội dung bổ sung"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div>
+<?php else: ?>
   <!-- 4.5. BEST-SELLER RAIL -->
   <?php if (!empty($bestSellerProducts)): ?>
     <section class="mb-5 home-product-section" data-home-rail>
@@ -718,9 +608,15 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
       </div>
     </section>
   <?php endif; ?>
+<?php endif; ?>
+</div>
 
   <!-- 4.6. Từ khóa phổ biến: đã hiển thị ở khối "Khám phá nhanh" (partials/home_discovery.php) phía trên. -->
 
+<div data-home-secondary="live">
+<?php if (!empty($homeSectionsDeferred)): ?>
+<div data-home-secondary-placeholder aria-label="Đang tải thông tin livestream"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div>
+<?php else: ?>
   <?php
     $homeLiveSession = is_array($homeLiveSession ?? null) ? $homeLiveSession : null;
     $homeLiveProducts = array_values(array_filter((array)($homeLiveProducts ?? []), 'is_array'));
@@ -824,6 +720,12 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
     </div>
   </section>
 
+<?php endif; ?>
+</div>
+<div data-home-secondary="today">
+<?php if (!empty($homeSectionsDeferred)): ?>
+<div data-home-secondary-placeholder aria-label="Đang tải nội dung bổ sung"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div>
+<?php else: ?>
   <!-- 5.5 REFRESH-AWARE TODAY RECOMMENDATIONS -->
   <?php if (!empty($todayProducts)): ?>
     <section class="mb-5 home-product-section" data-home-rail>
@@ -851,7 +753,13 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
       </div>
     </section>
   <?php endif; ?>
+<?php endif; ?>
+</div>
 
+<div data-home-secondary="rated">
+<?php if (!empty($homeSectionsDeferred)): ?>
+<div data-home-secondary-placeholder aria-label="Đang tải nội dung bổ sung"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div>
+<?php else: ?>
   <!-- 5.6 SIMPLE RECOMMENDER (ĐƯỢC YÊU THÍCH NHẤT - IMDB WEIGHTED RATING) -->
   <?php if (!empty($topRatedWeightedProducts)): ?>
     <section class="mb-5 home-product-section" data-home-rail>
@@ -880,10 +788,16 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
       </div>
     </section>
   <?php endif; ?>
+<?php endif; ?>
+</div>
 
 
-  <?php include __DIR__ . '/partials/home_graph_concern.php'; ?>
+  <div data-home-graph-slot="concern"><?php if (!empty($homeGraphDeferred)): ?><div data-home-graph-placeholder aria-label="Đang chuẩn bị gợi ý theo vấn đề da"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div><?php else: include __DIR__ . '/partials/home_graph_concern.php'; endif; ?></div>
 
+<div data-home-secondary="new">
+<?php if (!empty($homeSectionsDeferred)): ?>
+<div data-home-secondary-placeholder aria-label="Đang tải nội dung bổ sung"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div>
+<?php else: ?>
   <!-- 6. NEW PRODUCTS (MỸ PHẨM VỪA LÊN KỆ - BEAUTY COSMETICS ONLY) -->
   <?php if (!empty($newProducts)): ?>
     <section class="mb-5 home-product-section" data-home-rail>
@@ -921,7 +835,13 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
       </div>
     </section>
   <?php endif; ?>
+<?php endif; ?>
+</div>
 
+<div data-home-secondary="discovery">
+<?php if (!empty($homeSectionsDeferred)): ?>
+<div data-home-secondary-placeholder aria-label="Đang tải nội dung bổ sung"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div>
+<?php else: ?>
   <!-- 6.5. DISCOVERY RAIL (FOR-YOU BROWSING) -->
   <?php if (!empty($homeDiscoveryProducts)): ?>
     <section class="mb-5 home-discovery-section home-product-section" data-home-rail>
@@ -948,7 +868,13 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
       </div>
     </section>
   <?php endif; ?>
+<?php endif; ?>
+</div>
 
+<div data-home-secondary="routine">
+<?php if (!empty($homeSectionsDeferred)): ?>
+<div data-home-secondary-placeholder aria-label="Đang tải nội dung bổ sung"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div>
+<?php else: ?>
   <!-- 7. PERSONAL ROUTINE (CONDITIONAL BASED ON SURVEY PROFILE) -->
   <?php if (!$hasSurvey): ?>
     <?php require __DIR__ . '/partials/home_routine.php'; ?>
@@ -1023,7 +949,13 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
     <?php endif; ?>
   </section>
   <?php endif; ?>
+<?php endif; ?>
+</div>
 
+<div data-home-secondary="brands">
+<?php if (!empty($homeSectionsDeferred) && empty($homePublicReady)): ?>
+<div data-home-secondary-placeholder aria-label="Đang tải nội dung bổ sung"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div>
+<?php else: ?>
   <!-- 8. DYNAMIC BRANDS -->
   <?php if (!empty($homeBrandCards)): ?>
     <section class="home-brand-visual-section p-4 mb-5 bg-white border" aria-label="Thương hiệu nổi bật" data-home-card-rail>
@@ -1060,6 +992,8 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
       </div>
     </section>
   <?php endif; ?>
+<?php endif; ?>
+</div>
 
   <!-- 9. CONCISE FINAL CTA -->
   <section class="mb-4 p-4 text-center rounded-4 text-white" style="background: linear-gradient(135deg, #183B2B 0%, #2D6A4F 100%);">
@@ -1081,9 +1015,9 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
 
 <script>
 // Real Flash Sale Server-Driven Countdown Timer Script (Phase 2C)
-document.addEventListener('DOMContentLoaded', function () {
+function initHomeFlashCountdown() {
   var root = document.querySelector('[data-flash-sale-countdown]');
-  if (!root) return;
+  if (!root || root.dataset.ssCountdownBound) return; root.dataset.ssCountdownBound='1';
 
   var endTs = parseInt(root.getAttribute('data-end-timestamp') || '0', 10);
   if (!endTs) return;
@@ -1153,12 +1087,14 @@ document.addEventListener('DOMContentLoaded', function () {
       tick();
     }
   }, 1000);
-});
+}
+document.addEventListener('DOMContentLoaded',initHomeFlashCountdown);
+document.addEventListener('home-secondary:ready',initHomeFlashCountdown);
 
 // Flash Sale Personalized Carousel UX Extension Navigation
-document.addEventListener('DOMContentLoaded', function () {
+function initHomeFlashCarousel() {
   var root = document.querySelector('[data-flash-sale-carousel]');
-  if (!root) return;
+  if (!root || root.dataset.ssFlashBound) return; root.dataset.ssFlashBound='1';
 
   var items = Array.prototype.slice.call(root.querySelectorAll('.flash-sale-item'));
   var totalItems = items.length;
@@ -1306,7 +1242,9 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }, 100);
   });
-});
+}
+document.addEventListener('DOMContentLoaded',initHomeFlashCarousel);
+document.addEventListener('home-secondary:ready',initHomeFlashCarousel);
 </script>
 
 <style>
@@ -1378,10 +1316,20 @@ document.addEventListener('DOMContentLoaded', function () {
 }
 </style>
 
-<script src="<?= h(BASE_URL . '/assets/js/home-graph.js?v=' . (int)@filemtime(dirname(__DIR__) . '/public/assets/js/home-graph.js')) ?>" defer></script>
+<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/home-graph.js?v=' . (int)@filemtime(dirname(__DIR__) . '/public/assets/js/home-graph.js')) ?>" defer></script>
 <script src="<?= h(BASE_URL . '/assets/js/home-carousel.js?v=' . (int)@filemtime(dirname(__DIR__) . '/public/assets/js/home-carousel.js')) ?>" defer></script>
 <script src="<?= h(BASE_URL . '/assets/js/why-fit.js?v=' . (int)@filemtime(dirname(__DIR__) . '/public/assets/js/why-fit.js')) ?>" defer></script>
 <script src="<?= h(BASE_URL . '/assets/js/homepage-discovery.js?v=' . (int)@filemtime(dirname(__DIR__) . '/public/assets/js/homepage-discovery.js')) ?>" defer></script>
 <script src="<?= h(BASE_URL . '/assets/js/home-live-showcase.js?v=' . (int)@filemtime(dirname(__DIR__) . '/public/assets/js/home-live-showcase.js')) ?>" defer></script>
 
+<?php if (!empty($homeGraphDeferred)): ?>
+<script src="<?= h(BASE_URL . '/assets/js/home-graph-deferred.js?v=5') ?>" data-home-graph-request
+ data-url="<?= h(BASE_URL . '/index.php?r=home&home_graph_fragment=1&home_seed='.(int)$homeGraphSeed.'&'.http_build_query(['exclude'=>$homeGraphExclude])) ?>" defer></script>
+<noscript><p class="container"><a href="<?= h(BASE_URL . '/index.php?home_graph_eager=1') ?>">Xem thêm gợi ý chăm sóc da</a></p></noscript>
+<?php endif; ?>
+<?php if (!empty($homeSectionsDeferred)): ?>
+<script src="<?= h(BASE_URL . '/assets/js/home-sections-deferred.js?v=2') ?>" data-home-sections-request
+ data-url="<?= h(BASE_URL . '/index.php?r=home&home_sections_fragment=1&home_seed='.(int)$homeGraphSeed) ?>" defer></script>
+<script src="<?= h(BASE_URL . '/assets/js/home-routine.js?v='.(int)@filemtime(dirname(__DIR__).'/public/assets/js/home-routine.js')) ?>" defer></script>
+<?php endif; ?>
 <?php require __DIR__ . '/components/welcome_popup.php'; ?>

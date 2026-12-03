@@ -12,7 +12,6 @@ declare(strict_types=1);
 class ProductFavorite {
     private const COLLECTION = 'product_favorites';
     private $db;
-    private static bool $indexesEnsured = false;
 
     public static function accountKey(array $user): string {
         $email = trim((string)($user['email'] ?? ''));
@@ -28,30 +27,7 @@ class ProductFavorite {
     }
 
     private function collection() {
-        $collection = $this->db->{self::COLLECTION};
-        // Static flag resets every PHP-FPM request, so persist "ensured" with a temp-dir marker file.
-        $marker = rtrim(sys_get_temp_dir(), '/\\') . '/skinsyntax_product_favorites_indexes_v1';
-        if (!self::$indexesEnsured && is_file($marker)) {
-            self::$indexesEnsured = true;
-        }
-        if (!self::$indexesEnsured) {
-            try {
-                $collection->createIndex(
-                    ['account_key' => 1, 'product_id' => 1],
-                    ['unique' => true, 'name' => 'product_favorites_account_product']
-                );
-                $collection->createIndex(
-                    ['account_key' => 1, 'saved_at' => -1],
-                    ['name' => 'product_favorites_account_saved_at']
-                );
-                self::$indexesEnsured = true;
-                @touch($marker);
-            } catch (Throwable $e) {
-                // A missing index must not make the storefront unavailable.
-                error_log('ProductFavorite index setup skipped: ' . $e->getMessage());
-            }
-        }
-        return $collection;
+        return $this->db->{self::COLLECTION};
     }
 
     public function idsForAccount(string $accountKey, int $limit = 200): array {

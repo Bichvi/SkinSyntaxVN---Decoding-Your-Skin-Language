@@ -12,7 +12,7 @@ final class LiveOffer {
         $pinned = (string)($live['ma_san_pham_ghim'] ?? '');
         $start = strtotime((string)($live['deal_bat_dau'] ?? '')) ?: 0;
         $end = strtotime((string)($live['deal_ket_thuc'] ?? '')) ?: 0;
-        if ($pinned !== '' && $start <= $now && ($end === 0 || $now < $end)) {
+        if ($pinned !== '' && empty($live['pin_waiting_for_live']) && $start <= $now && ($end === 0 || $now < $end)) {
             array_unshift($deals, [
                 'deal_id' => 'pinned', 'ma_san_pham' => $pinned,
                 'gia_uu_dai_live' => $live['gia_uu_dai_live'] ?? 0,

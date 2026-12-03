@@ -77,6 +77,7 @@ $orderPageUrl = static function (int $page) use ($orderListRoute, $q, $status, $
             <p class="text-muted mb-0 small">Theo dõi, xác nhận, hủy và cập nhật trạng thái đơn hàng mua sắm.</p>
         </div>
         <div class="d-flex align-items-center gap-2" id="orderToolbar">
+            <a href="index.php?r=admin_aftercare" class="btn btn-outline-success btn-sm">Đổi trả và hoàn tiền</a>
             <a href="index.php?r=admin_orders&export=excel<?= $q !== '' ? '&q=' . urlencode($q) : '' ?><?= $status !== '' ? '&status=' . urlencode($status) : '' ?>" class="btn btn-outline-secondary btn-sm px-3 py-1.5 fw-semibold" style="border-radius: 6px; font-size: 0.82rem;" title="Tải toàn bộ danh sách đơn hàng ra file Excel / CSV">
                 <i class="bi bi-file-earmark-excel me-1 text-success"></i> Xuất CSV / Excel
             </a>
@@ -261,6 +262,7 @@ $orderPageUrl = static function (int $page) use ($orderListRoute, $q, $status, $
                             <div class="d-flex gap-2">
                                 <form method="post" action="index.php?r=<?= h($actionRoute) ?>" class="d-inline">
                                     <input type="hidden" name="ma_hoa_don" value="<?= (int)($orderDetail['ma_hoa_don'] ?? 0) ?>">
+                                    <input type="hidden" name="commerce_csrf" value="<?= h(CommerceCsrf::token()) ?>">
                                     <input type="hidden" name="trang_thai" value="confirmed">
                                     <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 fw-bold">
                                         <i class="bi bi-check-circle-fill me-1"></i> Xác Nhận Duyệt Đơn
@@ -273,6 +275,7 @@ $orderPageUrl = static function (int $page) use ($orderListRoute, $q, $status, $
                     <?php if ($canPrintOrder): ?>
                         <div class="d-flex flex-wrap gap-2 mb-3">
                             <a class="btn btn-sm rounded-pill px-3 fw-bold" style="background: var(--admin-accent); color: var(--admin-primary); border: 1px solid var(--admin-accent-border);" target="_blank" href="index.php?r=<?= h($orderRoute) ?>&print_invoice=<?= (int)($orderDetail['ma_hoa_don'] ?? 0) ?>"><i class="bi bi-printer me-1"></i> In hóa đơn</a>
+                            <a class="btn btn-sm btn-outline-success" href="index.php?r=order_aftercare&amp;order_id=<?= (int)$orderDetail['ma_hoa_don'] ?>">Lịch sử và hậu mãi</a>
                             <a class="btn btn-sm rounded-pill px-3 fw-bold border" target="_blank" href="index.php?r=<?= h($orderRoute) ?>&print_delivery=<?= (int)($orderDetail['ma_hoa_don'] ?? 0) ?>"><i class="bi bi-truck me-1"></i> In phiếu giao hàng</a>
                         </div>
                     <?php endif; ?>
@@ -320,10 +323,12 @@ $orderPageUrl = static function (int $page) use ($orderListRoute, $q, $status, $
                         <div class="pt-3 border-top mt-auto">
                             <form method="post" action="index.php?r=<?= h($actionRoute) ?>">
                                 <input type="hidden" name="ma_hoa_don" value="<?= (int)($orderDetail['ma_hoa_don'] ?? 0) ?>">
+                                <input type="hidden" name="commerce_csrf" value="<?= h(CommerceCsrf::token()) ?>">
                                 <div class="mb-2">
                                     <label class="form-label small fw-bold text-muted">Cập nhật trạng thái đơn hàng</label>
                                     <select class="form-select rounded-3" name="trang_thai" id="orderStatusSelect">
-                                        <?php foreach ($statusOptions as $val => $lbl): ?>
+                                        <?php $nextStates=['pending'=>['pending','confirmed','cancelled'],'confirmed'=>['confirmed','shipping','cancelled'],'shipping'=>($orderDetail['delivery_status'] ?? '')==='failed'?['shipping','completed','cancelled']:['shipping','completed'],'completed'=>['completed'],'cancelled'=>['cancelled']]; ?>
+                                        <?php foreach ($statusOptions as $val => $lbl): if (!in_array($val,$nextStates[$detailStNorm] ?? [$detailStNorm],true)) continue; ?>
                                             <option value="<?= h($val) ?>" <?= ($detailStNorm === $val || ($detailStNorm === 'pending' && $val === 'cho_xu_ly')) ? 'selected' : '' ?>><?= h($lbl) ?></option>
                                         <?php endforeach; ?>
                                     </select>
@@ -337,7 +342,17 @@ $orderPageUrl = static function (int $page) use ($orderListRoute, $q, $status, $
                                             <option value="<?= h($reasonVal) ?>"><?= h($reasonLbl) ?></option>
                                         <?php endforeach; ?>
                                     </select>
+                                    <textarea class="form-control mt-2" name="ly_do_huy_bo_sung" maxlength="1000" placeholder="Mô tả bắt buộc khi chọn Lý do khác"></textarea>
                                 </div>
+
+                                <?php if (!in_array($detailStNorm,['cancelled','completed'],true)): ?>
+                                  <label class="form-label small w-100">Đơn vị vận chuyển (nếu có)<input class="form-control" name="shipping_carrier" maxlength="100" value="<?= h($orderDetail['shipping_carrier'] ?? '') ?>"></label>
+                                  <label class="form-label small w-100">Mã vận đơn (ghi nhận nội bộ)<input class="form-control" name="ma_van_don" maxlength="100" value="<?= h($orderDetail['ma_van_don'] ?? '') ?>"></label>
+                                  <?php if ($detailStNorm==='shipping'): ?><label class="form-label small w-100">Kết quả giao hàng<select class="form-select" name="delivery_state"><option value="">Giữ trạng thái giao hàng hiện tại</option><option value="shipping">Đang giao / giao lại</option><option value="failed">Giao thất bại (cần ghi chú)</option><?php if (($orderDetail['delivery_status'] ?? '')==='failed'): ?><option value="returned">Hàng đã được trả về kho (chọn Đã hủy)</option><?php endif; ?></select></label>
+                                    <?php if (($orderDetail['delivery_status'] ?? '')==='failed'): ?><label class="small d-block mb-2"><input type="checkbox" name="returned_confirmed" value="1"> Đã kiểm tra hàng giao thất bại thực sự được trả về</label><label class="small d-block mb-2">Kết quả kiểm tra hàng về<select name="returned_resell" class="form-select"><option value="">Chọn khi ghi nhận Hàng đã được trả về kho</option><option value="yes">Nguyên vẹn, đủ điều kiện nhập lại kho bán</option><option value="no">Hư hỏng / không đủ điều kiện bán lại</option></select></label><?php endif; ?>
+                                  <?php endif; ?>
+                                  <label class="form-label small w-100">Ghi chú xử lý<textarea class="form-control" name="delivery_note" maxlength="1000" rows="2"></textarea></label>
+                                <?php endif; ?>
 
                                 <button type="submit" class="btn btn-primary w-100 rounded-3 fw-bold">Cập Nhật Đơn Hàng</button>
                             </form>
