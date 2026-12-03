@@ -166,6 +166,9 @@
     if (config.route === 'chitiet' && fresh.querySelector('meta[name="ss-product-id"]')?.content !== document.querySelector('meta[name="ss-product-id"]')?.content) return;
     const {scrollX,scrollY}=window;
     for (const selector of regions[config.route] || []) {
+      // Progressive HTML contains only a preliminary product rail. Its numeric
+      // rail index must not overwrite a hydrated personalized rail on SWR.
+      if(config.route==='home' && fresh.querySelector('[data-home-sections-request]') && selector.includes('[data-home-product-rail]'))continue;
       const old=document.querySelector(selector), next=fresh.querySelector(selector);
       if (!old || !next || old.contains(document.activeElement) || old.getAttribute('aria-busy')==='true') continue;
       if (next.innerHTML!==old.innerHTML) refreshRegion(old,next);

@@ -18,14 +18,7 @@ class VideoWatchDaily
         }
         $name = self::COLLECTION;
         $this->col = $db->$name;
-        if (!$ensureIndexes) {
-            return;
-        }
-        try {
-            $this->col->createIndex(['customer_id' => 1, 'date_vn' => 1], ['unique' => true]);
-        } catch (\Throwable $e) {
-            error_log('VideoWatchDaily ensureIndexes failed: ' . $e->getCode());
-        }
+        // Legacy argument retained; index provisioning is an explicit CLI action.
     }
 
     /** Trả về số giây thực sự được cộng. */

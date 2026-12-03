@@ -17,11 +17,20 @@ $monitor=new class implements MongoDB\Driver\Monitoring\CommandSubscriber {
 };
 MongoDB\Driver\Monitoring\addSubscriber($monitor);
 try{
-    $controller=new HomeController($db);$first=$controller->getHomepagePublicData();
+    $controller=new HomeController($db);$primary=$controller->getHomepagePublicData(true);
+    if(empty($primary['latest']) || !empty($primary['brand_cards']) || !empty($primary['primary_campaign']))throw new RuntimeException('Primary snapshot includes optional producers or lacks catalog');
+    $before=$monitor->reads;$cache->clearL1();$again=$controller->getHomepagePublicData(true);
+    if($monitor->reads!==$before)throw new RuntimeException('Warm primary read Mongo');
+    if(json_encode($again['latest'])!==json_encode($primary['latest']))throw new RuntimeException('Warm primary payload changed');
+    echo 'PASS primary Redis snapshot bypasses optional producers and warm Mongo reads'.PHP_EOL;
+    $first=$controller->getHomepagePublicData();
     if(empty($first['latest']))throw new RuntimeException('Cold public snapshot is empty');
     $before=$monitor->reads;$cache->clearL1();$warm=$controller->getHomepagePublicData();
     if($monitor->reads!==$before || json_encode($first)!==json_encode($warm))throw new RuntimeException('Warm snapshot did not bypass Mongo');
     echo 'PASS Redis public home HIT returns the same payload with zero Mongo reads'.PHP_EOL;
+    $before=$monitor->reads;$cache->clearL1();$ready=$controller->getHomepagePublicData(true);
+    if(empty($ready['__public_ready']) || json_encode($ready['latest'])!==json_encode($first['latest']) || $monitor->reads!==$before)throw new RuntimeException('Primary did not reuse full snapshot');
+    echo 'PASS primary reuses a ready full snapshot without querying Mongo'.PHP_EOL;
     $warm['__next_transition_ts']=time()-1;
     $cache->set('home:composite_public:v6',['items'=>$warm],300);$before=$monitor->reads;
     $fresh=$controller->getHomepagePublicData();

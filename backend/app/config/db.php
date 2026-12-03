@@ -80,6 +80,8 @@ if (!class_exists('MongoDatabaseCompat')) {
     }
 }
 
+$bootstrapStarted = microtime(true);
+$bootstrapBreakerWasOpen = false;
 try {
     if (!class_exists('\\MongoDB\\Client')) {
         throw new RuntimeException('MongoDB PHP library not found. Install mongodb/mongodb or restore vendor/autoload.php.');
@@ -114,6 +116,13 @@ try {
     defined('MONGO_DB') || define('MONGO_DB', $mongoDbName);
     defined('DB_MODE') || define('DB_MODE', $activeMode);
 
+    // DNS resolution happens in the constructor for mongodb+srv. Repeated
+    // requests during a short outage must not all wait for the same DNS error.
+    if ($activeMode === 'atlas' && AtlasBreaker::isOpen()) {
+        $bootstrapBreakerWasOpen = true;
+        throw new \MongoDB\Driver\Exception\ConnectionTimeoutException('Atlas circuit breaker is open');
+    }
+
     // Đây là URI options (tham số thứ 2). Đặt ở tham số thứ 3 (driver options) thì driver bỏ qua.
     // serverSelectionTryOnce=false: khi mạng tới Atlas chập chờn, driver tự thử lại
     // trong khoảng serverSelectionTimeoutMS thay vì ném lỗi ngay ở lần hỏng đầu tiên.
@@ -135,7 +144,17 @@ try {
     $pdo = new MongoDatabaseCompat($db);
     $mongoClient = $client;
 } catch (Throwable $e) {
-    error_log('MongoDB bootstrap unavailable: ' . $e->getMessage());
+    $cause = $e->getPrevious() ?? $e;
+    $dns = AtlasBreaker::isDnsFailure($cause);
+    if (!$bootstrapBreakerWasOpen && ($activeMode ?? '') === 'atlas' && AtlasBreaker::isSelectionFailure($cause)) AtlasBreaker::trip($cause);
+    $requestId = bin2hex(random_bytes(8));
+    error_log(json_encode(['event'=>'database_bootstrap_unavailable','request_id'=>$requestId,
+        'error_class'=>get_class($cause),'error_code'=>(int)$cause->getCode(),'dns'=>$dns,
+        'breaker_open'=>$bootstrapBreakerWasOpen,'ms'=>round((microtime(true)-$bootstrapStarted)*1000,2)]));
     http_response_code(503);
+    header('Cache-Control: no-store');
+    header('Retry-After: 5');
+    header('X-Request-ID: ' . $requestId);
+    header('X-SS-Failure: ' . ($dns ? 'database-dns' : ($bootstrapBreakerWasOpen ? 'database-breaker' : 'database-bootstrap')));
     die('Loi ket noi MongoDB. Vui long thu lai sau vai giay.');
 }

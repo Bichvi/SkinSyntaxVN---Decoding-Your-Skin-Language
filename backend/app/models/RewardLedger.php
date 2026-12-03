@@ -21,15 +21,7 @@ class RewardLedger
         $this->database = $db;
         $name = self::COLLECTION;
         $this->col = $db->$name;
-        if (!$ensureIndexes) {
-            return;
-        }
-        try {
-            $this->col->createIndex(['source_key' => 1], ['unique' => true]);
-            $this->col->createIndex(['ma_kh' => 1, 'date_vn' => 1]);
-        } catch (\Throwable $e) {
-            error_log('RewardLedger ensureIndexes failed: ' . $e->getCode());
-        }
+        // Legacy argument retained; index provisioning is an explicit CLI action.
     }
 
     public function award(array $entry, array $options = []): array

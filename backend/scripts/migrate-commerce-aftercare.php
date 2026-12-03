@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 // Dry-run by default. No backfill, collection deletion, or business-data rewrite.
+if (PHP_SAPI!=='cli') {http_response_code(404);exit;}
 require_once dirname(__DIR__).'/vendor/autoload.php';
 $plan=[
     'order_aftercare'=>[
@@ -16,6 +17,9 @@ $plan=[
 $action=$argv[1] ?? '--dry-run';
 if (!in_array($action,['--dry-run','--apply','--rollback-indexes','--rollback-v2-index'],true)) exit("Usage: --dry-run | --apply | --rollback-indexes | --rollback-v2-index\n");
 if ($action==='--dry-run') {echo json_encode(['action'=>$action,'indexes'=>$plan,'data_changes'=>false],JSON_PRETTY_PRINT)."\n";exit;}
+if (getenv('DB_MODE')!=='audit' || !in_array('--confirm=SCHEMA_LOCAL_COMMERCE_FIXTURE',$argv,true)) {
+    fwrite(STDERR,"REFUSED: explicit audit environment and --confirm=SCHEMA_LOCAL_COMMERCE_FIXTURE required.\n");exit(2);
+}
 $uri=getenv('MONGO_URI');$name=getenv('MONGO_DB_NAME');
 // Applying here is deliberately limited to the isolated development fixture.
 if ($uri!=='mongodb://commerce-audit-mongo:27017/?replicaSet=commerceAudit' || $name!=='skinsyntax_commerce_audit') exit("REFUSED: this command applies only to the isolated commerce fixture. Review the plan separately for other environments.\n");

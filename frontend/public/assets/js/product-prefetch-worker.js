@@ -1,6 +1,7 @@
-/* Public guest HTML, scoped to a browsing tab, never persisted to disk. */
+/* Storefront HTML in tab RAM only. Private replay verifies the live session. */
 self.skinSyntaxProductPrefetch = (() => {
   const pages = new Map(), flights = new Map(), scopes = new Map(), removed = new Map();
+  const contexts = new Map();
   const freshMs = 30000, hardMs = 120000;
   let epoch = 0;
   const scopeUrl = self.registration.scope;
@@ -21,6 +22,15 @@ self.skinSyntaxProductPrefetch = (() => {
   }
   const key = (tab, value) => tab + '|' + value.key;
   function clear() { epoch++; pages.clear(); flights.clear(); removed.clear(); }
+  function setContext(tab,context) {
+    if(!/^[a-f0-9]{64}$/.test(context||''))return;
+    if(contexts.has(tab) && contexts.get(tab)!==context){
+      for(const [id,entry] of pages)if(entry.tab===tab)pages.delete(id);
+      epoch++;
+    }
+    contexts.set(tab,context);
+    while(contexts.size>128)contexts.delete(contexts.keys().next().value);
+  }
   function trim() {
     for (const [id, entry] of pages) if (Date.now()-entry.savedAt > hardMs) pages.delete(id);
     while (pages.size > 24) pages.delete(pages.keys().next().value);
@@ -30,6 +40,7 @@ self.skinSyntaxProductPrefetch = (() => {
     const headers = new Headers(entry.headers);
     headers.delete('Content-Length'); headers.delete('Content-Encoding');
     headers.set('Cache-Control','no-store');
+    headers.set('X-SS-Prefetch-Stored','1');
     if (cached) {
       headers.set('X-SS-From-Cache','1');
       headers.set('X-SS-From-Prefetch','1');
@@ -39,7 +50,9 @@ self.skinSyntaxProductPrefetch = (() => {
       {status:200,headers});
   }
   async function save(tab, value, reply, version = epoch) {
-    if (!reply.ok || reply.redirected || reply.headers.get('X-SS-Public-Page') !== '1'
+    const privateScope=reply.headers.get('X-SS-Public-Page')==='1'?null:reply.headers.get('X-SS-Tab-Page');
+    const allowed=reply.headers.get('X-SS-Public-Page')==='1' || (privateScope && privateScope===contexts.get(tab));
+    if (!reply.ok || reply.redirected || !allowed || reply.headers.has('X-SS-No-Store-Page')
       || !reply.headers.get('Content-Type')?.includes('text/html')) {
       if ([404,410].includes(reply.status) && version===epoch) {
         pages.delete(key(tab,value));removed.set(key(tab,value),{savedAt:Date.now(),status:reply.status});
@@ -54,9 +67,13 @@ self.skinSyntaxProductPrefetch = (() => {
       return null;
     }
     const body = await reply.text();
+    if(body.includes('data-storefront-unavailable'))return null;
+    // A streamed header is not a complete page. Never retain a truncated/error
+    // response merely because its HTTP status was already committed as 200.
+    if(reply.headers.get('X-SS-Streaming-Page')==='1' && !body.includes('<meta name="ss-home-complete" content="1">'))return null;
     if (version !== epoch || body.length > 900000) return null;
     const entry = {body,headers:[...reply.headers],savedAt:Date.now(),tab,url:value.url,
-      revision:reply.headers.get('X-SS-Catalog-Revision')};
+      revision:reply.headers.get('X-SS-Catalog-Revision'),privateScope};
     const own = [...pages].filter(([,item])=>item.tab===tab && new URL(item.url).searchParams.get('r')==='chitiet');
     if (value.route==='chitiet' && !pages.has(key(tab,value)) && own.length>=3) pages.delete(own[0][0]);
     pages.set(key(tab,value),entry); trim();
@@ -87,7 +104,7 @@ self.skinSyntaxProductPrefetch = (() => {
       headers.delete('Sec-Purpose'); headers.set('Purpose','prefetch');
       headers.set('X-SS-Revalidate','1');
       const reply=await fetch(value.url,{credentials:'same-origin',cache:'no-store',headers,
-        signal:AbortSignal.timeout(20000)});
+        signal:AbortSignal.timeout(self.skinSyntaxStorefront.navigationTimeoutMs || 45000)});
       const entry=await save(tab,value,reply.clone(),version);
       return {reply,entry};
     })().finally(()=>{if(flights.get(id)===work)flights.delete(id)});
@@ -95,18 +112,21 @@ self.skinSyntaxProductPrefetch = (() => {
     flights.set(id,work);
     return work;
   }
-  async function refresh(event,value,tab) {
+  async function refresh(event,value,tab,knownRevision) {
     const version=epoch;
-    let catalogRevision=null;
+    let catalogRevision=knownRevision ?? null;
     const previous=pages.get(key(tab,value));
     if(previous && Date.now()-previous.savedAt<freshMs && previous.revision!==null) {
-      try {
-        const url=new URL('index.php',scopeUrl);url.searchParams.set('r','catalog_revision');
-        const reply=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(2000)});
-        const current=reply.ok?await reply.json():null;
-        if(current)catalogRevision=String(current.revision);
-        if(current && String(current.revision)===previous.revision)return;
-      } catch {return;}
+      if(knownRevision!=null && String(knownRevision)===previous.revision)return;
+      if(knownRevision==null) {
+        try {
+          const url=new URL('index.php',scopeUrl);url.searchParams.set('r','catalog_revision');
+          const reply=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(2000)});
+          const current=reply.ok?await reply.json():null;
+          if(current)catalogRevision=String(current.revision);
+          if(current && String(current.revision)===previous.revision)return;
+        } catch {return;}
+      }
     }
     return load(event,value,tab,catalogRevision).then(async({reply,entry})=>{
       if(version!==epoch)return;
@@ -116,9 +136,33 @@ self.skinSyntaxProductPrefetch = (() => {
       else if(reply.ok) pages.delete(key(tab,value));
     }).catch(()=>undefined);
   }
+  async function cachedNavigation(event,value,tab,hit,validation) {
+    const version=epoch;
+    if(hit.privateScope) {
+      try {
+        const url=new URL('index.php',scopeUrl);url.searchParams.set('r','storefront_context');
+        const check=await fetch(url,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(4000)});
+        const current=check.ok?await check.json():null;
+        if(!current || current.scope!==hit.privateScope) {
+          clear();
+          return self.skinSyntaxHomePreview.navigationResponse(event,new URL(value.url),value);
+        }
+        validation.revision=current.revision;
+      } catch {
+        // Never replay private HTML when the current session cannot be verified.
+        clear();return self.skinSyntaxHomePreview.navigationResponse(event,new URL(value.url),value);
+      }
+      if(version!==epoch || !pages.has(key(tab,value)))return self.skinSyntaxHomePreview.navigationResponse(event,new URL(value.url),value);
+    }
+    validation.allowed=true;
+    return response(hit,true);
+  }
   function handle(event,url) {
     if(event.request.method!=='GET') {
-      if(url.searchParams.get('r')!=='product_view_activate')clear();
+      if(url.searchParams.get('r')!=='product_view_activate'){
+        clear();
+        event.waitUntil(self.clients.matchAll({type:'window'}).then(clients=>clients.forEach(client=>client.postMessage({type:'skinsyntax-prefetch-cleared'}))));
+      }
       return false;
     }
     if(/auth|oauth|dangnhap|dangxuat|callback/.test(url.searchParams.get('r')||'')){clear();return false;}
@@ -127,11 +171,14 @@ self.skinSyntaxProductPrefetch = (() => {
     const speculative=event.request.headers.get('Purpose')==='prefetch';
     if(!speculative && event.request.mode!=='navigate')return false;
     const tab=owner(event), id=key(tab,value);
+    if(speculative)setContext(tab,event.request.headers.get('X-SS-Tab-Scope'));
     trim();
     const hit=pages.get(id);
     if(hit && !value.fresh){
-      event.respondWith(Promise.resolve(response(hit,true)));
-      if(!speculative || Date.now()-hit.savedAt>freshMs)event.waitUntil(refresh(event,value,tab));
+      const validation={allowed:!hit.privateScope};
+      const served=speculative?Promise.resolve(response(hit,true)):cachedNavigation(event,value,tab,hit,validation);
+      event.respondWith(served);
+      if(!speculative || Date.now()-hit.savedAt>freshMs)event.waitUntil(served.then(()=>validation.allowed?refresh(event,value,tab,validation.revision):undefined));
       return true;
     }
     if(speculative || flights.has(id)) {
@@ -142,12 +189,22 @@ self.skinSyntaxProductPrefetch = (() => {
     }
     return false;
   }
-  function storeNavigation(event,url,reply) {
+  function storeNavigation(event,url,reply,version=epoch) {
+    if(version!==epoch)return Promise.resolve(null);
     const value=config(url);
-    return value?save(owner(event),value,reply):Promise.resolve(null);
+    if(!value)return Promise.resolve(null);
+    const tab=owner(event);
+    // A real network navigation has already passed server auth. Its response
+    // can establish the first tab scope before the footer has time to announce.
+    const scope=reply.headers.get('X-SS-Tab-Page');
+    if(scope)setContext(tab,scope);
+    return save(tab,value,reply);
   }
   self.addEventListener('message',event=>{
     if(['ss-purge-pages','skinsyntax-private-clear'].includes(event.data?.type)){clear();return;}
+    if(event.data?.type==='skinsyntax-prefetch-context' && event.source?.id){
+      const tab=scopes.get(event.source.id)||event.source.id;setContext(tab,event.data.scope);return;
+    }
     if(event.data?.type!=='skinsyntax-page-current' || !event.source?.url)return;
     const value=config(new URL(event.source.url));
     const tab=scopes.get(event.source.id);
@@ -157,5 +214,5 @@ self.skinSyntaxProductPrefetch = (() => {
     if(entry && entry.savedAt>Number(event.data.savedAt||0))event.source.postMessage({
       type:'skinsyntax-page-revalidated',url:value.url,html:entry.body,savedAt:entry.savedAt,status:200});
   });
-  return {handle,storeNavigation};
+  return {handle,storeNavigation,captureVersion:()=>epoch};
 })();

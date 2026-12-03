@@ -84,10 +84,12 @@ try {
     $fresh=$model->findById('6376',true);
     $check('fresh price and stock override the display snapshot', $fresh['gia_ban']===250 && $fresh['so_luong_ton_kho']===1);
     $cache->set('home:fixture',['public'=>1],60);
+    $cache->set('home:composite_primary:v1',['public'=>1],60);
     $cache->set('menu:fixture',['public'=>1],60);
     SanPham::invalidateProductCache('6376');
     $check('catalog invalidation refreshes display', $model->findForDisplay('6376')['gia_ban']===250);
     $check('model invalidation clears homepage and menu snapshots', $cache->get('home:fixture')===null && $cache->get('menu:fixture')===null);
+    $check('model invalidation also clears the progressive primary snapshot', $cache->get('home:composite_primary:v1')===null);
     $model->row['trang_thai']='hidden';
     SanPham::invalidateProductCache('6376');
     $check('hidden product disappears after invalidation', $model->findForDisplay('6376')===false);

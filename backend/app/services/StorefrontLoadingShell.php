@@ -10,6 +10,15 @@ final class StorefrontLoadingShell
      * never label an old snapshot with a newer generation. */
     public static function preparePublicCache(): void
     {
+        // This hook runs AFTER AccountAccess in every web entrypoint. A private
+        // RAM snapshot must pass the current session/account guard before replay.
+        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['r'] ?? '') === 'storefront_context') {
+            if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: private, no-store');
+            echo json_encode(['scope'=>self::sessionCacheScope(), 'revision'=>self::catalogRevision()]);
+            exit;
+        }
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET'
             || !in_array($_GET['r'] ?? 'home', ['home','tatca','danhmuc','danhsach','product_collection','chitiet'], true)) return;
         self::$documentRevision = self::catalogRevision();
@@ -25,6 +34,18 @@ final class StorefrontLoadingShell
         return self::$assets;
     }
 
+    /** Opaque cache partition, never an authentication credential. */
+    public static function sessionCacheScope(): string
+    {
+        if (session_id() === '') return '';
+        $user = $_SESSION['user'] ?? [];
+        return hash('sha256', "storefront-tab-v2\0" . session_id() . "\0" . json_encode([
+            $user['id'] ?? $user['ma_kh'] ?? $user['email'] ?? '',
+            $user['role'] ?? $user['vai_tro'] ?? $user['ma_vai_tro'] ?? '',
+            $user['auth_version'] ?? 0,
+        ]));
+    }
+
     /** Missing generation is the initial catalog; an unavailable Redis is not. */
     public static function catalogRevision(): ?int
     {
@@ -34,13 +55,13 @@ final class StorefrontLoadingShell
         return $redis === null || $redis->lastError() !== '' ? null : (int)($revision ?? 0);
     }
 
-    /** Called after the account guard. Anonymous prefetch does not own the session. */
+    /** Called after the account guard. A speculative read never owns the session. */
     public static function releasePrefetchSession(): void
     {
         $prefetch = strtolower(trim((string)($_SERVER['HTTP_PURPOSE'] ?? ''))) === 'prefetch'
             || stripos((string)($_SERVER['HTTP_SEC_PURPOSE'] ?? ''), 'prefetch') !== false;
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['r'] ?? '') === 'chitiet'
-            && $prefetch && empty($_SESSION['user']) && session_status() === PHP_SESSION_ACTIVE) {
+            && $prefetch && session_status() === PHP_SESSION_ACTIVE) {
             session_write_close();
         }
     }

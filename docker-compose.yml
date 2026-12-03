@@ -258,6 +258,7 @@ services:
     volumes:
       - ./ai-service-flask:/app
       - ./database:/app/database:ro
+      - ./migrations/neo4j:/opt/skinsyntax/migrations/neo4j:ro
       # Job xuất từ điển ghi thẳng vào file PHP đọc (backend/app/data/search_dictionary.json).
       - ./backend/app/data:/export
       - ./report/search-metrics:/reports/search-metrics

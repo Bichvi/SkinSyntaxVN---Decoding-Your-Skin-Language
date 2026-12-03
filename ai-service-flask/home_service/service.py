@@ -125,6 +125,17 @@ class CandidateCache:
 class RedisCandidateCache(CandidateCache):
     """Redis-backed cache; every Redis failure degrades to miss / no-op."""
 
+    def __init__(self) -> None:
+        # Reuse the bounded public-data SWR/Redis lease implementation. Only
+        # raw catalog candidates enter it; cart exclusions and user ranking don't.
+        from recommendation_service.response_cache import ResponseCache
+
+        self._swr = ResponseCache(ttl_seconds=config.CACHE_TTL)
+
+    def remember(self, key: str, loader: Callable[[], list[dict]]) -> list[dict]:
+        data, _hit = self._swr.remember('home:raw:v2:' + key, lambda: {'rows': loader()})
+        return data['rows']
+
     def versioned_key(self, key: str) -> str:
         from shared.redis_store import get_redis
         from shared.redis_kit.pubsub import current_generation
@@ -168,9 +179,13 @@ class HomeRecommendService:
     def _cached(self, key: str, loader: Callable[[], list[dict]]) -> list[dict]:
         if self._cache is not None:
             try:
-                key = self._cache.versioned_key(key)
+                version = getattr(self._cache, 'versioned_key', None)
+                key = version(key) if callable(version) else key
             except Exception:
                 return loader()
+            remember = getattr(self._cache, 'remember', None)
+            if callable(remember):
+                return remember(key, loader)
         if self._cache is not None:
             try:
                 hit = self._cache.get(key)

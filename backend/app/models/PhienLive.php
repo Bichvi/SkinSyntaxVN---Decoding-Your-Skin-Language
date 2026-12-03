@@ -552,7 +552,6 @@ class PhienLive {
     // Compatibility for callers that do not need the threaded/idempotent saveChat contract.
     public function luuTinNhanChat(string $roomId, string $senderName, string $message, bool $isAi = false, bool $isOrder = false, string $senderType = 'customer', string $senderId = '', string $clientMessageId = '', bool $isQuestion = false, string $replyToClientMessageId = '', string $replyToMessage = '', string $replyToSenderName = ''): bool {
         try {
-            $this->ensureChatIndex();
             $this->db->phien_live_chats->insertOne([
                 'room_id' => $roomId, 'sender_id' => trim($senderId),
                 'sender_type' => trim($senderType) ?: ($isAi ? 'ai' : 'customer'),
@@ -618,7 +617,6 @@ class PhienLive {
     public function findChatMessage(string $roomId, string $clientMessageId, string $senderId, bool $isAi): ?array {
         if ($roomId === '' || trim($clientMessageId) === '' || trim($senderId) === '') return null;
         try {
-            $this->ensureChatIndex();
             $item = $this->db->phien_live_chats->findOne([
                 'room_id' => $roomId,
                 'client_message_id' => trim($clientMessageId),
@@ -634,7 +632,6 @@ class PhienLive {
 
     public function getLichSuChat(string $roomId, int $limit = 100, string $mode = 'all', int $afterMs = 0): array {
         try {
-            $this->ensureChatIndex();
             $filter = ['room_id' => (string)$roomId, 'hidden' => ['$ne' => true]];
             if ($mode === 'featured') $filter['$or'] = [['is_pinned' => true], ['is_order' => true]];
             if ($mode === 'qa') $filter['is_question'] = true;
@@ -667,17 +664,6 @@ class PhienLive {
             return $results;
         } catch (Throwable $e) {
             return [];
-        }
-    }
-
-    private function ensureChatIndex(): void {
-        if ($this->chatIndexEnsured) return;
-        $this->chatIndexEnsured = true;
-        try {
-            $this->db->phien_live_chats->createIndex(['room_id' => 1, 'timestamp_ms' => 1]);
-            $this->db->phien_live_chats->createIndex(['room_id' => 1, 'client_message_id' => 1, 'is_ai' => 1]);
-        } catch (Throwable $e) {
-            // Index creation is best-effort; filtering and ownership checks remain active.
         }
     }
 

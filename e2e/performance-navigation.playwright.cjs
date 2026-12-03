@@ -41,12 +41,12 @@ const server=http.createServer((req,res)=>{
    await page.locator('[data-ss-retry]').click();
    await page.locator('.detail-title').waitFor();
    fault='timeout';
-   await page.goto(origin+'/index.php?r=tatca',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto(origin+'/index.php?r=tatca',{waitUntil:'domcontentloaded',timeout:65000});
    await page.locator('body[data-storefront-preview=timeout] [data-ss-retry]').waitFor();
    fault='';
    await page.locator('[data-ss-retry]').click();
    await page.locator('#catalogResults .product-card').first().waitFor();
-   results.push({width,result:'PASS',checks:['one document','HTTP 503 preserved','retry','20 second navigation timeout','recovery']});
+   results.push({width,result:'PASS',checks:['one document','HTTP 503 preserved','retry','45 second navigation timeout','recovery']});
    console.log(width,'PASS network-first worker, error, timeout, retry');
    await context.close();
   }

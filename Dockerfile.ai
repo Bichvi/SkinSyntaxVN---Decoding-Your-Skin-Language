@@ -38,6 +38,7 @@ print("[BUILD] LangChain models ready.")
 EOF
 
 COPY ai-service-flask/ .
+COPY migrations/neo4j/ /opt/skinsyntax/migrations/neo4j/
 
 EXPOSE 5001
 

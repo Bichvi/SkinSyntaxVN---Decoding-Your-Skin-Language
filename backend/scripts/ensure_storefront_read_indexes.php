@@ -8,10 +8,5 @@ $indexes=[
         'options'=>['name'=>'ss_home_live_order_v1']],
 ];
 if(!in_array('--apply-local',$argv,true)){echo json_encode($indexes,JSON_PRETTY_PRINT).PHP_EOL;exit;}
-if(getenv('ALLOW_LOCAL_INDEX_DDL')!=='1')throw new RuntimeException('Explicit local index opt-in required');
-require __DIR__.'/../vendor/autoload.php';
-$database=(new MongoDB\Client('mongodb://skinsyntax-mongo:27017'))->selectDatabase('skinsyntax');
-foreach($indexes as $index){
-    $database->selectCollection($index['collection'])->createIndex($index['keys'],$index['options']);
-    echo 'PASS local index '.$index['options']['name'].PHP_EOL;
-}
+fwrite(STDERR,"Use backend/bin/provision-mongodb.php --dry-run; schema apply requires explicit local/test target and exact confirmation.\n");
+exit(2);

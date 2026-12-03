@@ -14,11 +14,18 @@ final class AtlasBreaker
 
     public static function isSelectionFailure(Throwable $e): bool
     {
+        if (self::isDnsFailure($e)) return true;
         if ($e instanceof \MongoDB\Driver\Exception\ConnectionTimeoutException) {
             return true;
         }
         return $e instanceof \MongoDB\Driver\Exception\ConnectionException
             && stripos($e->getMessage(), 'No suitable servers') !== false;
+    }
+
+    public static function isDnsFailure(Throwable $e): bool
+    {
+        return $e instanceof \MongoDB\Driver\Exception\Exception
+            && preg_match('/Failed to look up (?:SRV|TXT) record/i', $e->getMessage()) === 1;
     }
 
     public static function trippedThisRequest(): bool
@@ -52,10 +59,12 @@ final class AtlasBreaker
         }
         self::$tripped = true;
         self::$open = true;
-        error_log('Atlas breaker tripped: ' . $e->getMessage());
+        $ttl = self::isDnsFailure($e) ? 3 : self::TTL;
+        error_log(json_encode(['event'=>'atlas_breaker_tripped','error_class'=>get_class($e),
+            'error_code'=>(int)$e->getCode(),'dns'=>self::isDnsFailure($e),'ttl'=>$ttl]));
         try {
             if (class_exists('CacheService')) {
-                CacheService::getInstance()->set(self::KEY, 1, self::TTL);
+                CacheService::getInstance()->set(self::KEY, 1, $ttl);
             }
         } catch (Throwable $ignored) {
         }

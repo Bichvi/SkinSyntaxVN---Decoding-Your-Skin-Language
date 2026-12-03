@@ -164,6 +164,20 @@ if ($publicCacheAllowed && !headers_sent()) {
   $publicRevision = is_callable(['StorefrontLoadingShell','documentRevision']) ? StorefrontLoadingShell::documentRevision() : null;
   if ($publicRevision !== null) header('X-SS-Catalog-Revision: ' . $publicRevision);
 }
+// Private storefront HTML may only live briefly in the requesting tab's RAM.
+// Administrative pages and actions never use this customer layout/allowlist.
+$tabCacheAllowed = ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
+  && in_array($publicCacheRoute, ['home','tatca','danhmuc','danhsach','product_collection','chitiet'], true)
+  && !isset($_GET['auth']) && !isset($_GET['q']) && !isset($_GET['keyword'])
+  && !isset($_GET['tab']) && !isset($_GET['review_order']) && !isset($_GET['review_fragment'])
+  && empty($flashSuccessMessage) && empty($flashErrorMessage)
+  && ($publicCacheRoute !== 'chitiet' || !empty($p));
+if ($tabCacheAllowed && !headers_sent() && is_callable(['StorefrontLoadingShell','sessionCacheScope'])) {
+  header('Cache-Control: private, no-store');
+  header('X-SS-Tab-Page: ' . StorefrontLoadingShell::sessionCacheScope());
+  $tabRevision = StorefrontLoadingShell::documentRevision();
+  if ($tabRevision !== null) header('X-SS-Catalog-Revision: ' . $tabRevision);
+}
 $signupDayOptions = range(1, 31);
 $signupMonthOptions = range(1, 12);
 $signupCurrentYear = (int)date('Y');
@@ -189,7 +203,7 @@ $socialLinks = [
   <title><?= h((string)($pageTitle ?? 'SkinSyntax | DECODING YOUR SKIN LANGUAGE')) ?></title>
   <?php $loadingAssets = is_callable(['StorefrontLoadingShell', 'assetBase']) ? StorefrontLoadingShell::assetBase() : BASE_URL . '/assets'; ?>
   <link rel="stylesheet" href="<?= h($loadingAssets . '/css/loading-ui.css?v=7') ?>">
-  <script src="<?= h($loadingAssets . '/js/loading-ui.js?v=7') ?>" data-ss-assets="<?= h($loadingAssets) ?>" defer></script>
+  <script src="<?= h($loadingAssets . '/js/loading-ui.js?v=8') ?>" data-ss-assets="<?= h($loadingAssets) ?>" defer></script>
   <?php if (!empty($seoDescription)): ?><meta name="description" content="<?= h((string)$seoDescription) ?>"><?php endif; ?>
   <?php if (!empty($seoOgTitle)): ?><meta property="og:type" content="article"><meta property="og:title" content="<?= h((string)$seoOgTitle) ?>"><meta property="og:description" content="<?= h((string)($seoOgDescription ?? '')) ?>"><meta property="og:url" content="<?= h((string)($seoOgUrl ?? '')) ?>"><?php if (!empty($seoOgImage)): ?><meta property="og:image" content="<?= h((string)$seoOgImage) ?>"><?php endif; ?><?php endif; ?>
   <?php if (!empty($seoJsonLd) && is_array($seoJsonLd)): ?><script type="application/ld+json"><?= json_encode($seoJsonLd, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP) ?></script><?php endif; ?>
@@ -240,6 +254,7 @@ $socialLinks = [
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap-icons.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap-icons.min.css"></noscript>
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/fontawesome.min.css">
+  <link rel="stylesheet" href="<?= h(BASE_URL . '/assets/css/storefront-icons.css?v=' . filemtime(dirname(__DIR__, 2) . '/public/assets/css/storefront-icons.css')) ?>">
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=<?= h((string)$styleAssetVersion) ?>">
   <link rel="stylesheet" href="<?= h(BASE_URL . '/assets/css/storefront-purchase.css?v=' . (@filemtime(dirname(__DIR__, 2) . '/public/assets/css/storefront-purchase.css') ?: '1')) ?>">
   <script src="<?= h(BASE_URL . '/assets/js/storefront-navigation.js?v=' . (@filemtime(dirname(__DIR__, 2) . '/public/assets/js/storefront-navigation.js') ?: '1')) ?>" defer></script>

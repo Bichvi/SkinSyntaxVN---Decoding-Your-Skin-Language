@@ -1,6 +1,6 @@
 <?php
 $successfulLoginMethod = null;
-$successfulLoginMethodCandidate = is_logged_in() ? ($_SESSION['successful_login_method'] ?? null) : null;
+$successfulLoginMethodCandidate = is_logged_in() ? ($homeSuccessfulLoginMethod ?? $_SESSION['successful_login_method'] ?? null) : null;
 if (is_string($successfulLoginMethodCandidate)
     && in_array($successfulLoginMethodCandidate, ['google', 'facebook', 'email'], true)) {
   $successfulLoginMethod = $successfulLoginMethodCandidate;
@@ -112,8 +112,12 @@ if (is_string($successfulLoginMethodCandidate)
 <?php
 global $pdo;
 if ($pdo !== null) {
-  require __DIR__ . '/../components/ai_chat_widget.php';
-  require __DIR__ . '/../components/support_chat_widget.php';
+  $chatTemplateStarted=microtime(true);
+  if(!class_exists('StorefrontTiming',false) || !StorefrontTiming::controlled('view.chatbot'))require __DIR__ . '/../components/ai_chat_widget.php';
+  if(class_exists('StorefrontTiming',false))StorefrontTiming::finish('view.chatbot',$chatTemplateStarted);
+  $chatTemplateStarted=microtime(true);
+  if(!class_exists('StorefrontTiming',false) || !StorefrontTiming::controlled('view.support_chat'))require __DIR__ . '/../components/support_chat_widget.php';
+  if(class_exists('StorefrontTiming',false))StorefrontTiming::finish('view.support_chat',$chatTemplateStarted);
 }
 ?>
 <script src="<?= BASE_URL ?>/assets/js/chat-purchase.js?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/js/chat-purchase.js') ?: '1' ?>"></script>
@@ -620,21 +624,20 @@ document.addEventListener('DOMContentLoaded', async function () {
 </script>
 <?php endif; ?>
 <?php
-$storefrontCacheScope = is_logged_in() && current_role() === 'khach_hang'
-    ? hash('sha256', "storefront-tab-v1\0" . session_id() . "\0" . (string)(current_user()['id'] ?? ''))
-    : '';
+$storefrontCacheScope = is_callable(['StorefrontLoadingShell','sessionCacheScope'])
+    ? StorefrontLoadingShell::sessionCacheScope() : '';
 ?>
-<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/storefront-swr-contract.js?v=2') ?>" defer></script>
-<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/home-preview.js?v=3') ?>" data-storefront-client
-        data-base="<?= h(BASE_URL . '/index.php') ?>" data-private-scope="<?= h($storefrontCacheScope) ?>" data-prefetch="<?= is_logged_in() ? 'off' : 'on' ?>" defer></script>
-<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/product-prefetch.js?v=3') ?>" defer></script>
+<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/storefront-swr-contract.js?v=3') ?>" defer></script>
+<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/home-preview.js?v=4') ?>" data-storefront-client
+        data-base="<?= h(BASE_URL . '/index.php') ?>" data-private-scope="<?= h($storefrontCacheScope) ?>" data-prefetch="on" defer></script>
+<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/product-prefetch.js?v=4') ?>" defer></script>
 <script defer src="<?= BASE_URL ?>/assets/js/page-refresh.js?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/js/page-refresh.js') ?: '1' ?>"></script>
 <script>
   if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost')) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('<?= h(BASE_URL . '/index.php?r=pwa_sw') ?>', { scope: '<?= h(BASE_URL . '/') ?>' })
-        .catch(function (error) { console.debug('SkinSyntax PWA unavailable:', error); });
-    });
+    // The footer is already parsed. Do not wait for every external image/chat
+    // resource to finish before enabling the first hover/navigation cache.
+    navigator.serviceWorker.register('<?= h(BASE_URL . '/index.php?r=pwa_sw') ?>', { scope: '<?= h(BASE_URL . '/') ?>' })
+      .catch(function (error) { console.debug('SkinSyntax PWA unavailable:', error); });
   }
 </script>
 </body>

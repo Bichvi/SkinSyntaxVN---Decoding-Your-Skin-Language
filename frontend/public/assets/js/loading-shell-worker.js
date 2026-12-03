@@ -80,7 +80,7 @@ self.skinSyntaxLoadingShell = (() => {
   }
   async function precache(cacheName) {
     const paths = ['loading/shell.html', 'loading/syna.html', 'loading/skeleton.html',
-      'css/loading-ui.css?v=7', 'js/loading-ui.js?v=7', 'js/loading-shell.js?v=3',
+      'css/loading-ui.css?v=7', 'js/loading-ui.js?v=8', 'js/loading-shell.js?v=4',
       'loading/error.html','css/error-page.css?v=1','js/error-page.js?v=1','images/syna-running/syna-loader-v1.webp'];
     const cache = await caches.open(cacheName);
     // Optional frame downloads must never delay worker activation or invalidate

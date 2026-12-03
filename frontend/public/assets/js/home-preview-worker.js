@@ -93,10 +93,11 @@ self.skinSyntaxHomePreview = (() => {
   // Shared by ordinary navigation and a discarded product prefetch. Both
   // paths preserve HTTP errors, stop after the same deadline and offer retry.
   async function navigationResponse(event, url, config = page(url, scope)) {
+      const cacheVersion=self.skinSyntaxProductPrefetch.captureVersion?.();
       const snapshot=()=>config.key?readSnapshot(config.key):Promise.resolve([]);
       const controller = new AbortController();
       let timedOut = false;
-      const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 20000);
+      const timer = setTimeout(() => { timedOut = true; controller.abort(); }, skinSyntaxStorefront.navigationTimeoutMs || 45000);
       try {
         const response = await fetch(event.request, { cache: Date.now() < bypassPrefetchUntil ? 'reload' : 'default', signal: controller.signal });
         if ([404, 410].includes(response.status) && config.key) {
@@ -107,7 +108,7 @@ self.skinSyntaxHomePreview = (() => {
         if (response.type === 'opaqueredirect' || response.redirected || response.status >= 400) return response;
         if(config.passthrough)return response;
         if (!response.headers.get('Content-Type')?.includes('text/html')) return renderPreview(url, config, await snapshot(), 'invalid', 502);
-        if (response.ok) event.waitUntil(self.skinSyntaxProductPrefetch.storeNavigation(event,url,response.clone()).catch(()=>undefined));
+        if (response.ok) event.waitUntil(self.skinSyntaxProductPrefetch.storeNavigation(event,url,response.clone(),cacheVersion).catch(()=>undefined));
         return response;
       } catch {
         return renderPreview(url, config, await snapshot(), timedOut ? 'timeout' : self.navigator.onLine === false ? 'offline' : 'server', timedOut ? 504 : 503);

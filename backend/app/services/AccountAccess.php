@@ -140,7 +140,14 @@ final class AccountAccess
             $_SESSION = [];
         } catch (Throwable $error) {
             // A DB outage must not grant access or permanently log out healthy users.
+            $requestId = bin2hex(random_bytes(8));
+            // No exception message, URL query, identity, cookie or connection string.
+            error_log(json_encode(['event'=>'authentication_unavailable','request_id'=>$requestId,
+                'error_class'=>get_class($error),'error_code'=>(int)$error->getCode(),
+                'route'=>substr(preg_replace('/[^a-zA-Z0-9_]/','',(string)($_GET['r']??'home')),0,60)]));
             http_response_code(503);
+            header('X-SS-Failure: authentication-unavailable');
+            header('X-Request-ID: ' . $requestId);
             header('Cache-Control: no-store');
             header('Retry-After: 5');
             header('Content-Type: application/json; charset=utf-8');

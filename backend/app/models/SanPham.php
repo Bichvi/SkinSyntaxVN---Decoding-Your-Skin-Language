@@ -156,9 +156,17 @@ class SanPham {
         self::purgeValkeyCatalogKeys();
     }
 
+    private static function simpleRecommenderCacheFile(): string {
+        // Isolate cold-file experiments; normal web requests retain the existing cache.
+        $file=getenv('SS_SIMPLE_RCM_PROFILE_FILE')?:'';
+        if((getenv('SS_HOME_PROFILE_FIXTURE')==='1'||getenv('SS_HOME_PROFILE_FCGI')==='1')
+            && preg_match('#^/tmp/ss-simple-profile-[a-z0-9-]+\.json$#D',$file))return $file;
+        return dirname(__DIR__) . '/content/simple_recommender_cache.json';
+    }
+
     public static function clearSimpleRecommenderCache(): void {
         self::$simpleRecommenderMemoryCache = null;
-        $cacheFile = dirname(__DIR__) . '/content/simple_recommender_cache.json';
+        $cacheFile = self::simpleRecommenderCacheFile();
         if (file_exists($cacheFile)) {
             @unlink($cacheFile);
         }
@@ -260,7 +268,8 @@ class SanPham {
     private function loadLookupMapFromDb(string $collection, string $idField, string $nameField): array {
         $map = [];
         $cursor = $this->db->{$collection}->find([], [
-            'projection' => [$idField => 1, $nameField => 1]
+            'projection' => [$idField => 1, $nameField => 1, '_id' => 0],
+            'batchSize' => 1000,
         ]);
         foreach ($cursor as $doc) {
             if (isset($doc[$idField])) {
@@ -535,6 +544,15 @@ class SanPham {
     }
 
     // Map mã => tên của một collection tra cứu (thuong_hieu|danh_muc|xuat_xu), cùng nguồn cache với lookupName().
+    /** Optional off-request warmup. Never reads product prices, stock or users. */
+    public function prewarmPublicLookupMetadata(): array {
+        $counts = [];
+        foreach (array_keys(self::LOOKUP_SOURCES) as $collection) {
+            $counts[$collection] = count($this->cachedLookupMap($collection));
+        }
+        return $counts;
+    }
+
     private function cachedLookupMap(string $collection): array {
         [$prop, $idField, $nameField] = self::LOOKUP_SOURCES[$collection];
         if (self::${$prop} === null) {
@@ -550,8 +568,9 @@ class SanPham {
         return self::${$prop};
     }
 
-    public function latest(int $limit = 8, bool $onlyVisibleOnWebsite = false, bool $excludeNonBeauty = false): array {
+    public function latest(int $limit = 8, bool $onlyVisibleOnWebsite = false, bool $excludeNonBeauty = false, bool $cardOnly = false): array {
         $valkeyKey = 'home:latest:' . $limit . ':' . ($onlyVisibleOnWebsite ? '1' : '0') . ':' . ($excludeNonBeauty ? '1' : '0');
+        if ($cardOnly) $valkeyKey .= ':cards-v1';
         if (class_exists('CacheService')) {
             $cached = CacheService::getInstance()->get($valkeyKey);
             if (is_array($cached) && !empty($cached)) {
@@ -559,8 +578,10 @@ class SanPham {
             }
         }
 
-        $cacheKey = 'latest:' . md5(serialize([$limit, $onlyVisibleOnWebsite, $excludeNonBeauty]));
-        $items = ProductQueryCache::remember($cacheKey, 120, function () use ($limit, $onlyVisibleOnWebsite, $excludeNonBeauty): array {
+        $cacheIdentity = [$limit, $onlyVisibleOnWebsite, $excludeNonBeauty];
+        if ($cardOnly) $cacheIdentity[] = 'cards-v1';
+        $cacheKey = 'latest:' . md5(serialize($cacheIdentity));
+        $items = ProductQueryCache::remember($cacheKey, 120, function () use ($limit, $onlyVisibleOnWebsite, $excludeNonBeauty, $cardOnly): array {
             $filter = [];
             if ($onlyVisibleOnWebsite) {
                 $filter = $this->availableProductFilter();
@@ -581,6 +602,12 @@ class SanPham {
                 'limit' => $limit,
                 'projection' => self::LISTING_PROJECTION,
             ];
+            if ($cardOnly) {
+                // Initial public cards do not render ingredients. Personalized
+                // ranking/detail keep the complete listing through the default path.
+                // Preserve every price/stock alias, gallery and image fallback.
+                $options['projection'] += array_fill_keys(['thanh_phan','thanh_phan_chinh','thanh_phan_sach','thanh_phan_day_du'], 0);
+            }
 
             $cursor = $this->db->san_pham->find($filter, $options);
             $items = [];
@@ -1770,7 +1797,16 @@ class SanPham {
      * Một aggregate ($facet), cache 120 giây. Lỗi Mongo ném ra (controller bắt).
      */
     public function catalogFacets(string $q, string $cap1, string $cap2, array $extra): array {
-        $key = 'catalogFacets:' . md5(json_encode([$q, $cap1, $cap2, $extra, 'v' => 4], JSON_UNESCAPED_UNICODE));
+        // The recommendation form supplies explicit empty controls; navigation
+        // supplies []. They have identical predicates and must share one entry.
+        // In particular, retain price "0": it is an actual range constraint.
+        $cacheExtra = $extra;
+        foreach (['brand'=>'', 'price_min'=>'', 'price_max'=>'', 'skin'=>'',
+                  'min_rating'=>0, 'on_sale'=>false, 'in_stock'=>false] as $field=>$empty) {
+            if (array_key_exists($field, $cacheExtra) && $cacheExtra[$field] === $empty) unset($cacheExtra[$field]);
+        }
+        ksort($cacheExtra);
+        $key = 'catalogFacets:' . md5(json_encode([$q, $cap1, $cap2, $cacheExtra, 'v' => 5], JSON_UNESCAPED_UNICODE));
         return ProductQueryCache::remember($key, 120, fn() => $this->computeCatalogFacets($q, $cap1, $cap2, $extra));
     }
 
@@ -2436,7 +2472,7 @@ class SanPham {
         }
 
         // 2. Application file-level cache hit (TTL: 86400s / 24h with stale fallback)
-        $cacheFile = dirname(__DIR__) . '/content/simple_recommender_cache.json';
+        $cacheFile = self::simpleRecommenderCacheFile();
         $fallbackCached = null;
         if ($isDefaultConfig && file_exists($cacheFile)) {
             $cached = json_decode((string)@file_get_contents($cacheFile), true);
@@ -3015,16 +3051,59 @@ class SanPham {
 
     public function publicRecommendationSections(int $limitEach = 6, array $filters = [], ?string $sort = null): array {
         $limitEach = max(1, min(16, $limitEach));
-        // Không phụ thuộc user/session nên cache chung 120 s (6 truy vấn Atlas ~0.8 MB)
-        $cacheKey = 'recsections:' . md5(serialize(func_get_args()));
+        // Select variants with small records, then hydrate only the visible cards.
+        // Preserve original sorting, candidate caps, galleries and PHP deduplication.
+        $cacheKey = 'recsections:v3:' . md5(serialize([$limitEach, $filters, $sort]));
         return ProductQueryCache::remember($cacheKey, 120, function () use ($filters, $limitEach, $sort): array {
-            return [
-                'best_seller' => $this->getBestSellerProducts($filters, $limitEach, $sort),
-                'top_rated' => $this->getTopRatedProducts($filters, $limitEach, $sort),
-                'discount' => $this->getDiscountProducts($filters, $limitEach, $sort),
-                'most_viewed' => $this->getMostViewedProducts($filters, $limitEach, $sort),
-                'new' => $this->getNewProducts($filters, $limitEach, $sort),
+            $sorts = [
+                'best_seller' => ['so_luong_da_ban' => -1, 'so_luong_danh_gia' => -1, 'ma_san_pham' => -1],
+                'top_rated' => ['diem_danh_gia' => -1, 'so_luong_danh_gia' => -1, 'ma_san_pham' => -1],
+                'discount' => ['phan_tram_giam' => -1, 'tien_tiet_kiem' => -1, 'ma_san_pham' => -1],
+                'most_viewed' => ['luot_xem' => -1, 'ma_san_pham' => -1],
+                'new' => ['ngay_tao' => -1, 'ma_san_pham' => -1],
             ];
+            $pipeline = [];
+            foreach ($sorts as $name => $defaultSort) {
+                $filter = $this->buildProductFilters($filters);
+                if ($name === 'discount') $filter = ['$and' => [$filter, $this->discountDiscoveryFilter()]];
+                $stages = [['$match' => $filter]];
+                $stages[] = ['$sort' => $this->buildProductSort($sort ?? (string)($filters['sort'] ?? ''), $defaultSort)];
+                $stages[] = ['$limit' => max(1, min(60, max(24, $limitEach * 4)))];
+                $stages[] = ['$project' => array_fill_keys([
+                    'ma_san_pham','id','ten_san_pham','name','thuong_hieu','brand','ma_thuong_hieu',
+                    'parent_product_id','product_group','ma_dong_san_pham','dong_san_pham',
+                ], 1)];
+                $stages[] = ['$replaceWith' => ['section' => ['$literal' => $name], 'product' => '$$ROOT']];
+                if (!$pipeline) $pipeline = $stages;
+                else $pipeline[] = ['$unionWith' => ['coll' => 'san_pham', 'pipeline' => $stages]];
+            }
+            // Unlike $facet, each branch can still use its own filter/sort index.
+            $result = $this->db->san_pham->aggregate($pipeline, ['batchSize' => 300]);
+            $sections = array_fill_keys(array_keys($sorts), []);
+            foreach ($result as $row) {
+                $sections[(string)$row['section']][] = $this->normalizeProductRecord($row['product']);
+            }
+            $ids = [];
+            $idKey = static fn($id): string => get_debug_type($id) . ':' . (string)$id;
+            foreach ($sections as $name => $items) {
+                $sections[$name] = array_slice($this->deduplicateProductVariants($items, 1), 0, $limitEach);
+                foreach ($sections[$name] as $item) $ids[$idKey($item['_id'])] = $item['_id'];
+            }
+            $hydrated = [];
+            if ($ids) {
+                foreach ($this->db->san_pham->find(['_id' => ['$in' => array_values($ids)]], [
+                    'projection' => self::LISTING_PROJECTION, 'batchSize' => 80,
+                ]) as $doc) $hydrated[$idKey($doc['_id'])] = $this->normalizeProductRecord($doc);
+            }
+            foreach ($sections as $name => $items) {
+                $sections[$name] = [];
+                foreach ($items as $item) {
+                    $product = $hydrated[$idKey($item['_id'])] ?? null;
+                    // Discovery intentionally includes sold-out cards (buying stays disabled).
+                    if ($product !== null && ($product['trang_thai'] ?? '') === 'active') $sections[$name][] = $product;
+                }
+            }
+            return $sections;
         });
     }
 
@@ -3285,7 +3364,7 @@ class SanPham {
     }
 
     public function listBrandOptions(): array {
-        $options = ['sort' => ['ten_thuong_hieu' => 1]];
+        $options = ['sort' => ['ten_thuong_hieu' => 1], 'batchSize' => 1000];
         $cursor = $this->db->thuong_hieu->find([], $options);
         $items = [];
         foreach ($cursor as $doc) {

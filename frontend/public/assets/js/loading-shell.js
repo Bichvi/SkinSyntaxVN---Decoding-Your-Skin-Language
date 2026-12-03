@@ -28,12 +28,12 @@
     pending = true;
     const next = new URL(retry.href);
     next.hash = location.hash;
-    // The worker normally answers at 20s. A blocked worker or stalled native
+    // Match the document deadline. A blocked worker or stalled native
     // navigation also needs a deadline while the original document is visible.
     watchdog = setTimeout(() => {
       window.stop();
       showError('timeout');
-    }, navigator.serviceWorker?.controller ? 25000 : 20000);
+    }, navigator.serviceWorker?.controller ? 50000 : 45000);
     if (next.href === location.href) location.reload();
     else location.replace(next.href);
   };

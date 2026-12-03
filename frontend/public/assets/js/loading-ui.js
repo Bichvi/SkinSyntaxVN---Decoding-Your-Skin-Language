@@ -172,7 +172,8 @@
         preload();
       }
     }, 250);
-    if (options.timeout !== false) deadline = setTimeout(() => fail('timeout'), options.timeout || 20000);
+    if (options.timeout !== false) deadline = setTimeout(() => fail('timeout'), options.timeout || (options.navigation
+      ? globalThis.skinSyntaxStorefront?.navigationTimeoutMs || 45000 : 20000));
     return handle;
   }
 

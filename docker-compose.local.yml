@@ -593,6 +593,10 @@ services: !override
         source: ./report/search-metrics
         target: /reports/search-metrics
         type: bind
+      - type: bind
+        source: ./migrations/neo4j
+        target: /opt/skinsyntax/migrations/neo4j
+        read_only: true
   chromadb:
     container_name: skinsyntax-chromadb
     environment:
