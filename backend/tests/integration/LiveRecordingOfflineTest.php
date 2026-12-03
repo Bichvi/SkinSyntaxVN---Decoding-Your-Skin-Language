@@ -17,6 +17,9 @@ $r2Status = 200;
 $livekitStatus = 200;
 $rangeStatus = 206;
 $lastPayload = [];
+// Conditional declarations let CI lint this file with native curl loaded.
+// The runtime guard above still requires the offline transport when executing it.
+if (!function_exists('curl_init')) {
 function curl_init(string $url): object { return (object)['url' => $url, 'options' => [], 'status' => 0]; }
 function curl_setopt_array(object $curl, array $options): bool { $curl->options = $options; return true; }
 function curl_getinfo(object $curl, int $option): int { return $curl->status; }
@@ -46,6 +49,7 @@ function curl_exec(object $curl) {
     }
     if (isset($curl->options[CURLOPT_WRITEFUNCTION])) $curl->options[CURLOPT_WRITEFUNCTION]($curl, 'fixture-content!');
     return true;
+}
 }
 function current_role(): string { return $GLOBALS['role'] ?? 'guest'; }
 function current_user(): array { return []; }

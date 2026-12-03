@@ -71,3 +71,5 @@ Phần hiệu năng được tách khỏi thay đổi chatbot/label-scan đang c
 - GitNexus staged change analysis chạy đủ payload, `partial=false`, `truncated=false`: 153 file, 519 symbols, 58 process, risk critical. Graph cũ chậm 5 commit; đã review thủ công phạm vi và chạy test, không xem graph là chứng nhận an toàn production.
 
 Playwright/benchmark chi tiết nằm trong báo cáo hiệu năng trước đó; không chạy lại trên production để bàn giao. CI GitHub của commit mới phải được người vận hành kiểm tra sau push; local PASS không thay GitHub CI hoặc production preflight.
+
+CI ở commit hiệu năng đầu tiên phát hiện một lỗi có sẵn trong `LiveRecordingOfflineTest.php`: khai báo mock cURL vô điều kiện gây `Cannot redeclare curl_init()` ngay khi lint với extension cURL. Bản sửa tiếp theo chỉ bọc khai báo mock bằng điều kiện, vẫn yêu cầu transport offline khi chạy. Đã kiểm tra lint với cURL native và chạy toàn bộ test này trong runner không mạng, tắt native cURL functions theo hướng dẫn test: `FAILURES=0`. Không sửa logic livestream hoặc cấu hình CI để bỏ qua test. Bản triển khai phải gồm cả commit sửa CI mới nhất, không chỉ commit hiệu năng đầu tiên.
