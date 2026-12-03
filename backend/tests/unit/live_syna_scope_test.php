@@ -38,8 +38,8 @@ final class LiveSynaScopeCatalog extends SanPham
 function liveSynaAnswerFor(string $question): string
 {
     $catalog = new LiveSynaScopeCatalog([
-        '901' => ['ma_san_pham' => '901', 'ten_san_pham' => 'Serum Live 901', 'loai_san_pham' => 'serum', 'gia_ban' => 120000, 'so_luong_ton_kho' => 10, 'trang_thai' => 'active'],
-        '902' => ['ma_san_pham' => '902', 'ten_san_pham' => 'Kem Live 902', 'loai_san_pham' => 'kem duong', 'gia_ban' => 150000, 'so_luong_ton_kho' => 8, 'trang_thai' => 'active'],
+        '901' => ['ma_san_pham' => '901', 'ten_san_pham' => 'Serum Live 901', 'thuong_hieu' => 'Simple', 'loai_san_pham' => 'serum', 'gia_ban' => 120000, 'so_luong_ton_kho' => 10, 'trang_thai' => 'active'],
+        '902' => ['ma_san_pham' => '902', 'ten_san_pham' => 'Kem Live 902', 'thuong_hieu' => 'Simple', 'loai_san_pham' => 'kem duong', 'gia_ban' => 150000, 'so_luong_ton_kho' => 8, 'trang_thai' => 'active'],
         '999' => ['ma_san_pham' => '999', 'ten_san_pham' => 'Ngoài Phiên 999', 'loai_san_pham' => 'serum', 'gia_ban' => 90000, 'so_luong_ton_kho' => 4, 'trang_thai' => 'active'],
     ]);
     $controller = new LiveController(null);
@@ -81,5 +81,9 @@ checkLiveSyna(LiveSyna::question('hello') === null, 'chat without a mention must
 $outside = liveSynaAnswerFor('Ngoài Phiên 999 giá bao nhiêu?');
 checkLiveSyna(str_contains($outside, 'Chat với Syna') && !str_contains($outside, '99.000 đ'), 'outside name fell back to the pinned product');
 checkLiveSyna(str_contains(liveSynaAnswerFor('Serum Ngoài Phiên 999 có không?'), 'Chat với Syna'), 'outside SKU was mistaken for a generic category');
+$brand = liveSynaAnswerFor('simple giá bao nhiêu');
+checkLiveSyna(str_contains($brand, 'mã 901') && str_contains($brand, 'mã 902') && str_contains($brand, '99.000 đ') && str_contains($brand, '109.000 đ'), 'ambiguous brand should list room matches and prices');
+$order = liveSynaAnswerFor('Chốt đơn với địa chỉ 123 Đường Mẫu');
+checkLiveSyna(str_contains($order, 'Mua nhanh') && !str_contains($order, '123'), 'public assistant must never repeat an address');
 
 echo "PASS Live Syna answers only pinned/session products and handles greetings\n";

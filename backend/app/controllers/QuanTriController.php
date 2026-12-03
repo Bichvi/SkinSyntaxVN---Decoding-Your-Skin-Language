@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../models/QuanTri.php';
+require_once __DIR__ . '/../models/AftercareWorkQueue.php';
 require_once __DIR__ . '/../models/SanPham.php';
 require_once __DIR__ . '/../models/ThongKe.php';
 require_once __DIR__ . '/../models/Voucher.php';
@@ -200,6 +201,15 @@ class QuanTriController {
         return method_exists($this->model, 'normalizeOrderStatus')
             && $this->model->normalizeOrderStatus($status) === 'cancelled';
     }
+    private function deliveryDetailsFromPost(): array {
+        $details=[];
+        foreach (['delivery_state'=>'state','delivery_note'=>'note','shipping_carrier'=>'carrier','ma_van_don'=>'tracking'] as $field=>$key) {
+            if (isset($_POST[$field]) && is_string($_POST[$field]) && trim($_POST[$field])!=='') $details[$key]=trim($_POST[$field]);
+        }
+        if (($_POST['returned_confirmed'] ?? '')==='1') $details['returned_confirmed']=true;
+        if (is_string($_POST['returned_resell'] ?? null)) $details['returned_resell']=$_POST['returned_resell'];
+        return $details;
+    }
     private function extractCancellationReasonFromPost(): array {
         $options = $this->cancellationReasonOptions();
         $reasonKey = trim((string)($_POST['ly_do_huy'] ?? ''));
@@ -259,7 +269,7 @@ class QuanTriController {
     }
 
     public function adminDashboard(): void {
-        $this->requireRole(['admin']);
+        $user = $this->requireRole(['admin']);
 
         $summary = $this->model->getDashboardSummary();
         $dashboardFilters = $this->parseDashboardDateFilters();
@@ -267,6 +277,7 @@ class QuanTriController {
         $dashboardOperations['support_pending'] = (int)($summary['chat_cho_tra_loi'] ?? 0)
             + (int)($summary['hoi_dap_cho_tra_loi'] ?? 0);
         $this->renderAdmin('dashboard', [
+            'aftercareWorkQueue' => $this->loadAftercareWorkQueue($user),
             'tongSP' => (int)($summary['tong_san_pham'] ?? 0),
             'tongUser' => (int)($summary['tong_khach_hang'] ?? 0),
             'doanhThu' => (float)($summary['tong_doanh_thu'] ?? 0),
@@ -283,6 +294,17 @@ class QuanTriController {
             'dashboardEndDate' => $dashboardFilters['end_date'],
             'dashboardError' => $dashboardFilters['error'],
         ]);
+    }
+
+    private function loadAftercareWorkQueue(array $user): ?array {
+        // requireRole() has already checked that this staff account is active.
+        if ((int)($user['ma_nv'] ?? 0) <= 0) return null;
+        try {
+            return AftercareWorkQueue::overview($this->pdo);
+        } catch (Throwable $e) {
+            error_log('Aftercare dashboard: ' . get_class($e));
+            return [];
+        }
     }
 
     private function parseDashboardDateFilters(): array {
@@ -737,9 +759,14 @@ class QuanTriController {
     }
 
     public function adminOrderStatus(): void {
-        $this->requireRole(['admin']);
+        $user = $this->requireRole(['admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             redirect(BASE_URL . '/index.php?r=admin_orders');
+        }
+        require_once __DIR__ . '/../services/CommerceCsrf.php';
+        require_once __DIR__ . '/../services/CommerceAftercare.php';
+        if (!CommerceCsrf::valid($_POST['commerce_csrf'] ?? null)) {
+            http_response_code(403);echo 'Phiên xác nhận không hợp lệ. Vui lòng tải lại trang.';return;
         }
 
         $id = max(0, (int)($_POST['ma_hoa_don'] ?? 0));
@@ -754,7 +781,8 @@ class QuanTriController {
             $cancelReason = (string)($payload['reason'] ?? '');
         }
 
-        $ok = $this->model->updateOrderStatus($id, $status, $cancelReason, true);
+        $ok = $this->model->updateOrderStatus($id, $status, $cancelReason, true,
+            CommerceAftercare::actor($user,'admin'), $this->deliveryDetailsFromPost());
         $errorMessage = method_exists($this->model, 'getLastErrorMessage')
             ? ((string)($this->model->getLastErrorMessage() ?? '') ?: 'Không thể cập nhật trạng thái đơn hàng.')
             : 'Không thể cập nhật trạng thái đơn hàng.';
@@ -1018,6 +1046,7 @@ class QuanTriController {
         } catch (Throwable $e) {}
 
         $this->renderAdmin('staff_dashboard', [
+            'aftercareWorkQueue' => $this->loadAftercareWorkQueue($user),
             'summary' => $summary,
             'user' => $user,
             'pendingOrders' => $this->model->listOrders('', 'pending'),
@@ -1050,9 +1079,14 @@ class QuanTriController {
     }
 
     public function staffOrderStatus(): void {
-        $this->requireRole(['admin', 'nhanvien']);
+        $user = $this->requireRole(['admin', 'nhanvien']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             redirect(BASE_URL . '/index.php?r=staff_orders');
+        }
+        require_once __DIR__ . '/../services/CommerceCsrf.php';
+        require_once __DIR__ . '/../services/CommerceAftercare.php';
+        if (!CommerceCsrf::valid($_POST['commerce_csrf'] ?? null)) {
+            http_response_code(403);echo 'Phiên xác nhận không hợp lệ. Vui lòng tải lại trang.';return;
         }
 
         $id = max(0, (int)($_POST['ma_hoa_don'] ?? 0));
@@ -1067,7 +1101,8 @@ class QuanTriController {
             $cancelReason = (string)($payload['reason'] ?? '');
         }
 
-        $ok = $this->model->updateOrderStatus($id, $status, $cancelReason, false);
+        $ok = $this->model->updateOrderStatus($id, $status, $cancelReason, false,
+            CommerceAftercare::actor($user,current_role()), $this->deliveryDetailsFromPost());
         $errorMessage = method_exists($this->model, 'getLastErrorMessage')
             ? ((string)($this->model->getLastErrorMessage() ?? '') ?: 'Không thể cập nhật trạng thái đơn hàng.')
             : 'Không thể cập nhật trạng thái đơn hàng.';
@@ -1800,6 +1835,11 @@ class QuanTriController {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             redirect(BASE_URL . '/index.php?r=hoso' . $ordersTab);
         }
+        require_once __DIR__ . '/../services/CommerceCsrf.php';
+        require_once __DIR__ . '/../services/CommerceAftercare.php';
+        if (!CommerceCsrf::valid($_POST['commerce_csrf'] ?? null)) {
+            http_response_code(403);echo 'Phiên xác nhận không hợp lệ. Vui lòng tải lại trang.';return;
+        }
 
         $orderId = max(0, (int)($_POST['ma_hoa_don'] ?? 0));
         $detail = $this->model->getOrderById($orderId);
@@ -1825,7 +1865,8 @@ class QuanTriController {
             redirect(BASE_URL . '/index.php?r=hoso' . $ordersTab);
         }
 
-        $ok = $this->model->updateOrderStatus($orderId, 'cancelled', (string)($payload['reason'] ?? ''));
+        $ok = $this->model->updateOrderStatus($orderId, 'cancelled', (string)($payload['reason'] ?? ''), false,
+            CommerceAftercare::actor($user,'khach_hang'));
         set_flash($ok ? 'success' : 'error', $ok ? 'Đã hủy đơn hàng.' : 'Không thể hủy đơn hàng.');
         redirect(BASE_URL . '/index.php?r=hoso' . ($ok ? '&don=da_huy' : '') . $ordersTab);
     }

@@ -1,5 +1,6 @@
 <?php
 // backend/app/models/TaiKhoan.php
+require_once __DIR__ . '/../services/AccountBirthday.php';
 
 class TaiKhoan {
     private $db;
@@ -782,6 +783,12 @@ class TaiKhoan {
     }
 
     public function saveThongTinKhachHang(string $email, array $data): bool {
+        $updatesBirthday = array_key_exists('ngay_sinh', $data);
+        try {
+            $birthday = $updatesBirthday ? AccountBirthday::parse($data['ngay_sinh']) : null;
+        } catch (InvalidArgumentException) {
+            return false;
+        }
         $hoTen = trim((string)($data['ho_ten'] ?? ''));
         $kh = $this->ensureKhachHangByEmail($hoTen, $email);
         if (!$kh) return false;
@@ -789,15 +796,22 @@ class TaiKhoan {
         $soDienThoai = trim((string)($data['so_dien_thoai'] ?? ''));
         $gioiTinh = trim((string)($data['gioi_tinh'] ?? ''));
         $diaChi = trim((string)($data['dia_chi'] ?? ''));
-        $namSinh = $data['nam_sinh'] ?? null;
-
         $updateData = [
             'so_dien_thoai' => ($soDienThoai !== '' ? $soDienThoai : null),
             'gioi_tinh' => ($gioiTinh !== '' ? $gioiTinh : null),
-            'nam_sinh' => $namSinh,
             'dia_chi' => ($diaChi !== '' ? $diaChi : null),
             'updated_at' => new \MongoDB\BSON\UTCDateTime()
         ];
+        if ($updatesBirthday) {
+            $updateData['ngay_sinh'] = $birthday;
+            $updateData['nam_sinh'] = $birthday !== null ? (int)substr($birthday, 0, 4) : null;
+        } elseif (array_key_exists('nam_sinh', $data)) {
+            // Older clients and surveys may send only the year. Keep an existing full date authoritative.
+            $storedBirthday = AccountBirthday::fields($kh);
+            $updateData['nam_sinh'] = $storedBirthday['ngay_sinh'] !== null
+                ? $storedBirthday['nam_sinh']
+                : $data['nam_sinh'];
+        }
         if ($hoTen !== '') $updateData['ho_ten'] = $hoTen;
 
         try {

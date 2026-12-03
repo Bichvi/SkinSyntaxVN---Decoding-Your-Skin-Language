@@ -369,7 +369,7 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
 
           <div class="syna-mascot-img-wrap">
             <button type="button" class="syna-mascot-button" id="synaMascotButton" data-syna-open-chat aria-label="Mở chatbot SYNA">
-              <img src="<?= BASE_URL ?>/assets/images/syna_talking_2.png" alt="SYNA, trợ lý chăm sóc da của SkinSyntax" class="syna-mascot-img state-idle" id="synaMascotImg" width="270" height="275" decoding="async" fetchpriority="high">
+              <img src="<?= BASE_URL ?>/assets/images/syna_talking_2-storefront-v1.webp" alt="SYNA, trợ lý chăm sóc da của SkinSyntax" class="syna-mascot-img state-idle" id="synaMascotImg" width="300" height="360" decoding="async" fetchpriority="high">
             </button>
           </div>
         </div>
@@ -598,7 +598,7 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
       <?php if (!$hasSurvey): ?>
         <div class="mt-3 pt-2 text-center text-md-start border-top d-flex flex-column flex-md-row align-items-center justify-content-between gap-2" style="border-color: #F1F5F9 !important;">
           <span class="text-muted small" style="font-size: 0.8rem;">
-            <i class="fas fa-info-circle text-success me-1"></i> Gợi ý tự động thích ứng theo tìm kiếm, sản phẩm vừa xem và giỏ hàng của bạn.
+            <i class="fas fa-info-circle text-success me-1"></i> Khám phá những sản phẩm phù hợp với nhu cầu chăm sóc da của bạn.
           </span>
           <a href="<?= BASE_URL ?>/index.php?r=khaosat" class="text-decoration-none fw-semibold text-success small" style="font-size: 0.8rem;">
             Hoàn thành khảo sát da &rarr;
@@ -608,7 +608,7 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
     </section>
   <?php endif; ?>
 
-  <?php include __DIR__ . '/partials/home_graph_seen.php'; ?>
+  <div data-home-graph-slot="seen"><?php if (!empty($homeGraphDeferred) && !empty($homeGraphHasSeen)): ?><div data-home-graph-placeholder aria-label="Đang chuẩn bị gợi ý theo sản phẩm đã xem"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div><?php else: include __DIR__ . '/partials/home_graph_seen.php'; endif; ?></div>
 
   <!-- 4. FLASH SALE (Personalized Carousel UX Extension: All valid campaign products) -->
   <?php if (!empty($flashSaleCampaign) && !empty($flashSaleProducts)): ?>
@@ -693,7 +693,7 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
     </section>
   <?php endif; ?>
 
-  <?php include __DIR__ . '/partials/home_graph_skin.php'; ?>
+  <div data-home-graph-slot="skin"><?php if (!empty($homeGraphDeferred) && !empty($homeGraphHasSkin)): ?><div data-home-graph-placeholder aria-label="Đang chuẩn bị gợi ý theo loại da"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div><?php else: include __DIR__ . '/partials/home_graph_skin.php'; endif; ?></div>
 
   <!-- 4.5. BEST-SELLER RAIL -->
   <?php if (!empty($bestSellerProducts)): ?>
@@ -882,7 +882,7 @@ $renderFlashSaleProductCard = function (array $p) use ($favoriteProductIds): voi
   <?php endif; ?>
 
 
-  <?php include __DIR__ . '/partials/home_graph_concern.php'; ?>
+  <div data-home-graph-slot="concern"><?php if (!empty($homeGraphDeferred)): ?><div data-home-graph-placeholder aria-label="Đang chuẩn bị gợi ý theo vấn đề da"><?php readfile(__DIR__.'/../public/assets/loading/skeleton.html'); ?></div><?php else: include __DIR__ . '/partials/home_graph_concern.php'; endif; ?></div>
 
   <!-- 6. NEW PRODUCTS (MỸ PHẨM VỪA LÊN KỆ - BEAUTY COSMETICS ONLY) -->
   <?php if (!empty($newProducts)): ?>
@@ -1378,10 +1378,15 @@ document.addEventListener('DOMContentLoaded', function () {
 }
 </style>
 
-<script src="<?= h(BASE_URL . '/assets/js/home-graph.js?v=' . (int)@filemtime(dirname(__DIR__) . '/public/assets/js/home-graph.js')) ?>" defer></script>
+<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/home-graph.js?v=' . (int)@filemtime(dirname(__DIR__) . '/public/assets/js/home-graph.js')) ?>" defer></script>
 <script src="<?= h(BASE_URL . '/assets/js/home-carousel.js?v=' . (int)@filemtime(dirname(__DIR__) . '/public/assets/js/home-carousel.js')) ?>" defer></script>
 <script src="<?= h(BASE_URL . '/assets/js/why-fit.js?v=' . (int)@filemtime(dirname(__DIR__) . '/public/assets/js/why-fit.js')) ?>" defer></script>
 <script src="<?= h(BASE_URL . '/assets/js/homepage-discovery.js?v=' . (int)@filemtime(dirname(__DIR__) . '/public/assets/js/homepage-discovery.js')) ?>" defer></script>
 <script src="<?= h(BASE_URL . '/assets/js/home-live-showcase.js?v=' . (int)@filemtime(dirname(__DIR__) . '/public/assets/js/home-live-showcase.js')) ?>" defer></script>
 
+<?php if (!empty($homeGraphDeferred)): ?>
+<script src="<?= h(BASE_URL . '/assets/js/home-graph-deferred.js?v=3') ?>" data-home-graph-request
+ data-url="<?= h(BASE_URL . '/index.php?r=home&home_graph_fragment=1&home_seed='.(int)$homeGraphSeed.'&'.http_build_query(['exclude'=>$homeGraphExclude])) ?>" defer></script>
+<noscript><p class="container"><a href="<?= h(BASE_URL . '/index.php?home_graph_eager=1') ?>">Xem thêm gợi ý chăm sóc da</a></p></noscript>
+<?php endif; ?>
 <?php require __DIR__ . '/components/welcome_popup.php'; ?>

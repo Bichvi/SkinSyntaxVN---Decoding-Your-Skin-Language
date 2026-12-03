@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/services/ChatAgentToken.php';
 require_once __DIR__ . '/../../app/controllers/ChatAgentInternalController.php';
+require_once __DIR__ . '/support/AccountAccessFake.php';
 
 $fail = 0;
 $pass = 0;
@@ -81,7 +82,7 @@ $emptySubToken = ChatAgentToken::issue(
     300,
     1_800_000_000
 );
-$controller = new ChatAgentInternalController($internalSecret, $tokenSecret);
+$controller = new ChatAgentInternalController($internalSecret, $tokenSecret, accountAccess: fixtureAgentAccountAccess('agent@example.test'));
 foreach ([$missingSubToken, $emptySubToken] as $invalidSubToken) {
     $_SERVER = [
         'REQUEST_METHOD' => 'POST',
@@ -133,11 +134,11 @@ $check('non-internal listener route refused', !ChatAgentInternalController::list
     'home', ['CHAT_AGENT_INTERNAL_LISTENER' => '1'], true
 ));
 
-$controller = new ChatAgentInternalController($internalSecret, $tokenSecret);
+$controller = new ChatAgentInternalController($internalSecret, $tokenSecret, accountAccess: fixtureAgentAccountAccess('agent@example.test'));
 $_SERVER = [
     'REQUEST_METHOD' => 'POST',
     'HTTP_X_INTERNAL_TOKEN' => $internalSecret,
-    'HTTP_AUTHORIZATION' => 'Bearer ' . $token,
+    'HTTP_AUTHORIZATION' => 'Bearer ' . ChatAgentToken::issue(['sub' => 'agent-user', 'em' => 'agent@example.test'], $tokenSecret),
 ];
 ob_start();
 $controller->handle('internal_agent_ping');

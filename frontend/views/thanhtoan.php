@@ -1,4 +1,6 @@
 <?php
+require_once (is_file(dirname(__DIR__,2).'/backend/app/services/CommerceCsrf.php') ? dirname(__DIR__,2).'/backend/app/services/CommerceCsrf.php' : '/var/www/html/app/services/CommerceCsrf.php');
+$_SESSION['commerce_checkout_key'] ??= bin2hex(random_bytes(16));
 $items = $items ?? [];
 $receiver = $receiver ?? [];
 $subtotal = (int)($subtotal ?? 0);
@@ -64,6 +66,8 @@ $hasDefaultReceiver = !empty($hasDefaultReceiver);
       </div>
 
       <form method="post" action="<?= BASE_URL ?>/index.php?r=xulydathang" id="checkoutForm" class="row g-3 mt-1">
+        <input type="hidden" name="commerce_csrf" value="<?= h(CommerceCsrf::token()) ?>">
+        <input type="hidden" name="checkout_key" value="<?= h($_SESSION['commerce_checkout_key']) ?>">
         <div class="col-12">
           <div class="address-selector-grid">
             <label for="addressChoiceDefault" class="address-option-card <?= $addressChoice === 'default' ? 'is-active' : '' ?> <?= $hasDefaultReceiver ? '' : 'is-disabled' ?>" data-address-choice-card="default">

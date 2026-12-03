@@ -56,6 +56,24 @@ def test_empty_internal_secret_is_fail_closed(route_app, monkeypatch):
     assert response.status_code == 401
 
 
+@pytest.mark.parametrize("product_id, expected", [("191", "191"), (None, None), (["191"], None), ("<script>", None), ("a" * 65, None)])
+def test_current_product_context_reaches_turn_and_legacy(route_app, monkeypatch, product_id, expected):
+    app, routes = route_app
+    captured = {}
+
+    def fake_run_turn(graph, **kwargs):
+        captured.update(kwargs)
+        yield "done", {}
+
+    monkeypatch.setattr(routes, "run_turn", fake_run_turn)
+    response = app.test_client().post("/api/agent/chat", headers=_headers(),
+                                    json={"message": "Sản phẩm này hợp da tôi không?", "current_product_id": product_id})
+    assert response.status_code == 200
+    response.get_data()
+    assert captured["ctx"].current_product_id == expected
+    assert captured["legacy_payload"].get("current_product_id") == expected
+
+
 def test_streams_meta_first_done_last(route_app, monkeypatch):
     app, routes = route_app
     captured = {}

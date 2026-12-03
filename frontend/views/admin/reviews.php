@@ -233,6 +233,15 @@ $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) =
                                 <button type="submit" formaction="index.php?r=admin_review_duyet" class="btn btn-sm btn-outline-success">Cho hiển thị</button>
                                 <button type="submit" formaction="index.php?r=admin_review_an" class="btn btn-sm btn-outline-secondary">Ẩn đánh giá</button>
                             </form>
+                            <?php if (($selectedReview['review_source'] ?? '')==='customer_order'): ?>
+                            <form method="post" action="index.php?r=review_reward_reject" class="mt-3 border rounded p-3">
+                              <input type="hidden" name="commerce_csrf" value="<?= h(CommerceCsrf::token()) ?>">
+                              <input type="hidden" name="review_ref" value="<?= h($selectedReviewRef) ?>"><input type="hidden" name="ma_danh_gia" value="<?= (int)$selectedReviewId ?>">
+                              <label class="form-label w-100">Lý do từ chối đánh giá<textarea name="rejection_reason" class="form-control" minlength="10" maxlength="1000" required></textarea></label>
+                              <p class="small text-muted">Chỉ áp dụng khi có vi phạm được xác minh. Không từ chối vì sao thấp. Ẩn bài đơn thuần giữ nguyên thưởng; từ chối sẽ ghi bút toán thu hồi số Xu đã thực cấp.</p>
+                              <button class="btn btn-outline-danger btn-sm">Từ chối và đối chiếu Xu thưởng</button>
+                            </form>
+                            <?php endif; ?>
                         <?php endif; ?>
                     <?php endif; ?>
                 </div>

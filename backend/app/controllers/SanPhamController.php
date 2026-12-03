@@ -28,6 +28,10 @@ class SanPhamController {
     private function render($view, $data = []) {
         extract($data);
         $viewDir = defined('VIEW_DIR') ? VIEW_DIR : __DIR__ . '/../views';
+        if ($view === '404') {
+            require $viewDir . '/404.php';
+            return;
+        }
         if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'live-filter') {
             // live-filter.js chỉ lấy các vùng có id từ response; bỏ header/footer/menu để trả lời nhanh.
             header('Vary: X-Requested-With');
@@ -407,6 +411,23 @@ class SanPhamController {
         $filters['loai'] = array_slice($leafIds, 0, 50);
         $filters['gia_tu'] = substr(preg_replace('/\D+/', '', (string)($_GET['gia_tu'] ?? '')), 0, 10);
         $filters['gia_den'] = substr(preg_replace('/\D+/', '', (string)($_GET['gia_den'] ?? '')), 0, 10);
+
+        // Tái sử dụng intent parser hiện có để nối các ràng buộc có cấu trúc (giá/loại da)
+        // vào catalog. Bộ lọc người dùng chọn trực tiếp luôn được ưu tiên; AI lỗi thì fail-open.
+        $searchIntent = $q !== '' ? $this->searchIntentAnalysis($q) : null;
+        if ($searchIntent !== null) {
+            $constraints = SearchRecommendClient::catalogConstraintsFromIntent($searchIntent);
+            if ($filters['gia_tu'] === '' && $filters['gia_den'] === '') {
+                $filters['gia_tu'] = $constraints['price_min'];
+                $filters['gia_den'] = $constraints['price_max'];
+            }
+            if ($filters['loai_da'] === []) {
+                $filters['loai_da'] = $constraints['skins'];
+            }
+        }
+        $catalogQ = $searchIntent !== null
+            ? SearchRecommendClient::catalogQueryFromIntent($searchIntent, $q)
+            : $q;
         // Giá từ > đến: đảo lại để không ra 0 kết quả vô lý (view hiển thị đúng giá trị đã đảo)
         if ($filters['gia_tu'] !== '' && $filters['gia_den'] !== '' && (int)$filters['gia_tu'] > (int)$filters['gia_den']) {
             [$filters['gia_tu'], $filters['gia_den']] = [$filters['gia_den'], $filters['gia_tu']];
@@ -437,7 +458,7 @@ class SanPhamController {
         }
 
         $perPage = 24;
-        $res = $this->fetchCatalogPage($page, $perPage, $q, $cap1, $cap2, $sort, $extra);
+        $res = $this->fetchCatalogPage($page, $perPage, $catalogQ, $cap1, $cap2, $sort, $extra);
 
         // Bước 08: log tìm kiếm ghi sau khi có kết quả để có result_count (zero-result rate);
         // live = request live-filter chưa commit (từ khóa đang gõ dở) -> báo cáo chỉ số bỏ qua.
@@ -467,15 +488,17 @@ class SanPhamController {
         // U05 "Có phải bạn muốn tìm...": gõ sai tên hãng (fuzzy) -> q gốc 0 kết quả thì tự tìm theo câu đã sửa (kèm banner
         // + link exact=1), q gốc có kết quả thì chỉ gợi ý bằng link. Lỗi Flask/timeout -> bỏ qua, trang không đổi.
         $searchQ = $q;
+        $searchCatalogQ = $catalogQ;
         $didYouMean = null;
         if ($q !== '' && $page === 1 && !$exact) {
-            $corrected = $this->fuzzyCorrectedQuery($q);
+            $corrected = $this->fuzzyCorrectedQuery($q, $searchIntent);
             if ($corrected !== null) {
                 $correctedRes = $this->fetchCatalogPage(1, $perPage, $corrected, $cap1, $cap2, $sort, $extra);
                 if ((int)($correctedRes['total'] ?? 0) > 0) {
                     if ((int)($res['total'] ?? 0) === 0) {
                         $res = $correctedRes;
                         $searchQ = $corrected;
+                        $searchCatalogQ = $corrected;
                         $didYouMean = ['mode' => 'auto', 'original' => $q, 'corrected' => $corrected];
                     } else {
                         $didYouMean = ['mode' => 'suggest', 'original' => $q, 'corrected' => $corrected];
@@ -493,7 +516,7 @@ class SanPhamController {
         // Facet đếm theo bộ lọc (chỉ trang tatca); lỗi thì view quay về danh sách đầy đủ
         $facets = null;
         try {
-            $facets = $this->model->catalogFacets($searchQ, $cap1, $cap2, $extra);
+            $facets = $this->model->catalogFacets($searchCatalogQ, $cap1, $cap2, $extra);
         } catch (Throwable $e) {
             error_log('[CATALOG_FACETS] ' . get_class($e) . ': ' . $e->getMessage());
         }
@@ -531,7 +554,7 @@ class SanPhamController {
 
         $load = fn(): array => $this->model->paginate($page, $perPage, $q, $cap1, $cap2, '', true, '', $sort, $extra);
         return class_exists('CacheService')
-            ? CacheService::getInstance()->rememberCatalogPage($filterKey, 300, $load)
+            ? CacheService::getInstance()->rememberPublicData($filterKey, 120, 180, $load)
             : $load();
     }
 
@@ -539,22 +562,29 @@ class SanPhamController {
      * U05: câu truy vấn đã sửa nếu Flask báo gõ sai tên hãng (fuzzy). Không bao giờ ném lỗi; null nếu tắt/lỗi/không cần sửa.
      * Bỏ qua q là số hoặc quá ngắn (mã sản phẩm, đang gõ dở).
      */
-    private function fuzzyCorrectedQuery(string $q): ?string {
+    private function searchIntentAnalysis(string $q): ?array {
         try {
-            if (mb_strlen($q, 'UTF-8') < 4 || is_numeric($q)
-                || in_array(strtolower(ss_env('SEARCH_CORRECTION_ENABLED', '1')), ['0', 'false', 'off', 'no'], true)) {
+            if (mb_strlen($q, 'UTF-8') < 4 || is_numeric($q)) {
                 return null;
             }
             require_once dirname(__DIR__) . '/services/SearchRecommendClient.php';
-            $client = SearchRecommendClient::fromEnv();
+            $client = SearchRecommendClient::forIndependentFeatureFromEnv();
             if ($client === null || !$this->searchIntentAllowed()) {
                 return null;
             }
-            return SearchRecommendClient::fuzzyCorrectedQuery($client->intent($q), $q);
+            return $client->intent($q);
         } catch (Throwable $e) {
-            error_log('[SEARCH_INTENT] correction skipped: ' . get_class($e));
+            error_log('[SEARCH_INTENT] analysis skipped: ' . get_class($e));
             return null;
         }
+    }
+
+    /** U05: chỉ dùng correction fuzzy; phần intent đã được lấy một lần ở đầu request. */
+    private function fuzzyCorrectedQuery(string $q, ?array $analysis): ?string {
+        if (in_array(strtolower(ss_env('SEARCH_CORRECTION_ENABLED', '1')), ['0', 'false', 'off', 'no'], true)) {
+            return null;
+        }
+        return SearchRecommendClient::fuzzyCorrectedQuery($analysis, $q);
     }
 
     /** Rate limit gọi intent: 120 lượt/phút theo phiên (U03 RateLimiter). Redis lỗi -> cho qua. */
@@ -736,13 +766,16 @@ class SanPhamController {
             return;
         }
 
-        // Phase P2.1 Decision: Read single product directly from MongoDB Atlas indexed find()
-        // Single indexed lookup in Atlas takes ~50ms, avoiding remote TLS latency hop and ensuring 100% fresh pricing/inventory.
+        // Public display data has a short Redis lifetime. Cart and checkout
+        // continue reading authoritative prices and stock through findById().
         $p = null;
         try {
-            $p = $this->model->find($id, true);
+            $prefetchRevision = self::isPrefetchRequest() && class_exists('StorefrontLoadingShell')
+                ? StorefrontLoadingShell::catalogRevision() : null;
+            $p = $this->model->findForDisplay($id);
         } catch (Throwable $e) {
             error_log('product detail MongoDB error: ' . $e->getMessage());
+            http_response_code(503);
             if ($reviewFragment) {
                 http_response_code(503);
                 return;
@@ -758,6 +791,7 @@ class SanPhamController {
             return;
         }
         if (!$p) {
+            http_response_code(404);
             $this->render('404');
             return;
         }
@@ -783,6 +817,14 @@ class SanPhamController {
         // beacon product_view_activate sẽ ghi đúng một lần.
         header('Vary: Sec-Purpose', false);
         $isPrefetch = self::isPrefetchRequest();
+        if ($isPrefetch && !is_logged_in() && empty($_SESSION['gio_hang'])
+            && empty($_SESSION['syna_guest_profile']) && empty($_SESSION['guest_skin_type'])
+            && !isset($_GET['q']) && !isset($_GET['tab']) && !isset($_GET['review_order'])) {
+            header('Cache-Control: no-store');
+            header('X-SS-Prefetch-Public: 1');
+            $revision = $prefetchRevision;
+            if ($revision !== null) header('X-SS-Catalog-Revision: ' . (int)$revision);
+        }
         $viewedProductId = (string)($p['ma_san_pham'] ?? $id);
         if (!$isPrefetch) {
             $pending = $this->recordProductView($id, $p, $q);
@@ -1106,7 +1148,7 @@ class SanPhamController {
                 header('Retry-After: 30');
                 return;
             }
-            $client = SearchRecommendClient::fromEnv();
+            $client = SearchRecommendClient::forIndependentFeatureFromEnv();
             $skinType = null;
             if ($email !== '') {
                 $profile = $this->searchSkinProfile($email);
@@ -1130,6 +1172,7 @@ class SanPhamController {
                 }
             }
             $similarItems = [];
+            $shownIds = array_merge([$id], $cartIds);
             foreach ((array)($response['items'] ?? []) as $item) {
                 $pid = (string)$item['product_id'];
                 if (!isset($products[$pid]) || $pid === $id) {
@@ -1139,24 +1182,29 @@ class SanPhamController {
                 $product['reason_code'] = (string)$item['reason_code'];
                 $product['reason_text'] = SearchReasonFormatter::format((string)$item['reason_code'], (array)$item['reason_params']);
                 $similarItems[] = $product;
+                $shownIds[] = $pid;
             }
 
-            // Khi AI/Neo4j chưa đồng bộ hoặc breaker đang mở, vẫn hiển thị sản phẩm
-            // cùng thương hiệu/danh mục từ catalog để khối không biến mất khỏi PDP.
+            $similarDegraded = $response === [] || !empty($response['degraded']);
+            // Khi thiếu ứng viên AI, dùng danh mục catalog để tránh gợi ý khác loại chỉ vì cùng hãng.
             if (count($similarItems) < 2) {
+                $similarDegraded = true;
                 $sourceProduct = $this->model->find($id, true);
-                if (is_array($sourceProduct) && $sourceProduct !== []) {
-                    $fallbackProducts = $this->model->findSimilarFallback($sourceProduct, array_merge([$id], $cartIds), 20);
+                $category = is_array($sourceProduct) ? array_filter(array_intersect_key(
+                    $sourceProduct,
+                    array_flip(['ma_danh_muc', 'loai_san_pham', 'danh_muc'])
+                ), static fn($value): bool => is_scalar($value) && trim((string)$value) !== '') : [];
+                if ($category !== []) {
+                    $fallbackProducts = $this->model->findSimilarFallback($category, $shownIds, 20);
                     foreach ($fallbackProducts as $product) {
                         $pid = (string)($product['ma_san_pham'] ?? $product['id'] ?? '');
-                        if ($pid === '' || $pid === $id) {
+                        if ($pid === '' || in_array($pid, $shownIds, true)) {
                             continue;
                         }
-                        $sameBrand = trim((string)($sourceProduct['thuong_hieu'] ?? '')) !== ''
-                            && strcasecmp(trim((string)($sourceProduct['thuong_hieu'] ?? '')), trim((string)($product['thuong_hieu'] ?? ''))) === 0;
-                        $product['reason_code'] = $sameBrand ? 'same_brand' : 'same_category';
-                        $product['reason_text'] = SearchReasonFormatter::format((string)$product['reason_code'], []);
+                        $product['reason_code'] = 'same_category';
+                        $product['reason_text'] = SearchReasonFormatter::format('same_category', []);
                         $similarItems[] = $product;
+                        $shownIds[] = $pid;
                     }
                 }
             }
@@ -1174,7 +1222,6 @@ class SanPhamController {
                 );
             }
             $similarProductId = $id;
-            $similarDegraded = !empty($response['degraded']);
             $similarTitle = SearchReasonFormatter::sectionTitle('similar');
             header('Content-Type: text/html; charset=utf-8');
             $viewDir = defined('VIEW_DIR') ? VIEW_DIR : __DIR__ . '/../views';

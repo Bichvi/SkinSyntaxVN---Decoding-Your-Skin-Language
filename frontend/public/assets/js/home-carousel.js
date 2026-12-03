@@ -2,11 +2,13 @@
   'use strict';
 
   function init(root) {
+    if(root.dataset.carouselBound)return;
     var track = root.querySelector('[data-hgc-track]');
     var prev = root.querySelector('[data-hgc-prev]');
     var next = root.querySelector('[data-hgc-next]');
     var nav = root.querySelector('[data-hgc-nav]');
     if (!track || !prev || !next || !nav) { return; }
+    root.dataset.carouselBound='1';
 
     function update() {
       var max = track.scrollWidth - track.clientWidth - 2;
@@ -49,6 +51,7 @@
     var roots = document.querySelectorAll('[data-hgc]');
     for (var i = 0; i < roots.length; i++) { init(roots[i]); }
   }
+  document.addEventListener('home-graph:ready',run);
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', run);

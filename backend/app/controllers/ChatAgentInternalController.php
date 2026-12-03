@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../services/AccountAccess.php';
+
 final class ChatAgentInternalController
 {
     private $db;
@@ -11,6 +13,7 @@ final class ChatAgentInternalController
     private $orderResolver;
     private string $activeRoute = '';
     private bool $routeAuditRecorded = false;
+    private AccountAccess $accountAccess;
 
     public function __construct(
         private readonly string $internalSecret,
@@ -20,7 +23,8 @@ final class ChatAgentInternalController
         ?ChatAgentAudit $audit = null,
         $draftService = null,
         ?callable $customerResolver = null,
-        ?callable $orderResolver = null
+        ?callable $orderResolver = null,
+        ?AccountAccess $accountAccess = null
     ) {
         $this->db = $db;
         $this->checkoutCoreOverride = $checkoutCore;
@@ -28,6 +32,7 @@ final class ChatAgentInternalController
         $this->draftServiceOverride = $draftService;
         $this->customerResolver = $customerResolver;
         $this->orderResolver = $orderResolver;
+        $this->accountAccess = $accountAccess ?? new AccountAccess($db);
     }
 
     public static function authenticate(array $server, string $internalSecret, string $tokenSecret, ?int $now = null): array
@@ -94,6 +99,7 @@ final class ChatAgentInternalController
             if (!is_string($sub) || $sub === '') {
                 throw new DomainException('Invalid token', 401);
             }
+            $this->accountAccess->assertDelegatedClaims($claims);
             if ($route === 'internal_agent_ping') {
                 $this->respond(['ok' => true, 'sub' => $sub], 200);
                 return;

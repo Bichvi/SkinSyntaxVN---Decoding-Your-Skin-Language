@@ -30,6 +30,7 @@ $check('opsHealth: JSON hỏng hoặc thiếu alerts => null', $make(200, 'not j
 putenv('SEARCH_FALLBACK_ENABLED=0');
 putenv('SEARCH_RECOMMEND_ENDPOINT=http://search.test/api/search/recommend');
 $check('factory vận hành không phụ thuộc cờ tìm kiếm', SearchRecommendClient::forOpsFromEnv() instanceof SearchRecommendClient);
+$check('factory tính năng độc lập không phụ thuộc cờ search fallback', SearchRecommendClient::forIndependentFeatureFromEnv() instanceof SearchRecommendClient);
 putenv('SEARCH_FALLBACK_ENABLED');
 putenv('SEARCH_RECOMMEND_ENDPOINT');
 

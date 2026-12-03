@@ -1,5 +1,6 @@
 <?php
 // backend/app/controllers/HomeController.php
+require_once __DIR__ . '/../services/AccountAccess.php';
 require_once __DIR__ . '/../models/SanPham.php';
 require_once __DIR__ . '/../models/ProductFavorite.php';
 require_once __DIR__ . '/../models/GoiYContentBased.php';
@@ -138,6 +139,10 @@ class HomeController {
     private function render($view, $data = []) {
         extract($data);
         $viewDir = defined('VIEW_DIR') ? VIEW_DIR : __DIR__ . '/../views';
+        if ($view === '404') {
+            require $viewDir . '/404.php';
+            return;
+        }
         if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'live-filter') {
             // live-filter.js chỉ lấy các vùng có id từ response; bỏ header/footer/menu để trả lời nhanh.
             header('Vary: X-Requested-With');
@@ -158,6 +163,23 @@ class HomeController {
     }
 
     public function index() {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['sale_toast'] ?? '') === '1') {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: private, no-store');
+            if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+            echo json_encode(function_exists('get_top_10_sale_products') ? get_top_10_sale_products() : [],
+                JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE);
+            return;
+        }
+        // Auth lives in the shared header modal. Opening it must not wait for
+        // homepage catalog, Atlas discovery or optional Flask recommendations.
+        if (!is_logged_in() && in_array($_GET['auth'] ?? '', ['login','register','forgot'], true)) {
+            header('Cache-Control: private, no-store');
+            $this->render('auth_entry');
+            return;
+        }
+        $homeGraphFragment = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['home_graph_fragment'] ?? '') === '1';
+        $homeGraphDeferred = !$homeGraphFragment && ($_GET['home_graph_eager'] ?? '') !== '1';
         $latest = [];
         $cats = [];
         $homepageSections = [];
@@ -179,7 +201,7 @@ class HomeController {
         $homeLiveProduct = null;
         $homeLiveProducts = [];
         $synaSurveyCompleted = !empty($_SESSION['syna_survey_success']);
-        unset($_SESSION['syna_survey_success']);
+        if (!$homeGraphFragment) unset($_SESSION['syna_survey_success']);
 
         if ($isLoggedIn) {
             try {
@@ -256,6 +278,9 @@ class HomeController {
             } catch (Throwable $e) {
                 // Random là best-effort; không để lỗi nguồn random làm hỏng trang chủ.
                 $homepageRefreshSeed = (int)(microtime(true) * 1000000) & 2147483647;
+            }
+            if ($homeGraphFragment && filter_var($_GET['home_seed'] ?? null, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1,'max_range'=>2147483647]]) !== false) {
+                $homepageRefreshSeed = (int)$_GET['home_seed'];
             }
             $homeCategoryCards = $this->selectHomepageCardWindow(
                 (array)($publicData['category_cards'] ?? []),
@@ -385,6 +410,16 @@ class HomeController {
                     $homeSkinFromQuiz = true;
                 }
                 $homeSkinProfileForRoutine = $homeGraphSkinProfile;
+                if (!$homeGraphDeferred) {
+                if ($homeGraphFragment) {
+                    if (is_array($_GET['exclude'] ?? null)) {
+                        $homeGraphExclude = array_values(array_filter(array_slice($_GET['exclude'],0,80),
+                            static fn($value): bool => is_string($value) && preg_match('/^[A-Za-z0-9_-]{1,64}$/D',$value) === 1));
+                    }
+                    // All session context is captured; optional AI must not lock
+                    // cart, auth or other PHP requests from this browser tab.
+                    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+                }
                 $homeGraph = $this->homeGraphRecommender()->build([
                     'seen_ids' => $recentViewed,
                     'cart_ids' => array_keys($cartItems),
@@ -428,6 +463,7 @@ class HomeController {
                 if (!empty($homeGraph['seen']['products']) && is_array($homeGraph['seen']['products'])) {
                     $homeGraph['seen']['products'] = HomeRotation::weightedShuffle($homeGraph['seen']['products']);
                 }
+                }
             } catch (Throwable $e) {
                 error_log('[HOME_GRAPH] index skipped: ' . get_class($e));
                 $homeGraph = null;
@@ -441,6 +477,23 @@ class HomeController {
                 'ranking_mode'    => 'BASELINE',
                 'user_state'      => 'STATE_A',
             ];
+        }
+
+        if ($homeGraphFragment) {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: private, no-store');
+            if ($dbUnavailableMessage !== '') { http_response_code(503); echo '{"error":"catalog_unavailable"}'; return; }
+            $partials = (defined('VIEW_DIR') ? VIEW_DIR : dirname(__DIR__,3).'/frontend/views').'/partials';
+            $renderHomeProductCard = require $partials.'/home_product_card.php';
+            $homeGuestSkinType = $guestSkinType;
+            $homeGuestConcern = $this->guestConcernsFromSession()[0] ?? '';
+            $fragments = [];
+            foreach (['seen','skin','concern'] as $section) {
+                ob_start(); require $partials.'/home_graph_'.$section.'.php';
+                $fragments[$section] = (string)ob_get_clean();
+            }
+            echo json_encode(['sections'=>$fragments],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+            return;
         }
 
         // Khối routine mẫu + khám phá nhanh cho khách chưa có khảo sát; lỗi -> ẩn khối.
@@ -477,21 +530,7 @@ class HomeController {
         // label an arbitrary product or an empty room as "live".
         try {
             $liveModel = new PhienLive($this->pdo);
-            $allLives = array_filter($liveModel->getAllLives(), static fn(array $live): bool => ($live['quyen_xem'] ?? 'public') !== 'private');
-            foreach ($allLives as $candidateLive) {
-                if (($candidateLive['status'] ?? '') === 'live') {
-                    $homeLiveSession = $candidateLive;
-                    break;
-                }
-            }
-            if ($homeLiveSession === null) {
-                foreach ($allLives as $candidateLive) {
-                    if (in_array(($candidateLive['status'] ?? ''), ['scheduled', 'ready'], true)) {
-                        $homeLiveSession = $candidateLive;
-                        break;
-                    }
-                }
-            }
+            $homeLiveSession = $liveModel->findHomepageLiveForDisplay();
             if ($homeLiveSession !== null) {
                 $pinnedProductId = trim((string)($homeLiveSession['ma_san_pham_ghim'] ?? ''));
                 $recentDeals = array_reverse((array)($homeLiveSession['danh_sach_deal'] ?? []));
@@ -572,6 +611,11 @@ class HomeController {
             'hasSurvey' => $hasSurvey,
             'favoriteProductIds' => $favoriteProductIds,
             'homeGraph' => $homeGraph ?? null,
+            'homeGraphDeferred' => $homeGraphDeferred,
+            'homeGraphHasSeen' => !empty($recentViewed),
+            'homeGraphHasSkin' => !empty($homeSkinProfileForRoutine),
+            'homeGraphSeed' => $homepageRefreshSeed,
+            'homeGraphExclude' => $homeGraphExclude ?? [],
             'homeCategoryCards' => $homeCategoryCards,
             'homeBrandCards' => $homeBrandCards,
             'homeLiveSession' => $homeLiveSession,
@@ -717,15 +761,8 @@ class HomeController {
             }
             if ($map === null) {
                 $map = [];
-                foreach ($this->model->findVisibleByIds($idList) as $full) {
-                    $fid = $idOf($full);
-                    if ($fid === '') {
-                        continue;
-                    }
-                    foreach ($fields as $f) {
-                        $v = $full[$f] ?? [];
-                        $map[$fid][$f] = is_iterable($v) ? array_values(is_array($v) ? $v : iterator_to_array($v)) : [];
-                    }
+                foreach ($this->model->findCardTagsForDisplay($idList) as $fid => $tags) {
+                    $map[(string)$fid] = $tags;
                 }
                 if (class_exists('CacheService')) {
                     CacheService::getInstance()->set($cacheKey, $map, 600);
@@ -799,7 +836,7 @@ class HomeController {
         $model = $this->model;
         return new HomeGraphRecommender(
             HomeRecommendClient::fromEnv(),
-            static function (array $ids) use ($model): array { return $model->findVisibleByIds($ids); }
+            static function (array $ids) use ($model): array { return $model->findVisibleByIdsForDisplay($ids); }
         );
     }
 
@@ -1218,11 +1255,12 @@ class HomeController {
      * Bundles menu_tree, latest, cats, flash_deals, and primary_campaign into 1 Valkey key.
      */
     public function getHomepagePublicData(): array {
-        // v5 làm mới dữ liệu sản phẩm sau khi bổ sung hydrate tên thương hiệu
-        // cho các card trang chủ đang dùng composite cache.
-        $cacheKey = 'home:composite_public:v5';
+        // v6 wraps the public snapshot for the existing miss lease/CAS contract.
+        // Campaign boundaries below remain authoritative even within the TTL.
+        $cacheKey = 'home:composite_public:v6';
         if (class_exists('CacheService')) {
-            $cached = CacheService::getInstance()->get($cacheKey);
+            $entry = CacheService::getInstance()->get($cacheKey);
+            $cached = is_array($entry) ? ($entry['items'] ?? null) : null;
             if (is_array($cached) && isset($cached['latest'], $cached['cats'], $cached['flash_deals'], $cached['best_sellers'], $cached['recent_top_sellers'], $cached['category_cards'], $cached['brand_cards'], $cached['top_searches'])) {
                 // Không giữ cache Flash Sale qua mốc bắt đầu/kết thúc chiến dịch.
                 $now = time();
@@ -1243,11 +1281,14 @@ class HomeController {
                     if (is_int($cached['__refresh_after'] ?? null) && $now >= $cached['__refresh_after']
                         && function_exists('fastcgi_finish_request')) {
                         require_once __DIR__ . '/../services/AfterResponse.php';
-                        AfterResponse::defer(function () use ($cacheKey, $cached): void {
+                        AfterResponse::defer(function () use ($cacheKey, $entry): void {
                             CacheService::getInstance()->refreshIfCurrent(
                                 $cacheKey,
-                                $cached,
-                                fn(): array => $this->buildHomepagePublicData()
+                                $entry,
+                                function (): array {
+                                    [$fresh,$ttl] = $this->buildHomepagePublicData();
+                                    return [['items'=>$fresh],$ttl];
+                                }
                             );
                         });
                     }
@@ -1260,10 +1301,14 @@ class HomeController {
             }
         }
 
-        [$composite, $ttl] = $this->buildHomepagePublicData();
         if (class_exists('CacheService')) {
-            CacheService::getInstance()->set($cacheKey, $composite, $ttl);
+            $entry = CacheService::getInstance()->rememberCatalogPage($cacheKey,300,function (): array {
+                [$composite] = $this->buildHomepagePublicData();
+                return ['items'=>$composite];
+            },10000);
+            return $entry['items'];
         }
+        [$composite] = $this->buildHomepagePublicData();
         return $composite;
     }
 
@@ -1882,7 +1927,7 @@ class HomeController {
             foreach ((array)($facets['categories'] ?? []) as $c) {
                 $countById[(int)($c['id'] ?? 0)] = (int)($c['count'] ?? 0);
             }
-            $hierarchy = $this->model->getCanonicalCategoryHierarchy();
+            $hierarchy = $this->model->getCategoryHierarchyForDisplay();
             $byId = (array)($hierarchy['by_id'] ?? []);
             foreach ($cards as $card) {
                 $pid = (int)($card['id'] ?? 0);
@@ -4260,6 +4305,22 @@ class HomeController {
         }
 
         $user = current_user() ?? [];
+        require_once __DIR__ . '/../services/StorePolicyResponder.php';
+        try {
+            $policyReply = (new StorePolicyResponder($this->pdo))->reply($message, BASE_URL, $user ?: null, current_role());
+            if ($policyReply !== null) {
+                $policyReply['conversation_id'] = $conversationId !== '' ? $conversationId : null;
+                echo json_encode($policyReply, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                return;
+            }
+        } catch (Throwable $policyError) {
+            error_log('Store policy lookup unavailable: ' . get_class($policyError));
+            if (preg_match('/(?:đơn|hoàn|hủy|đổi trả|seal|voucher|\bxu\b)/iu',$message)) {
+                echo json_encode(['ok'=>true,'answer'=>'Chưa tra cứu được thông tin chính sách hoặc đơn hàng đã xác minh. Vui lòng liên hệ nhân viên qua Trung tâm trợ giúp.',
+                    'products'=>[],'conflicts'=>[],'intent_mode'=>'STORE_SUPPORT','pipeline_mode'=>'policy_unavailable'],JSON_UNESCAPED_UNICODE);
+                return;
+            }
+        }
         $email = trim((string)($user['email'] ?? ''));
         $profile = $email !== '' ? ($this->buildRecommendationProfile($email) ?? []) : [];
         $isRoutineRequest = $this->isAiRoutineRequest($message);
@@ -4669,6 +4730,7 @@ class HomeController {
                 'em' => $email,
                 'sid' => (string)($conversationId ?? ''),
                 'scope' => ['chat'],
+                'auth_context' => $_SESSION['auth_context'] ?? null,
             ], CHAT_AGENT_TOKEN_SECRET);
         } catch (Throwable $e) {
             return null;
@@ -5913,6 +5975,19 @@ class HomeController {
             return;
         }
 
+        require_once __DIR__ . '/../services/CommerceCsrf.php';
+        $checkoutKey=$_POST['checkout_key'] ?? null;
+        if (!CommerceCsrf::valid($_POST['commerce_csrf'] ?? null) || !is_string($checkoutKey)
+            || !preg_match('/^[a-f0-9]{32}$/D',$checkoutKey)) {
+            http_response_code(403);echo 'Phiên đặt hàng không hợp lệ. Vui lòng tải lại trang thanh toán.';return;
+        }
+        if (isset($_SESSION['commerce_completed_checkout'][$checkoutKey])) {
+            redirect(BASE_URL.'/index.php?r=camon&ma_hoa_don='.(int)$_SESSION['commerce_completed_checkout'][$checkoutKey]);
+        }
+        if (!isset($_SESSION['commerce_checkout_key']) || !hash_equals((string)$_SESSION['commerce_checkout_key'],$checkoutKey)) {
+            http_response_code(403);echo 'Phiên đặt hàng không hợp lệ. Vui lòng tải lại trang thanh toán.';return;
+        }
+
         $checkoutItems = $_SESSION['checkout_items'] ?? [];
         if (empty($checkoutItems) || !is_array($checkoutItems)) {
             set_flash('error', 'Không có sản phẩm để đặt hàng.');
@@ -6007,6 +6082,7 @@ class HomeController {
             }
 
             $maHoaDon = $this->hoaDonModel->taoDonHang([ 
+                'checkout_key' => $checkoutKey,
                 'analytics_sid' => ProductEventTracker::sessionHash(),
                 'email' => $email,
                 'ho_ten_mac_dinh' => (string)($user['ho_ten'] ?? ''),
@@ -6025,6 +6101,9 @@ class HomeController {
                 'apply_live_offers' => (bool)array_intersect_key((array)($_SESSION['live_cart_offers'] ?? []), $checkoutItems),
             ]);
 
+            $_SESSION['commerce_completed_checkout'][$checkoutKey]=$maHoaDon;
+            $_SESSION['commerce_completed_checkout']=array_slice($_SESSION['commerce_completed_checkout'],-10,null,true);
+            unset($_SESSION['commerce_checkout_key']);
             foreach ($checkoutItems as $idSp => $_qty) {
                 unset($_SESSION['gio_hang'][$idSp], $_SESSION['live_cart_offers'][$idSp]);
             }

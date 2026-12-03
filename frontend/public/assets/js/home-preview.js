@@ -135,13 +135,13 @@
   }
 
   const regions = {
-    home: ['.home-category-visual-grid'],
+    home: ['.home-category-visual-grid', '.home-brand-visual-grid', ...Array.from(document.querySelectorAll('[data-home-product-rail]')).map((_,i)=>'[data-home-product-rail][data-swr-rail="'+i+'"]')],
     danhmuc: ['.danhmuc-grid'],
     tatca: ['#catalogResults', '#catalogSummary'],
     danhsach: ['#catalogResults', '#catalogSummary'],
     timkiem: ['#catalogResults', '#catalogSummary'],
     product_collection: ['#collectionResults'],
-    chitiet: ['.detail-title'],
+    chitiet: ['.detail-title', '[data-live-region="pd-price"]', '[data-live-region="pd-stock"]', '[data-sticky-price]'],
   };
 
   function refreshRegion(old, next) {
@@ -155,6 +155,67 @@
     old.scrollTop = top;
   }
 
+  function reconcile(html, address) {
+    if (address !== location.href || document.hidden) return;
+    const config = page(address, scope);
+    if (!config) return;
+    const fresh = new DOMParser().parseFromString(html, 'text/html');
+    [document,fresh].forEach(doc=>doc.querySelectorAll('[data-home-product-rail]').forEach((rail,i)=>rail.dataset.swrRail=String(i)));
+    const freshMarker = fresh.querySelector('[data-storefront-client]');
+    if (!freshMarker || (freshMarker.dataset.privateScope || '') !== privateScope) return;
+    if (config.route === 'chitiet' && fresh.querySelector('meta[name="ss-product-id"]')?.content !== document.querySelector('meta[name="ss-product-id"]')?.content) return;
+    const {scrollX,scrollY}=window;
+    for (const selector of regions[config.route] || []) {
+      const old=document.querySelector(selector), next=fresh.querySelector(selector);
+      if (!old || !next || old.contains(document.activeElement) || old.getAttribute('aria-busy')==='true') continue;
+      if (next.innerHTML!==old.innerHTML) refreshRegion(old,next);
+    }
+    const stock=fresh.querySelector('[data-live-region="pd-stock"]');
+    const image=fresh.querySelector('#mainImage'), currentImage=document.querySelector('#mainImage');
+    if (image && currentImage && image.getAttribute('src')!==currentImage.getAttribute('src')) currentImage.src=image.src;
+    if (stock) {
+      const currentStock=document.querySelector('[data-live-region="pd-stock"]');
+      if(currentStock)currentStock.className=stock.className;
+      const disabled=!!fresh.querySelector('[data-live-region="pd-buy"] button[disabled]');
+      const nextButtons=fresh.querySelectorAll('[data-live-region="pd-buy"] button');
+      document.querySelectorAll('[data-live-region="pd-buy"] button').forEach((button,index)=>{
+        button.disabled=disabled;
+        if(nextButtons[index] && button.textContent!==nextButtons[index].textContent)button.textContent=nextButtons[index].textContent;
+      });
+      const nextQuantity=fresh.querySelector('#detailQuantity'), quantity=document.querySelector('#detailQuantity');
+      if(nextQuantity && quantity){quantity.max=nextQuantity.max;quantity.disabled=nextQuantity.disabled;}
+    }
+    capture(fresh);
+    window.scrollTo({left:scrollX,top:scrollY,behavior:'instant'});
+    document.dispatchEvent(new CustomEvent('storefront:revalidated'));
+  }
+
+  let workerSavedAt=Number(document.querySelector('meta[name="ss-swr-cache"]')?.content || 0);
+  navigator.serviceWorker?.addEventListener('message',event=>{
+    const data=event.data;
+    if(data?.type!=='skinsyntax-page-revalidated' || data.url!==location.href)return;
+    if(data.status>=500) {
+      if(document.querySelector('[data-swr-retry]'))return;
+      const notice=document.createElement('aside');notice.dataset.swrRetry='';notice.setAttribute('role','status');
+      notice.textContent='Chưa thể cập nhật. Bạn đang xem nội dung đã lưu. ';
+      const button=document.createElement('button');button.type='button';button.textContent='Thử lại';
+      button.addEventListener('click',()=>{notice.remove();revalidate(true)});notice.append(button);
+      (document.querySelector('[data-live-region="pd-stock"]')?.parentElement || document.querySelector('main'))?.append(notice);
+      return;
+    }
+    if([404,410].includes(data.status)) {
+      document.querySelectorAll('[data-live-region="pd-buy"] button').forEach(button=>button.disabled=true);
+      const stock=document.querySelector('[data-live-region="pd-stock"]');
+      if(stock)stock.textContent='Sản phẩm hiện không còn được bán.';
+      return;
+    }
+    if(data.savedAt<=workerSavedAt)return;
+    workerSavedAt=data.savedAt;
+    document.querySelector('[data-swr-retry]')?.remove();
+    reconcile(data.html,data.url);
+  });
+  if(workerSavedAt)navigator.serviceWorker?.controller?.postMessage({type:'skinsyntax-page-current',savedAt:workerSavedAt});
+
   async function revalidate(force = false) {
     const address = location.href;
     const config = page(address, scope);
@@ -165,34 +226,12 @@
     activeRequest = controller;
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      const response = await fetch(address, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
+      const response = await fetch(address, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
+        headers:{Purpose:'prefetch','X-SS-Revalidate':'1'} });
       if (!response.ok || response.redirected || !response.headers.get('Content-Type')?.includes('text/html')) return;
       const html = await response.text();
       if (started !== revision || address !== location.href) return;
-      const fresh = new DOMParser().parseFromString(html, 'text/html');
-      const freshMarker = fresh.querySelector('[data-storefront-client]');
-      if (!freshMarker) return;
-      capture(fresh);
-      if ((freshMarker.dataset.privateScope || '') !== privateScope) {
-        revokePrivate();
-        return;
-      }
-      // A result can change while the user is editing or activating a control.
-      // Leave that region alone until a later idle refresh.
-      const { scrollX, scrollY } = window;
-      let changed = false;
-      for (const selector of regions[config.route] || []) {
-        const old = document.querySelector(selector);
-        const next = fresh.querySelector(selector);
-        if (!old || !next || old.contains(document.activeElement) || old.getAttribute('aria-busy') === 'true') continue;
-        const markup = next.innerHTML;
-        if (markup !== old.innerHTML) {
-          refreshRegion(old, next);
-          changed = true;
-        }
-      }
-      if (changed) window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
-      syncCartBadge(fresh);
+      reconcile(html,address);
     } catch {
       // Offline and transient failures leave the last rendered page in place.
     } finally {

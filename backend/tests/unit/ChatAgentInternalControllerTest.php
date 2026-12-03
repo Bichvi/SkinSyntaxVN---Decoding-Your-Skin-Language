@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../app/services/CheckoutCore.php';
 require_once __DIR__ . '/../../app/services/ChatDraftService.php';
 require_once __DIR__ . '/../../app/services/ChatAgentAudit.php';
 require_once __DIR__ . '/../../app/controllers/ChatAgentInternalController.php';
+require_once __DIR__ . '/support/AccountAccessFake.php';
 
 $pass = 0;
 $fail = 0;
@@ -104,7 +105,8 @@ $controller = new ChatAgentInternalController(
         'so_dien_thoai' => '0901234123',
         'dia_chi' => '12 Nguyen Hue, TP.HCM',
     ],
-    $orderResolver
+    $orderResolver,
+    fixtureAgentAccountAccess()
 );
 
 $invoke = static function (ChatAgentInternalController $controller, array $claims, array $post, string $route): array {
@@ -141,7 +143,7 @@ $callsBeforeMissingEmail = count($orderResolverCalls);
 [$status, $body] = $invoke($controller, ['sub' => 'agent-1', 'scope' => ['draft:create']], [
     'order_code' => '123',
 ], 'internal_agent_reorder');
-$check('reorder_with_empty_email_returns_404_without_order_lookup', $status === 404
+$check('reorder_with_empty_email_returns_401_without_order_lookup', $status === 401
     && count($orderResolverCalls) === $callsBeforeMissingEmail);
 
 $auditRecords = [];
@@ -160,7 +162,8 @@ $failingController = new ChatAgentInternalController(
     static fn(string $email): array => ['ma_kh' => 42],
     static function (int $id, string $email): ?array {
         throw new RuntimeException('lookup failed');
-    }
+    },
+    fixtureAgentAccountAccess()
 );
 [$status, $body] = $invoke($failingController, $claims, ['order_code' => '123'], 'internal_agent_reorder');
 $check('reorder_generic_failure_is_audited', $status === 500
@@ -250,7 +253,8 @@ $incompleteController = new ChatAgentInternalController(
     $audit,
     $service,
     static fn(string $email): array => ['ma_kh' => '42', 'ho_ten' => 'Owner', 'so_dien_thoai' => '', 'dia_chi' => '   '],
-    $orderResolver
+    $orderResolver,
+    fixtureAgentAccountAccess()
 );
 [$status, $body] = $invoke($incompleteController, $claims, [], 'internal_agent_checkout_defaults');
 $check('checkout_defaults_incomplete_receiver_is_null_with_missing', $status === 200

@@ -3,7 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const assets = new Set(['home-preview.js', 'home-preview-worker.js', 'storefront-swr-contract.js']);
+const assets = new Set(['home-preview.js', 'home-preview-worker.js', 'storefront-swr-contract.js',
+  'loading-ui.js', 'loading-shell.js', 'loading-shell-worker.js']);
 let version = 1;
 let delay = 0;
 
@@ -13,7 +14,9 @@ const server = http.createServer((req, res) => {
   const account = /(?:^|;\s*)fixture=(a|b)(?:;|$)/.exec(req.headers.cookie || '')?.[1] || '';
   const send = (body, contentType) => {
     res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'no-store');
+    // Match the public static asset policy used by nginx. Documents and
+    // fixture controls still revalidate for every version and account change.
+    res.setHeader('Cache-Control', url.pathname.startsWith('/assets/') ? 'public, max-age=60' : 'no-store');
     res.end(body);
   };
   if (url.pathname === '/fixture/control' && req.method === 'POST') {
@@ -33,6 +36,10 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (route === 'pwa_sw') return send(fs.readFileSync(path.join(root, 'backend/sw.js')), 'text/javascript');
+  if (/^\/assets\/(loading\/(shell|skeleton|syna)\.html|css\/loading-ui\.css|images\/syna-running\/frames\/frame-0[1-6]\.png)$/.test(url.pathname)) {
+    const types = { '.html': 'text/html', '.css': 'text/css', '.png': 'image/png' };
+    return send(fs.readFileSync(path.join(root, 'frontend/public', url.pathname)), types[path.extname(url.pathname)]);
+  }
   const asset = /^\/assets\/js\/([a-z-]+\.js)$/.exec(url.pathname)?.[1];
   if (asset && assets.has(asset)) {
     return send(fs.readFileSync(path.join(root, 'frontend/public/assets/js', asset)), 'text/javascript');

@@ -115,13 +115,26 @@ final class MobileApiController
             $this->json(['ok' => false, 'message' => 'Email hoặc mật khẩu không đúng.'], 401);
         }
 
+        try {
+            $authenticated = (new AccountAccess($this->db))->contextForAccount('nguoidung', $account);
+            if ($authenticated['auth_version'] !== AccountAccess::version($account)) {
+                throw new AccountAccessDenied();
+            }
+        } catch (AccountAccessDenied $error) {
+            $this->json(['ok' => false, 'code' => 'account_disabled', 'message' => 'Tài khoản hiện đang bị tạm khóa hoặc ngừng hoạt động.'], 403);
+        }
+
         $customer = $this->accounts->getKhachHangByEmail($email);
         $customerId = (int)($customer['ma_kh'] ?? 0);
         if (!$customer || $customerId <= 0) {
             $this->json(['ok' => false, 'message' => 'Tài khoản khách hàng chưa sẵn sàng để đăng nhập ứng dụng.'], 403);
         }
 
-        $issued = $this->sessions->issue($customerId);
+        try {
+            $issued = $this->sessions->issue($customerId, $authenticated);
+        } catch (AccountAccessDenied $error) {
+            $this->json(['ok' => false, 'code' => 'account_disabled', 'message' => 'Tài khoản hiện đang bị tạm khóa hoặc ngừng hoạt động.'], 403);
+        }
         $this->json([
             'ok' => true,
             'token' => $issued['token'],
@@ -393,13 +406,20 @@ final class MobileApiController
         if ($phone !== '' && !preg_match('/^(?:0\d{9}|\+84\d{9})$/D', preg_replace('/\s+/u', '', $phone) ?? $phone)) {
             $this->json(['ok' => false, 'message' => 'Số điện thoại không hợp lệ.'], 422);
         }
-        if ($birthYear !== null && $birthYear !== '') {
-            if (!is_numeric($birthYear) || (int)$birthYear < 1900 || (int)$birthYear > (int)date('Y')) {
+        $birthFields = [];
+        if (array_key_exists('ngay_sinh', $input)) {
+            try {
+                $birthFields['ngay_sinh'] = AccountBirthday::parse($input['ngay_sinh']);
+            } catch (InvalidArgumentException $error) {
+                $this->json(['ok' => false, 'message' => $error->getMessage()], 422);
+            }
+        } elseif (array_key_exists('nam_sinh', $input)) {
+            if ($birthYear !== null && $birthYear !== ''
+                && ((!is_int($birthYear) && (!is_string($birthYear) || !ctype_digit($birthYear)))
+                    || (int)$birthYear < 1900 || (int)$birthYear > (int)AccountBirthday::today())) {
                 $this->json(['ok' => false, 'message' => 'Năm sinh không hợp lệ.'], 422);
             }
-            $birthYear = (int)$birthYear;
-        } else {
-            $birthYear = null;
+            $birthFields['nam_sinh'] = $birthYear === null || $birthYear === '' ? null : (int)$birthYear;
         }
 
         if (!$this->accounts->saveThongTinKhachHang($email, [
@@ -407,8 +427,7 @@ final class MobileApiController
             'so_dien_thoai' => preg_replace('/\s+/u', '', $phone) ?? $phone,
             'gioi_tinh' => $gender,
             'dia_chi' => $address,
-            'nam_sinh' => $birthYear,
-        ])) {
+        ] + $birthFields)) {
             $this->json(['ok' => false, 'message' => 'Không thể cập nhật thông tin tài khoản.'], 503);
         }
         $updated = $this->accounts->getKhachHangByEmail($email) ?? $user;
@@ -428,10 +447,9 @@ final class MobileApiController
             'email' => (string)($user['email'] ?? ''),
             'so_dien_thoai' => (string)($user['so_dien_thoai'] ?? ''),
             'gioi_tinh' => (string)($user['gioi_tinh'] ?? ''),
-            'nam_sinh' => $user['nam_sinh'] ?? null,
             'dia_chi' => (string)($user['dia_chi'] ?? ''),
             'shipping_addresses' => $addresses,
-        ];
+        ] + AccountBirthday::fields($user);
     }
 
     private function addresses(string $method, array $input): void

@@ -59,6 +59,41 @@ class PhienLive {
         return array_values(array_filter($this->getAllLives(), fn(array $live): bool => ($live['status'] ?? '') === 'live'));
     }
 
+    /** Same homepage priority and ordering, without materializing the entire live history. */
+    public function findHomepageLive(): ?array {
+        return $this->selectHomepageLive([]);
+    }
+
+    /** Display-only projection; never fetch recording/AI payloads for a home banner. */
+    public function findHomepageLiveForDisplay(): ?array {
+        return $this->selectHomepageLive(array_fill_keys([
+            'ma_phong','id','tieu_de','streamer','quyen_xem','trang_thai','stream_state','stream_last_seen',
+            'recording_status','url_ban_ghi','khung_gio_bat_dau','khung_gio_ket_thuc','created_at',
+            'tom_tat_phien_live','mo_ta','ma_san_pham_ghim','gia_uu_dai_live','danh_sach_deal','thumbnail',
+        ],1));
+    }
+
+    private function selectHomepageLive(array $projection): ?array {
+        try {
+            $cursor = $this->db->phien_live->find(['quyen_xem' => ['$ne' => 'private']], [
+                'sort' => ['created_at' => -1, 'khung_gio_bat_dau' => -1],
+                'projection' => $projection,
+            ]);
+            $upcoming = null;
+            foreach ($cursor as $doc) {
+                $live = $this->normalizeDoc($doc);
+                if (($live['quyen_xem'] ?? 'public') === 'private') continue;
+                if (($live['status'] ?? '') === 'live') return $live;
+                if ($upcoming === null && in_array($live['status'] ?? '', ['scheduled', 'ready'], true)) {
+                    $upcoming = $live;
+                }
+            }
+            return $upcoming;
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+
     public function getUpcomingLives(): array {
         return array_values(array_filter($this->getAllLives(), fn(array $live): bool => in_array(($live['status'] ?? ''), ['scheduled', 'ready'], true)));
     }
@@ -166,7 +201,7 @@ class PhienLive {
             'publisher_staff_id', 'publisher_avatar_key', 'publisher_avatar_version', 'live_staff', 'syna_revision',
             'thumbnail', 'stream_source', 'cho_phep_guest_chat', 'cho_phep_tha_tim', 'cho_phep_voucher', 'tu_dong_recording',
             'active_voucher', 'egress_id',
-            'deal_bat_dau', 'deal_ket_thuc', 'pin_duration_minutes'
+            'deal_bat_dau', 'deal_ket_thuc', 'pin_duration_minutes', 'pin_waiting_for_live'
         ];
         $set = [];
         foreach ($allowed as $key) {
@@ -174,7 +209,7 @@ class PhienLive {
             if ($key === 'trang_thai') $set[$key] = $this->normalizeInputStatus((string)$data[$key]);
             elseif ($key === 'gia_uu_dai_live') $set[$key] = max(0, (float)$data[$key]);
             elseif (in_array($key, ['so_luong_kho_deal', 'recording_size', 'recording_duration', 'recording_started_at', 'recording_ended_at', 'pin_duration_minutes'], true)) $set[$key] = max(0, (int)$data[$key]);
-            elseif (in_array($key, ['bat_ai_cohost', 'cho_phep_guest_chat', 'cho_phep_tha_tim', 'cho_phep_voucher', 'tu_dong_recording'], true)) $set[$key] = !empty($data[$key]);
+            elseif (in_array($key, ['bat_ai_cohost', 'cho_phep_guest_chat', 'cho_phep_tha_tim', 'cho_phep_voucher', 'tu_dong_recording', 'pin_waiting_for_live'], true)) $set[$key] = !empty($data[$key]);
             elseif (in_array($key, ['active_voucher', 'live_staff'], true)) $set[$key] = $data[$key];
             else $set[$key] = is_string($data[$key]) ? trim($data[$key]) : $data[$key];
         }
@@ -259,6 +294,21 @@ class PhienLive {
         try {
             $filter = $this->idFilter($id) + ['trang_thai' => ['$nin' => ['ended', 'ketthuc', 'cancelled', 'replay_ready', 'recording_failed']]];
             $res = $this->db->phien_live->updateOne($filter, ['$set' => $set]);
+            if ($state === 'live' && $res->getMatchedCount() > 0) {
+                $pending = $this->db->phien_live->findOne($filter + ['pin_waiting_for_live' => true]);
+                if ($pending) {
+                    $minutes = (int)$pending['pin_duration_minutes'];
+                    $this->db->phien_live->updateOne($this->idFilter($id) + [
+                        'trang_thai' => 'live',
+                        'pin_waiting_for_live' => true, 'pin_duration_minutes' => $minutes,
+                        'ma_san_pham_ghim' => $pending['ma_san_pham_ghim'],
+                    ], ['$set' => [
+                        'pin_waiting_for_live' => false,
+                        'deal_bat_dau' => $set['updated_at'],
+                        'deal_ket_thuc' => $minutes > 0 ? date('Y-m-d H:i:s', $set['stream_last_seen'] + $minutes * 60) : '',
+                    ]]);
+                }
+            }
             if ($state === 'ended' && $res->getMatchedCount() > 0) {
                 $this->db->phien_live->updateOne($this->idFilter($id) + [
                     'recording_status' => ['$nin' => ['recording_failed', 'replay_ready']],
@@ -299,17 +349,28 @@ class PhienLive {
         if ($productId === '' || $dealStock < 1) return false;
         try {
             $now = date('Y-m-d H:i:s');
+            $room = $this->findById($id);
+            if (!$room || in_array($room['status'], ['ended', 'replay_ready', 'recording_failed'], true)) return false;
+            $waiting = in_array($room['status'], ['ready', 'scheduled'], true);
             $durationMinutes = max(0, $durationMinutes);
             $set = [
                 'ma_san_pham_ghim' => $productId,
-                'deal_bat_dau' => $now,
-                'deal_ket_thuc' => $durationMinutes > 0 ? date('Y-m-d H:i:s', strtotime('+' . $durationMinutes . ' minutes')) : '',
+                'pin_waiting_for_live' => $waiting,
+                'deal_bat_dau' => $waiting ? '' : $now,
+                'deal_ket_thuc' => !$waiting && $durationMinutes > 0 ? date('Y-m-d H:i:s', time() + $durationMinutes * 60) : '',
                 'pin_duration_minutes' => $durationMinutes,
                 'so_luong_kho_deal' => $dealStock,
                 'updated_at' => $now
             ];
             if ($livePrice !== null && $livePrice > 0) $set['gia_uu_dai_live'] = $livePrice;
-            $res = $this->db->phien_live->updateOne($this->idFilter($id), ['$set' => $set]);
+            $filter = $this->idFilter($id) + ['trang_thai' => $room['trang_thai'] ?? null];
+            $res = $this->db->phien_live->updateOne($filter, ['$set' => $set]);
+            if ($waiting && !$res->getMatchedCount()) {
+                $set['pin_waiting_for_live'] = false;
+                $set['deal_bat_dau'] = $now;
+                $set['deal_ket_thuc'] = $durationMinutes > 0 ? date('Y-m-d H:i:s', time() + $durationMinutes * 60) : '';
+                $res = $this->db->phien_live->updateOne($this->idFilter($id) + ['trang_thai' => 'live'], ['$set' => $set]);
+            }
             return $res->getModifiedCount() > 0 || $res->getMatchedCount() > 0;
         } catch (Throwable $e) {
             return false;

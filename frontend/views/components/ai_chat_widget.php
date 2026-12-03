@@ -923,6 +923,7 @@ $aiLabelScanOn = function_exists('ss_env')
 
     .ai-chat-widget__bubble-wrap {
       display: flex;
+      min-width: 0;
       align-items: flex-end;
       gap: 10px;
       max-width: 92%;
@@ -942,6 +943,8 @@ $aiLabelScanOn = function_exists('ss_env')
 
     .ai-chat-widget__bubble {
       max-width: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
       border-radius: 18px;
       padding: 12px 14px;
       box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
@@ -2362,6 +2365,20 @@ $aiLabelScanOn = function_exists('ss_env')
           welcome.hidden = true;
         }
 
+        // Older saved turns stored the clarification as a second assistant message.
+        messages = messages.reduce(function (items, message) {
+          var previous = items[items.length - 1];
+          var question = message.agentUi && message.agentUi.kind === 'clarify'
+            ? String((message.agentUi.payload || {}).question || '').trim() : '';
+          if (question && !String(message.content || '').trim() && previous &&
+              previous.role === 'assistant' && String(previous.content || '').trim() === question) {
+            previous.agentUi = message.agentUi;
+          } else {
+            items.push(message);
+          }
+          return items;
+        }, []);
+
         html = messages.map(function (message) {
           if (message.typing) {
             var initialText = thinkingMessages[currentLoadingTextIndex] || thinkingMessages[0];
@@ -2402,6 +2419,10 @@ $aiLabelScanOn = function_exists('ss_env')
             contentPrefix += window.SkinSyntaxLabelScan.thumbHtml(message.id);
           }
 
+          if (!isUser && !String(message.content || '').trim() && !contentPrefix && !contentSuffix && !meta && !agentUiHtml) {
+            return '';
+          }
+
           var supportContent = message.content;
           if (!isUser && message.intent_mode === 'STORE_SUPPORT') {
             var chipHtml = '';
@@ -2433,12 +2454,12 @@ $aiLabelScanOn = function_exists('ss_env')
             + '<div class="ai-chat-widget__bubble-author">' + (isUser ? 'Bạn' : 'SYNA | AI Skincare Advisor') + '</div>'
             + contentPrefix
             + '<div class="ai-chat-widget__bubble-text">' + formattedContent + '</div>'
+            + agentUiHtml
             + contentSuffix
             + meta
             + '</div>'
             + '</div>'
-            + '</div>'
-            + agentUiHtml;
+            + '</div>';
         }).join('');
 
         stream.innerHTML = (welcome ? welcome.outerHTML : '') + html;
@@ -2453,7 +2474,12 @@ $aiLabelScanOn = function_exists('ss_env')
           var agentUiMessages = messages.filter(function (item) { return item.role !== 'user' && item.agentUi; });
           stream.querySelectorAll('[data-ai-agent-ui]').forEach(function (target, index) {
             var item = agentUiMessages[index];
-            if (item) window.SkinSyntaxAgent.renderUi(item.agentUi, target, { onSend: sendMessage });
+            if (item) window.SkinSyntaxAgent.renderUi(item.agentUi, target, {
+              onSend: sendMessage,
+              questionHandled: item.agentUi.kind === 'clarify' &&
+                String((item.agentUi.payload || {}).question || '').trim() !== '' &&
+                String(item.content || '').trim() === String((item.agentUi.payload || {}).question || '').trim()
+            });
           });
         }
         updateStatus();
@@ -2636,6 +2662,14 @@ $aiLabelScanOn = function_exists('ss_env')
         }, 4000);
 
         var surveyConversationAtSend = surveyConversation;
+        var currentProductId = null;
+        try {
+          var urlParams = new URLSearchParams(window.location.search);
+          if (urlParams.get('r') === 'chitiet') {
+            currentProductId = urlParams.get('id');
+          }
+        } catch (e) {
+        }
         if (!skipAgent && widget.dataset.agentV2 === '1' && window.SkinSyntaxAgent) {
           var agentSendId = ++agentSendGeneration;
           var handedOffToLegacy = false;
@@ -2656,6 +2690,7 @@ $aiLabelScanOn = function_exists('ss_env')
           window.SkinSyntaxAgent.send({
             message: content,
             conversationId: activeConversationId,
+            currentProductId: currentProductId,
             onMeta: function (payload) {
               if (!isCurrentAgentSend()) return;
               if (payload.conversation_id && activeConversationId !== payload.conversation_id) {
@@ -2681,7 +2716,8 @@ $aiLabelScanOn = function_exists('ss_env')
                 }
               } else {
                 agentNonAdviceUi = true;
-                addMessage({ role: 'assistant', content: '', agentUi: Object.assign({}, payload || {}, { messageId: typingId }) });
+                agentMessage.agentUi = Object.assign({}, payload || {}, { messageId: typingId });
+                renderMessages();
               }
             },
             onCartUpdated: function (payload) {
@@ -2726,15 +2762,6 @@ $aiLabelScanOn = function_exists('ss_env')
             }
           });
           return;
-        }
-
-        var currentProductId = null;
-        try {
-          var urlParams = new URLSearchParams(window.location.search);
-          if (urlParams.get('r') === 'chitiet') {
-            currentProductId = urlParams.get('id');
-          }
-        } catch (e) {
         }
 
         var chatApiUrl = '<?= (defined('BASE_URL') && trim(BASE_URL) !== '') ? rtrim(BASE_URL, '/') . '/index.php?r=ai_chat_assistant' : 'index.php?r=ai_chat_assistant' ?>';

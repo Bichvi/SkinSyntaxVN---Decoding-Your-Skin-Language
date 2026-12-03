@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../app/services/ChatCartEffect.php';
 require_once __DIR__ . '/../../app/services/CheckoutCore.php';
 require_once __DIR__ . '/../../app/services/ChatAgentAudit.php';
 require_once __DIR__ . '/../../app/controllers/ChatAgentInternalController.php';
+require_once __DIR__ . '/support/AccountAccessFake.php';
 
 $fail = 0;
 $pass = 0;
@@ -29,6 +30,7 @@ class ChatAgentInternalCartFakeCore extends CheckoutCore
 }
 
 $call = static function (array $claims, array $post, ChatAgentInternalCartFakeCore $core, array &$auditRecords, string $route = 'internal_agent_cart_add'): array {
+    $claims['em'] ??= 'owner@example.test';
     $_SERVER = [
         'REQUEST_METHOD' => 'POST',
         'HTTP_X_INTERNAL_TOKEN' => 'internal-secret',
@@ -39,7 +41,7 @@ $call = static function (array $claims, array $post, ChatAgentInternalCartFakeCo
     $audit = new ChatAgentAudit(static function (array $document) use (&$auditRecords): void {
         $auditRecords[] = $document;
     });
-    $controller = new ChatAgentInternalController('internal-secret', 'token-secret', null, $core, $audit);
+    $controller = new ChatAgentInternalController('internal-secret', 'token-secret', null, $core, $audit, accountAccess: fixtureAgentAccountAccess($claims['em']));
     ob_start();
     $controller->handle($route);
     $body = json_decode((string)ob_get_clean(), true);

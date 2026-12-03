@@ -97,7 +97,9 @@ $check('client: HTTP 429 -> null', $ch->similar('1', null, [], 8) === null);
 // ---------- cấu hình hiển thị ----------
 $check('copy: tiêu đề section similar', SearchReasonFormatter::sectionTitle('similar') === 'Sản phẩm tương tự');
 $check('copy: lý do shared_ingredients', SearchReasonFormatter::format('shared_ingredients', ['Niacinamide', 'Panthenol']) === 'Chung hoạt chất Niacinamide, Panthenol');
-$check('copy: lý do same_category/same_brand', SearchReasonFormatter::format('same_category', []) === 'Cùng công dụng' && SearchReasonFormatter::format('same_brand', []) === 'Cùng dòng sản phẩm');
+$inci = 'Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine';
+$check('copy: giữ tên INCI đầy đủ, bỏ tham số vượt giới hạn', SearchReasonFormatter::format('shared_ingredients', [str_repeat('x', 81), $inci]) === 'Chung hoạt chất ' . $inci);
+$check('copy: chỉ mô tả danh mục và thương hiệu mà dữ liệu xác nhận', SearchReasonFormatter::format('same_category', []) === 'Cùng danh mục' && SearchReasonFormatter::format('same_brand', []) === 'Cùng thương hiệu');
 $check('tracking: section similar hợp lệ', in_array('similar', SearchEventTracker::SECTIONS, true));
 $ev = SearchEventTracker::validate(['q' => 'similar:1496', 'events' => [
     ['action' => 'impression', 'section' => 'similar'],
@@ -125,7 +127,7 @@ $html = $render([
     ['ma_san_pham' => '2321', 'ten_san_pham' => $evil, 'thuong_hieu' => '"><script>alert(2)</script>', 'gia_ban' => 123000,
      'reason_code' => 'shared_ingredients', 'reason_text' => 'Chung hoạt chất <b>X</b>', 'link_hinh_anh' => 'javascript:alert(3)'],
     ['ma_san_pham' => '4747', 'ten_san_pham' => 'Kem B', 'thuong_hieu' => 'B', 'gia_ban' => 99000, 'so_luong_ton_kho' => 0,
-     'reason_code' => 'same_category', 'reason_text' => 'Cùng công dụng'],
+     'reason_code' => 'same_category', 'reason_text' => 'Cùng danh mục'],
 ]);
 $check('partial: escape tên/hãng/lý do (không có thẻ thô)', strpos($html, '<img src=x') === false && strpos($html, '<script>alert') === false && strpos($html, '<b>X</b>') === false);
 $check('partial: có bản đã escape', strpos($html, '&lt;img src=x onerror=alert(1)&gt;') !== false);
@@ -133,7 +135,7 @@ $check('partial: data-ssf-section="similar" trên mỗi card', substr_count($htm
 $check('partial: root tracking q=similar:<id> + csrf + endpoint', strpos($html, 'data-ssf-q="similar:1496"') !== false && strpos($html, 'data-ssf-csrf="') !== false && strpos($html, 'r=search_event') !== false);
 $check('partial: section key + tiêu đề', strpos($html, 'data-ssf-section-key="similar"') !== false && strpos($html, '>Sản phẩm tương tự<') !== false);
 $check('partial: link chi tiết + form thêm giỏ', strpos($html, 'r=chitiet&amp;id=2321') !== false && strpos($html, 'r=them_gio_hang_ajax') !== false);
-$check('partial: badge lý do', strpos($html, 'class="ssf-reason"') !== false && strpos($html, 'Cùng công dụng') !== false);
+$check('partial: badge lý do', strpos($html, 'class="ssf-reason"') !== false && strpos($html, 'Cùng danh mục') !== false);
 $check('partial: hết hàng -> nút disabled', preg_match('/ssf-btn-cart" type="submit" disabled/', $html) === 1);
 $check('partial: carousel (track + nút cuộn)', strpos($html, 'data-ssim-track') !== false && strpos($html, 'data-ssim-prev') !== false);
 $check('partial: không item -> rỗng', trim($render([])) === '');
@@ -147,6 +149,11 @@ foreach (['backend/public/index.php', 'frontend/public/index.php'] as $rel) {
     $routeOk = $routeOk && preg_match("/case 'similar_products':\s*\/\/[^\n]*\n\s*\(new SanPhamController\(\\\$pdo\)\)->similarProducts\(\);/", $src) === 1;
 }
 $check('route: similar_products có trong CẢ backend/public và frontend/public index.php', $routeOk);
+$controller = file_get_contents(__DIR__ . '/../../app/controllers/SanPhamController.php');
+$similarStart = strpos($controller, 'public function similarProducts()');
+$similarEnd = strpos($controller, 'public function searchMore()', $similarStart ?: 0);
+$similarSource = ($similarStart !== false && $similarEnd !== false) ? substr($controller, $similarStart, $similarEnd - $similarStart) : '';
+$check('controller: similar dùng factory độc lập với SEARCH_FALLBACK_ENABLED', strpos($similarSource, 'SearchRecommendClient::forIndependentFeatureFromEnv()') !== false);
 $view = file_get_contents(__DIR__ . '/../../../frontend/views/chitiet.php');
 $check('view chitiet: placeholder lười + khối cũ giữ nguyên', strpos($view, 'data-similar-products') !== false && strpos($view, 'frequently-bought-card') !== false);
 $check('view chitiet: placeholder nằm sau khối mua kèm và trước tab', strpos($view, 'frequently-bought-card') < strpos($view, 'data-similar-products') && strpos($view, 'data-similar-products') < strpos($view, 'detail-tabs-card mt-4'));

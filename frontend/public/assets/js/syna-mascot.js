@@ -27,18 +27,18 @@
     var baseUrl = (root.getAttribute('data-syna-base-url') || '').replace(/\/+$/, '') + '/assets/images/';
     var fallbackSrc = baseUrl + 'syna_mascot.png';
     var states = {
-      idle: baseUrl + 'syna_talking_2.png',
-      blink: baseUrl + 'syna_listening.png',
-      greeting: baseUrl + 'syna_greeting.png',
-      talking1: baseUrl + 'syna_talking_1.png',
-      talking2: baseUrl + 'syna_talking_2.png',
-      thinking: baseUrl + 'syna_thinking.png',
-      listening: baseUrl + 'syna_listening.png',
-      recommend: baseUrl + 'syna_recommend.png',
-      processing: baseUrl + 'syna_processing.png',
-      active: baseUrl + 'syna_active.png',
-      happy: baseUrl + 'syna_happy.png',
-      bye: baseUrl + 'syna_bye.png'
+      idle: baseUrl + 'syna_talking_2-storefront-v1.webp',
+      blink: baseUrl + 'syna_listening-storefront-v1.webp',
+      greeting: baseUrl + 'syna_greeting-storefront-v1.webp',
+      talking1: baseUrl + 'syna_talking_1-storefront-v1.webp',
+      talking2: baseUrl + 'syna_talking_2-storefront-v1.webp',
+      thinking: baseUrl + 'syna_thinking-storefront-v1.webp',
+      listening: baseUrl + 'syna_listening-storefront-v1.webp',
+      recommend: baseUrl + 'syna_recommend-storefront-v1.webp',
+      processing: baseUrl + 'syna_processing-storefront-v1.webp',
+      active: baseUrl + 'syna_active-storefront-v1.webp',
+      happy: baseUrl + 'syna_happy-storefront-v1.webp',
+      bye: baseUrl + 'syna_bye-storefront-v1.webp'
     };
     var sentences = parseSpeech(root);
     var reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -68,8 +68,9 @@
     var destroyed = false;
     var imageSwitchToken = 0;
 
-    Object.keys(states).forEach(function (key) {
+    ['talking1', 'greeting'].forEach(function (key) {
       var preload = new Image();
+      preload.fetchPriority = 'low';
       preload.src = states[key];
     });
 

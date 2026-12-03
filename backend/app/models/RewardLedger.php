@@ -32,7 +32,7 @@ class RewardLedger
         }
     }
 
-    public function award(array $entry): array
+    public function award(array $entry, array $options = []): array
     {
         $sourceKey = (string) ($entry['source_key'] ?? '');
         $amount = (int) ($entry['amount_xu'] ?? 0);
@@ -46,6 +46,11 @@ class RewardLedger
         if ($source === 'review') {
             require_once __DIR__ . '/../services/ProductReviewReward.php';
             if (!ProductReviewReward::enabled()) return ['ok'=>false,'code'=>'DISABLED','xu_awarded'=>0];
+        }
+        if (isset($options['session'])) {
+            $this->database->reward_day_guards->updateOne(['_id'=>$maKh.':'.$dateVn],
+                ['$inc'=>['revision'=>1]],$options+['upsert'=>true]);
+            return $this->grant($entry,$sourceKey,$amount,$maKh,$dateVn,$source,$options);
         }
         if (!$this->database instanceof \MongoDB\Database) {
             // The in-memory unit-test collection has no sessions.
@@ -121,7 +126,9 @@ class RewardLedger
         }
         $total = 0;
         foreach ($this->col->find($filter, $options) as $doc) {
-            $total += (int) ($doc['amount_xu'] ?? 0);
+            // Reversals reduce lifetime balance, never reopen an already consumed daily allowance.
+            $amount = (int) ($doc['amount_xu'] ?? 0);
+            $total += $dateVn !== null ? max(0,$amount) : $amount;
         }
         return $total;
     }

@@ -3,6 +3,8 @@ require_once __DIR__ . '/HoaDon.php';
 require_once __DIR__ . '/DanhGia.php';
 require_once __DIR__ . '/SanPham.php';
 require_once __DIR__ . '/../services/ProductReviewInvitations.php';
+require_once __DIR__ . '/../services/CommerceCsrf.php';
+require_once __DIR__ . '/../services/AccountAccess.php';
 
 class QuanTri {
     private $db;
@@ -1633,11 +1635,7 @@ class QuanTri {
         $nv = $this->getStaffById($id);
         if (!$nv) return false;
 
-        $status = strtolower(trim((string)($nv['trang_thai'] ?? 'active')));
-        if (in_array($status, ['inactive', 'deleted', 'locked', 'disabled', 'tam_khoa'], true)) {
-            return false;
-        }
-        return empty($nv['deleted_at']);
+        return AccountAccess::allowed($nv);
     }
 
     public function saveStaff(array $data, ?int $id = null): bool {
@@ -1677,7 +1675,24 @@ class QuanTri {
             }
 
             if ($id !== null && $id > 0) {
-                $this->db->nhan_vien->updateOne(['ma_nv' => $id], ['$set' => $payload]);
+                $current = $this->getStaffById($id);
+                if (!$current || AccountAccess::version($current) < 0) return false;
+                // Acceptance identities require a separate operator check of the run.
+                if (isset($current['acceptance_run'])) return false;
+                $filter = ['_id' => $current['_id'], 'auth_version' => array_key_exists('auth_version', $current)
+                    ? $current['auth_version'] : ['$exists' => false]];
+                $status = strtolower(trim((string)($current['trang_thai'] ?? 'active')));
+                if (!empty($current['deleted_at']) || $status === 'deleted') return false;
+                if (trim((string)($data['trang_thai'] ?? '')) === '') unset($payload['trang_thai']);
+                if ($password !== '' || $roleId !== (int)($current['ma_vai_tro'] ?? 0)
+                    || strcasecmp($email, (string)$current['email']) !== 0
+                    || strtolower($payload['trang_thai'] ?? $status) !== $status) {
+                    if (AccountAccess::version($current) === PHP_INT_MAX) return false;
+                    $payload['auth_changed_at'] = $payload['updated_at'];
+                    $payload['auth_version'] = AccountAccess::version($current) + 1;
+                }
+                $result = $this->db->nhan_vien->updateOne($filter, ['$set' => $payload]);
+                if ($result->getMatchedCount() !== 1) throw new RuntimeException('Concurrent staff update.');
                 return true;
             }
 
@@ -1712,18 +1727,9 @@ class QuanTri {
         $newStatus = ($currentStatus === 'active') ? 'inactive' : 'active';
 
         try {
-            $this->db->nhan_vien->updateOne(
-                ['ma_nv' => $id],
-                [
-                    '$set' => [
-                        'trang_thai' => $newStatus,
-                        'updated_at' => new \MongoDB\BSON\UTCDateTime()
-                    ],
-                    '$unset' => [
-                        'deleted_at' => ''
-                    ]
-                ]
-            );
+            // Preserve the existing reversible toggle, without reviving a deleted
+            // account or revalidating a session issued before the lock.
+            (new AccountAccess($this->db))->changeStatus('nhan_vien', $nv['_id'], $newStatus, null, AccountAccess::version($nv));
             return true;
         } catch (Throwable $e) {
             $this->lastErrorMessage = 'Không thể cập nhật trạng thái nhân viên.';
@@ -1912,97 +1918,20 @@ class QuanTri {
         return $items;
     }
 
-    public function updateOrderStatus(int $orderId, string $status, string $cancelReason = '', bool $allowCancelledOverride = false): bool {
+    public function updateOrderStatus(int $orderId, string $status, string $cancelReason = '', bool $allowCancelledOverride = false, array $actor = [], array $delivery = []): bool {
         $this->lastErrorMessage = null;
         $canonicalStatus = $this->normalizeOrderStatus($status);
-        if ($orderId <= 0 || !in_array($canonicalStatus, ['pending', 'confirmed', 'shipping', 'completed', 'cancelled'], true)) {
-            $this->lastErrorMessage = 'Dữ liệu cập nhật trạng thái đơn hàng không hợp lệ.';
-            return false;
-        }
-
-        $order = $this->db->hoa_don->findOne(['ma_hoa_don' => $orderId]);
-        if (!$order) {
-            $this->lastErrorMessage = 'Không tìm thấy đơn hàng cần cập nhật.';
-            return false;
-        }
-        $orderArray = (array)$order;
-        $currentCanonical = $this->normalizeOrderStatus($orderArray['trang_thai'] ?? '');
-        $isCancelled = $canonicalStatus === 'cancelled';
-        $currentIsCancelled = $currentCanonical === 'cancelled';
-
-        $paymentMethod = strtolower(trim((string)($orderArray['hinh_thuc_thanh_toan'] ?? $orderArray['payment_method'] ?? 'cod')));
-        $isOnlinePayment = $paymentMethod === 'vnpay'
-            || $paymentMethod === 'bank_transfer_qr'
-            || str_contains($paymentMethod, 'qr')
-            || str_contains($paymentMethod, 'transfer');
-        $paymentStatus = trim((string)($orderArray['status_thanh_toan'] ?? ''));
-        if ($paymentStatus === '') {
-            $paymentStatus = trim((string)($orderArray['payment_status'] ?? ''));
-        }
-        if ($isOnlinePayment && $this->normalizePaymentStatus($paymentStatus) !== 'paid' && in_array($canonicalStatus, ['confirmed', 'shipping', 'completed'], true)) {
-            $this->lastErrorMessage = 'Đơn thanh toán online chưa được đối soát. Chỉ có thể xử lý sau khi hệ thống ghi nhận đã thanh toán.';
-            return false;
-        }
-
-        if (!$allowCancelledOverride && $currentIsCancelled && !$isCancelled) {
-            $this->lastErrorMessage = 'Đơn hàng đã hủy không thể chuyển sang trạng thái khác.';
-            return false;
-        }
-
-        $trimmedCancelReason = trim($cancelReason);
-        if ($isCancelled && !$currentIsCancelled && $trimmedCancelReason === '') {
-            $this->lastErrorMessage = 'Vui lòng chọn lý do hủy đơn hàng.';
-            return false;
-        }
-
-        $displayStatus = $this->orderStatusLabel($canonicalStatus);
-        $now = new \MongoDB\BSON\UTCDateTime();
-        $updateData = [
-            'trang_thai' => $displayStatus,
-            'trang_thai_normalized' => $canonicalStatus,
-            'updated_at' => $now,
-        ];
-
-        if ($canonicalStatus === 'completed') {
-            if (empty($orderArray['ngay_hoan_thanh'])) {
-                $updateData['ngay_hoan_thanh'] = $now;
-            }
-            if (empty($orderArray['thoi_gian_hoan_thanh'])) {
-                $updateData['thoi_gian_hoan_thanh'] = $now;
-            }
-            $paymentMethod = strtolower(trim((string)($orderArray['hinh_thuc_thanh_toan'] ?? 'cod')));
-            if ($paymentMethod === 'cod') {
-                $updateData['status_thanh_toan'] = 'Đã thanh toán';
-            }
-        }
-
-        if ($isCancelled && $trimmedCancelReason !== '') {
-            $updateData['ly_do_huy'] = $trimmedCancelReason;
-        } elseif (!$isCancelled) {
-            $updateData['ly_do_huy'] = null;
-        }
-
         try {
-            $this->db->hoa_don->updateOne(['ma_hoa_don' => $orderId], ['$set' => $updateData]);
-            if (($updateData['status_thanh_toan'] ?? '') === 'Đã thanh toán') {
-                $this->db->chi_tiet_hoa_don->updateMany(['ma_hoa_don' => $orderId], ['$set' => ['status_thanh_toan' => 'Đã thanh toán']]);
-            }
-
-            $hoaDonModel = new HoaDon($this->db);
-            if ($isCancelled && !$currentIsCancelled && method_exists($hoaDonModel, 'restoreStockForOrder')) {
-                $hoaDonModel->restoreStockForOrder($orderId);
-            }
-            $hoaDonModel->syncLoyaltyForOrder($orderId);
-
-            $updatedOrder = (array)($this->db->hoa_don->findOne(['ma_hoa_don' => $orderId]) ?? $orderArray);
-            $noticeType = [
-                'confirmed' => 'confirmed',
-                'shipping' => 'shipping',
-                'completed' => 'completed',
-                'cancelled' => 'cancelled',
-            ][$canonicalStatus] ?? '';
-            if ($noticeType !== '' && $canonicalStatus !== $currentCanonical) {
-                $this->recordAdminOrderNotification($orderId, $noticeType, $updatedOrder);
+            require_once __DIR__ . '/../services/CommerceAftercare.php';
+            if (!$actor) $actor = CommerceAftercare::actor(
+                function_exists('current_user') ? (current_user() ?? []) : ['ma_nv'=>'internal'],
+                function_exists('current_role') ? current_role() : 'admin');
+            $before = $this->db->hoa_don->findOne(['ma_hoa_don'=>$orderId]);
+            // The legacy override argument remains accepted; cancelled orders are terminal.
+            (new CommerceAftercare($this->db))->transition($orderId,$canonicalStatus,$cancelReason,$actor,$delivery);
+            if ($before && CommercePolicy::status((string)$before['trang_thai']) !== $canonicalStatus) {
+                $updatedOrder = (array)$this->db->hoa_don->findOne(['ma_hoa_don'=>$orderId]);
+                $this->recordAdminOrderNotification($orderId,$canonicalStatus,$updatedOrder);
             }
             if ($canonicalStatus === 'completed' && ProductReviewInvitations::enabled()) {
                 try {
@@ -2013,7 +1942,8 @@ class QuanTri {
             }
             return true;
         } catch (Throwable $e) {
-            error_log('updateOrderStatus error: ' . $e->getMessage());
+            $this->lastErrorMessage = $e instanceof DomainException ? $e->getMessage() : 'Không thể cập nhật trạng thái đơn hàng.';
+            error_log('updateOrderStatus error: ' . get_class($e));
             return false;
         }
     }

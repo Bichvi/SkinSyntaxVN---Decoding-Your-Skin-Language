@@ -3,6 +3,14 @@
 require_once __DIR__ . '/../controllers/SupportController.php';
 require_once __DIR__ . '/../controllers/ShopAssistantController.php';
 
+if (in_array($r,['order_aftercare','admin_aftercare','aftercare_save','aftercare_evidence','review_reward_reject'],true)) {
+    require_once __DIR__ . '/../controllers/AftercareController.php';
+    $controller=new AftercareController($pdo);
+    $method=['order_aftercare'=>'show','admin_aftercare'=>'listing','aftercare_save'=>'save','aftercare_evidence'=>'image','review_reward_reject'=>'rejectReview'][$r];
+    $controller->$method();
+    return true;
+}
+
 $supportAliases = [
     'huong_dan_nhan_otp'=>'otp', 'dieu_kien_giao_dich'=>'dieu-khoan',
     'chinh_sach_bao_mat'=>'bao-mat', 'xuly_du_lieu_ca_nhan'=>'bao-mat',

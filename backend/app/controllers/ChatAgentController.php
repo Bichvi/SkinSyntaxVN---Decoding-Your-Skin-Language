@@ -8,6 +8,7 @@ require_once __DIR__ . '/../services/ChatOrderConfirmService.php';
 require_once __DIR__ . '/../services/ChatOrderOtp.php';
 require_once __DIR__ . '/../services/Mailer.php';
 require_once __DIR__ . '/../services/ChatAgentToken.php';
+require_once __DIR__ . '/../services/AccountAccess.php';
 require_once __DIR__ . '/../services/ChatAgentIdentity.php';
 require_once __DIR__ . '/../services/ChatCartEffect.php';
 require_once __DIR__ . '/../services/ChatSseRelay.php';
@@ -124,6 +125,7 @@ final class ChatAgentController
                     'em' => $email,
                     'sid' => $conversationId,
                     'scope' => $scopes,
+                    'auth_context' => $_SESSION['auth_context'] ?? null,
                 ], $tokenSecret);
             } catch (Throwable $e) {
                 $agentToken = null;
@@ -503,6 +505,10 @@ final class ChatAgentController
         ];
         if ($conversationId !== '') {
             $outboundBody['conversation_id'] = $conversationId;
+        }
+        $productId = $body['current_product_id'] ?? null;
+        if (is_string($productId) && preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', $productId) === 1) {
+            $outboundBody['current_product_id'] = $productId;
         }
         $email = trim((string)($user['email'] ?? ''));
         if ($loggedIn && $email !== '') {

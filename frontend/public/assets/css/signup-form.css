@@ -94,7 +94,6 @@
 }
 
 .signup-grid,
-.signup-captcha-row,
 .signup-otp-action {
   display: grid;
   align-items: start;
@@ -109,8 +108,24 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.signup-captcha-row {
-  grid-template-columns: minmax(0, 1fr) auto auto;
+.signup-security-label {
+  display: block;
+  margin-bottom: .375rem;
+  font-weight: 650;
+}
+
+.signup-turnstile {
+  width: 100%;
+  min-width: 0;
+}
+
+.signup-turnstile:focus-visible {
+  outline: 2px solid var(--signup-green);
+  outline-offset: 2px;
+}
+
+#authRegisterSecurityRetry {
+  margin-top: .5rem;
 }
 
 .signup-otp-action {
@@ -181,11 +196,6 @@
   padding: .5rem .75rem;
 }
 
-.signup-refresh {
-  width: 44px;
-  padding: 0;
-}
-
 .signup-password-toggle:hover,
 .signup-secondary:not(:disabled):hover {
   background: #e8f0e6;
@@ -194,19 +204,6 @@
 .signup-secondary:disabled {
   opacity: .75;
   cursor: default;
-}
-
-.signup-captcha-code {
-  display: grid;
-  min-height: 44px;
-  place-items: center;
-  padding: .5rem .75rem;
-  border-radius: .625rem;
-  background: var(--signup-green);
-  color: white;
-  font-family: monospace;
-  font-weight: 700;
-  letter-spacing: .18em;
 }
 
 .signup-otp-input {

@@ -1,22 +1,15 @@
 (function () {
   'use strict';
+ function initializeConcern() {
   var root = document.getElementById('home-graph-concern');
-  if (!root) return;
+  if (!root || root.dataset.concernBound) return;
+  root.dataset.concernBound='1';
   var grid = document.getElementById('home-graph-concern-grid');
   if (!grid) return;
   var base = (root.getAttribute('data-base-url') || '').replace(/\/+$/, '');
   var chips = root.querySelectorAll('[data-concern-key]');
   var controller = null;
   var current = '';
-
-  function skeleton() {
-    var html = '';
-    for (var i = 0; i < 8; i++) {
-      html += '<div class="col-6 col-md-3"><div style="background:#E2E8F0;border-radius:12px;aspect-ratio:3/4;" aria-hidden="true"></div></div>';
-    }
-    grid.innerHTML = html;
-    grid.setAttribute('aria-busy', 'true');
-  }
 
   function showError() {
     grid.innerHTML = '<div class="col-12 text-center py-4" data-concern-error>' +
@@ -34,29 +27,47 @@
     }
   }
 
-  function load(key) {
+  async function load(key) {
     if (controller) controller.abort();
     controller = new AbortController();
     var mine = controller;
     current = key;
     select(key);
-    skeleton();
-    fetch(base + '/index.php?r=home_concern&c=' + encodeURIComponent(key), {
+    const url = base + '/index.php?r=home_concern&c=' + encodeURIComponent(key);
+    const options = {
       credentials: 'same-origin',
       cache: 'no-store',
       signal: mine.signal
-    }).then(function (res) {
-      if (!res.ok) throw new Error('http');
-      return res.text();
-    }).then(function (html) {
+    };
+    const loading = window.SkinSyntaxLoading;
+    const valid = html => /data-rec-section="concern"|data-concern-empty|data-concern-error/.test(html);
+    let timer;
+    try {
+      let html;
+      if (loading) {
+        const result = await loading.request(url, options, {
+          target: grid, retry: () => load(key), validate: result => valid(result.data)
+        });
+        html = result.data;
+      } else {
+        timer = setTimeout(() => mine.abort(), 20000);
+        const response = await fetch(url, options);
+        html = await response.text();
+        if (!response.ok || !valid(html)) throw new Error('Invalid product grid');
+      }
       if (mine !== controller) return;
       grid.innerHTML = html;
-      grid.removeAttribute('aria-busy');
-    }).catch(function (err) {
-      if (err && err.name === 'AbortError') return;
+    } catch {
       if (mine !== controller) return;
-      showError();
-    });
+      if (!loading) showError();
+      else {
+        // Previous products belong to the previous chip. Keep only the retry feedback.
+        const alert = grid.querySelector('[role="alert"]');
+        if (alert) grid.replaceChildren(alert);
+      }
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   root.addEventListener('click', function (e) {
@@ -78,4 +89,7 @@
 
   var initial = root.querySelector('[data-concern-key][aria-selected="true"]');
   current = initial ? initial.getAttribute('data-concern-key') : '';
+ }
+ document.addEventListener('home-graph:ready', initializeConcern);
+ initializeConcern();
 })();

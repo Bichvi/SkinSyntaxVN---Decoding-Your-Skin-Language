@@ -112,6 +112,9 @@ def pick(cands: list[Candidate], used: set[str], blocked: set[str], limit: int,
 class CandidateCache:
     """Interface for the raw-row cache; the base class is a no-op."""
 
+    def versioned_key(self, key: str) -> str:
+        return key
+
     def get(self, key: str) -> list[dict] | None:
         return None
 
@@ -121,6 +124,12 @@ class CandidateCache:
 
 class RedisCandidateCache(CandidateCache):
     """Redis-backed cache; every Redis failure degrades to miss / no-op."""
+
+    def versioned_key(self, key: str) -> str:
+        from shared.redis_store import get_redis
+        from shared.redis_kit.pubsub import current_generation
+        client = get_redis()
+        return f"{key}:g{current_generation(client)}" if client else key
 
     def get(self, key: str) -> list[dict] | None:
         try:
@@ -157,6 +166,11 @@ class HomeRecommendService:
         self._cache = cache
 
     def _cached(self, key: str, loader: Callable[[], list[dict]]) -> list[dict]:
+        if self._cache is not None:
+            try:
+                key = self._cache.versioned_key(key)
+            except Exception:
+                return loader()
         if self._cache is not None:
             try:
                 hit = self._cache.get(key)
