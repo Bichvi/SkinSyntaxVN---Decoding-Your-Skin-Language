@@ -71,6 +71,26 @@ try {
             'ma_san_pham' => $i * 20 + $n, 'ten_san_pham' => 'Fixture product',
             'hinh_anh' => 'fixture.webp', 'ngay_tao' => '2026-12-01', 'unused_payload' => str_repeat('y', 20000)]);
     }
+    $dates = ['2026-12-01', '2026-12-04 23:59:59', '2026-12-05 00:00:00',
+        '2026-11-28 23:59:59', '2026-11-29 08:00:00', '2024-02-29', '2026-02-30',
+        '2026-12-04T23:00:00+07:00', ' 2026-12-04 ', '2026-12-04 23:59:59.999',
+        '0', '', null, 0, 'invalid', '1969-12-31 23:00:00',
+        new MongoDB\BSON\UTCDateTime(strtotime('2026-12-04 00:00:00') * 1000),
+        new MongoDB\BSON\UTCDateTime(strtotime('2026-12-05 00:00:00') * 1000 - 1)];
+    foreach ($dates as $i => $date) {
+        $db->hoa_don->insertOne(['ma_hoa_don' => 1000 + $i, 'trang_thai' => 'completed',
+            'ngay_hoan_thanh' => $date, 'ngay_dat' => '2026-12-03 08:00:00',
+            'tong_tien' => ['1200.9', '1e3', -20.5, null][$i % 4]]);
+        $db->chi_tiet_hoa_don->insertOne(['ma_hoa_don' => 1000 + $i, 'ma_san_pham' => 1, 'so_luong' => 1, 'don_gia' => 1000]);
+    }
+    foreach ([['trang_thai' => ' CHỜ__XỬ---LÝ ', 'hinh_thuc_thanh_toan' => 'vnpay', 'status_thanh_toan' => 'paid'],
+        ['trang_thai' => 'pending', 'hinh_thuc_thanh_toan' => null, 'payment_method' => 'transfer',
+            'status_thanh_toan' => '', 'payment_status' => 'paid', 'transaction_id' => '', 'ghi_chu_thanh_toan' => 'evidence'],
+        ['trang_thai' => 'shipping', 'hinh_thuc_thanh_toan' => 'qr', 'status_thanh_toan' => 'processing',
+            'transaction_id' => null, 'ghi_chu_thanh_toan' => 'evidence']] as $i => $state) {
+        for ($n = 0; $n < 4; $n++) $db->hoa_don->insertOne($state + ['ma_hoa_don' => 2000 + $i * 10 + $n,
+            'tong_tien' => $n * 1000, 'ngay_dat' => '2000-01-01 00:00:00']);
+    }
     $before = new BaselineQuanTri($db);
     $after = new QuanTri($db);
     foreach (['getDashboardSummary', 'getDashboardOperations', 'getDailySalesTrend',
@@ -78,6 +98,24 @@ try {
         same($before->$method(), $after->$method(), $method);
     }
     same((new BaselineThongKe($db))->getSanPhamMoi(), (new ThongKe($db))->getSanPhamMoi(), 'recent products projection');
+    foreach ([['2026-12-01', '2026-12-04'], ['2026-02-28', '2026-03-03'],
+        ['2024-02-28', '2024-03-01'], ['2026-11-28', '2026-12-01'],
+        ['9999-12-31', '9999-12-31']] as [$start, $end]) {
+        same($before->getDailySalesTrend($start, $end), $after->getDailySalesTrend($start, $end), 'date prefilter trend ' . $start);
+        same($before->getTopProductsByRevenue(8, $start, $end), $after->getTopProductsByRevenue(8, $start, $end), 'date prefilter products ' . $start);
+    }
+    foreach ([1, 24, 168] as $hours) same($before->getDashboardOperations($hours),
+        $after->getDashboardOperations($hours), 'weighted operations and overdue ' . $hours);
+    $sizes = [];
+    foreach (['before' => new BaselineQuanTri($db), 'after' => new QuanTri($db)] as $name => $model) {
+        $sample = new ThroughputCommands();
+        MongoDB\Driver\Monitoring\addSubscriber($sample);
+        $model->getDashboardSummary();
+        MongoDB\Driver\Monitoring\removeSubscriber($sample);
+        $sizes[$name] = $sample->bytes;
+    }
+    if ($sizes['after'] >= $sizes['before']) throw new RuntimeException('Grouped analytics did not reduce transfer.');
+    echo 'PASS grouped summary transfer ' . json_encode($sizes) . "\n";
     $all = $before->listOrders();
     same($all, $after->listOrders(), 'export still includes every order and field');
     foreach ([['', ''], ['', 'pending'], ['Buyer', ''], ['Legacy', 'completed'], ['no match', '']] as [$q, $status]) {
@@ -100,6 +138,24 @@ try {
     $empty = $client->selectDatabase('skinsyntax_admin_perf_empty');
     same(['orders' => [], 'orderTotal' => 0, 'orderPage' => 1, 'orderPages' => 1, 'pendingCount' => 0],
         (new QuanTri($empty))->getOrderPage(2), 'empty orders');
+    $stockCases = $client->selectDatabase($db->getDatabaseName() . '_stock');
+    for ($i = 1; $i <= 80; $i++) $stockCases->san_pham->insertOne([
+        'ma_san_pham' => $i, 'ten_san_pham' => 'Stock fixture',
+        'link_hinh_anh' => str_repeat('fixture', 3000), 'trang_thai_kho' => 'het_hang',
+    ] + ($i === 1 ? ['so_luong_ton_kho' => 2] : []));
+    $stockBytes = [];
+    $stockResults = [];
+    foreach (['before' => new BaselineQuanTri($stockCases), 'after' => new QuanTri($stockCases)] as $name => $model) {
+        $sample = new ThroughputCommands();
+        MongoDB\Driver\Monitoring\addSubscriber($sample);
+        $stockResults[$name] = $model->getLowStockProducts();
+        MongoDB\Driver\Monitoring\removeSubscriber($sample);
+        $stockBytes[$name] = $sample->bytes;
+    }
+    same($stockResults['before'], $stockResults['after'], 'low-stock fallback with missing stock and large image fields');
+    if ($stockBytes['after'] >= $stockBytes['before'] / 5) throw new RuntimeException('Inventory pass still transfers unused images.');
+    echo 'PASS low-stock transfer ' . json_encode($stockBytes) . "\n";
 } finally {
+    if (isset($stockCases)) $stockCases->drop();
     $db->drop();
 }
