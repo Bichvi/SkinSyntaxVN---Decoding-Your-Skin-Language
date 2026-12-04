@@ -12,6 +12,8 @@ final class StorefrontLoadingShell
     {
         require_once __DIR__ . '/AdminPreviewContext.php';
         AdminPreviewContext::prepare();
+        require_once __DIR__ . '/SitePreviewContext.php';
+        SitePreviewContext::prepare();
         // This hook runs AFTER AccountAccess in every web entrypoint. A private
         // RAM snapshot must pass the current session/account guard before replay.
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['r'] ?? '') === 'storefront_context') {

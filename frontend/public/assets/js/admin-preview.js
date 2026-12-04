@@ -1,36 +1,51 @@
 (() => {
-  const marker=document.querySelector('[data-admin-preview-client]'),contract=globalThis.skinSyntaxAdminPreviewContract;
+  const marker=document.querySelector('[data-admin-preview-client],[data-site-preview-client]'),site=marker?.hasAttribute('data-site-preview-client');
+  const profile=site?'site':'admin',namespace='skinsyntax-'+profile,meta='ss-'+profile,mainSelector=site?'main.page-shell':'.admin-main';
+  const contract=site?globalThis.skinSyntaxSitePreviewContract:globalThis.skinSyntaxAdminPreviewContract;
   if(!marker || !contract || !('serviceWorker' in navigator))return;
   const scope=new URL(marker.dataset.base,location.href),page=contract.page(location.href,scope),
-    ctx=document.querySelector('meta[name="ss-admin-context"]')?.content||'',snapshot=document.querySelector('meta[name="ss-admin-snapshot"]');
+    ctx=document.querySelector('meta[name="'+meta+'-context"]')?.content||'',snapshot=document.querySelector('meta[name="'+meta+'-snapshot"]');
   if(!page || !/^[a-f0-9]{64}$/.test(ctx))return;
   let registration,observer,saveTimer,request,disposed=false,lastSaved=0,notice;
-  const cookie=()=>{try{return decodeURIComponent(document.cookie.match(/(?:^|;\s*)ss_admin_context=([^;]*)/)?.[1]||'');}catch{return '';}};
+  const cookie=()=>{try{return decodeURIComponent(document.cookie.match(new RegExp('(?:^|;\\s*)ss_'+profile+'_context=([^;]*)'))?.[1]||'');}catch{return '';}};
   const send=(data)=>new Promise(resolve=>{
     const worker=navigator.serviceWorker.controller||registration?.active;
     if(!worker)return resolve(null);
-    const channel=new MessageChannel(),timer=setTimeout(()=>resolve(null),5000);
+    const channel=new MessageChannel(),timer=setTimeout(()=>resolve(null),15000);
     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data);};
     worker.postMessage(data,[channel.port2]);
   });
   function dispose(){disposed=true;request?.abort();observer?.disconnect();clearTimeout(saveTimer);navigator.serviceWorker.removeEventListener('message',message);window.removeEventListener('online',online);window.removeEventListener('pageshow',show);window.removeEventListener('focus',show);document.removeEventListener('visibilitychange',visible);globalThis.cookieStore?.removeEventListener('change',show);}
   async function revoke(){if(disposed)return;dispose();document.body.replaceChildren();const p=document.createElement('p');p.className='admin-preview-empty';p.textContent='Phiên đăng nhập đã thay đổi. Kết nối mạng và đăng nhập lại để xem dữ liệu.';document.body.append(p);}
-  function message(e){if(e.data?.type==='skinsyntax-admin-preview-revoked' && e.data.keepContext!==ctx)revoke();}
+  function message(e){if(e.data?.type===namespace+'-preview-revoked' && e.data.keepContext!==ctx)revoke();}
   function show(e){if(cookie()!==ctx)revoke();else if(e.persisted && snapshot)refresh();}
   function visible(){if(document.visibilityState==='visible')show({});}
   function online(){if(snapshot)refresh();}
   navigator.serviceWorker.addEventListener('message',message);window.addEventListener('pageshow',show);window.addEventListener('online',online);window.addEventListener('focus',show);document.addEventListener('visibilitychange',visible);globalThis.cookieStore?.addEventListener('change',show);
   window.addEventListener('pagehide',()=>{request?.abort();observer?.disconnect();clearTimeout(saveTimer);},{once:true});
-  const clean=new URL(location.href);clean.searchParams.delete('__ss_admin_fresh');if(clean.href!==location.href)history.replaceState(history.state,'',clean);
+  const clean=new URL(location.href);clean.searchParams.delete('__ss_'+profile+'_fresh');if(clean.href!==location.href)history.replaceState(history.state,'',clean);
   function sanitize(){
     const clone=document.body.cloneNode(true);
+    if(site){
+      clone.querySelectorAll('.modal,.offcanvas,.modal-backdrop,.offcanvas-backdrop,[role="dialog"],#salesToast,video,audio,source,track').forEach(e=>e.remove());
+      // All account sections remain readable without Bootstrap tab handlers.
+      clone.querySelectorAll('.tab-pane').forEach(e=>{e.classList.add('show','active');e.removeAttribute('hidden');});
+      // Keep the server-rendered display values, never passwords/hidden fields or typed drafts.
+      clone.querySelectorAll('input,select,textarea').forEach(e=>{
+        if(e.matches('input[type="hidden"],input[type="password"],input[type="file"],input[type="checkbox"],input[type="radio"],textarea') || /password|mat_khau|token|csrf|otp|secret/i.test(e.name||''))return e.remove();
+        const text=e.tagName==='SELECT'?e.querySelector('option[selected]')?.textContent:e.getAttribute('value');
+        const span=document.createElement('span');span.textContent=text||'';span.className='saved-field-value';e.replaceWith(span);
+      });
+      clone.querySelectorAll('form').forEach(e=>e.replaceWith(...e.childNodes));
+      clone.querySelectorAll('[hidden]').forEach(e=>e.remove());
+    }
     // Preserve rendered charts as images without retaining their scripts or data globals.
     const originals=[...document.querySelectorAll('canvas')];
     [...clone.querySelectorAll('canvas')].forEach((canvas,i)=>{try{const img=document.createElement('img');img.src=originals[i].toDataURL();img.alt=originals[i].getAttribute('aria-label')||'Biểu đồ đã lưu';img.style.cssText='max-width:100%;height:auto';canvas.replaceWith(img);}catch{canvas.remove();}});
     clone.querySelectorAll('script,form,input,textarea,select,button,iframe,object,embed,base,meta,link,.alert,.admin-preview-notice,#adminNotificationDropdown').forEach(e=>e.remove());
     for(const e of clone.querySelectorAll('*'))for(const a of [...e.attributes]){
       const name=a.name.toLowerCase();
-      if(name.startsWith('on') || name.startsWith('data-') || ['srcdoc','action','formaction','nonce','integrity'].includes(name)){e.removeAttribute(a.name);continue;}
+      if(name.startsWith('on') || name.startsWith('data-') || ['srcdoc','action','formaction','nonce','integrity','srcset','ping','download','contenteditable','autofocus'].includes(name)){e.removeAttribute(a.name);continue;}
       if(['href','src','xlink:href'].includes(name)){
         try{
           const u=new URL(a.value,location.href);
@@ -43,27 +58,28 @@
     return clone.innerHTML;
   }
   async function save(){
-    if(disposed || snapshot || cookie()!==ctx || document.querySelector('meta[name="ss-admin-cacheable"]')?.content!=='1')return;
+    if(disposed || snapshot || cookie()!==ctx || document.querySelector('meta[name="'+meta+'-cacheable"]')?.content!=='1')return;
     const remaining=10000-(Date.now()-lastSaved);
     if(remaining>0){clearTimeout(saveTimer);saveTimer=setTimeout(save,remaining);return;}
     const body=sanitize();if(body.length>contract.maxBody)return;
-    const result=await send({type:'skinsyntax-admin-snapshot',url:page.url,context:ctx,body,
+    const result=await send({type:namespace+'-snapshot',url:page.url,context:ctx,body,
+      images:site?[...document.querySelectorAll('main img')].slice(0,24).map(e=>e.currentSrc||e.src):[],
       links:[...document.querySelectorAll('link[rel="stylesheet"]')].map(e=>e.href),styles:[...document.querySelectorAll('style')].map(e=>e.textContent),
       theme:document.documentElement.dataset.theme,collapsed:document.documentElement.classList.contains('sidebar-is-collapsed')});
-    if(result?.ok){lastSaved=Date.now();document.documentElement.dataset.adminSnapshotSaved='1';}
+    if(result?.ok){lastSaved=Date.now();document.documentElement.dataset[profile+'SnapshotSaved']='1';}
   }
   function status(text){if(notice)notice.querySelector('p').textContent=text;}
   async function refresh(){
     if(disposed || request || cookie()!==ctx)return;
     request=new AbortController();const timer=setTimeout(()=>request?.abort(),45000);
-    const url=new URL(page.url);url.searchParams.set('__ss_admin_fresh','1');
+    const url=new URL(page.url);url.searchParams.set('__ss_'+profile+'_fresh','1');
     status(navigator.onLine?'Đang hiển thị bản đã lưu. Đang cập nhật dữ liệu mới…':'Đang ngoại tuyến. Bạn có thể xem bản đã lưu.');
     try{
       const response=await fetch(url,{credentials:'same-origin',cache:'no-store',signal:request.signal});
-      const html=await response.text(),fresh=new DOMParser().parseFromString(html,'text/html'),freshCtx=fresh.querySelector('meta[name="ss-admin-context"]')?.content;
-      if([401,403].includes(response.status) || response.redirected || cookie()!==ctx){await send({type:'skinsyntax-admin-preview-purge'});if(navigator.onLine)location.replace(url);else revoke();return;}
-      if(!response.ok || !html.toLowerCase().includes('</html>') || !fresh.querySelector('.admin-main') || /Fatal error|Uncaught Error/.test(html))throw new Error('Fresh page unavailable');
-      if(freshCtx!==ctx){await send({type:'skinsyntax-admin-preview-purge'});location.replace(url);return;}
+      const html=await response.text(),fresh=new DOMParser().parseFromString(html,'text/html'),freshCtx=fresh.querySelector('meta[name="'+meta+'-context"]')?.content;
+      if([401,403,404,410].includes(response.status) || response.redirected || cookie()!==ctx){await send({type:namespace+'-preview-purge'});if(navigator.onLine)location.replace(url);else revoke();return;}
+      if(!response.ok || !html.toLowerCase().includes('</html>') || !fresh.querySelector(mainSelector) || /Fatal error|Uncaught Error/.test(html))throw new Error('Fresh page unavailable');
+      if(freshCtx!==ctx){await send({type:namespace+'-preview-purge'});location.replace(url);return;}
       dispose();document.open();document.write(html);document.close();
     }catch{status(navigator.onLine?'Chưa cập nhật được dữ liệu mới. Đang giữ bản đã lưu để xem.':'Đang ngoại tuyến. Bạn có thể xem bản đã lưu.');}
     finally{clearTimeout(timer);request=null;}
@@ -75,9 +91,9 @@
     if(saved){const time=document.createElement('time');time.dateTime=new Date(saved).toISOString();time.textContent='Bản lưu lúc '+new Date(saved).toLocaleString('vi-VN');info.append(time);}
     const retry=document.createElement('button');retry.type='button';retry.textContent='Cập nhật';retry.addEventListener('click',refresh);
     const details=document.createElement('details'),summary=document.createElement('summary'),nav=document.createElement('nav');summary.textContent='Trang đã lưu';details.append(summary,nav);
-    const clear=document.createElement('button');clear.type='button';clear.textContent='Xóa bản lưu';clear.addEventListener('click',async()=>{await send({type:'skinsyntax-admin-preview-purge'});revoke();});
+    const clear=document.createElement('button');clear.type='button';clear.textContent='Xóa bản lưu';clear.addEventListener('click',async()=>{await send({type:namespace+'-preview-purge'});revoke();});
     notice.append(info,retry,details,clear);document.body.prepend(notice);
-    const data=await send({type:'skinsyntax-admin-preview-list',context:ctx});
+    const data=await send({type:namespace+'-preview-list',context:ctx});
     for(const item of data?.pages||[]){if(!contract.page(item.url,scope))continue;const a=document.createElement('a');a.href=item.url;a.textContent=item.label;nav.append(a);}
     refresh();
   }
@@ -85,13 +101,13 @@
     if(cookie()!==ctx)return revoke();
     try{registration=await navigator.serviceWorker.register(new URL('index.php?r=pwa_sw',scope),{scope:scope.pathname});await navigator.serviceWorker.ready;}catch{return;}
     if(disposed)return;
-    await send({type:'skinsyntax-admin-preview-sync',context:ctx});
+    await send({type:namespace+'-preview-sync',context:ctx});
     if(disposed)return;
-    document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(a && ['dangxuat','logout'].includes(new URL(a.href).searchParams.get('r')))send({type:'skinsyntax-admin-preview-purge'});},true);
+    document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(a && ['dangxuat','logout'].includes(new URL(a.href).searchParams.get('r')))send({type:namespace+'-preview-purge'});},true);
     if(snapshot)return preview();
     saveTimer=setTimeout(save,600);
     observer=new MutationObserver(()=>{clearTimeout(saveTimer);saveTimer=setTimeout(save,700);});
-    const main=document.querySelector('.admin-main');if(main)observer.observe(main,{childList:true,subtree:true,characterData:true});
+    const main=document.querySelector(mainSelector);if(main)observer.observe(main,{childList:true,subtree:true,characterData:true});
     navigator.serviceWorker.addEventListener('controllerchange',()=>save());
   }
   start();
