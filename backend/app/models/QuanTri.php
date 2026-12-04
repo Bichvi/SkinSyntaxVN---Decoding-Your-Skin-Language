@@ -11,6 +11,8 @@ class QuanTri {
     private ?string $lastErrorMessage = null;
     /** @var array<int,array>|null Bộ nhớ đệm theo request cho toàn bộ hoa_don (chỉ đọc, không dùng Redis). */
     private ?array $allOrdersMemo = null;
+    private array $filteredOrdersMemo = [];
+    private ?array $orderGroupsMemo = null;
     /** Chat snapshots are local to this model/read request, never shared between users. */
     private array $chatRowsMemo = [];
 
@@ -18,8 +20,10 @@ class QuanTri {
      * Nạp toàn bộ hoa_don một lần mỗi request và trả về dạng mảng. Chỉ dùng cho đường đọc/báo cáo;
      * người gọi nhận bản sao theo giá trị nên không làm thay đổi bộ nhớ đệm.
      */
-    private function allOrders(): array {
-        if ($this->allOrdersMemo === null) {
+    private function allOrders(array $match = []): array {
+        $key = serialize($match);
+        if ($match && isset($this->filteredOrdersMemo[$key])) return $this->filteredOrdersMemo[$key];
+        if ($match || $this->allOrdersMemo === null) {
             $fields = ['ma_hoa_don', 'trang_thai', 'tong_tien', 'hinh_thuc_thanh_toan',
                 'payment_method', 'status_thanh_toan', 'payment_status', 'transaction_id',
                 'ghi_chu_thanh_toan', 'ngay_hoan_thanh', 'thoi_gian_hoan_thanh', 'ngay_dat', 'created_at'];
@@ -28,7 +32,9 @@ class QuanTri {
             $orders = [];
             // Short wire keys avoid retransmitting long Vietnamese field names per order.
             // Values/types and missing fields are restored before existing business rules run.
-            foreach ($this->db->hoa_don->aggregate([['$project' => $projection]]) as $doc) {
+            $pipeline = $match ? [['$match' => $match]] : [];
+            $pipeline[] = ['$project' => $projection];
+            foreach ($this->db->hoa_don->aggregate($pipeline) as $doc) {
                 $row = (array)$doc;
                 $order = [];
                 foreach ($fields as $index => $field) {
@@ -36,9 +42,81 @@ class QuanTri {
                 }
                 $orders[] = $order;
             }
+            if ($match) return $this->filteredOrdersMemo[$key] = $orders;
             $this->allOrdersMemo = $orders;
         }
         return $this->allOrdersMemo;
+    }
+
+    /** Conservative prefilter: ambiguous legacy date values still reach the PHP parser. */
+    private function ordersInRange(string $startDate, string $endDate): array {
+        $zone = new DateTimeZone('Asia/Ho_Chi_Minh');
+        $start = DateTimeImmutable::createFromFormat('!Y-m-d', $startDate, $zone);
+        $end = DateTimeImmutable::createFromFormat('!Y-m-d', $endDate, $zone);
+        if (!$start || !$end || $start->format('Y-m-d') !== $startDate || $end->format('Y-m-d') !== $endDate || $start > $end) {
+            return $this->allOrders();
+        }
+        $next = $end->modify('+1 day');
+        if (strlen($next->format('Y-m-d')) !== 10) return $this->allOrders();
+        $utc = new DateTimeZone('UTC');
+        $bounds = static fn(DateTimeImmutable $d): array => ['$dateFromString' => [
+            'dateString' => $d->setTimezone($utc)->format('Y-m-d\TH:i:s\Z'),
+        ]];
+        $date = ['$ifNull' => ['$ngay_hoan_thanh', ['$ifNull' => ['$thoi_gian_hoan_thanh',
+            ['$ifNull' => ['$ngay_dat', '$created_at']]]]]];
+        // Days 29-31 and nonstandard formats pass through, including PHP's date-overflow behavior.
+        $regular = '^[1-9][0-9]{3}-(?:0[1-9]|1[0-2])-(?:0[1-9]|1[0-9]|2[0-8])(?: (?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9])?$';
+        $match = ['$expr' => ['$let' => ['vars' => ['d' => $date], 'in' => ['$switch' => [
+            'branches' => [
+                ['case' => ['$eq' => [['$type' => '$$d'], 'date']], 'then' => ['$and' => [
+                    ['$gte' => ['$$d', $bounds($start)]], ['$lt' => ['$$d', $bounds($next)]],
+                ]]],
+                ['case' => ['$eq' => [['$type' => '$$d'], 'string']], 'then' => ['$cond' => [
+                    ['$regexMatch' => ['input' => '$$d', 'regex' => $regular]],
+                    ['$and' => [['$gte' => ['$$d', $startDate]], ['$lt' => ['$$d', $next->format('Y-m-d')]]]], true,
+                ]]],
+            ], 'default' => true,
+        ]]]]];
+        return $this->allOrders($match);
+    }
+
+    /** Group raw states; PHP retains all status/payment and integer-casting rules. */
+    private function orderAnalyticsGroups(): array {
+        if ($this->orderGroupsMemo === null) {
+            $state = [];
+            foreach (['trang_thai', 'hinh_thuc_thanh_toan', 'payment_method', 'status_thanh_toan',
+                'payment_status', 'transaction_id', 'ghi_chu_thanh_toan'] as $field) $state[$field] = '$' . $field;
+            $this->orderGroupsMemo = [];
+            foreach ($this->db->hoa_don->aggregate([['$group' => ['_id' => $state,
+                'n' => ['$sum' => 1], 'amounts' => ['$push' => ['$ifNull' => ['$tong_tien', 0]]],
+            ]]]) as $group) $this->orderGroupsMemo[] = (array)$group;
+        }
+        return $this->orderGroupsMemo;
+    }
+
+    private function operationOrders(): iterable {
+        $pending = [];
+        foreach ($this->orderAnalyticsGroups() as $group) {
+            $order = (array)$group['_id'];
+            if ($this->normalizeOrderStatus($order['trang_thai'] ?? '') === 'pending') {
+                $pending[] = $order['trang_thai'];
+            } else {
+                $order['__weight'] = (int)$group['n'];
+                yield $order;
+            }
+        }
+        if (!$pending) return;
+        // Only pending orders need individual dates for the overdue calculation.
+        $fields = ['trang_thai', 'hinh_thuc_thanh_toan', 'payment_method', 'status_thanh_toan',
+            'payment_status', 'transaction_id', 'ghi_chu_thanh_toan', 'ngay_dat', 'created_at'];
+        foreach ($this->db->hoa_don->find(['trang_thai' => ['$in' => array_values(array_unique($pending))]],
+            ['projection' => array_fill_keys($fields, 1)]) as $doc) {
+            $order = (array)$doc;
+            // Mongo array membership is broader than PHP's scalar status normalization.
+            if ($this->normalizeOrderStatus($order['trang_thai'] ?? '') !== 'pending') continue;
+            $order['__weight'] = 1;
+            yield $order;
+        }
     }
     private const VIP_THRESHOLD = 500;
     private const DIAMOND_THRESHOLD = 1500;
@@ -284,10 +362,13 @@ class QuanTri {
             'link_hinh_anh', 'hinh_anh', 'loai_san_pham', 'danh_muc_day_du',
             'so_luong_ton_kho', 'so_luong_ton', 'ton_kho', 'stock', 'quantity',
         ]));
+        $inventoryProjection = array_intersect_key($projection, array_flip([
+            'ma_san_pham', 'id', 'so_luong_ton_kho', 'so_luong_ton', 'ton_kho', 'stock', 'quantity',
+        ]));
         $options = [
             'sort' => ['updated_at' => -1, 'ngay_tao' => -1, 'ma_san_pham' => -1],
             'limit' => 50,
-            'projection' => $projection,
+            'projection' => $inventoryProjection,
         ];
 
         $items = [];
@@ -298,19 +379,7 @@ class QuanTri {
             $stock = $sanPhamModel->getProductStock($p);
             if ($stock !== null && $stock <= $threshold) {
                 $pId = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
-                $items[] = [
-                    'id' => $pId,
-                    'ma_san_pham' => $pId,
-                    'ten_san_pham' => (string)($p['ten_san_pham'] ?? ''),
-                    'thuong_hieu' => (string)($p['thuong_hieu'] ?? ''),
-                    'gia_ban' => (int)($p['gia_ban'] ?? 0),
-                    'link_hinh_anh' => (string)($p['link_hinh_anh'] ?? $p['hinh_anh'] ?? ''),
-                    'loai_san_pham' => (string)($p['loai_san_pham'] ?? ''),
-                    'danh_muc_day_du' => (string)($p['danh_muc_day_du'] ?? ''),
-                    'so_luong_ton_kho' => $stock,
-                    'trang_thai_kho' => $stock > 0 ? 'con_hang' : 'het_hang',
-                    'ton_kho' => $stock,
-                ];
+                $items[] = [$p, $stock];
                 $existIds[] = $pId;
             }
             if (count($items) >= $limit) {
@@ -322,7 +391,7 @@ class QuanTri {
             $allCursor = $this->db->san_pham->find([], [
                 'sort' => ['so_luong_ton_kho' => 1, 'ton_kho' => 1, 'ma_san_pham' => -1],
                 'limit' => 60,
-                'projection' => $projection,
+                'projection' => $inventoryProjection,
             ]);
             foreach ($allCursor as $doc) {
                 $p = (array)$doc;
@@ -330,26 +399,31 @@ class QuanTri {
                 if ($stock !== null && $stock <= $threshold) {
                     $pId = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
                     if (in_array($pId, $existIds, true)) continue;
-                    $items[] = [
-                        'id' => $pId,
-                        'ma_san_pham' => $pId,
-                        'ten_san_pham' => (string)($p['ten_san_pham'] ?? ''),
-                        'thuong_hieu' => (string)($p['thuong_hieu'] ?? ''),
-                        'gia_ban' => (int)($p['gia_ban'] ?? 0),
-                        'link_hinh_anh' => (string)($p['link_hinh_anh'] ?? $p['hinh_anh'] ?? ''),
-                        'loai_san_pham' => (string)($p['loai_san_pham'] ?? ''),
-                        'danh_muc_day_du' => (string)($p['danh_muc_day_du'] ?? ''),
-                        'so_luong_ton_kho' => $stock,
-                        'trang_thai_kho' => $stock > 0 ? 'con_hang' : 'het_hang',
-                        'ton_kho' => $stock,
-                    ];
+                    $items[] = [$p, $stock];
                     $existIds[] = $pId;
                 }
                 if (count($items) >= $limit) break;
             }
         }
 
-        return $items;
+        if (!$items) return [];
+        $details = [];
+        foreach ($this->db->san_pham->find(['_id' => ['$in' => array_map(static fn($item) => $item[0]['_id'], $items)]],
+            ['projection' => $projection]) as $doc) $details[$this->mongoLookupKey($doc['_id'])] = (array)$doc;
+        $result = [];
+        foreach ($items as [$inventory, $stock]) {
+            $p = $details[$this->mongoLookupKey($inventory['_id'])] ?? $inventory;
+            $pId = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
+            $result[] = [
+                'id' => $pId, 'ma_san_pham' => $pId, 'ten_san_pham' => (string)($p['ten_san_pham'] ?? ''),
+                'thuong_hieu' => (string)($p['thuong_hieu'] ?? ''), 'gia_ban' => (int)($p['gia_ban'] ?? 0),
+                'link_hinh_anh' => (string)($p['link_hinh_anh'] ?? $p['hinh_anh'] ?? ''),
+                'loai_san_pham' => (string)($p['loai_san_pham'] ?? ''),
+                'danh_muc_day_du' => (string)($p['danh_muc_day_du'] ?? ''),
+                'so_luong_ton_kho' => $stock, 'trang_thai_kho' => $stock > 0 ? 'con_hang' : 'het_hang', 'ton_kho' => $stock,
+            ];
+        }
+        return $result;
     }
 
     private function resolveKhachHangByEmail(string $email, string $defaultName = 'Khach hang'): ?array {
@@ -487,13 +561,13 @@ class QuanTri {
             'danh_gia_cho_phan_hoi' => $counts['danh_gia_cho_phan_hoi'],
             'hoi_dap_cho_tra_loi' => $counts['hoi_dap_cho_tra_loi'],
         ];
-        foreach ($this->allOrders() as $orderDoc) {
-            $order = (array)$orderDoc;
+        foreach ($this->orderAnalyticsGroups() as $group) {
+            $order = (array)$group['_id'];
             if ($this->normalizeOrderStatus($order['trang_thai'] ?? '') === 'pending') {
-                $summary['don_cho_xu_ly']++;
+                $summary['don_cho_xu_ly'] += (int)$group['n'];
             }
             if ($this->isRevenueOrder($order)) {
-                $summary['tong_doanh_thu'] += (int)($order['tong_tien'] ?? 0);
+                foreach ($group['amounts'] as $amount) $summary['tong_doanh_thu'] += (int)$amount;
             }
         }
 
@@ -519,8 +593,9 @@ class QuanTri {
             'overdue_hours' => $overdueHours,
         ];
 
-        foreach ($this->allOrders() as $orderDoc) {
+        foreach ($this->operationOrders() as $orderDoc) {
             $order = (array)$orderDoc;
+            $number = (int)$order['__weight'];
             $status = $this->normalizeOrderStatus($order['trang_thai'] ?? '');
             if ($status === 'cancelled') {
                 continue;
@@ -532,28 +607,28 @@ class QuanTri {
             $isPaid = $this->normalizePaymentStatus($paymentRaw) === 'paid';
 
             if ($isOnline && !$isPaid) {
-                $result['waiting_payment']++;
+                $result['waiting_payment'] += $number;
                 $paymentKey = function_exists('mb_strtolower') ? mb_strtolower($paymentRaw, 'UTF-8') : strtolower($paymentRaw);
                 $hasEvidence = trim((string)($order['transaction_id'] ?? $order['ghi_chu_thanh_toan'] ?? '')) !== '';
                 if ($hasEvidence || str_contains($paymentKey, 'xác minh') || str_contains($paymentKey, 'xac minh') || str_contains($paymentKey, 'processing')) {
-                    $result['payment_reconciliation']++;
+                    $result['payment_reconciliation'] += $number;
                 }
             }
 
             if ($status === 'shipping') {
-                $result['shipping']++;
+                $result['shipping'] += $number;
             }
 
             $readyForConfirmation = $status === 'pending' && (!$isOnline || $isPaid);
             if (!$readyForConfirmation) {
                 continue;
             }
-            $result['pending_confirmation']++;
+            $result['pending_confirmation'] += $number;
 
             $dateText = $this->formatMongoDateForStorage($order['ngay_dat'] ?? $order['created_at'] ?? null);
             $timestamp = $dateText !== '' ? strtotime($dateText) : false;
             if ($timestamp !== false && $timestamp <= $cutoff) {
-                $result['overdue_confirmation']++;
+                $result['overdue_confirmation'] += $number;
             }
         }
 
@@ -768,7 +843,7 @@ class QuanTri {
             ];
         }
 
-        foreach ($this->allOrders() as $orderDoc) {
+        foreach ($this->ordersInRange($start->format('Y-m-d'), $end->format('Y-m-d')) as $orderDoc) {
             $order = (array)$orderDoc;
             if (!$this->isRevenueOrder($order)) {
                 continue;
@@ -1000,7 +1075,7 @@ class QuanTri {
     public function getTopProductsByRevenue(int $limit = 8, string $startDate = '', string $endDate = ''): array {
         $limit = max(1, min(30, $limit));
         $completedOrderIds = [];
-        foreach ($this->allOrders() as $doc) {
+        foreach ($this->ordersInRange($startDate, $endDate) as $doc) {
             $order = (array)$doc;
             if ($this->isRevenueOrder($order) && $this->isOrderInReportRange($order, $startDate, $endDate)) {
                 $completedOrderIds[] = $order['ma_hoa_don'];
