@@ -1,0 +1,124 @@
+/* Sanitized display snapshots only. Raw authenticated HTTP responses are never persisted. */
+self.skinSyntaxAdminPreview = (() => {
+  const scope=self.registration.scope, contract=self.skinSyntaxAdminPreviewContract;
+  const cacheName='skinsyntax-admin-preview-v1:'+new URL(scope).pathname;
+  const assets=new URL(self.skinSyntaxAssetPath || 'assets/',scope);
+  let epoch=0,writes=Promise.resolve(),purging=false;
+  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function context() {
+    // Without Cookie Store, fail closed to normal server navigation.
+    try {const c=await self.cookieStore?.get('ss_admin_context');return /^[a-f0-9]{64}$/.test(c?.value||'')?c.value:'';} catch {return '';}
+  }
+  async function cacheAssets(links=[]) {
+    const cache=await caches.open(CACHE_NAME);
+    const fixed=['js/admin-preview-contract.js?v=1','js/admin-preview.js?v=1','css/admin-preview.css?v=1'];
+    async function asset(raw,fonts=true){
+      try{
+        const url=new URL(raw,assets);
+        if(url.origin!==assets.origin || !url.pathname.startsWith(assets.pathname))return;
+        const hit=await cache.match(url.href),response=hit||await fetch(url,{signal:AbortSignal.timeout(4000)});
+        if(!response.ok || response.redirected)return;
+        if(!hit)await cache.put(url.href,response.clone());
+        if(fonts && url.pathname.endsWith('.css'))await Promise.all([...((await response.text()).matchAll(/url\(\s*["']?([^)'"\s]+)/g))].map(m=>asset(new URL(m[1],url),false)));
+      }catch{}
+    }
+    await Promise.all([...links,...fixed.map(p=>new URL(p,assets).href)].map(p=>asset(p)));
+  }
+  async function key(ctx,page) {
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(page.key));
+    return new URL('__ss_admin_preview__/'+ctx+'/'+Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join(''),scope).href;
+  }
+  async function notifyClear(keepContext='') {
+    const windows=await self.clients.matchAll({type:'window'});
+    windows.forEach(c=>c.postMessage({type:'skinsyntax-admin-preview-revoked',keepContext}));
+  }
+  function purge(notify=true) {
+    epoch++;purging=true;
+    writes=writes.catch(()=>{}).then(()=>caches.delete(cacheName)).finally(()=>{purging=false;});
+    return writes.then(()=>notify?notifyClear():undefined);
+  }
+  function valid(data) {
+    if(typeof data.body!=='string' || data.body.length>contract.maxBody || !data.body.includes('admin-main')) return false;
+    if(/<(?:script|form|input|textarea|select|button|iframe|object|embed|base)\b|\son[a-z]+\s*=|\ssrcdoc\s*=|javascript\s*:/i.test(data.body)) return false;
+    return Array.isArray(data.styles) && data.styles.length<40 && data.styles.every(s=>typeof s==='string' && s.length<150000 && !/<\/style/i.test(s));
+  }
+  async function store(source,data,version) {
+    const actual=contract.page(source.url,scope), supplied=contract.page(data.url,scope),ctx=await context();
+    if(version!==epoch || !actual || !supplied || actual.key!==supplied.key || ctx!==data.context || !ctx || !valid(data)) return false;
+    const links=(data.links||[]).filter(raw=>{try{const u=new URL(raw,scope);return u.origin===assets.origin && u.pathname.startsWith(assets.pathname) && u.pathname.endsWith('.css');}catch{return false;}}).slice(0,20);
+    const record={context:ctx,url:supplied.url,label:supplied.label,savedAt:Date.now(),body:data.body,
+      styles:data.styles,links,theme:data.theme==='dark'?'dark':'light',collapsed:!!data.collapsed};
+    const cache=await caches.open(cacheName);
+    if(version!==epoch || ctx!==await context()) return false;
+    await cache.put(await key(ctx,supplied),Response.json(record));
+    const requests=await cache.keys();let bytes=0;
+    const entries=await Promise.all(requests.map(async request=>{const response=await cache.match(request);const text=await response.text(),size=new TextEncoder().encode(text).byteLength;bytes+=size;let value;try{value=JSON.parse(text);}catch{}return{request,value,size};}));
+    entries.sort((a,b)=>(a.value?.savedAt||0)-(b.value?.savedAt||0));
+    let count=entries.length;
+    for(const e of entries) if(e.value?.context!==ctx || Date.now()-(e.value?.savedAt||0)>contract.maxAge || count>contract.maxEntries || bytes>contract.maxBytes){await cache.delete(e.request);bytes-=e.size;count--;}
+    return true;
+  }
+  async function read(ctx,page) {
+    if(!ctx || purging) return null;
+    try {
+      await writes;
+      const cache=await caches.open(cacheName),response=await cache.match(await key(ctx,page));
+      if(!response)return null;
+      const r=await response.json(),age=Date.now()-r.savedAt;
+      if(r.context!==ctx || age<0 || age>=contract.maxAge || !valid(r)){await cache.delete(await key(ctx,page));return null;}
+      if(ctx!==await context())return null;
+      return r;
+    } catch {return null;}
+  }
+  function render(record,ctx,page) {
+    const r=record||{body:'<main class="admin-preview-empty"><h1>Trang này chưa có bản lưu</h1><p>Kết nối mạng để mở trang lần đầu.</p></main>',styles:[],links:[new URL('css/admin-preview.css?v=1',assets).href],savedAt:0,theme:'light'};
+    const html='<!doctype html><html lang="vi" data-theme="'+r.theme+'"'+(r.collapsed?' class="sidebar-is-collapsed"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+      '<meta name="ss-admin-context" content="'+escape(ctx)+'"><meta name="ss-admin-snapshot" content="'+r.savedAt+'"><title>'+escape(page.label)+' · Bản đã lưu</title>'+
+      r.links.map(h=>'<link rel="stylesheet" href="'+escape(h)+'">').join('')+r.styles.map(s=>'<style>'+s+'</style>').join('')+'</head><body class="admin-body">'+r.body+
+      '<script src="'+assets.href+'js/admin-preview-contract.js?v=1" defer></script><script src="'+assets.href+'js/admin-preview.js?v=1" data-admin-preview-client data-base="'+escape(scope)+'" defer></script></body></html>';
+    return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-SS-Admin-Preview':'1','X-Content-Type-Options':'nosniff'}});
+  }
+  function beforeFetch(event,url) {
+    const route=url.searchParams.get('r')||'';
+    const auth=['dangxuat','logout','xulydangnhap'].includes(route) || url.searchParams.has('auth');
+    if(auth || (event.request.method!=='GET' && /^(admin_|staff_)/.test(route))) event.waitUntil(purge(auth));
+  }
+  function handleNavigation(event,url) {
+    if(event.request.method!=='GET' || event.request.mode!=='navigate')return false;
+    const page=contract.page(url,scope);
+    if(!page || page.fresh)return false;
+    event.respondWith((async()=>{
+      const ctx=await context(),record=await read(ctx,page);
+      if(record)return render(record,ctx,page);
+      try{return await fetch(event.request);}catch{return render(null,ctx,page);}
+    })());
+    return true;
+  }
+  self.addEventListener('message',event=>{
+    const data=event.data,source=event.source;
+    if(!source || source.type!=='window' || new URL(source.url).origin!==new URL(scope).origin)return;
+    if(data?.type==='skinsyntax-admin-preview-purge' || data?.type==='skinsyntax-private-clear'){
+      event.waitUntil(purge().then(()=>event.ports[0]?.postMessage({ok:true})));return;
+    }
+    if(data?.type==='skinsyntax-admin-snapshot'){
+      const version=epoch;
+      writes=writes.catch(()=>{}).then(()=>store(source,data,version));
+      // Asset warming must not hold the private-write queue and delay navigation.
+      event.waitUntil(writes.then(async ok=>{if(ok)await cacheAssets(Array.isArray(data.links)?data.links:[]);ok=ok && version===epoch && data.context===await context();event.ports[0]?.postMessage({ok});}).catch(()=>event.ports[0]?.postMessage({ok:false})));
+    }
+    if(data?.type==='skinsyntax-admin-preview-sync') event.waitUntil((async()=>{
+      const ctx=await context();if(ctx!==data.context || !ctx)return;
+      epoch++;writes=writes.catch(()=>{}).then(async()=>{
+        const cache=await caches.open(cacheName);
+        for(const request of await cache.keys()){const r=await (await cache.match(request)).json();if(r.context!==ctx)await cache.delete(request);}
+      });await writes;await notifyClear(ctx);event.ports[0]?.postMessage({ok:true});
+    })().catch(()=>event.ports[0]?.postMessage({ok:false})));
+    if(data?.type==='skinsyntax-admin-preview-list') event.waitUntil((async()=>{
+      const ctx=await context();if(!ctx || ctx!==data.context)return event.ports[0]?.postMessage({pages:[]});
+      await writes;const cache=await caches.open(cacheName),pages=[];
+      for(const request of await cache.keys()){const r=await (await cache.match(request)).json();if(r.context===ctx && Date.now()-r.savedAt<contract.maxAge)pages.push({url:r.url,label:r.label});}
+      event.ports[0]?.postMessage({pages});
+    })().catch(()=>event.ports[0]?.postMessage({pages:[]})));
+  });
+  return {beforeFetch,handleNavigation,precache:()=>cacheAssets()};
+})();

@@ -191,5 +191,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
+<script src="<?= BASE_URL ?>/assets/js/admin-preview-contract.js?v=1" defer></script>
+<script src="<?= BASE_URL ?>/assets/js/admin-preview.js?v=1" data-admin-preview-client data-base="<?= htmlspecialchars(BASE_URL . '/', ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </body>
 </html>

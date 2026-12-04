@@ -10,6 +10,8 @@ final class StorefrontLoadingShell
      * never label an old snapshot with a newer generation. */
     public static function preparePublicCache(): void
     {
+        require_once __DIR__ . '/AdminPreviewContext.php';
+        AdminPreviewContext::prepare();
         // This hook runs AFTER AccountAccess in every web entrypoint. A private
         // RAM snapshot must pass the current session/account guard before replay.
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['r'] ?? '') === 'storefront_context') {
