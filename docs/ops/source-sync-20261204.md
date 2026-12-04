@@ -57,11 +57,32 @@ checkout và đơn qua SYNA. Không sửa đơn đã lưu hoặc giá/tồn kho 
   đối chiếu hash source với bản tích hợp; không gọi đó là production E2E.
 - PASS: PHP/Python syntax, Linux CI unittest, deploy/rollback contract,
   ShellCheck/actionlint, 4 Compose matrices và validator 14 app / 18 log services.
+  Linux CI unittest chạy đủ 44 test; bộ tổng hợp có 14 nhóm kiểm tra exit 0.
+  Lượt GitHub CI đầu phát hiện fixture root-only chạy dưới tài khoản thường.
+  Đã tách kiểm tra từ chối non-root và chạy positive permission/no-clobber
+  trong container root cô lập, không mạng; không nới guard deploy thật.
+  Sau sửa: 45/45 test Linux root đạt; suite snapshot dưới UID 1000 đạt 4 test,
+  skip đúng 1 ca yêu cầu root thật và ca đó được chạy lại thành công dưới root.
 - Đã sửa lỗi công cụ check CI: tạo thư mục evidence trước khi ghi fixture.
 - Lượt Chrome đầu BLOCKED vì ổ C: local thiếu dung lượng; rerun dùng TEMP/TMP
   riêng ở D: đạt. Không xóa dữ liệu người dùng hoặc đổi tài nguyên AWS.
 - Lượt Docker AI đầu BLOCKED do image không có pytest; dùng Python local có
   dependency sẵn, tắt dotenv/network, chạy source của worktree tích hợp đạt.
+
+GitNexus pre-commit đã chạy cho đúng worktree (explicit `worktree` trong backend
+của CLI), không cắt danh sách: 30 symbol / 675 process bị ảnh hưởng, critical;
+đã kiểm tra thủ công các router động và chạy hồi quy ở trên. Index cũ chậm một
+commit, có bản sao symbol trong artifacts; không dùng cạnh rỗng để nhận LOW.
+Merge lịch sử với main có 18 conflict; đối chiếu blob/tree chứng minh incoming
+main `bb552f8` có source giống hệt ancestor dev `4441938` đã nằm trong bản tích
+hợp. Giải quyết giữ đúng bản tích hợp đã test, write-tree không đổi. Commit
+main tiếp theo `b0e7137` cũng không thay source; không bỏ qua thay đổi code nào.
+
+Đã push `dev` tại `4d0861f`, PR sang main:
+[PR #15](https://github.com/Bichvi/SkinSyntaxVN---Decoding-Your-Skin-Language/pull/15).
+Trạng thái merge/checks cần xem trên GitHub; không diễn giải push dev thành đã
+merge main hoặc đã deploy. Các file cache runtime còn thay đổi ở source chính
+được giữ nguyên, không ép working tree sạch bằng reset hoặc commit dữ liệu đó.
 
 Đây là đồng bộ Git/source. Chưa cấp PASS đăng ký OTP/CAPTCHA, checkout thật
 hoặc mọi nghiệp vụ trên production. Không deploy/restart host, ghi Atlas/Neo4j

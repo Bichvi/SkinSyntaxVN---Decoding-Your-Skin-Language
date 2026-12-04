@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from preserve_runtime_environment import overlay, save, serialize
@@ -44,7 +45,15 @@ class RuntimeEnvironmentTest(unittest.TestCase):
         self.assertNotIn("PATH", env)
         self.assertIn("OLD_RUNTIME_KEY", changes["ai-service"])
 
-    @unittest.skipIf(os.name == "nt", "Linux root-only permissions")
+    def test_unprivileged_snapshot_write_is_rejected_without_creating_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "forbidden.json"
+            with patch("preserve_runtime_environment.os.geteuid", return_value=1000, create=True):
+                with self.assertRaisesRegex(ValueError, "requires root"):
+                    save(path, {"services": {}})
+            self.assertFalse(path.exists())
+
+    @unittest.skipUnless(os.name != "nt" and os.geteuid() == 0, "Requires real Linux root; CI also runs this suite in an isolated root container")
     def test_private_no_clobber_snapshot(self):
         with tempfile.TemporaryDirectory() as folder:
             parent = Path(folder)
