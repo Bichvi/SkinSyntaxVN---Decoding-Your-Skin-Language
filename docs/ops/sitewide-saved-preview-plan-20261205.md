@@ -73,3 +73,25 @@ the new session/role/auth-version partition.
 - A live product-page inspection confirmed the primary photo is on the public
   CDN and supports readable CORS responses. Worker unit checks PASS for replay,
   host restrictions and oversized chunked image rejection.
+
+## Live-layout follow-up
+
+The first release deployed as `69b6a5c`. Public six-route smoke passed, Syna remained
+healthy with three workers, and the authenticated customer-layout home preview was
+visible at 68 ms, fresh at 1850 ms. Cart and admin snapshots were also observed.
+The clean guest Chrome audit found catalog saves rejected: `<noscript>` content is
+text when scripting is enabled, while `<template>` has a separate document
+fragment, so the ordinary selector removal left serialized controls. The worker
+correctly refused the payload. The regression fixture reproduced the failure
+(save timeout) before adding removal of both inert containers; both viewport
+flows then passed. Client/SW versions are advanced to avoid existing HTTP caches.
+The save target also follows the current URL after an AJAX filter changes history.
+Chrome's WindowClient URL retained the document creation URL in the fixture, so
+the worker allows filter changes within the same display route while keeping
+product/article/order identity parameters fixed. Active catalog loading is not
+captured. A runtime probe showed this bundled Playwright resolves async
+waitForFunction predicates prematurely; cache waits use explicit evaluated polling
+instead. Account/identity rejection continues to be checked by worker units.
+Final fixture rerun PASS at both widths (31/28 ms saved navigation), including
+actual polling of the AJAX filter snapshot; offline and account/admin regressions
+remain PASS with no JavaScript errors.

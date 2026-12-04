@@ -23,6 +23,9 @@ const server=http.createServer(async(req,res)=>{
   if(u.searchParams.has('__ss_site_fresh') && denied){res.writeHead(403,{'content-type':'text/html'});return res.end('<html><body>Fixture access denied</body></html>');}
   if(u.searchParams.has('__ss_site_fresh') && failed){res.writeHead(503,{'content-type':'text/html'});return res.end('<html><body>Fixture unavailable</body></html>');}
   res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'private,no-store','set-cookie':'ss_'+profile+'_context='+ctx+';Path=/;SameSite=Lax'});
+  // Catalog pages include noscript markup as text and inert template contents.
+  // querySelectorAll('button') alone cannot sanitize either representation.
+  const finish=res.end.bind(res);res.end=html=>finish(html.replace('</main>','<noscript><button type="submit">Apply fallback</button></noscript><template><form><input name="csrf" value="NEVER_STORE_TEMPLATE"></form></template></main>'));
   const links=['home','tatca','danhmuc','giohang','hoso','lichsuchat','thanhtoan'].map(r=>`<a href="/index.php?r=${r}">${r}</a>`).join(' ');
   res.end(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="ss-${profile}-context" content="${ctx}"><meta name="ss-${profile}-cacheable" content="1"><link rel="stylesheet" href="/assets/css/admin-preview.css?v=2"><link rel="stylesheet" href="/assets/css/bootstrap.min.css"><style>body{font-family:Arial,sans-serif;color:#183b2b}main{max-width:1000px;margin:auto;padding:2rem}.fixture-card{border:1px solid #ccd9d1;padding:1rem;margin:1rem 0}nav{padding:1rem}a{margin-right:.5rem}img{width:70px}</style></head><body class="${admin?'admin-body':'site-body'}"><header><nav>${links}<a href="/index.php?r=dangxuat">Đăng xuất</a></nav></header><main class="${admin?'admin-main':'page-shell'}"><h1>SkinSyntax · ${route}</h1><p id="fixtureVersion">Phiên ${version}</p><p id="fixtureOwner">${id}</p><article class="fixture-card"><img src="/assets/images/favicon.svg" alt="Sản phẩm"><h2>Sản phẩm đã xem</h2><p>100.000 đ · Số lượng 2</p><p id="fixtureHistory">Tin nhắn hỗ trợ đã lưu</p></article><form><label>Họ tên<input name="ho_ten" value="Khách hàng mẫu"></label><input type="hidden" name="csrf" value="NEVER_STORE_CSRF"><input type="password" name="password" value="NEVER_STORE_PASSWORD"><button type="submit">Lưu thay đổi</button></form><a href="/index.php?r=xulydathang">Đặt hàng</a><video src="/private/video"></video></main><script src="/assets/js/${profile}-preview-contract.js?v=1" defer></script><script src="/assets/js/admin-preview.js?v=2" data-${profile}-preview-client data-base="/" defer></script></body></html>`);
  }catch{res.writeHead(404);res.end();}
@@ -51,10 +54,21 @@ async function records(page){return page.evaluate(async()=>{const rows=[];for(co
    await new Promise(r=>setTimeout(r,3000));assert.equal(await page.locator('#fixtureVersion').innerText(),'Phiên 1');
    held=false;release();await page.waitForFunction(()=>!document.querySelector('meta[name="ss-site-snapshot"]'));await saved();
    assert.equal(await page.locator('#fixtureVersion').innerText(),'Phiên 2');assert.equal(await page.locator('form').count(),1);
+   if(width===1440){
+    await page.goto(url('tatca'),{waitUntil:'domcontentloaded'});await saved();
+    await page.evaluate(()=>{history.pushState({},'','/index.php?r=tatca&q=dynamic-filter');const p=document.createElement('p');p.textContent='Dynamically filtered results';document.querySelector('main').append(p);});
+    // This bundled runner resolves async waitForFunction predicates immediately;
+    // poll the returned cache records explicitly instead of accepting a Promise.
+    const deadline=Date.now()+16000;
+    while(!(await records(page)).some(r=>r.url.includes('dynamic-filter')&&r.body.includes('Dynamically filtered results'))){
+      if(Date.now()>deadline)throw new Error('Dynamic filter snapshot was not saved');
+      await new Promise(r=>setTimeout(r,200));
+    }
+   }
    const routes=['tatca&thuong_hieu=Fixture','danhmuc&view=brands','chitiet&id=7','timkiem&q=serum','product_collection&type=new',
     'flash_sale','cam_nang','cam_nang_bai_viet&slug=article','he_thong_cua_hang','goiy','giohang','thanhtoan','hoso','phan_thuong','khaosat','khaosatnhanh','lichsuchat','live','yeu_thich','beauty_swipe'];
    for(const r of routes){await page.goto(url(r),{waitUntil:'domcontentloaded'});await saved();}
-   const entries=await records(page);assert.equal(entries.length,routes.length+1);
+   const entries=await records(page);assert.equal(entries.length,routes.length+(width===1440?3:1));
    for(const e of entries)assert.doesNotMatch(e.body,/<script|<form|<input|NEVER_STORE|onclick|javascript:|<video/i);
    await ctx.setOffline(true);
    for(const r of ['tatca&thuong_hieu=Fixture','chitiet&id=7','giohang','thanhtoan','hoso','lichsuchat']){
