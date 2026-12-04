@@ -10,6 +10,13 @@ preview to five before customer/line hydration. Full exports and order pages ret
 their output contracts, including legacy spellings and BSON identifier types.
 No schema, index, data, authentication, or environment change is required.
 
+Worker import validation also exposed an inherited full Chroma distribution sharing
+the same Python directory as chromadb-client. The worker build now uninstalls both
+before installing the service's declared HTTP-client dependencies. This prevents
+stale embedding-function modules from breaking the RAG import. The production import
+guard stopped before any queues consumed tasks; rebuild/import verification remains
+required before starting workers.
+
 Verified locally: `AdminThroughputTest.php` passes 54 parity/edge checks, including
 the first five pending orders matching the prior output and a driver monitor proving
 the order query carries limit=5. Admin contract tests pass 383/383. Changed PHP
