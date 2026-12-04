@@ -3,8 +3,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {chromium, request} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const base = 'http://127.0.0.1:18119';
-const beforeBase = 'http://127.0.0.1:18120';
+const base = process.env.ADMIN_PERF_BASE || 'http://127.0.0.1:18119';
+const beforeBase = process.env.ADMIN_PERF_BEFORE_BASE || 'http://127.0.0.1:18120';
+assert.ok(['http://127.0.0.1:18119','http://127.0.0.1:18121'].includes(base));
+assert.ok(['http://127.0.0.1:18119','http://127.0.0.1:18120'].includes(beforeBase));
 const output = path.resolve('output/admin-performance');
 const results = [];
 const endpoint = (origin, route) => origin + '/index.php?r=' + route;
@@ -56,7 +58,7 @@ async function main() {
       results.push({width,check:'Real admin form login and both charts initialize',status:'PASS'});
 
       chartRequested = false;
-      await page.goto(endpoint(base,'admin_products'), {waitUntil:'domcontentloaded'});
+      await page.goto(endpoint(base,'admin_sp'), {waitUntil:'domcontentloaded'});
       assert.equal(await page.locator('script[src*="chart.umd.min.js"]').count(),0);
       assert.equal(chartRequested,false);
       results.push({width,check:'Admin product page does not request Chart.js',status:'PASS'});

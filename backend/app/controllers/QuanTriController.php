@@ -681,30 +681,6 @@ class QuanTriController {
 
     private const ORDER_LIST_PAGE_SIZE = 50;
 
-    /**
-     * Cắt danh sách đơn thành từng trang; bộ đếm đơn chờ duyệt luôn tính trên toàn bộ danh sách đã lọc.
-     * Xuất CSV/Excel không đi qua hàm này nên vẫn dùng toàn bộ danh sách.
-     */
-    private function paginateOrderList(array $all): array {
-        $total = count($all);
-        $pages = max(1, (int)ceil($total / self::ORDER_LIST_PAGE_SIZE));
-        $page = min($pages, max(1, (int)($_GET['page'] ?? 1)));
-        $pendingCount = 0;
-        foreach ($all as $order) {
-            $normalized = trim((string)($order['trang_thai_normalized'] ?? ''));
-            if ($normalized === 'pending' || $normalized === 'cho_xu_ly') {
-                $pendingCount++;
-            }
-        }
-        return [
-            'orders' => array_slice($all, ($page - 1) * self::ORDER_LIST_PAGE_SIZE, self::ORDER_LIST_PAGE_SIZE),
-            'orderTotal' => $total,
-            'orderPage' => $page,
-            'orderPages' => $pages,
-            'pendingCount' => $pendingCount,
-        ];
-    }
-
     public function adminOrders(): void {
         $this->requireRole(['admin']);
         $this->handleOrderPrintRequest('admin_orders');
@@ -717,7 +693,7 @@ class QuanTriController {
             return;
         }
 
-        $orderView = $this->paginateOrderList($this->model->listOrders($q, $status));
+        $orderView = $this->model->getOrderPage((int)($_GET['page'] ?? 1), self::ORDER_LIST_PAGE_SIZE, $q, $status);
         $this->renderAdmin('orders', $orderView + [
             'orderDetail' => $detailId > 0 ? $this->model->getOrderById($detailId) : null,
             'statusOptions' => $this->model->getOrderStatusOptions(),
@@ -1066,7 +1042,7 @@ class QuanTriController {
         $q = trim((string)($_GET['q'] ?? ''));
         $status = trim((string)($_GET['status'] ?? ''));
         $detailId = max(0, (int)($_GET['detail'] ?? 0));
-        $orderView = $this->paginateOrderList($this->model->listOrders($q, $status));
+        $orderView = $this->model->getOrderPage((int)($_GET['page'] ?? 1), self::ORDER_LIST_PAGE_SIZE, $q, $status);
         $this->renderAdmin('orders', $orderView + [
             'orderDetail' => $detailId > 0 ? $this->model->getOrderById($detailId) : null,
             'statusOptions' => $this->model->getOrderStatusOptions(),

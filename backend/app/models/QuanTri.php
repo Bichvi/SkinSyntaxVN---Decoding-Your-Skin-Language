@@ -20,16 +20,21 @@ class QuanTri {
      */
     private function allOrders(): array {
         if ($this->allOrdersMemo === null) {
+            $fields = ['ma_hoa_don', 'trang_thai', 'tong_tien', 'hinh_thuc_thanh_toan',
+                'payment_method', 'status_thanh_toan', 'payment_status', 'transaction_id',
+                'ghi_chu_thanh_toan', 'ngay_hoan_thanh', 'thoi_gian_hoan_thanh', 'ngay_dat', 'created_at'];
+            $projection = ['_id' => 0];
+            foreach ($fields as $index => $field) $projection['v' . $index] = '$' . $field;
             $orders = [];
-            foreach ($this->db->hoa_don->find([], ['projection' => [
-                'ma_hoa_don' => 1, 'trang_thai' => 1, 'tong_tien' => 1,
-                'hinh_thuc_thanh_toan' => 1, 'payment_method' => 1,
-                'status_thanh_toan' => 1, 'payment_status' => 1,
-                'transaction_id' => 1, 'ghi_chu_thanh_toan' => 1,
-                'ngay_hoan_thanh' => 1, 'thoi_gian_hoan_thanh' => 1,
-                'ngay_dat' => 1, 'created_at' => 1,
-            ]]) as $doc) {
-                $orders[] = (array)$doc;
+            // Short wire keys avoid retransmitting long Vietnamese field names per order.
+            // Values/types and missing fields are restored before existing business rules run.
+            foreach ($this->db->hoa_don->aggregate([['$project' => $projection]]) as $doc) {
+                $row = (array)$doc;
+                $order = [];
+                foreach ($fields as $index => $field) {
+                    if (array_key_exists('v' . $index, $row)) $order[$field] = $row['v' . $index];
+                }
+                $orders[] = $order;
             }
             $this->allOrdersMemo = $orders;
         }
@@ -274,10 +279,15 @@ class QuanTri {
         $orFilters[] = ['trang_thai_kho' => 'het_hang'];
 
         $filter = ['$or' => $orFilters];
+        $projection = array_intersect_key(SanPham::CARD_PROJECTION, array_flip([
+            'ma_san_pham', 'id', 'ten_san_pham', 'thuong_hieu', 'gia_ban',
+            'link_hinh_anh', 'hinh_anh', 'loai_san_pham', 'danh_muc_day_du',
+            'so_luong_ton_kho', 'so_luong_ton', 'ton_kho', 'stock', 'quantity',
+        ]));
         $options = [
             'sort' => ['updated_at' => -1, 'ngay_tao' => -1, 'ma_san_pham' => -1],
             'limit' => 50,
-            'projection' => SanPham::CARD_PROJECTION,
+            'projection' => $projection,
         ];
 
         $items = [];
@@ -312,7 +322,7 @@ class QuanTri {
             $allCursor = $this->db->san_pham->find([], [
                 'sort' => ['so_luong_ton_kho' => 1, 'ton_kho' => 1, 'ma_san_pham' => -1],
                 'limit' => 60,
-                'projection' => SanPham::CARD_PROJECTION,
+                'projection' => $projection,
             ]);
             foreach ($allCursor as $doc) {
                 $p = (array)$doc;
@@ -918,22 +928,20 @@ class QuanTri {
         $stockFields = ['so_luong_ton_kho', 'so_luong_ton', 'so_luong_kho', 'so_luong', 'ton_kho', 'stock', 'quantity'];
         $hiddenStatuses = ['inactive', 'hidden', 'tam_an', 'taman', 'disabled', 'off', '0'];
 
-        foreach ($this->db->san_pham->find([], ['projection' => [
-            'trang_thai' => 1,
-            'status' => 1,
-            'trang_thai_kho' => 1,
-            'so_luong_ton_kho' => 1,
-            'so_luong_ton' => 1,
-            'so_luong_kho' => 1,
-            'so_luong' => 1,
-            'ton_kho' => 1,
-            'stock' => 1,
-            'quantity' => 1,
-        ]]) as $productDoc) {
-            $product = (array)$productDoc;
+        $state = [];
+        foreach (array_merge(['trang_thai', 'status', 'trang_thai_kho'], $stockFields) as $field) {
+            $state[$field] = '$' . $field;
+        }
+        // Collapse identical raw states on MongoDB; PHP keeps its existing legacy
+        // status/stock conversion rules, including null, strings and field priority.
+        foreach ($this->db->san_pham->aggregate([
+            ['$group' => ['_id' => $state, 'n' => ['$sum' => 1]]],
+        ]) as $group) {
+            $product = (array)$group['_id'];
+            $number = (int)$group['n'];
             $visibility = strtolower(trim((string)($product['trang_thai'] ?? $product['status'] ?? 'active')));
             if (in_array($visibility, $hiddenStatuses, true)) {
-                $counts['dang_an']++;
+                $counts['dang_an'] += $number;
                 continue;
             }
 
@@ -946,11 +954,11 @@ class QuanTri {
             }
 
             if (strtolower(trim((string)($product['trang_thai_kho'] ?? ''))) === 'het_hang' || ($stock !== null && $stock <= 0)) {
-                $counts['het_hang']++;
+                $counts['het_hang'] += $number;
             } elseif ($stock !== null && $stock <= 5) {
-                $counts['sap_het_hang']++;
+                $counts['sap_het_hang'] += $number;
             } else {
-                $counts['dang_ban']++;
+                $counts['dang_ban'] += $number;
             }
         }
 
@@ -1783,12 +1791,50 @@ class QuanTri {
     }
 
     public function listOrders(string $keyword = '', string $status = ''): array {
+        return $this->listOrdersWithOptions($keyword, $status, []);
+    }
+
+    /** The unfiltered list transfers only the requested page; export remains unbounded. */
+    public function getOrderPage(int $page, int $pageSize = 50, string $keyword = '', string $status = ''): array {
+        $pageSize = max(1, min(200, $pageSize));
+        $keyword = trim($keyword);
+        $status = trim($status);
+        $all = null;
+        $total = 0;
+        $pending = 0;
+        if ($keyword !== '' || $status !== '') {
+            // Keep the existing cross-customer keyword search and legacy normalization.
+            $all = $this->listOrders($keyword, $status);
+            $total = count($all);
+            foreach ($all as $order) {
+                if (in_array($order['trang_thai_normalized'] ?? '', ['pending', 'cho_xu_ly'], true)) $pending++;
+            }
+        } else {
+            foreach ($this->db->hoa_don->aggregate([
+                ['$group' => ['_id' => '$trang_thai', 'n' => ['$sum' => 1]]],
+            ]) as $group) {
+                $number = (int)$group['n'];
+                $total += $number;
+                if ($this->normalizeOrderStatus($group['_id'] ?? '') === 'pending') $pending += $number;
+            }
+        }
+        $pages = max(1, (int)ceil($total / $pageSize));
+        $page = min($pages, max(1, $page));
+        $offset = ($page - 1) * $pageSize;
+        $orders = $all === null
+            ? $this->listOrdersWithOptions('', '', ['skip' => $offset, 'limit' => $pageSize])
+            : array_slice($all, $offset, $pageSize);
+        return ['orders' => $orders, 'orderTotal' => $total, 'orderPage' => $page,
+            'orderPages' => $pages, 'pendingCount' => $pending];
+    }
+
+    private function listOrdersWithOptions(string $keyword, string $status, array $pageOptions): array {
         $filter = [];
         $keyword = trim($keyword);
         $status = trim($status);
         $statusCanonical = $status !== '' ? $this->normalizeOrderStatus($status) : '';
 
-        $options = ['sort' => ['ngay_dat' => -1, 'created_at' => -1, 'ma_hoa_don' => -1]];
+        $options = ['sort' => ['ngay_dat' => -1, 'created_at' => -1, 'ma_hoa_don' => -1]] + $pageOptions;
         $cursor = $this->db->hoa_don->find($filter, $options);
         $items = [];
 
