@@ -196,6 +196,8 @@ $socialLinks = [
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f3d2e">
   <meta name="ss-auth-tag" content="<?= h(function_exists('ss_auth_tag') ? ss_auth_tag() : 'guest') ?>">
+  <meta name="ss-site-context" content="<?= h(class_exists('SitePreviewContext') ? SitePreviewContext::context() : '') ?>">
+  <meta name="ss-site-cacheable" content="<?= (http_response_code() ?: 200) === 200 && !isset($_GET['auth']) && !isset($_GET['review_order']) ? '1' : '0' ?>">
   <?php if (!empty($p['ma_san_pham'])): ?><meta name="ss-product-id" content="<?= h((string)$p['ma_san_pham']) ?>"><?php endif; ?>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -203,6 +205,7 @@ $socialLinks = [
   <title><?= h((string)($pageTitle ?? 'SkinSyntax | DECODING YOUR SKIN LANGUAGE')) ?></title>
   <?php $loadingAssets = is_callable(['StorefrontLoadingShell', 'assetBase']) ? StorefrontLoadingShell::assetBase() : BASE_URL . '/assets'; ?>
   <link rel="stylesheet" href="<?= h($loadingAssets . '/css/loading-ui.css?v=7') ?>">
+  <link rel="stylesheet" href="<?= h($loadingAssets . '/css/admin-preview.css?v=2') ?>">
   <script src="<?= h($loadingAssets . '/js/loading-ui.js?v=8') ?>" data-ss-assets="<?= h($loadingAssets) ?>" defer></script>
   <?php if (!empty($seoDescription)): ?><meta name="description" content="<?= h((string)$seoDescription) ?>"><?php endif; ?>
   <?php if (!empty($seoOgTitle)): ?><meta property="og:type" content="article"><meta property="og:title" content="<?= h((string)$seoOgTitle) ?>"><meta property="og:description" content="<?= h((string)($seoOgDescription ?? '')) ?>"><meta property="og:url" content="<?= h((string)($seoOgUrl ?? '')) ?>"><?php if (!empty($seoOgImage)): ?><meta property="og:image" content="<?= h((string)$seoOgImage) ?>"><?php endif; ?><?php endif; ?>

@@ -10,4 +10,8 @@
 .admin-preview-notice a:focus-visible,.admin-preview-notice button:focus-visible,.admin-preview-notice summary:focus-visible {outline:2px solid #183b2b;outline-offset:3px}
 html[data-theme="dark"] .admin-preview-notice {background:#183b2b;color:#edf5ef}
 .admin-preview-empty {max-width:600px;margin:15vh auto;padding:1.5rem;font:1rem/1.6 Quicksand,sans-serif;color:#183b2b}
+.site-saved-view .admin-preview-notice {z-index:10050}
+.site-saved-view .saved-field-value {display:block;overflow-wrap:anywhere;padding:.35rem 0}
+.site-saved-view a:not([href]) {cursor:default}
+.site-saved-view .page-shell {pointer-events:auto}
 @media(max-width:600px){.admin-preview-notice{padding:.65rem .85rem;gap:.5rem}.admin-preview-notice nav{right:auto;left:0}}
