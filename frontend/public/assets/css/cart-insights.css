@@ -34,6 +34,17 @@
 @media (min-width: 992px) { .cin-track { --ssim-per-view: 3; } }
 .cin-card .ssf-actions form { width: 100%; }
 .cin-status { margin: 8px 0 0; font-size: .82rem; color: #3C5A4A; }
+.cin-loading-head { display: flex; align-items: center; gap: 12px; }
+.cin-loading-head .cin-title { margin: 0; }
+.cin-spinner { width: 22px; height: 22px; flex: 0 0 22px; border: 2px solid #C8DACF; border-top-color: #183B2B; border-radius: 50%; animation: cin-spin .8s linear infinite; }
+.cin-skeleton { display: grid; gap: 8px; margin-top: 16px; }
+.cin-skeleton span { height: 10px; border-radius: 4px; background: #EBF2EE; }
+.cin-skeleton span:last-child { width: 65%; }
+.cin-retry { margin-top: 12px; padding: 8px 16px; border: 1px solid #183B2B; border-radius: 8px; background: #FFF; color: #183B2B; font: inherit; font-size: .875rem; font-weight: 600; }
+.cin-retry:hover { background: #EBF2EE; }
+.cin-retry:focus-visible { outline: 2px solid #183B2B; outline-offset: 3px; }
+@keyframes cin-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cin-spinner { animation: none; } }
 
 .cin-overlap { background: #fdecec; border-left: 4px solid #d93025; color: #a50e0e; border-radius: 6px; padding: 6px 8px; font-size: 12px; line-height: 1.4; margin-bottom: 6px; overflow-wrap: anywhere; }
 .cin-overlap--info { background: #fff6db; border-left-color: #f2a900; color: #7a5300; }
