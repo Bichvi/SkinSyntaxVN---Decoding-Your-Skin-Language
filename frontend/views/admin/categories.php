@@ -1,28 +1,43 @@
 <?php
 $items = $items ?? [];
+$allCategories = $allCategories ?? $items;
 $editing = $editing ?? null;
 $q = trim((string)($q ?? ''));
 
 $parentOptions = [];
-foreach ($items as $row) {
+$excludedParentIds = [];
+if ($editing) {
+    $excludedParentIds[(int)$editing['ma_danh_muc']] = true;
+    do {
+        $changed = false;
+        foreach ($allCategories as $row) {
+            $id = (int)($row['ma_danh_muc'] ?? 0);
+            if (isset($excludedParentIds[(int)($row['parent_id'] ?? 0)]) && !isset($excludedParentIds[$id])) {
+                $excludedParentIds[$id] = true;
+                $changed = true;
+            }
+        }
+    } while ($changed);
+}
+foreach ($allCategories as $row) {
     $rowId = (int)($row['ma_danh_muc'] ?? 0);
     $rowLevel = (int)($row['level'] ?? 1);
     $rowDirectProducts = (int)($row['direct_product_count'] ?? 0);
     if ($rowLevel < 3 && $rowDirectProducts === 0) {
-        if ($editing && (int)($editing['ma_danh_muc'] ?? 0) === $rowId) {
+        if (isset($excludedParentIds[$rowId])) {
             continue;
         }
         $parentOptions[] = $row;
     }
 }
-$selectedParentId = $editing ? ($editing['parent_id'] ?? null) : 1001;
+$selectedParentId = $editing['parent_id'] ?? null;
 ?>
 
 <div class="container-fluid px-4 py-4">
     <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-3">
         <div>
             <h1 class="h4 fw-bold mb-1" style="color: var(--admin-text);">Quản lý danh mục sản phẩm</h1>
-            <p class="text-muted mb-0 small">Cây danh mục chuẩn hóa (Single Source of Truth từ <code>danh_muc</code>). Sản phẩm chỉ được gán vào danh mục lá (Leaf).</p>
+            <p class="text-muted mb-0 small">Tạo danh mục chính hoặc thêm danh mục con trong cây tối đa 3 cấp. Danh mục chưa có danh mục con có thể nhận sản phẩm.</p>
         </div>
     </div>
 
@@ -33,13 +48,13 @@ $selectedParentId = $editing ? ($editing['parent_id'] ?? null) : 1001;
                 <form method="post" action="index.php?r=admin_category_save" class="row g-3">
                     <input type="hidden" name="ma_danh_muc" value="<?= h($editing['ma_danh_muc'] ?? '') ?>">
                     <div class="col-12">
-                        <label class="form-label small fw-semibold text-muted mb-1" style="font-size: 0.78rem;">Tên danh mục *</label>
-                        <input type="text" class="form-control" name="ten_danh_muc" value="<?= h($editing['ten_danh_muc'] ?? '') ?>" required style="border-radius: 6px; border-color: var(--admin-border); font-size: 0.85rem;">
+                        <label for="categoryName" class="form-label small fw-semibold text-muted mb-1" style="font-size: 0.78rem;">Tên danh mục *</label>
+                        <input id="categoryName" type="text" class="form-control" name="ten_danh_muc" value="<?= h($editing['ten_danh_muc'] ?? '') ?>" required style="border-radius: 6px; border-color: var(--admin-border); font-size: 1rem;">
                     </div>
                     <div class="col-12">
-                        <label class="form-label small fw-semibold text-muted mb-1" style="font-size: 0.78rem;">Danh mục cha</label>
-                        <select class="form-select" name="parent_id" style="border-radius: 6px; border-color: var(--admin-border); font-size: 0.85rem;">
-                            <option value="" <?= ($selectedParentId === null || $selectedParentId === '') ? 'selected' : '' ?>>— Gốc (Cấp 1) —</option>
+                        <label for="categoryParent" class="form-label small fw-semibold text-muted mb-1" style="font-size: 0.78rem;">Danh mục cha</label>
+                        <select id="categoryParent" class="form-select" name="parent_id" aria-describedby="categoryParentHelp" style="border-radius: 6px; border-color: var(--admin-border); font-size: 1rem;">
+                            <option value="" <?= ($selectedParentId === null || $selectedParentId === '') ? 'selected' : '' ?>>Không có (danh mục chính)</option>
                             <?php foreach ($parentOptions as $pOpt): ?>
                                 <?php
                                 $pId = (int)($pOpt['ma_danh_muc'] ?? 0);
@@ -51,6 +66,7 @@ $selectedParentId = $editing ? ($editing['parent_id'] ?? null) : 1001;
                                 </option>
                             <?php endforeach; ?>
                         </select>
+                        <div id="categoryParentHelp" class="form-text">Chọn “Không có” để tạo danh mục chính, hoặc chọn nhóm cha để tạo danh mục con. Danh mục có sản phẩm cần chuyển sản phẩm sang mục khác trước khi thêm nhánh con.</div>
                     </div>
                     <div class="col-12 d-flex gap-2">
                         <button type="submit" class="btn btn-sm text-white fw-semibold px-3" style="background: #183B2B; border-radius: 6px;"><?= $editing ? 'Lưu cập nhật' : 'Thêm danh mục' ?></button>
@@ -91,7 +107,7 @@ $selectedParentId = $editing ? ($editing['parent_id'] ?? null) : 1001;
                         <tbody>
                             <?php if (empty($items)): ?>
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">Chưa có danh mục nào.</td>
+                                    <td colspan="6" class="text-center text-muted py-4"><?= $q !== '' ? 'Không tìm thấy danh mục phù hợp. Bạn vẫn có thể tạo danh mục mới bằng form bên cạnh.' : 'Chưa có danh mục nào. Tạo danh mục chính đầu tiên bằng form bên cạnh.' ?></td>
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($items as $item): ?>
@@ -120,7 +136,7 @@ $selectedParentId = $editing ? ($editing['parent_id'] ?? null) : 1001;
                                                         <span class="text-muted fw-normal"><?= h($treePrefix) ?></span><?= h($item['ten_danh_muc'] ?? '') ?>
                                                     </span>
                                                     <?php if ($isLeaf): ?>
-                                                        <span class="badge rounded-pill" style="background: #DCFCE7; color: #166534; font-size: 0.68rem; font-weight: 600;">Leaf</span>
+                                                        <span class="badge rounded-pill" style="background: #DCFCE7; color: #166534; font-size: 0.68rem; font-weight: 600;">Nhận sản phẩm</span>
                                                     <?php else: ?>
                                                         <span class="badge rounded-pill" style="background: #E0F2FE; color: #075985; font-size: 0.68rem; font-weight: 600;">Nhóm (<?= $childrenCount ?> con)</span>
                                                     <?php endif; ?>

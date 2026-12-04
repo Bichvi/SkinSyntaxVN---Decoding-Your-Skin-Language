@@ -1305,24 +1305,21 @@ class QuanTri {
             $cat['recursive_product_count'] = $recursiveCounts[$id] ?? 0;
             $cat['so_san_pham'] = $isLeaf ? $cat['direct_product_count'] : $cat['recursive_product_count'];
 
-            if ($keyword !== '') {
-                $haystack = implode(' ', [
-                    '#' . $id,
-                    (string)$id,
-                    $cat['ten_danh_muc'],
-                    $cat['parent_name'],
-                    (string)($cat['full_path'] ?? $cat['danh_muc_day_du'] ?? ''),
-                    (string)($cat['mo_ta'] ?? ''),
-                ]);
-                if (mb_stripos($haystack, $keyword, 0, 'UTF-8') === false) {
-                    continue;
-                }
-            }
-
             $items[] = $cat;
         }
 
-        return $items;
+        return $this->filterCategories($items, $keyword);
+    }
+
+    public function filterCategories(array $items, string $keyword = ''): array {
+        $keyword = trim($keyword);
+        if ($keyword === '') return $items;
+        return array_values(array_filter($items, static function (array $cat) use ($keyword): bool {
+            $id = (int)$cat['ma_danh_muc'];
+            $haystack = implode(' ', ['#' . $id, (string)$id, $cat['ten_danh_muc'], $cat['parent_name'],
+                (string)($cat['full_path'] ?? $cat['danh_muc_day_du'] ?? ''), (string)($cat['mo_ta'] ?? '')]);
+            return mb_stripos($haystack, $keyword, 0, 'UTF-8') !== false;
+        }));
     }
 
     public function getCategoryById(int $id): ?array {
@@ -1351,8 +1348,6 @@ class QuanTri {
     public function saveCategory(array $data, ?int $id = null): bool {
         $this->lastErrorMessage = null;
         $name = trim((string)($data['ten_danh_muc'] ?? ''));
-        $desc = trim((string)($data['mo_ta'] ?? ''));
-        $status = trim((string)($data['status'] ?? $data['trang_thai'] ?? 'active'));
 
         if ($name === '') {
             $this->lastErrorMessage = 'Vui lòng nhập tên danh mục.';
@@ -1370,55 +1365,57 @@ class QuanTri {
             return false;
         }
 
-        $existing = ($id !== null && $id > 0) ? $this->getCategoryById($id) : null;
-        $rawParentId = $data['parent_id'] ?? ($existing['parent_id'] ?? 1001);
-        $parentId = ($rawParentId !== null && $rawParentId !== '' && is_numeric($rawParentId) && (int)$rawParentId > 0)
-            ? (int)$rawParentId
-            : null;
+        $byId = [];
+        foreach ($this->listCategories() as $category) $byId[(int)$category['ma_danh_muc']] = $category;
+        $existing = $id !== null ? ($byId[$id] ?? null) : null;
+        if ($id !== null && !$existing) {
+            $this->lastErrorMessage = 'Danh mục cần cập nhật không còn tồn tại.';
+            return false;
+        }
+        $rawParentId = array_key_exists('parent_id', $data) ? $data['parent_id'] : ($existing['parent_id'] ?? null);
+        $parentId = null;
+        if ($rawParentId !== null && $rawParentId !== '') {
+            if (!is_scalar($rawParentId) || !is_numeric($rawParentId) || (int)$rawParentId <= 0
+                || (float)(int)$rawParentId !== (float)$rawParentId) {
+                $this->lastErrorMessage = 'Danh mục cha không hợp lệ. Chọn một danh mục trong danh sách.';
+                return false;
+            }
+            $parentId = (int)$rawParentId;
+        }
 
         if ($id !== null && $id > 0 && $parentId === $id) {
             $this->lastErrorMessage = 'Danh mục không thể chọn chính nó làm danh mục cha.';
             return false;
         }
 
-        $level = 1;
-        $fullPath = 'Sức Khỏe - Làm Đẹp -> ' . $name;
-        if ($parentId !== null) {
-            $parentDoc = $this->getCategoryById($parentId);
-            if (!$parentDoc) {
-                $this->lastErrorMessage = 'Danh mục cha không hợp lệ.';
+        $ancestors = [];
+        $visited = [];
+        $cursor = $parentId;
+        while ($cursor !== null) {
+            if ($cursor === $id || isset($visited[$cursor]) || !isset($byId[$cursor])) {
+                $this->lastErrorMessage = 'Danh mục cha không hợp lệ hoặc tạo vòng lặp phân cấp.';
                 return false;
             }
-            // Prevent cycle if updating existing category
-            if ($id !== null && $id > 0) {
-                $curPid = $parentId;
-                $guard = 0;
-                while ($curPid !== null && $guard < 10) {
-                    if ($curPid === $id) {
-                        $this->lastErrorMessage = 'Không thể chọn danh mục con làm danh mục cha (lỗi vòng lặp phân cấp).';
-                        return false;
-                    }
-                    $pDoc = $this->getCategoryById((int)$curPid);
-                    $curPid = ($pDoc && isset($pDoc['parent_id']) && is_numeric($pDoc['parent_id'])) ? (int)$pDoc['parent_id'] : null;
-                    $guard++;
-                }
-            }
+            $visited[$cursor] = true;
+            array_unshift($ancestors, $byId[$cursor]['ten_danh_muc']);
+            $cursor = $byId[$cursor]['parent_id'];
+        }
+        $level = count($ancestors) + 1;
+        $fullPath = implode(' -> ', array_merge(['Sức Khỏe - Làm Đẹp'], $ancestors, [$name]));
+        if ($parentId !== null) {
             // Prevent attaching a child under a leaf category that already holds products directly
-            $parentDirectProducts = $this->db->san_pham->countDocuments(['ma_danh_muc' => $parentId]);
+            $parentDirectProducts = (int)$byId[$parentId]['direct_product_count'];
             if ($parentDirectProducts > 0) {
                 $this->lastErrorMessage = 'Danh mục cha #' . $parentId . ' đang chứa trực tiếp ' . $parentDirectProducts . ' sản phẩm (danh mục lá), không thể thêm danh mục con bên dưới.';
                 return false;
             }
-
-            $level = (int)($parentDoc['level'] ?? 1) + 1;
-            $parentPath = trim((string)($parentDoc['full_path'] ?? $parentDoc['danh_muc_day_du'] ?? ('Sức Khỏe - Làm Đẹp -> ' . $parentDoc['ten_danh_muc'])));
-            $fullPath = $parentPath . ' -> ' . $name;
         }
 
-        $hasChildren = ($id !== null && $id > 0)
-            ? ($this->db->danh_muc->countDocuments(['parent_id' => $id]) > 0)
-            : false;
-        $isLeaf = !$hasChildren && ($existing ? (bool)($existing['is_leaf'] ?? true) : true);
+        $descendants = $this->categoryDescendantUpdates($byId, $id, $level, $fullPath);
+        if ($descendants === null) return false;
+        $isLeaf = $existing ? (int)$existing['children_count'] === 0 : true;
+        $desc = trim((string)($data['mo_ta'] ?? $existing['mo_ta'] ?? ''));
+        $status = trim((string)($data['status'] ?? $data['trang_thai'] ?? $existing['trang_thai'] ?? $existing['status'] ?? 'active'));
 
         $payload = [
             'ten_danh_muc' => $name,
@@ -1445,8 +1442,25 @@ class QuanTri {
                 $payload['created_at'] = new \MongoDB\BSON\UTCDateTime();
                 $this->db->danh_muc->insertOne($payload);
             }
+            $targetId = $id ?? (int)$payload['ma_danh_muc'];
+            foreach ($descendants as $childId => $childPayload) {
+                $this->db->danh_muc->updateOne(['ma_danh_muc' => $childId], ['$set' => $childPayload]);
+            }
+            foreach ([$targetId => $payload] + $descendants as $categoryId => $change) {
+                $before = $byId[$categoryId] ?? null;
+                $changedName = $categoryId === $targetId ? $name : (string)($before['ten_danh_muc'] ?? '');
+                if (!$before || ($before['full_path'] ?? '') !== $change['full_path'] || $before['ten_danh_muc'] !== $changedName) {
+                    $this->db->san_pham->updateMany(['ma_danh_muc' => ['$in' => [$categoryId, (string)$categoryId]]],
+                        ['$set' => ['danh_muc_day_du' => $change['full_path'], 'loai_san_pham' => $changedName,
+                            'updated_at' => $payload['updated_at']]]);
+                }
+            }
+            foreach (array_unique([$parentId, $existing['parent_id'] ?? null]) as $refreshId) {
+                $this->refreshCategoryLeafState($refreshId === null ? null : (int)$refreshId);
+            }
             SanPham::clearLookupCache();
             SanPham::clearSimpleRecommenderCache();
+            if (class_exists('CacheService')) CacheService::getInstance()->deleteByPattern('product:detail:*');
             return true;
         } catch (Throwable $e) {
             $this->lastErrorMessage = 'Không thể lưu danh mục lúc này.';
@@ -1454,11 +1468,46 @@ class QuanTri {
         }
     }
 
+    /** Validate the entire move before the first write; existing category IDs stay unchanged. */
+    private function categoryDescendantUpdates(array $byId, ?int $id, int $level, string $path): ?array {
+        $updates = [];
+        $queue = [[$id, $level, $path]];
+        $visited = [];
+        for ($index = 0; $index < count($queue); $index++) {
+            [$currentId, $currentLevel, $currentPath] = $queue[$index];
+            if ($currentLevel > 3) {
+                $this->lastErrorMessage = 'Cây danh mục hỗ trợ tối đa 3 cấp. Hãy chọn danh mục cha ở cấp cao hơn.';
+                return null;
+            }
+            if ($currentId === null) continue;
+            if (isset($visited[$currentId])) {
+                $this->lastErrorMessage = 'Cây danh mục đang có vòng lặp. Không thể di chuyển nhóm này.';
+                return null;
+            }
+            $visited[$currentId] = true;
+            if ($currentId !== $id) $updates[$currentId] = ['level' => $currentLevel,
+                'full_path' => $currentPath, 'danh_muc_day_du' => $currentPath,
+                'updated_at' => new \MongoDB\BSON\UTCDateTime()];
+            foreach ($byId as $childId => $child) {
+                if ($child['parent_id'] === $currentId) $queue[] = [$childId, $currentLevel + 1,
+                    $currentPath . ' -> ' . $child['ten_danh_muc']];
+            }
+        }
+        return $updates;
+    }
+
+    private function refreshCategoryLeafState(?int $id): void {
+        if ($id === null) return;
+        $hasChildren = $this->db->danh_muc->countDocuments(['parent_id' => ['$in' => [$id, (string)$id]]]) > 0;
+        $this->db->danh_muc->updateOne(['ma_danh_muc' => $id], ['$set' => ['is_leaf' => !$hasChildren,
+            'updated_at' => new \MongoDB\BSON\UTCDateTime()]]);
+    }
+
     public function deleteCategory(int $id, bool $deleteProducts = false): bool {
         $this->lastErrorMessage = null;
 
         // Rule 2: Do NOT allow deleting a parent category if it still has child categories
-        $childCount = $this->db->danh_muc->countDocuments(['parent_id' => $id]);
+        $childCount = $this->db->danh_muc->countDocuments(['parent_id' => ['$in' => [$id, (string)$id]]]);
         if ($childCount > 0) {
             $this->lastErrorMessage = 'Không thể xóa danh mục cha khi vẫn còn ' . number_format($childCount, 0, ',', '.') . ' danh mục con trực thuộc.';
             return false;
@@ -1472,7 +1521,9 @@ class QuanTri {
         }
 
         try {
+            $before = $this->getCategoryById($id);
             $this->db->danh_muc->deleteOne(['ma_danh_muc' => $id]);
+            $this->refreshCategoryLeafState(isset($before['parent_id']) && is_numeric($before['parent_id']) ? (int)$before['parent_id'] : null);
             SanPham::clearLookupCache();
             SanPham::clearSimpleRecommenderCache();
             return true;
