@@ -199,6 +199,7 @@ class AdminAiIdolController {
 
     public function getJobStatus(): void {
         $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         $jobId = $_GET['job_id'] ?? '';
         header('Content-Type: application/json');
         echo $this->callFlaskAPI('GET', '/api/ai-idol/jobs/' . urlencode($jobId));
@@ -262,6 +263,7 @@ class AdminAiIdolController {
 
     public function listAgentRuns(): void {
         $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         $limit = max(1, min((int)($_GET['limit'] ?? 20), 100));
         header('Content-Type: application/json; charset=utf-8');
         echo $this->callFlaskAPI('GET', '/api/ai-idol/agent/runs?limit=' . $limit);
@@ -270,6 +272,7 @@ class AdminAiIdolController {
 
     public function getAgentRun(): void {
         $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         $runId = trim((string)($_GET['run_id'] ?? ''));
         header('Content-Type: application/json; charset=utf-8');
         echo $this->callFlaskAPI('GET', '/api/ai-idol/agent/runs/' . rawurlencode($runId));
@@ -366,6 +369,7 @@ class AdminAiIdolController {
 
     public function getCampaign(): void {
         $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         $campaignId = trim((string)($_GET['campaign_id'] ?? ''));
         header('Content-Type: application/json; charset=utf-8');
         echo $this->callFlaskAPI('GET', '/api/ai-idol/campaigns/' . rawurlencode($campaignId));
