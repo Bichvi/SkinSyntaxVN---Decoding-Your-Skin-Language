@@ -31,10 +31,11 @@ final class AdminAnalyticsFakeCollection implements IteratorAggregate
     public function aggregate(array $pipeline): Traversable
     {
         $rows = [];
-        if (isset($pipeline[0]['$project'])) {
+        $last = end($pipeline);
+        if (isset($last['$project'])) {
             foreach ($this->documents as $document) {
                 $row = [];
-                foreach ($pipeline[0]['$project'] as $alias => $expression) {
+                foreach ($last['$project'] as $alias => $expression) {
                     if (!is_string($expression)) continue;
                     $field = substr($expression, 1);
                     if (array_key_exists($field, $document)) $row[$alias] = $document[$field];
@@ -42,7 +43,8 @@ final class AdminAnalyticsFakeCollection implements IteratorAggregate
                 $rows[] = $row;
             }
         } else {
-            foreach ($this->documents as $document) $rows[] = ['_id' => $document, 'n' => 1];
+            foreach ($this->documents as $document) $rows[] = ['_id' => $document, 'n' => 1,
+                'amounts' => [$document['tong_tien'] ?? 0]];
         }
         return new ArrayIterator($rows);
     }
