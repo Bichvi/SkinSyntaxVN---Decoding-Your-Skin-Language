@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-02-commerce-v2",
+  "version": "2026-12-04-shipping-v3",
   "commerce_policy": {
     "version": "2026-12-02-commerce-v2",
     "status": "development_proposal",
@@ -759,7 +759,7 @@
       "group": "delivery",
       "title": "Chính sách vận chuyển",
       "summary": "Kiểm tra phí tại thanh toán và xác nhận thời gian giao theo địa chỉ.",
-      "answer": "Phí giao hàng hiện là 30.000 đ/đơn. Để biết thời gian dự kiến và cửa hàng có giao đến địa chỉ của bạn không, bạn liên hệ 0398606281 hoặc cskh@skinsyntax.com. Thông tin theo từng khu vực đang được cập nhật; hãy kiểm tra phí và tổng tiền ở trang thanh toán trước khi xác nhận.",
+      "answer": "Miễn phí giao hàng khi tiền sản phẩm được chọn từ 700.000 đ, tính trước voucher và điểm tích lũy. Dưới ngưỡng này, phí giao hàng là 30.000 đ/đơn. Để biết thời gian dự kiến và cửa hàng có giao đến địa chỉ của bạn không, bạn liên hệ 0398606281 hoặc cskh@skinsyntax.com. Hãy kiểm tra phí và tổng tiền ở trang thanh toán trước khi xác nhận.",
       "triggers": [
         "van chuyen",
         "phi ship",
@@ -784,7 +784,7 @@
         {
           "title": "Phí và khu vực",
           "items": [
-            "Trang thanh toán hiện áp dụng phí vận chuyển 30.000 đ/đơn. Kiểm tra số tiền hiển thị trước khi xác nhận; không mặc định có freeship theo một ngưỡng chi tiêu.",
+            "Miễn phí giao hàng từ 700.000 đ tiền sản phẩm được chọn, trước voucher và điểm tích lũy; dưới ngưỡng thu 30.000 đ/đơn. Giỏ hàng, thanh toán và đơn tạo qua Syna dùng cùng quy tắc. Kiểm tra số tiền hiển thị trước khi xác nhận.",
             "Khu vực phục vụ, danh sách đối tác vận chuyển và thời gian dự kiến theo địa chỉ cần được bộ phận hỗ trợ xác nhận. Chưa công bố cam kết thời gian giao cho từng tỉnh/thành."
           ]
         },

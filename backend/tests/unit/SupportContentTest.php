@@ -32,7 +32,7 @@ $check('contact: giờ hỗ trợ chưa công bố (không có khung giờ cụ 
 // ---------- schema support.json ----------
 $knowledge = new SupportKnowledge();
 $data = $knowledge->data();
-$check('version = 2026-12-02-commerce-v2', ($data['version'] ?? '') === '2026-12-02-commerce-v2');
+$check('version = 2026-12-04-shipping-v3', ($data['version'] ?? '') === '2026-12-04-shipping-v3');
 $check('có nhóm guide đúng nội dung', ($data['groups']['guide']['title'] ?? '') === 'Hướng dẫn sử dụng'
     && ($data['groups']['guide']['icon'] ?? '') === 'fa-book-open'
     && ($data['groups']['guide']['description'] ?? '') === 'Các bước dùng tính năng trên SkinSyntax: khảo sát da, Syna, voucher, live…');

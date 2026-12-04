@@ -623,5 +623,26 @@ unset($newCard['receiver']['phone'], $newCard['receiver']['address']);
 $check('enrich_card_adds_full_receiver_for_owner', ($service->enrichCard($newCard, 'customer-1')['receiver']['phone'] ?? '') === '0901 234 123');
 $check('enrich_card_ignores_other_sub', $service->enrichCard($newCard, 'customer-2') === $newCard);
 
+$shippingPayload = null;
+[$shippingService, $shippingStore, $shippingCore] = chatOrderConfirmServiceFixture(static function (array $payload) use (&$shippingPayload): int {
+    $shippingPayload = $payload;
+    return 990;
+});
+$shippingCore->prices['p1'] = 350000;
+chatOrderConfirmDraft($shippingStore, 'free-shipping', subtotal: 700000);
+$shippingStore->docs['free-shipping']['shipping'] = 0;
+$shippingSession = ['gio_hang' => ['p1' => 2]];
+$freeOrder = $shippingService->confirm('free-shipping', $user, $shippingSession);
+$check('confirm_free_shipping_at_threshold', $freeOrder['status'] === 'created'
+    && $shippingPayload['tam_tinh'] === 700000 && $shippingPayload['phi_van_chuyen'] === 0);
+
+chatOrderConfirmDraft($shippingStore, 'old-shipping', subtotal: 700000);
+$shippingPayload = null;
+$shippingSession = ['gio_hang' => ['p1' => 2]];
+$updatedShipping = $shippingService->confirm('old-shipping', $user, $shippingSession);
+$check('old_shipping_draft_requires_confirmation_of_updated_total', $updatedShipping['status'] === 'changed'
+    && $updatedShipping['card']['shipping'] === 0 && $updatedShipping['card']['total'] === 700000
+    && $shippingPayload === null);
+
 echo PHP_EOL . "{$pass} passed, {$fail} failed" . PHP_EOL;
 exit($fail ? 1 : 0);
