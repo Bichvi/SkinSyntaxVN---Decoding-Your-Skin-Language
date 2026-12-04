@@ -632,7 +632,7 @@ $storefrontCacheScope = is_callable(['StorefrontLoadingShell','sessionCacheScope
         data-base="<?= h(BASE_URL . '/index.php') ?>" data-private-scope="<?= h($storefrontCacheScope) ?>" data-prefetch="on" defer></script>
 <script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/product-prefetch.js?v=4') ?>" defer></script>
 <script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/site-preview-contract.js?v=1') ?>" defer></script>
-<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/admin-preview.js?v=2') ?>" data-site-preview-client data-base="<?= h(BASE_URL . '/') ?>" defer></script>
+<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/admin-preview.js?v=3') ?>" data-site-preview-client data-base="<?= h(BASE_URL . '/') ?>" defer></script>
 <script defer src="<?= BASE_URL ?>/assets/js/page-refresh.js?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/js/page-refresh.js') ?: '1' ?>"></script>
 <script>
   if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost')) {

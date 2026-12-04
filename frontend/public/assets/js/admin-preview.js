@@ -26,6 +26,9 @@
   const clean=new URL(location.href);clean.searchParams.delete('__ss_'+profile+'_fresh');if(clean.href!==location.href)history.replaceState(history.state,'',clean);
   function sanitize(){
     const clone=document.body.cloneNode(true);
+    // Inert template contents and noscript text are not traversed by the normal
+    // selector walk. Neither belongs in an executable-JavaScript saved view.
+    clone.querySelectorAll('template,noscript').forEach(e=>e.remove());
     if(site){
       clone.querySelectorAll('.modal,.offcanvas,.modal-backdrop,.offcanvas-backdrop,[role="dialog"],#salesToast,video,audio,source,track').forEach(e=>e.remove());
       // All account sections remain readable without Bootstrap tab handlers.
@@ -59,10 +62,12 @@
   }
   async function save(){
     if(disposed || snapshot || cookie()!==ctx || document.querySelector('meta[name="'+meta+'-cacheable"]')?.content!=='1')return;
+    const currentPage=contract.page(location.href,scope);if(!currentPage)return;
+    if(site && document.querySelector('#catalogResults[aria-busy="true"],#collectionResults[aria-busy="true"]')){clearTimeout(saveTimer);saveTimer=setTimeout(save,1000);return;}
     const remaining=10000-(Date.now()-lastSaved);
     if(remaining>0){clearTimeout(saveTimer);saveTimer=setTimeout(save,remaining);return;}
     const body=sanitize();if(body.length>contract.maxBody)return;
-    const result=await send({type:namespace+'-snapshot',url:page.url,context:ctx,body,
+    const result=await send({type:namespace+'-snapshot',url:currentPage.url,context:ctx,body,
       images:site?[...document.querySelectorAll('main img')].slice(0,24).map(e=>e.currentSrc||e.src):[],
       links:[...document.querySelectorAll('link[rel="stylesheet"]')].map(e=>e.href),styles:[...document.querySelectorAll('style')].map(e=>e.textContent),
       theme:document.documentElement.dataset.theme,collapsed:document.documentElement.classList.contains('sidebar-is-collapsed')});
