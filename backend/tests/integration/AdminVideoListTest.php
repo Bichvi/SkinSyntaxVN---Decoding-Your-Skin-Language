@@ -10,7 +10,8 @@ $db = $client->selectDatabase('skinsyntax_admin_perf_video_' . bin2hex(random_by
 try {
     $campaign = new MongoDB\BSON\ObjectId();
     $db->ai_idol_campaigns->insertOne(['_id'=>$campaign,'name'=>'Fixture program','large'=>str_repeat('x',100000)]);
-    $db->san_pham->insertOne(['ma_san_pham'=>'fixture','ten_san_pham'=>'Fixture product','hinh_anh'=>'fixture.webp','large'=>str_repeat('y',100000)]);
+    $db->san_pham->insertOne(['ma_san_pham'=>'fixture','ten_san_pham'=>'Fixture product',
+        'hinh_anh'=>'fixture.webp|' . str_repeat('gallery-unused',10000),'large'=>str_repeat('y',100000)]);
     foreach (['product_video','live_and_product','live_only','unknown'] as $i=>$purpose) {
         $video = new MongoDB\BSON\ObjectId();
         $db->ai_idol_videos->insertOne(['_id'=>$video,'purpose'=>$purpose,'product_page_backfill'=>$i===3,
