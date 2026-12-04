@@ -364,6 +364,9 @@ class AdminAiIdolController {
 
     public function listCampaigns(): void {
         $this->checkAdmin();
+        // The admin bell polls this read-only endpoint on every page. Do not
+        // hold the user's session lock while waiting for the optional AI service.
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         $limit = max(1, min((int)($_GET['limit'] ?? 30), 100));
         header('Content-Type: application/json; charset=utf-8');
         echo $this->callFlaskAPI('GET', '/api/ai-idol/campaigns?limit=' . $limit);
