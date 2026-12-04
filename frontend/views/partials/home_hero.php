@@ -2,13 +2,13 @@
 // Extract user display name for mascot greeting (Priority: nickname -> display_name -> first_name -> preferred_name -> ten -> ho_ten -> 'bạn')
 $sessionUser = is_array($_SESSION['user'] ?? null) ? $_SESSION['user'] : [];
 $displayNameCandidate = trim((string)(
-    $sessionUser['nickname'] ?? 
-    $sessionUser['display_name'] ?? 
-    $sessionUser['first_name'] ?? 
-    $sessionUser['preferred_name'] ?? 
-    $sessionUser['ten'] ?? 
-    $sessionUser['ho_ten'] ?? 
-    $userProfile['ho_ten'] ?? 
+    $sessionUser['nickname'] ??
+    $sessionUser['display_name'] ??
+    $sessionUser['first_name'] ??
+    $sessionUser['preferred_name'] ??
+    $sessionUser['ten'] ??
+    $sessionUser['ho_ten'] ??
+    $userProfile['ho_ten'] ??
     $sessionUser['name'] ?? ''
 ));
 
@@ -47,11 +47,11 @@ if ($isLoggedIn && $synaGreetingName !== 'bạn') {
           <span class="badge-dot" style="background: #84A98C !important;"></span>
           <span>Skincare cho phiên bản tốt hơn mỗi ngày</span>
         </div>
-        
+
         <h1 class="hero-headline mb-3" style="color: #FFFFFF !important;">
           Skincare hiểu<br>làn da của bạn.
         </h1>
-        
+
         <p class="hero-description mb-4" style="color: rgba(255,255,255,0.85) !important;">
           Khám phá mỹ phẩm phù hợp dựa trên hồ sơ da, vấn đề da và routine cá nhân của bạn.
         </p>
