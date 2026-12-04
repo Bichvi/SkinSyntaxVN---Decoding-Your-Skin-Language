@@ -1921,6 +1921,11 @@ class QuanTri {
         return $this->listOrdersWithOptions($keyword, $status, []);
     }
 
+    /** The work dashboard renders five pending orders, not the full order history. */
+    public function pendingOrderPreview(int $limit = 5): array {
+        return $this->listOrdersWithOptions('', 'pending', ['limit' => max(1, min(20, $limit))]);
+    }
+
     /** The unfiltered list transfers only the requested page; export remains unbounded. */
     public function getOrderPage(int $page, int $pageSize = 50, string $keyword = '', string $status = ''): array {
         $pageSize = max(1, min(200, $pageSize));
@@ -1960,6 +1965,20 @@ class QuanTri {
         $keyword = trim($keyword);
         $status = trim($status);
         $statusCanonical = $status !== '' ? $this->normalizeOrderStatus($status) : '';
+
+        if ($statusCanonical !== '') {
+            // Preserve PHP's legacy status normalization while transferring only
+            // matching orders. Group raw values first; do not guess a list of aliases.
+            $matching = [];
+            foreach ($this->db->hoa_don->aggregate([
+                ['$group' => ['_id' => '$trang_thai']],
+            ]) as $group) {
+                $raw = $group['_id'] ?? null;
+                if ($this->normalizeOrderStatus($raw) === $statusCanonical) $matching[] = $raw;
+            }
+            if (!$matching) return [];
+            $filter['trang_thai'] = ['$in' => $matching];
+        }
 
         $options = ['sort' => ['ngay_dat' => -1, 'created_at' => -1, 'ma_hoa_don' => -1]] + $pageOptions;
         $cursor = $this->db->hoa_don->find($filter, $options);
