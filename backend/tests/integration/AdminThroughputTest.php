@@ -103,6 +103,7 @@ try {
         ['9999-12-31', '9999-12-31']] as [$start, $end]) {
         same($before->getDailySalesTrend($start, $end), $after->getDailySalesTrend($start, $end), 'date prefilter trend ' . $start);
         same($before->getTopProductsByRevenue(8, $start, $end), $after->getTopProductsByRevenue(8, $start, $end), 'date prefilter products ' . $start);
+        same($before->getStaffWorkloadTrend($start, $end), $after->getStaffWorkloadTrend($start, $end), 'staff workload date prefilter ' . $start);
     }
     foreach ([1, 24, 168] as $hours) same($before->getDashboardOperations($hours),
         $after->getDashboardOperations($hours), 'weighted operations and overdue ' . $hours);

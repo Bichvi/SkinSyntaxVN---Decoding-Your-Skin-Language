@@ -931,7 +931,7 @@ class QuanTri {
             $rows[$key]['tong_hoat_dong']++;
         };
 
-        foreach ($this->allOrders() as $orderDoc) {
+        foreach ($this->ordersInRange($start->format('Y-m-d'), $end->format('Y-m-d')) as $orderDoc) {
             $order = (array)$orderDoc;
             if ($this->normalizeOrderStatus($order['trang_thai'] ?? '') !== 'completed') {
                 continue;
