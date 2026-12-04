@@ -15,6 +15,7 @@ require_once __DIR__ . '/../services/ChatSseRelay.php';
 require_once __DIR__ . '/../services/RateLimiter.php';
 require_once __DIR__ . '/ShopAssistantController.php';
 require_once __DIR__ . '/LabelScanController.php';
+require_once __DIR__ . '/../services/ChatCatalogContext.php';
 
 final class ChatAgentController
 {
@@ -506,6 +507,13 @@ final class ChatAgentController
         if ($conversationId !== '') {
             $outboundBody['conversation_id'] = $conversationId;
         }
+        // Self-reports belong to the guest's current widget conversation, never account/catalog facts.
+        if (!$loggedIn && is_array($body['recent_user_messages'] ?? null)) {
+            $outboundBody['self_reported_turns'] = array_values(array_map(
+                static fn($text) => mb_substr($text, 0, 400, 'UTF-8'),
+                array_slice(array_filter($body['recent_user_messages'], 'is_string'), -3)
+            ));
+        }
         $productId = $body['current_product_id'] ?? null;
         if (is_string($productId) && preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', $productId) === 1) {
             $outboundBody['current_product_id'] = $productId;
@@ -519,10 +527,30 @@ final class ChatAgentController
         }
         $scanned = self::scannedProductFromSession(
             isset($_SESSION) && is_array($_SESSION) ? $_SESSION : [],
-            (int)(is_callable($this->clock) ? ($this->clock)() : time())
+            (int)(is_callable($this->clock) ? ($this->clock)() : time()),
+            is_string($body['scan_message_id'] ?? null) ? $body['scan_message_id'] : ''
         );
         if ($scanned !== null) {
             $outboundBody['scanned_product'] = $scanned;
+        }
+        $catalog = ChatCatalogContext::load($this->db, $message, $outboundBody['current_product_id'] ?? null, $outboundBody['cart_snapshot']);
+        if ($catalog !== []) $outboundBody['catalog_context'] = $catalog;
+        // Authored policy is a server fact, never accepted from the browser/model.
+        $support = new SupportKnowledge();
+        $policy = $support->answer($message, defined('BASE_URL') ? BASE_URL : '');
+        if ($policy !== null && preg_match('/\b(doi tra|hoan tien|voucher|ma giam|phi ship|van chuyen|chinh sach)\b/', SupportKnowledge::fold($message))) {
+            $article = $support->article($policy['support_topic']);
+            $parts = [$policy['answer']];
+            foreach ($article['sections'] ?? [] as $section) {
+                $lines = [];
+                foreach ($section['items'] ?? [] as $item) {
+                    $text = SupportKnowledge::itemText($item);
+                    if ($text !== '') $lines[] = $text;
+                    foreach (SupportKnowledge::itemDetails($item) as $detail) $lines[] = $detail;
+                }
+                if ($lines) $parts[] = $section['title']."\n- ".implode("\n- ", $lines);
+            }
+            $outboundBody['verified_support'] = ['answer'=>implode("\n\n", $parts), 'sources'=>$policy['sources']];
         }
         return $outboundBody;
     }
@@ -530,12 +558,15 @@ final class ChatAgentController
     /**
      * Bản tóm tắt lần chụp nhãn gần nhất (do LabelScanController ghi vào SESSION), còn hạn và đúng dạng; nếu không thì null.
      */
-    public static function scannedProductFromSession(array $session, int $now): ?array
+    public static function scannedProductFromSession(array $session, int $now, string $messageId = ''): ?array
     {
         $snap = $session[LabelScanController::SESSION_KEY] ?? null;
         if (!is_array($snap)) {
             return null;
         }
+        if (isset($snap['message_id']) && !hash_equals((string)$snap['message_id'], $messageId)) return null;
+        $owner = hash('sha256', strtolower(trim((string)($session['user']['email'] ?? 'guest'))));
+        if (isset($snap['owner']) && !hash_equals($owner, (string)$snap['owner'])) return null;
         $hasName = is_string($snap['name'] ?? null) && trim($snap['name']) !== '';
         $hasIng = is_array($snap['ingredients'] ?? null) && $snap['ingredients'] !== [];
         if (!$hasName && !$hasIng) {

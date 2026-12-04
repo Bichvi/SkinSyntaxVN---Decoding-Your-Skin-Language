@@ -101,6 +101,12 @@ jobs:
           bash scripts/tests/test_deploy_contract.sh
           python -m unittest discover -s scripts/tests
 
+      - name: Root-only snapshot permissions in isolated container
+        run: |
+          docker run --rm --network none --user 0:0 \
+            -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo \
+            python:3.11-slim python -B -m unittest scripts/tests/test_runtime_environment.py
+
       - name: Docker Compose variants
         run: |
           touch .env

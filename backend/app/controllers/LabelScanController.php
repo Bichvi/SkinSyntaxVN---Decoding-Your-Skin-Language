@@ -44,7 +44,7 @@ class LabelScanController
                 unset($files['image']); // chỉ nhận file do PHP upload thật
             }
             [$status, $body, $headers] = $this->process($_POST, $files, $_SERVER);
-            $this->remember($body, time()); // trước mọi header()/echo
+            $this->remember($body, time(), is_string($_POST['scan_message_id'] ?? null) ? $_POST['scan_message_id'] : ''); // trước mọi header()/echo
             $this->track(time());
         } catch (Throwable $e) {
             error_log('[LABEL_SCAN] controller error: ' . get_class($e));
@@ -65,17 +65,14 @@ class LabelScanController
     /**
      * Ghi bản tóm tắt lần chụp thành công vào SESSION (khách vãng lai cũng có). Lỗi nào cũng nuốt, không đụng response.
      */
-    public function remember(array $body, int $now): bool
+    public function remember(array $body, int $now, string $messageId = ''): bool
     {
-        if (($body['ok'] ?? false) !== true || !is_array($body['result'] ?? null)) {
-            return false;
-        }
-        $snapshot = self::sessionSnapshot($body['result'], $now);
-        if ($snapshot === null) {
-            return false;
-        }
+        $snapshot = ($body['ok'] ?? false) === true && is_array($body['result'] ?? null)
+            ? self::sessionSnapshot($body['result'], $now) : null;
+        if ($snapshot !== null && preg_match('/\A[A-Za-z0-9_-]{1,80}\z/', $messageId)) $snapshot['message_id'] = $messageId;
         try {
             if (isset($this->hooks['remember'])) {
+                if ($snapshot === null) return false;
                 ($this->hooks['remember'])($snapshot);
                 return true;
             }
@@ -83,6 +80,11 @@ class LabelScanController
                 error_log('[LABEL_SCAN] remember: session_start_failed');
                 return false;
             }
+            if ($snapshot === null) {
+                unset($_SESSION[self::SESSION_KEY]); // Never answer a new failed photo from a previous scan.
+                return false;
+            }
+            $snapshot['owner'] = hash('sha256', strtolower(trim((string)($_SESSION['user']['email'] ?? 'guest'))));
             $_SESSION[self::SESSION_KEY] = $snapshot;
             return true;
         } catch (Throwable $e) {
@@ -564,7 +566,8 @@ class LabelScanController
         if (isset($this->hooks['client'])) {
             return ($this->hooks['client'])();
         }
-        return SearchRecommendClient::fromEnv();
+        // Label scanning has its own feature gate; disabling search must not disable uploads/text analysis.
+        return SearchRecommendClient::forIndependentFeatureFromEnv();
     }
 
     private function lookup(): callable

@@ -1,0 +1,116 @@
+<?php
+declare(strict_types=1);
+
+/** Public product facts from the SAME visibility/model boundary as the storefront. Read-only. */
+final class ChatCatalogContext
+{
+    public static function category(string $message): ?string
+    {
+        $text = SupportKnowledge::fold($message);
+        $types = [
+            'Serum / Tinh Chất' => '/\b(serum|tinh chat)\b/u',
+            'Toner / Nước Cân Bằng Da' => '/\b(toner|nuoc can bang)\b/u',
+            'Sữa Rửa Mặt' => '/\b(sua rua mat)\b/u',
+            'Tẩy Trang Mặt' => '/\b(tay trang)\b/u',
+            'Chống Nắng Da Mặt' => '/\b(chong nang)\b/u',
+            'Kem / Gel / Dầu Dưỡng' => '/\b(kem duong|gel duong)\b/u',
+            'Mặt Nạ Giấy' => '/\b(mat na giay)\b/u',
+            'Hỗ Trợ Trị Mụn' => '/\b(ho tro tri mun)\b/u',
+        ];
+        foreach ($types as $type => $pattern) if (preg_match($pattern, $text)) return $type;
+        return null;
+    }
+
+    public static function isRecommendation(string $message): bool
+    {
+        $text = SupportKnowledge::fold($message);
+        return preg_match('/\b(goi y|tim giup|tim cho|de xuat|chon giup|gioi thieu|tu van.*san pham)\b/', $text) === 1
+            || (self::category($message) !== null && preg_match('/\b(tu van|cho toi|cho tui|can mua)\b/', $text) === 1);
+    }
+
+    public static function productId(string $message, ?string $currentId): ?string
+    {
+        if (preg_match('/(?:\b(?:mã|ma|sku|id)\s*[:#]?\s*|#)(\d{1,12})\b/iu', $message, $m)) return $m[1];
+        return $currentId;
+    }
+
+    public static function facts(string $id, array $row, array $full): array
+    {
+        $inci = trim((string)($full['thanh_phan_full'] ?? ''));
+        if (preg_match('/^(?:đang cập nhật|chưa có|không rõ|n\/a)$/iu', $inci)) $inci = '';
+        $price = (int)($row['gia_ban'] ?? 0);
+        if (function_exists('get_effective_product_price')) {
+            $quote = get_effective_product_price($id, $row);
+            $price = (int)($quote['effective_price'] ?? $price);
+        }
+        $image = $row['link_hinh_anh'] ?? $row['hinh_anh'] ?? '';
+        if (is_array($image)) $image = reset($image) ?: '';
+        $image = function_exists('resolve_image_url') ? resolve_image_url((string)$image)
+            : trim((string)((preg_split('/\s*\|\s*/', trim((string)$image)) ?: [])[0] ?? ''));
+        return [
+            'id'=>$id, 'name'=>(string)($row['ten_san_pham'] ?? ''), 'price'=>$price,
+            'brand'=>(string)($row['thuong_hieu'] ?? ''),
+            'category'=>(string)($row['danh_muc_day_du'] ?? $row['loai_san_pham'] ?? ''),
+            'skin_type'=>(string)($row['loai_da'] ?? ''),
+            'ingredients_text'=>mb_substr($inci, 0, 14000, 'UTF-8'), 'ingredients_verified'=>$inci !== '',
+            'usage'=>mb_substr((string)($full['hdsd'] ?? ''), 0, 3000, 'UTF-8'),
+            'confirmed_summary'=>mb_substr((string)($full['thanh_phan'] ?? ''), 0, 3000, 'UTF-8'),
+            'in_stock'=>(int)($row['so_luong_ton_kho'] ?? 0)>0 && ($row['trang_thai_kho'] ?? '') !== 'het_hang',
+            'image_url'=>(string)$image, 'detail_url'=>'index.php?r=chitiet&id='.rawurlencode($id),
+        ];
+    }
+
+    public static function load($db, string $message, ?string $currentId, array $cart): array
+    {
+        if ($db === null) return [];
+        $category = self::category($message);
+        $recommend = self::isRecommendation($message) && self::productId($message, null) === null;
+        $id = self::productId($message, $currentId);
+        $cartRequest = preg_match('/\b(phan tich|kiem tra|xung dot|co gi|xem)\b.*\bgio(?: hang)?\b|\bgio hang.*\b(phan tich|xung dot)\b/', SupportKnowledge::fold($message));
+        if (!$recommend && !$id && !$cartRequest) return [];
+        try {
+            require_once __DIR__.'/../models/SanPham.php';
+            $model = new SanPham($db);
+            $kind = $cartRequest ? 'cart' : ($recommend ? 'recommend' : 'product');
+            $ids = $id ? [$id] : [];
+            $complete = true;
+            if ($cartRequest) $ids = array_map(static fn($item)=>(string)$item['id'], $cart);
+            elseif ($recommend) {
+                $ids = [];
+                // Select small candidate IDs once; do not recount/paginate the entire catalog on
+                // every chat turn. Visibility is still enforced below by the storefront model.
+                $filter = [];
+                if ($category) {
+                    $leaf = new MongoDB\BSON\Regex('(?:^|->\\s*)'.preg_quote($category, '/').'\\s*$', 'i');
+                    $filter = ['$or'=>[['loai_san_pham'=>$leaf], ['danh_muc_day_du'=>$leaf]]];
+                }
+                foreach ($db->san_pham->find($filter, ['projection'=>['_id'=>0, 'ma_san_pham'=>1],
+                    'sort'=>['so_luong_danh_gia'=>-1, 'ma_san_pham'=>-1], 'limit'=>2049]) as $item) {
+                    if (count($ids) === 2048) { $complete = false; break; }
+                    $ids[] = (string)$item['ma_san_pham'];
+                }
+            }
+            $ids = array_values(array_unique($ids));
+            // Do not trust the AI snapshot or client names/availability. Recheck public visibility in PHP.
+            $visible = $ids ? $model->findVisibleByIds($ids) : [];
+            $full = [];
+            if ($visible) {
+                $numeric = array_map(static fn($item)=>(int)$item['ma_san_pham'], $visible);
+                foreach ($db->san_pham->find(['ma_san_pham'=>['$in'=>$numeric]], ['projection'=>[
+                    '_id'=>0, 'ma_san_pham'=>1, 'thanh_phan_full'=>1, 'thanh_phan'=>1, 'hdsd'=>1,
+                ]]) as $row) $full[(string)$row['ma_san_pham']] = (array)$row;
+            }
+            $products = [];
+            foreach ($visible as $row) {
+                $pid = (string)$row['ma_san_pham'];
+                $products[] = self::facts($pid, $row, $full[$pid] ?? []);
+            }
+            return ['source'=>'storefront', 'kind'=>$kind, 'category'=>$category, 'requested_id'=>$id,
+                'complete'=>$complete, 'products'=>$products];
+        } catch (Throwable $e) {
+            error_log('[SYNA] public catalog context unavailable: '.get_class($e));
+            return ['source'=>'storefront', 'kind'=>$cartRequest?'cart':($recommend?'recommend':'product'),
+                'category'=>$category, 'requested_id'=>$id, 'unavailable'=>true, 'products'=>[]];
+        }
+    }
+}

@@ -103,7 +103,9 @@
       body: JSON.stringify({
         message: String(options.message || ''),
         conversation_id: options.conversationId || undefined,
-        current_product_id: options.currentProductId || undefined
+        current_product_id: options.currentProductId || undefined,
+        recent_user_messages: options.recentUserMessages || undefined,
+        scan_message_id: options.scanMessageId || undefined
       })
     }).then(readResponse).catch(function (error) {
       if (request.aborted || isAbortError(error)) return { aborted: true };

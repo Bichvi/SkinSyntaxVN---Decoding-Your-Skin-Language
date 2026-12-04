@@ -284,6 +284,21 @@ class LabelAnalyzeService:
             usage.extend(getattr(label, "usage", None) or ())
             name, brand, ptype = (req.product_name or label.product_name, req.brand or label.brand,
                                   label.product_type or "other")
+            identity = (name + " " + brand).casefold()
+            if any(
+                word in identity for word in ("purified drinking water", "drinking water", "nước uống", "aquafina")
+            ):
+                return _blank("out_of_scope", name, brand, ptype)
+            if getattr(label, "text_status", "unknown") in {"partial", "unreadable"} or (
+                label.is_label and len(label.ingredients_text) < config.MIN_INGREDIENTS_TEXT
+            ):
+                partial = _blank("unreadable", name, brand, ptype)
+                partial["ingredients"]["raw_text"] = label.ingredients_text
+                return partial
+            if getattr(label, 'image_kind', 'unknown') == 'other':
+                return _blank('out_of_scope' if identity.strip() else 'unreadable', name, brand, ptype)
+            if getattr(label, 'text_status', 'unknown') == 'no_inci':
+                return _blank('not_label', name, brand, ptype)
             if not looks_like_label(label):
                 return _blank("not_label", name, brand, ptype)
             text, source = label.ingredients_text, "photo"
@@ -309,16 +324,9 @@ class LabelAnalyzeService:
         raw_text = text
         if found is not None:
             matched_id, match_score = found.product_id, found.score
-            name, source, raw_text = (found.name or name)[:200], "catalog", ""
-            pairs = [(k, r) for k, r in found.keys]
-            total = len(pairs)
-            recognized = sum(1 for k, _ in pairs if k in by_key)
-            items = []
-            for k, r in pairs:
-                entry = by_key.get(k)
-                items.append({"key": k, "name": entry.inci if entry else k, "name_vi": entry.name_vi if entry else None,
-                              "role": entry.role if entry else None, "rank": r,
-                              "highlight": bool(entry and entry.role == "active")})
+            # A match may identify the product, but cannot replace what was actually transcribed
+            # or what the user just corrected (formulas/labels may differ between versions).
+            name = (found.name or name)[:200]
             if ptype == "other":
                 ptype = self._type_from_catalog(found.product_id)
         ratio = recognized / total if total else 0.0

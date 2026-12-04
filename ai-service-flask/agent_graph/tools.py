@@ -51,6 +51,8 @@ class ToolContext:
     # The customer's message of this turn (used to keep the open draft's receiver when it is not mentioned).
     message: str = ""
     current_product_id: str | None = None
+    catalog_context: dict[str, Any] = field(default_factory=dict)
+    verified_support: dict[str, Any] = field(default_factory=dict)
 
 
 class _Args(BaseModel):

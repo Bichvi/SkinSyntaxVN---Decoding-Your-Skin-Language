@@ -44,6 +44,7 @@ for command in docker git sha256sum stat df awk sed sort; do require "$command";
 # shellcheck disable=SC1090
 SKINSYNTAX_INTERPOLATION_ENV_FILES=()
 SKINSYNTAX_INTERPOLATION_ENV_SHA256=()
+SKINSYNTAX_BOOTSTRAP_NEW_OVERLAYS=()
 # shellcheck disable=SC1090
 source "$config_file"
 
@@ -69,7 +70,7 @@ done
 [[ ${SKINSYNTAX_EXPECTED_UNTRACKED_CHANGES:-} =~ ^[0-9]+$ ]] || die 'expected untracked-change count is required'
 [[ ${SKINSYNTAX_EXPECTED_COMPOSE_CONTAINERS:-} =~ ^[0-9]+$ ]] || die 'expected Compose container count is required'
 [[ ${SKINSYNTAX_GHCR_VISIBILITY:-} =~ ^(public|private)$ ]] || die 'GHCR visibility must be public or private'
-for name in SKINSYNTAX_PRODUCTION_COMPOSE_FILES SKINSYNTAX_EXTERNAL_OVERLAYS SKINSYNTAX_EXTERNAL_OVERLAY_SHA256; do
+for name in SKINSYNTAX_PRODUCTION_COMPOSE_FILES SKINSYNTAX_EXTERNAL_OVERLAYS SKINSYNTAX_EXTERNAL_OVERLAY_SHA256 SKINSYNTAX_BOOTSTRAP_NEW_OVERLAYS; do
     declaration=$(declare -p "$name" 2>/dev/null || true)
     [[ $declaration == 'declare -a '* ]] || die "$name must be an indexed array"
 done
@@ -99,6 +100,12 @@ for index in "${!SKINSYNTAX_EXTERNAL_OVERLAYS[@]}"; do
     [[ $actual == "$expected" ]] || die "checksum mismatch for $path"
     [[ ${external_seen[$path]:-0} == 0 ]] || die "duplicate external overlay: $path"
     external_seen[$path]=1
+done
+declare -A new_overlay_seen=()
+for path in "${SKINSYNTAX_BOOTSTRAP_NEW_OVERLAYS[@]}"; do
+    [[ ${external_seen[$path]:-0} == 1 ]] || die 'new bootstrap overlay must be external and checksum-approved'
+    [[ ${new_overlay_seen[$path]:-0} == 0 ]] || die 'duplicate new bootstrap overlay'
+    new_overlay_seen[$path]=1
 done
 
 compose_ids=$(docker ps -q --filter 'label=com.docker.compose.project=skinsyntax')
@@ -130,7 +137,8 @@ for id in $compose_ids; do
     done
 done
 for path in "${!configured_order[@]}"; do
-    [[ ${observed_files[$path]:-0} == 1 ]] || die "configured Compose file does not appear on a running container: $path"
+    [[ ${observed_files[$path]:-0} == 1 || ${new_overlay_seen[$path]:-0} == 1 ]] \
+        || die "configured Compose file does not appear on a running container: $path"
 done
 compose=(docker compose --project-name skinsyntax --project-directory "$app_dir" --env-file "$app_dir/.env" --profile '*')
 for input in "${SKINSYNTAX_INTERPOLATION_ENV_FILES[@]}"; do compose+=(--env-file "$input"); done
@@ -147,7 +155,14 @@ for path in "${SKINSYNTAX_EXTERNAL_OVERLAYS[@]}"; do
     ((found == 1)) || die "approved external overlay is not active: $path"
 done
 
-hashes=$("${compose[@]}" config --hash '*' 2>/dev/null) || die 'audited Compose stack does not resolve'
+# Compose 2.40 config --hash intentionally skips service env_file resolution.
+# Hash the canonical, fully resolved model instead, matching create/up. Compose
+# already escapes literal dollars in this model; pass it through unchanged.
+# Keep secret-bearing JSON on the pipe, never in audit output or a disk file.
+hashes=$("${compose[@]}" config --format json 2>/dev/null | \
+    docker compose --project-name skinsyntax --project-directory "$app_dir" \
+        --profile '*' -f - config --hash '*' 2>/dev/null) \
+    || die 'audited Compose stack does not resolve'
 legacy_pins='services:'
 for id in $compose_ids; do
     meta=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}} {{index .Config.Labels "com.docker.compose.config-hash"}} {{.Image}}' "$id")
@@ -160,7 +175,7 @@ for id in $compose_ids; do
 done
 
 renderer=${SKINSYNTAX_SYNA_RENDERER_CONTAINER:-skinsyntax-syna-renderer}
-renderer_id=$(docker ps -q --filter "name=^/${renderer}$" | head -n 1)
+renderer_id=$(docker ps -q --filter "name=^/${renderer}$" | sed -n '1p')
 [[ -n $renderer_id ]] || die "independent renderer is not running: $renderer"
 [[ -z $(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$renderer_id") ]] \
     || die 'SYNA renderer must remain outside the Compose project'
@@ -197,7 +212,7 @@ audit_tmp=$stage/bootstrap-audit.txt
 for key in EDGE_IMAGE PHP_IMAGE WEB_IMAGE AI_IMAGE AI_IDOL_IMAGE AI_IDOL_AGENT_IMAGE VOICE_IMAGE LIVEKIT_IMAGE; do
     service=${service_keys[$key]}
     cid=$(docker ps -q --filter 'label=com.docker.compose.project=skinsyntax' \
-        --filter "label=com.docker.compose.service=$service" | head -n 1)
+        --filter "label=com.docker.compose.service=$service" | sed -n '1p')
     if [[ -n $cid ]]; then ref=$(docker inspect -f '{{.Image}}' "$cid"); else ref=skinsyntax-absent:legacy; fi
     [[ $ref =~ ^(ghcr\.io/[a-z0-9._/-]+:sha-[a-f0-9]{40}(@sha256:[a-f0-9]{64})?|[A-Za-z0-9._/-]+(:[A-Za-z0-9._-]+)?|sha256:[a-f0-9]{64})$ ]] \
         || die "missing safe current/fallback image for $key ($service)"

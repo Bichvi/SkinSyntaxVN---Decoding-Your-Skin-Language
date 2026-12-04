@@ -182,6 +182,10 @@ $out = $streamWithProfile(true, ['id' => 7, 'email' => 'a@b.test'], $resolver, '
 $check('outbound_profile_comes_from_resolver_not_client', ($out['profile'] ?? null) === ['skin_type' => 'Da thường'] && $calls === ['a@b.test']);
 $out = $streamWithProfile(false, [], $resolver, '{"message":"x","profile":{"skin_type":"EVIL"}}');
 $check('guest_outbound_has_no_profile', !array_key_exists('profile', $out));
+$out = $streamWithProfile(false, [], null, '{"recent_user_messages":["Da tôi dầu",{},"Tránh Fragrance"]}');
+$check('guest_self_reports_are_bounded_strings_separate_from_profile', ($out['self_reported_turns'] ?? null) === ['Da tôi dầu','Tránh Fragrance'] && !isset($out['profile']));
+$out = $streamWithProfile(true, ['id'=>7,'email'=>'a@b.test'], $resolver, '{"recent_user_messages":["Da tôi khô"]}');
+$check('account_history_cannot_be_supplied_by_client', !isset($out['self_reported_turns']));
 $out = $streamWithProfile(true, ['id' => 7, 'email' => 'a@b.test'], static fn(string $e): ?array => [], '{"message":"x"}');
 $check('empty_resolved_profile_is_omitted', !array_key_exists('profile', $out));
 
@@ -196,6 +200,14 @@ foreach (['<script>', ['191'], str_repeat('a', 65)] as $invalidProductId) {
 $snapOk = ['name' => 'NIVEA', 'ingredients' => ['Aqua', 'Glycerin'], 'scanned_at' => 10000];
 $sk = LabelScanController::SESSION_KEY;
 $check('scanned: còn hạn -> trả snapshot', ChatAgentController::scannedProductFromSession([$sk => $snapOk], 10100) === $snapOk);
+$bound = $snapOk + ['message_id'=>'ls-a-1'];
+$check('scanned: requires the same image message in the current chat', ChatAgentController::scannedProductFromSession([$sk=>$bound],10100,'ls-a-1') === $bound
+    && ChatAgentController::scannedProductFromSession([$sk=>$bound],10100) === null
+    && ChatAgentController::scannedProductFromSession([$sk=>$bound],10100,'ls-a-2') === null);
+$owned = $snapOk + ['owner'=>hash('sha256', 'a@b.test')];
+$check('scanned: logout or account switch discards prior owner', ChatAgentController::scannedProductFromSession([$sk=>$owned],10100) === null
+    && ChatAgentController::scannedProductFromSession([$sk=>$owned,'user'=>['email'=>'other@b.test']],10100) === null
+    && ChatAgentController::scannedProductFromSession([$sk=>$owned,'user'=>['email'=>'a@b.test']],10100) === $owned);
 $check('scanned: hết hạn (> TTL) -> null', ChatAgentController::scannedProductFromSession([$sk => $snapOk], 10000 + LabelScanController::SESSION_TTL + 1) === null);
 $check('scanned: đúng biên TTL vẫn còn hạn', ChatAgentController::scannedProductFromSession([$sk => $snapOk], 10000 + LabelScanController::SESSION_TTL) === $snapOk);
 $check('scanned: thiếu khóa -> null', ChatAgentController::scannedProductFromSession([], 10100) === null);

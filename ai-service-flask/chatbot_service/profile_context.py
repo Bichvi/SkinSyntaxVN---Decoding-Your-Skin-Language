@@ -59,12 +59,16 @@ def normalize_profile(profile: Any) -> Dict[str, Any]:
                 return v.strip()
         vals = _first_list(profile, *keys)
         return ", ".join(vals) if vals else None
-    return {
+    result = {
         "skin_type": _single("skin_type", "loai_da"),
         "skin_issues": _first_list(profile, "skin_issues", "tinh_trang_da", "concerns"),
         "avoid_ingredients": _first_list(profile, "avoid_ingredients", "thanh_phan_can_tranh"),
         "goal": _single("goal", "muc_tieu_cham_soc"),
     }
+    budget = profile.get("budget_max", profile.get("budget", profile.get("ngan_sach")))
+    if isinstance(budget, (int, float)) and not isinstance(budget, bool) and budget > 0:
+        result["budget"] = int(budget)
+    return result
 
 
 def profile_context_lines(normalized: Dict[str, Any]) -> List[str]:
@@ -77,4 +81,6 @@ def profile_context_lines(normalized: Dict[str, Any]) -> List[str]:
         lines.append(f"- Thành phần cần tránh: {', '.join(normalized['avoid_ingredients'])}")
     if normalized.get("goal"):
         lines.append(f"- Mục tiêu chăm sóc: {normalized['goal']}")
+    if normalized.get("budget"):
+        lines.append(f"- Ngân sách tối đa: {normalized['budget']:,} VND".replace(",", "."))
     return lines

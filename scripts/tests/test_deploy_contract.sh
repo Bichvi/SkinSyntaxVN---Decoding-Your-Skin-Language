@@ -99,6 +99,12 @@ if [[ ${1:-} == ps && " $* " == *'--format'* ]]; then
   exit 0
 fi
 if [[ ${1:-} == ps && " $* " == *'-q'* ]]; then
+  if [[ $* == *'name='* && ${DOCKER_TEST_SPLIT_RENDERER_OUTPUT:-0} == 1 ]]; then
+    printf 'cid-renderer\n'
+    /bin/sleep 0.05
+    printf 'cid-extra\n'
+    exit 0
+  fi
   for arg in "$@"; do
     if [[ $arg == label=com.docker.compose.service=* ]]; then
       printf 'cid-%s\n' "${arg##*=}"
@@ -323,3 +329,27 @@ printf "SMTP_PASS='changed fixture'\n" >"$interpolation"
 if bash "$repo/scripts/deploy.sh" --rollback --app-dir "$app"; then exit 1; fi
 if grep -Eq '( pull | up -d )' "$log"; then exit 1; fi
 echo 'interpolation drift blocks deployment and rollback without container changes'
+
+# A successful build is not approval to discard source-only production fixes.
+# The first legacy-to-image cutover must name the exact reviewed release.
+cp "$config.clean" "$config"
+printf "SMTP_PASS='fixture only'\n" >"$interpolation"
+sha256sum "$config" "$app/.env" "$interpolation" >"$app/.deploy/host-inputs.sha256"
+# docker ps can produce output in more than one write. Early-closing head under
+# pipefail must not turn a valid baseline into a SIGPIPE or nested rollback.
+DOCKER_TEST_SPLIT_RENDERER_OUTPUT=1 bash "$repo/scripts/deploy.sh" --release-sha "$new_sha" --app-dir "$app" \
+  --compose-dir "$candidate" --compose-overlay "$candidate/docker-compose.images.prod.yml" --reconcile-config
+bash "$repo/scripts/deploy.sh" --rollback --app-dir "$app"
+echo 'split Docker output is drained safely'
+sed -i 's/^RELEASE_SHA=.*/RELEASE_SHA=legacy-bootstrap/' "$app/.deploy/current.env"
+args=()
+for key in "${keys[@]}"; do
+    args+=(--image "$key=ghcr.io/test/skinsyntax-test:sha-$new_sha@sha256:$new_digest")
+done
+: >"$log"
+if bash "$repo/scripts/deploy.sh" --release-sha "$new_sha" --app-dir "$app" \
+  --compose-dir "$candidate" --compose-overlay "$candidate/docker-compose.images.prod.yml" "${args[@]}" \
+  >"$root/first-cutover.log" 2>&1; then exit 1; fi
+grep -q 'lacks reviewed production/source equivalence' "$root/first-cutover.log"
+if grep -Eq '( pull | up -d )' "$log"; then exit 1; fi
+echo 'first image cutover requires explicit source equivalence approval'
