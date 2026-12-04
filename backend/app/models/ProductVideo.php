@@ -510,14 +510,15 @@ class ProductVideo {
     public function getManageableVideos(): array {
         $campaignsMap = [];
         try {
-            foreach ($this->db->ai_idol_campaigns->find([]) as $c) {
+            foreach ($this->db->ai_idol_campaigns->find([], ['projection' => ['name' => 1]]) as $c) {
                 $campaignsMap[(string)$c['_id']] = (string)($c['name'] ?? 'Chương trình Syna');
             }
         } catch (Throwable $e) {}
 
         $segmentsMap = [];
         try {
-            foreach ($this->db->ai_idol_segments->find([]) as $s) {
+            foreach ($this->db->ai_idol_segments->find([], ['projection' => ['video_id' => 1, 'campaign_id' => 1,
+                'product_id' => 1, 'status' => 1, 'script_text' => 1]]) as $s) {
                 $vid = (string)($s['video_id'] ?? '');
                 if ($vid !== '') {
                     $segmentsMap[$vid] = [
@@ -543,7 +544,10 @@ class ProductVideo {
         $productThumbs = [];
         $videos = [];
         try {
-            $cursor = $this->db->ai_idol_videos->find([], ['sort' => ['created_at' => -1]]);
+            $cursor = $this->db->ai_idol_videos->find([], ['sort' => ['created_at' => -1], 'projection' => [
+                'product_id' => 1, 'job_id' => 1, 'duration' => 1, 'format' => 1, 'resolution' => 1,
+                'render_status' => 1, 'created_at' => 1, 'purpose' => 1, 'product_page_backfill' => 1,
+            ]]);
             foreach ($cursor as $v) {
                 $vid = (string)$v['_id'];
                 $seg = $segmentsMap[$vid] ?? [];
@@ -591,7 +595,7 @@ class ProductVideo {
             try {
                 $pCursor = $this->db->san_pham->find([
                     'ma_san_pham' => ['$in' => array_keys($productThumbs)]
-                ]);
+                ], ['projection' => ['ma_san_pham' => 1, 'ten_san_pham' => 1, 'link_hinh_anh' => 1, 'hinh_anh' => 1]]);
                 foreach ($pCursor as $pDoc) {
                     $pid = (string)($pDoc['ma_san_pham'] ?? $pDoc['_id']);
                     $rawImg = explode('|', (string)($pDoc['link_hinh_anh'] ?? $pDoc['hinh_anh'] ?? ''))[0];

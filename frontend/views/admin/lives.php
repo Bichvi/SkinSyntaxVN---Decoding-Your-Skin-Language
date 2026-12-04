@@ -155,9 +155,6 @@ foreach ($sessions as $ls) {
             </small>
             </div>
           </div>
-          <button type="button" class="btn btn-sm px-3 py-2 text-white fw-bold rounded-pill" style="background: #183B2B;" onclick="switchAdminLiveTab('create')">
-            <i class="bi bi-plus-lg me-1"></i>Khởi tạo phiên mới ngay
-          </button>
         </div>
       </div>
 

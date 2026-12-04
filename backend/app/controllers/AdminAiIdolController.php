@@ -415,6 +415,7 @@ class AdminAiIdolController {
 
     public function health(): void {
         $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         header('Content-Type: application/json; charset=utf-8');
         echo $this->callFlaskAPI('GET', '/api/ai-idol/health/dependencies');
         exit;
@@ -1282,6 +1283,7 @@ class AdminAiIdolController {
 
     public function listProductVideos(): void {
         $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         header('Content-Type: application/json; charset=utf-8');
         require_once __DIR__ . '/../models/ProductVideo.php';
         require_once __DIR__ . '/../models/VideoRewardCampaign.php';
