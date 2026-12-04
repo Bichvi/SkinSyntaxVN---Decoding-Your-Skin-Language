@@ -1,18 +1,20 @@
 const CACHE_PREFIX = 'skinsyntax-static-';
-const CACHE_NAME = CACHE_PREFIX + 'v17';
+const CACHE_NAME = CACHE_PREFIX + 'v18';
 const ASSET_ROOT = new URL(self.skinSyntaxAssetPath || 'assets/', self.registration.scope).pathname;
 importScripts(
   ASSET_ROOT + 'js/product-prefetch-worker.js?v=6',
   ASSET_ROOT + 'js/loading-shell-worker.js?v=9',
   ASSET_ROOT + 'js/storefront-swr-contract.js?v=3',
-  ASSET_ROOT + 'js/home-preview-worker.js?v=10'
+  ASSET_ROOT + 'js/home-preview-worker.js?v=10',
+  ASSET_ROOT + 'js/admin-preview-contract.js?v=1',
+  ASSET_ROOT + 'js/admin-preview-worker.js?v=1'
 );
 const PAGE_CACHE = 'skinsyntax-pages-v1';
 const PAGE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const PAGE_VIEW_ROUTES = 'home|tatca|danhmuc|danhsach|product_collection|flash_sale|goiy|yeu_thich';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(self.skinSyntaxLoadingShell.precache(CACHE_NAME).catch(() => undefined));
+  event.waitUntil(Promise.allSettled([self.skinSyntaxLoadingShell.precache(CACHE_NAME),self.skinSyntaxAdminPreview.precache()]));
   self.skipWaiting();
 });
 
@@ -119,6 +121,8 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  self.skinSyntaxAdminPreview.beforeFetch(event,url);
+  if (self.skinSyntaxAdminPreview.handleNavigation(event,url)) return;
   if (self.skinSyntaxProductPrefetch.handle(event, url)) return;
 
   if (request.mode === 'navigate' && url.pathname === new URL('index.php', self.registration.scope).pathname
