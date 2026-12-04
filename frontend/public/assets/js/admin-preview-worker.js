@@ -13,7 +13,7 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
   }
   async function cacheAssets(links=[]) {
     const cache=await caches.open(CACHE_NAME);
-    const fixed=['js/'+profile+'-preview-contract.js?v=1','js/admin-preview.js?v=2','css/admin-preview.css?v=2'];
+    const fixed=['js/'+profile+'-preview-contract.js?v=1','js/admin-preview.js?v=3','css/admin-preview.css?v=2'];
     async function asset(raw,fonts=true){
       try{
         const url=new URL(raw,assets);
@@ -80,7 +80,11 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
   }
   async function store(source,data,version) {
     const actual=contract.page(source.url,scope), supplied=contract.page(data.url,scope),ctx=await context();
-    if(version!==epoch || !actual || !supplied || actual.key!==supplied.key || ctx!==data.context || !ctx || !valid(data)) return false;
+    // WindowClient.url can retain the document's creation URL after pushState.
+    // Filters may change within this display route; record identities may not.
+    const sameDocument=actual && supplied && actual.route===supplied.route &&
+      ['id','slug','ma_live','order_id','ma_don_hang'].every(k=>new URL(actual.url||source.url).searchParams.get(k)===new URL(supplied.url||data.url).searchParams.get(k));
+    if(version!==epoch || !sameDocument || ctx!==data.context || !ctx || !valid(data)) return false;
     const links=(data.links||[]).filter(raw=>{try{const u=new URL(raw,scope);return u.origin===assets.origin && u.pathname.startsWith(assets.pathname) && u.pathname.endsWith('.css');}catch{return false;}}).slice(0,20);
     const record={context:ctx,url:supplied.url,label:supplied.label,savedAt:Date.now(),body:data.body,
       styles:data.styles,links,theme:data.theme==='dark'?'dark':'light',collapsed:!!data.collapsed};
@@ -111,7 +115,7 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
     const html='<!doctype html><html lang="vi" data-theme="'+r.theme+'"'+(r.collapsed?' class="sidebar-is-collapsed"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
       '<meta name="'+meta+'-context" content="'+escape(ctx)+'"><meta name="'+meta+'-snapshot" content="'+r.savedAt+'"><title>'+escape(page.label)+' · Bản đã lưu</title>'+
       r.links.map(h=>'<link rel="stylesheet" href="'+escape(h)+'">').join('')+r.styles.map(s=>'<style>'+s+'</style>').join('')+'</head><body class="'+(site?'site-body site-saved-view':'admin-body')+'">'+r.body+
-      '<script src="'+assets.href+'js/'+profile+'-preview-contract.js?v=1" defer></script><script src="'+assets.href+'js/admin-preview.js?v=2" data-'+profile+'-preview-client data-base="'+escape(scope)+'" defer></script></body></html>';
+      '<script src="'+assets.href+'js/'+profile+'-preview-contract.js?v=1" defer></script><script src="'+assets.href+'js/admin-preview.js?v=3" data-'+profile+'-preview-client data-base="'+escape(scope)+'" defer></script></body></html>';
     return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',[site?'X-SS-Site-Preview':'X-SS-Admin-Preview']:'1','X-Content-Type-Options':'nosniff'}});
   }
   function beforeFetch(event,url) {

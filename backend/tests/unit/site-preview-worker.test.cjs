@@ -15,6 +15,9 @@ const {fixture}=require('./admin-preview-worker.test.cjs');
  for(let i=0;i<43;i++){f.advance(1);await f.message(f.snapshot({url:'https://store.test/index.php?r=goiy&page='+i}),'goiy&page='+i);}
  assert.equal(f.records().size,40);assert.equal((await f.navigate('goiy&page=0')).headers.get('X-SS-Site-Preview'),null);
  console.log('PASS customer identity/version partition, 24h expiry and 40-entry budget');
+ f=await fixture('site');assert.equal((await f.message(f.snapshot({url:'https://store.test/index.php?r=goiy&q=changed-filter'}))).ok,true);
+ assert.equal((await f.message(f.snapshot({url:'https://store.test/index.php?r=goiy&id=another-record'}))).ok,false);
+ console.log('PASS history filters can change inside one display route; record identities stay isolated');
  f=await fixture('site');let start,finish;const began=new Promise(r=>{start=r;}),hold=new Promise(r=>{finish=r;});
  f.setPutGate(async()=>{start();await hold;});const saving=f.message(f.snapshot());await began;
  const purging=f.message({type:'skinsyntax-site-preview-purge'});finish();await Promise.all([saving,purging]);assert.equal(f.records()?.size||0,0);
