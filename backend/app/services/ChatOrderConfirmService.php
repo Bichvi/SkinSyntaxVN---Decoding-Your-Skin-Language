@@ -73,6 +73,7 @@ final class ChatOrderConfirmService
             && $currentItems === $checkoutItems
             && $voucherValid
             && (int)($draft['subtotal'] ?? 0) === (int)($preview['subtotal'] ?? 0)
+            && (int)($draft['shipping'] ?? -1) === ShippingPolicy::fee((int)($preview['subtotal'] ?? 0))
             && (int)($draft['discount'] ?? 0) === $discount;
         if (!$same) {
             return $this->replaceChangedDraft($draft, $user, $checkoutItems, $voucherCode, $now);
@@ -92,7 +93,7 @@ final class ChatOrderConfirmService
             'sdt_nguoi_nhan' => (string)($receiver['sdt_nguoi_nhan'] ?? ''),
             'dia_chi_giao_hang' => (string)($receiver['dia_chi_giao_hang'] ?? ''),
             'hinh_thuc_thanh_toan' => (string)($draft['payment_method'] ?? 'cod'),
-            'phi_van_chuyen' => 30000,
+            'phi_van_chuyen' => ShippingPolicy::fee((int)($preview['subtotal'] ?? 0)),
             'tam_tinh' => (int)($preview['subtotal'] ?? 0),
             'so_tien_giam' => $discount,
             'diem_su_dung' => 0,

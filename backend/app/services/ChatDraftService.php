@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/ShippingPolicy.php';
+
 interface ChatDraftStore
 {
     public function insert(array $d): void;
@@ -173,7 +175,7 @@ final class ChatDraftService
             }
         }
         $discount = max(0, (int)($voucher['discount'] ?? 0));
-        $shipping = 30000;
+        $shipping = ShippingPolicy::fee($subtotal);
         $displayItems = [];
         $storedItems = [];
         foreach ($preview['items'] as $item) {
@@ -255,7 +257,7 @@ final class ChatDraftService
             'items' => $doc['_display_items'] ?? $doc['items'] ?? [],
             'subtotal' => (int)($doc['subtotal'] ?? 0),
             'voucher' => $voucherCode === '' ? null : ['code' => $voucherCode, 'discount' => $discount],
-            'shipping' => (int)($doc['shipping'] ?? 30000),
+            'shipping' => (int)($doc['shipping'] ?? ShippingPolicy::fee((int)($doc['subtotal'] ?? 0))),
             'total' => (int)($doc['total'] ?? 0),
             'receiver' => $this->maskReceiver((array)($doc['receiver'] ?? [])),
             'payment_method' => (string)($doc['payment_method'] ?? 'cod'),

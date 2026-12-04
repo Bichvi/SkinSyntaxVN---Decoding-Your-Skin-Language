@@ -1373,6 +1373,7 @@ class SanPhamController {
     public function cartInsights() {
         header('Cache-Control: private, no-store');
         if (in_array(strtolower(ss_env('CART_INSIGHTS_ENABLED', '1')), ['0', 'false', 'off', 'no'], true)) {
+            header('X-Cart-Insights-State: disabled');
             http_response_code(204);
             return;
         }
@@ -1385,6 +1386,7 @@ class SanPhamController {
             session_write_close(); // chỉ đọc: không giữ khóa phiên khi chờ Flask
         }
         if (!$cartIds) {
+            header('X-Cart-Insights-State: empty');
             http_response_code(204);
             return;
         }
@@ -1398,14 +1400,17 @@ class SanPhamController {
                 header('Retry-After: 30');
                 return;
             }
-            $client = SearchRecommendClient::fromEnv();
+            // Cart analysis has its own feature flag; disabling search must not disable it.
+            $client = SearchRecommendClient::forIndependentFeatureFromEnv();
             if (!$client) {
+                header('X-Cart-Insights-State: unavailable');
                 http_response_code(204);
                 return;
             }
             $profile = $email !== '' ? $this->searchSkinProfile($email) : null;
             $analysis = $client->cartAnalyze($cartIds, is_array($profile) ? $profile : null);
             if ($analysis === null) {
+                header('X-Cart-Insights-State: unavailable');
                 http_response_code(204);
                 return;
             }
@@ -1421,15 +1426,18 @@ class SanPhamController {
             }
             $cartInsights = CartInsights::build($analysis, $products, $cartIds);
             if (empty($cartInsights['visible'])) {
+                header('X-Cart-Insights-State: complete');
                 http_response_code(204);
                 return;
             }
             header('Content-Type: text/html; charset=utf-8');
+            header('X-Cart-Insights-State: complete');
             $viewDir = defined('VIEW_DIR') ? VIEW_DIR : __DIR__ . '/../views';
             require $viewDir . '/partials/cart_insights.php';
         } catch (Throwable $e) {
             error_log('[SEARCH_CART] block error: ' . get_class($e));
             if (!headers_sent()) {
+                header('X-Cart-Insights-State: unavailable');
                 http_response_code(204);
             }
         }
