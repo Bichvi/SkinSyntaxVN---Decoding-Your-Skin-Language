@@ -2,6 +2,7 @@
 // backend/app/controllers/HomeController.php
 require_once __DIR__ . '/../services/AccountAccess.php';
 require_once __DIR__ . '/../services/StorefrontTiming.php';
+require_once __DIR__ . '/../services/ShippingPolicy.php';
 require_once __DIR__ . '/../models/SanPham.php';
 require_once __DIR__ . '/../models/ProductFavorite.php';
 require_once __DIR__ . '/../models/GoiYContentBased.php';
@@ -5868,7 +5869,7 @@ class HomeController {
         $pointRedemption = $this->getAppliedPointsRedemption(max(0, $subtotal - $voucherDiscountAmount), $kh, true);
         $pointsDiscountAmount = (int)($pointRedemption['discount'] ?? 0);
         $discountAmount = $voucherDiscountAmount + $pointsDiscountAmount;
-        $shippingFee = 30000;
+        $shippingFee = ShippingPolicy::fee($subtotal);
         $grandTotal = max(0, $subtotal - $discountAmount) + $shippingFee;
         $selectedPaymentMethod = $this->getSelectedCheckoutPaymentMethod();
         $qrTransfer = $this->getQrTransferConfig();
@@ -6171,7 +6172,7 @@ class HomeController {
                 'sdt_nguoi_nhan' => $sdtNguoiNhan,
                 'dia_chi_giao_hang' => $diaChiGiaoHang,
                 'hinh_thuc_thanh_toan' => $hinhThucThanhToan,
-                'phi_van_chuyen' => 30000,
+                'phi_van_chuyen' => ShippingPolicy::fee($subtotal),
                 'tam_tinh' => $subtotal,
                 'so_tien_giam' => $voucherDiscountAmount,
                 'diem_su_dung' => (int)($pointRedemption['points'] ?? 0),
