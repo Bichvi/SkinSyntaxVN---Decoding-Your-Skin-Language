@@ -1044,7 +1044,7 @@ class QuanTriController {
             'aftercareWorkQueue' => $this->loadAftercareWorkQueue($user),
             'summary' => $summary,
             'user' => $user,
-            'pendingOrders' => $this->model->listOrders('', 'pending'),
+            'pendingOrders' => $this->model->pendingOrderPreview(),
             'conversations' => $this->model->listChatConversations(true, 20),
             'reviews' => $this->model->listReviews('', ['trang_thai_phan_hoi' => 'pending', 'limit' => 60]),
             'questions' => $questions,

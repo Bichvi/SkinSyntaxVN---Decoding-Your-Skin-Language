@@ -118,6 +118,13 @@ try {
     echo 'PASS grouped summary transfer ' . json_encode($sizes) . "\n";
     $all = $before->listOrders();
     same($all, $after->listOrders(), 'export still includes every order and field');
+    same(array_slice($before->listOrders('', 'pending'), 0, 5), $after->pendingOrderPreview(),
+        'pending work preview preserves first five orders including legacy aliases');
+    $pendingMonitor = new ThroughputCommands();
+    MongoDB\Driver\Monitoring\addSubscriber($pendingMonitor);
+    $after->pendingOrderPreview();
+    MongoDB\Driver\Monitoring\removeSubscriber($pendingMonitor);
+    same([['skip' => 0, 'limit' => 5]], $pendingMonitor->orders, 'MongoDB limits pending work hydration to five rows');
     foreach ([['', ''], ['', 'pending'], ['Buyer', ''], ['Legacy', 'completed'], ['no match', '']] as [$q, $status]) {
         $filtered = $before->listOrders($q, $status);
         foreach ([-1, 1, 2, 3, 999] as $requested) {
