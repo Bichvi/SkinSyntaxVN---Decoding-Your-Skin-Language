@@ -381,10 +381,14 @@
       return '<div class="ai-label-card' + (extra ? ' ' + extra : '') + '" data-ls-card data-ls-msg="' + esc(id) + '">' + inner + '</div>';
     };
     if (status === 'not_label') {
-      return root('<div class="ai-label-card__title">Mẹo chụp để Syna đọc được</div>' + renderTips(), 'ai-label-card--note');
+      return root('<div class="ai-label-card__title">Mẹo chụp để Syna đọc được</div>' + renderTips() + renderPasteBox(result, false, true), 'ai-label-card--note');
+    }
+    if (status === 'out_of_scope') {
+      return root(renderHeader(result), 'ai-label-card--note');
     }
     if (status === 'vision_unavailable' || status === 'unreadable') {
-      return root(renderPasteBox(result, false, true), 'ai-label-card--note');
+      var partialText = status === 'unreadable' && result.ingredients && result.ingredients.raw_text;
+      return root((partialText ? '<p>Phần chữ đọc được: ' + esc(partialText) + '</p>' : '') + renderPasteBox(result, false, true), 'ai-label-card--note');
     }
     if (status !== 'ok') { return ''; }
 
@@ -477,7 +481,8 @@
     var say = function (text) { opts.addMessage({ role: 'assistant', content: text }); };
     var uid = function (p) { return p + Date.now() + '-' + Math.floor(Math.random() * 1e6); };
 
-    var post = function (fields, blob) {
+    var post = function (fields, blob, messageId) {
+      if (messageId) { fields.scan_message_id = messageId; }
       var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var timer = setTimeout(function () { if (ctl) { ctl.abort(); } }, 30000);
       return fetch(opts.endpoint, {
@@ -510,7 +515,7 @@
       var payload = buildQuickPickPayload(result, skin, sensitive, opts.csrf, convId());
       setBusy(true);
       card.classList.add('is-busy');
-      post(payload).then(function (json) {
+      post(payload, null, msgId).then(function (json) {
         if (json && json.ok === true && json.result) {
           states[msgId] = { skin_type: skin || null, sensitive: !!sensitive };
           opts.replaceMessage(msgId, toMessage(json, msgId, states[msgId]));
@@ -523,9 +528,10 @@
 
     var withTyping = function (run) {
       var typingId = uid('ls-t-');
+      var resultId = uid('ls-a-');
       opts.addMessage({ role: 'assistant', content: '...', typing: true, typingText: 'Syna đang đọc nhãn…', id: typingId });
-      return run().then(function (json) {
-        opts.replaceMessage(typingId, toMessage(json, uid('ls-a-')));
+      return run(resultId).then(function (json) {
+        opts.replaceMessage(typingId, toMessage(json, resultId));
       });
     };
 
@@ -547,7 +553,7 @@
         var userId = uid('ls-u-');
         rememberThumb(userId, blob);
         opts.addMessage({ role: 'user', content: '📷 Ảnh nhãn sản phẩm', id: userId, labelThumb: true });
-        return withTyping(function () { return post(buildImagePayload(blob, opts.csrf, convId()), blob); });
+        return withTyping(function (id) { return post(buildImagePayload(blob, opts.csrf, convId()), blob, id); });
       }).catch(function (err) {
         say(err && err.code === 'too_large' ? 'Ảnh quá lớn. Bạn chụp lại hoặc chọn ảnh nhỏ hơn nhé.' : ERROR_TEXT.unavailable);
       }).then(function () { setBusy(false); });
@@ -593,7 +599,7 @@
         var text = ta ? String(ta.value || '').trim() : '';
         if (text.length < TEXT_MIN || text.length > TEXT_MAX) { say(ERROR_TEXT.bad_text); return; }
         setBusy(true);
-        withTyping(function () { return post(buildEditPayload(result, text, opts.csrf, convId())); })
+        withTyping(function (id) { return post(buildEditPayload(result, text, opts.csrf, convId()), null, id); })
           .then(function () { delete drafts[msgId]; delete editOpen[msgId]; })
           .catch(function () { say(ERROR_TEXT.unavailable); })
           .then(function () { setBusy(false); });

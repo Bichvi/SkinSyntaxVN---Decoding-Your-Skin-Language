@@ -48,7 +48,8 @@ def test_label_path_equals_cart_service(a_cats):
         cart_service=cart, catalog=catalog, text_loader=cart.text_loader, aliases=ALIASES,
         vision=lambda *a, **k: LabelText(True, "Glycolic Toner", "Brand", "toner", A_TEXT, "en", "groq"))
     out = service.analyze(LabelRequest(b"\xff\xd8x", "image/jpeg", None, "", "", ("B",), None, None, None, None))
-    assert out["ingredients"]["source"] == "catalog" and out["product"]["matched_product_id"] == "A"
+    assert out["ingredients"]["source"] == "photo" and out["product"]["matched_product_id"] == "A"
+    assert out["ingredients"]["raw_text"] == A_TEXT
     assert [key(c) for c in out["conflicts"]] == [key(c) for c in expected]
     if a_cats[0] == "trang_diem":
         assert expected == []

@@ -368,7 +368,7 @@ final class SearchRecommendClient
         return $data;
     }
 
-    public const LABEL_STATUSES = ['ok', 'not_label', 'unreadable', 'vision_unavailable'];
+    public const LABEL_STATUSES = ['ok', 'not_label', 'unreadable', 'vision_unavailable', 'out_of_scope'];
     public const LABEL_PRODUCT_TYPES = ['cleanser', 'toner', 'serum', 'moisturizer', 'sunscreen', 'mask', 'other'];
     public const LABEL_WARNINGS = ['low_recognition', 'graph_degraded', 'profile_missing', 'cart_empty', 'internal_error'];
     public const LABEL_OVERLAP_GROUPS = ['retinoids', 'exfoliating_acids', 'benzoyl_peroxide', 'vitamin_c'];

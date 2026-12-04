@@ -49,6 +49,15 @@ test('mime whitelist', () => {
   assert.equal(T.isAllowedMime(''), false);
 });
 
+test('outside cosmetics does not open INCI input; partial text is shown escaped', () => {
+  const outside = LS.renderCard(fullResult({status:'out_of_scope'}), 'outside');
+  assert.equal(outside.includes('data-ls-text'), false);
+  const partial = LS.renderCard(fullResult({status:'unreadable',ingredients:{raw_text:'Water, <unknown>'}}), 'partial');
+  assert.match(partial, /Phần chữ đọc được/);
+  assert.match(partial, /Water, &lt;unknown&gt;/);
+  assert.match(partial, /data-ls-text/);
+});
+
 test('renderCard: full result has every block', () => {
   const html = LS.renderCard(fullResult(), 'm1');
   assert.match(html, /data-ls-msg="m1"/);
