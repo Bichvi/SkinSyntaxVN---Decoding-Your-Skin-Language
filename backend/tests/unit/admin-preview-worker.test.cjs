@@ -2,29 +2,33 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const {webcrypto}=require('node:crypto');
 const base='https://store.test/',cacheName='skinsyntax-admin-preview-v1:/';
 const tick=()=>new Promise(r=>setImmediate(r));
-async function fixture(){
-  let ctx='a'.repeat(64),now=100000,gate,putGate;
+async function fixture(profile='admin'){
+  const site=profile==='site',route=site?'goiy':'admin_reports',namespace='skinsyntax-'+profile,
+    cacheName=namespace+'-preview-v1:/';
+  let ctx='a'.repeat(64),now=100000,gate,putGate,fetcher;
   const listeners={},buckets=new Map(),notices=[];
   class Clock extends Date {static now(){return now;}}
   const caches={async open(name){if(!buckets.has(name))buckets.set(name,new Map());const rows=buckets.get(name);
     return {async put(key,value){if(putGate)await putGate();rows.set(String(key.url||key),value.clone());},async match(key){return rows.get(String(key.url||key))?.clone();},async keys(){return [...rows.keys()];},async delete(key){return rows.delete(String(key.url||key));}};},async delete(name){return buckets.delete(name);}};
   const self={registration:{scope:base},cookieStore:{get:async()=>ctx?{value:ctx}:undefined},clients:{matchAll:async()=>[{postMessage:m=>notices.push(m)}]},addEventListener:(t,f)=>listeners[t]=f};
   const sandbox={self,globalThis:self,caches,CACHE_NAME:'static-test',URL,URLSearchParams,Response,AbortSignal,TextEncoder,crypto:webcrypto,Date:Clock,
-    fetch:async()=>{if(gate)await gate;return new Response('');}};
+    fetch:async(...args)=>{if(gate)await gate;return fetcher?fetcher(...args):new Response('');}};
   vm.runInNewContext(fs.readFileSync('frontend/public/assets/js/admin-preview-contract.js','utf8'),sandbox);
   vm.runInNewContext(fs.readFileSync('frontend/public/assets/js/admin-preview-worker.js','utf8'),sandbox);
-  const worker=self.skinSyntaxAdminPreview;
-  const event=(route='admin_reports',method='GET')=>({request:{method,mode:'navigate'},pending:[],waitUntil(p){this.pending.push(p);},respondWith(p){this.response=Promise.resolve(p);},url:new URL('index.php?r='+route,base)});
-  async function message(data,route='admin_reports'){
-    let answer;const e={source:{type:'window',url:new URL('index.php?r='+route,base).href},data,pending:[],ports:[{postMessage:r=>{answer=r;}}],waitUntil(p){this.pending.push(p);}};
+  if(site)vm.runInNewContext(fs.readFileSync('frontend/public/assets/js/site-preview-contract.js','utf8'),sandbox);
+  const worker=site?self.skinSyntaxCreateSavedPreview('site'):self.skinSyntaxAdminPreview;
+  const event=(target=route,method='GET')=>({request:{method,mode:'navigate'},pending:[],waitUntil(p){this.pending.push(p);},respondWith(p){this.response=Promise.resolve(p);},url:new URL('index.php?r='+target,base)});
+  async function message(data,target=route){
+    let answer;const e={source:{type:'window',url:new URL('index.php?r='+target,base).href},data,pending:[],ports:[{postMessage:r=>{answer=r;}}],waitUntil(p){this.pending.push(p);}};
     listeners.message(e);await Promise.all(e.pending);return answer;
   }
-  const snapshot=(extra={})=>({type:'skinsyntax-admin-snapshot',url:base+'index.php?r=admin_reports',context:ctx,body:'<main class="admin-main">Saved display</main>',styles:[],links:[],...extra});
-  const navigate=async(route='admin_reports')=>{const e=event(route);const handled=worker.handleNavigation(e,e.url);return handled?await e.response:null;};
+  const snapshot=(extra={})=>({type:namespace+'-snapshot',url:base+'index.php?r='+route,context:ctx,body:'<main class="'+(site?'page-shell':'admin-main')+'">Saved display</main>',styles:[],links:[],...extra});
+  const navigate=async(target=route)=>{const e=event(target);const handled=worker.handleNavigation(e,e.url);return handled?await e.response:null;};
   const records=()=>buckets.get(cacheName);
-  return {worker,event,message,snapshot,navigate,records,notices,caches,self,setContext:v=>{ctx=v;},advance:n=>{now+=n;},setGate:p=>{gate=p;},setPutGate:f=>{putGate=f;}};
+  return {worker,event,message,snapshot,navigate,records,notices,caches,self,setFetch:f=>{fetcher=f;},setContext:v=>{ctx=v;},advance:n=>{now+=n;},setGate:p=>{gate=p;},setPutGate:f=>{putGate=f;}};
 }
-(async()=>{
+module.exports={fixture};
+if(require.main===module)(async()=>{
   let f=await fixture();
   assert.equal((await f.message(f.snapshot())).ok,true);
   assert.equal((await f.navigate()).headers.get('X-SS-Admin-Preview'),'1');

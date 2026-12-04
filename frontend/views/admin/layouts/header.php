@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/fontawesome.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/admin.css?v=<?= (int)@filemtime(dirname(__DIR__, 3) . '/public/assets/css/admin.css') ?>">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/admin-preview.css?v=1">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/admin-preview.css?v=2">
     <?php if (in_array($_GET['r'] ?? 'admin_dashboard', ['admin', 'admin_dashboard', 'staff_dashboard', 'admin_reports'], true)): ?>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous" defer></script>
     <?php endif; ?>
