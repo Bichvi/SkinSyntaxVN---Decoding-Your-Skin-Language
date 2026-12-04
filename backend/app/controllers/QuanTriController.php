@@ -444,8 +444,10 @@ class QuanTriController {
         $this->requireRole(['admin']);
         $q = trim((string)($_GET['q'] ?? ''));
         $editId = max(0, (int)($_GET['edit'] ?? 0));
+        $categories = $this->model->listCategories();
         $this->renderAdmin('categories', [
-            'items' => $this->model->listCategories($q),
+            'items' => $this->model->filterCategories($categories, $q),
+            'allCategories' => $categories,
             'editing' => $editId > 0 ? $this->model->getCategoryById($editId) : null,
             'q' => $q,
         ]);

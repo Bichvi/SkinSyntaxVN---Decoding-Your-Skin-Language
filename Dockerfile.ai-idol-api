@@ -1,0 +1,17 @@
+# Optional: reuse a verified local Python service image on a disk-constrained host.
+ARG AI_IDOL_API_BASE_IMAGE=python:3.11-slim
+FROM ${AI_IDOL_API_BASE_IMAGE}
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/opt/skinsyntax-ai-idol
+
+COPY ai-idol-service/requirements-api.txt /tmp/ai-idol-api-requirements.txt
+RUN pip install --no-cache-dir -r /tmp/ai-idol-api-requirements.txt
+
+WORKDIR /opt/skinsyntax-ai-idol
+COPY ai-idol-service/ ./
+
+EXPOSE 5003
+CMD ["gunicorn", "--bind", "0.0.0.0:5003", "--workers", "1", "--threads", "4", "--timeout", "120", "app:app"]

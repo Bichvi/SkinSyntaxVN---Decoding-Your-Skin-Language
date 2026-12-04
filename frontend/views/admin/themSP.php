@@ -65,7 +65,7 @@ foreach ($categoryOptions as $option) {
 					<label class="form-label">Danh mục</label>
 					<input type="hidden" name="ma_danh_muc" value="<?= h($selectedCategoryId) ?>">
 					<input type="text" class="form-control" name="ten_danh_muc_input" value="<?= h($selectedCategoryLabel) ?>" placeholder="Nhập tên danh mục để tìm..." list="category-options" data-lookup-input data-target-hidden="ma_danh_muc">
-					<div class="form-text">Nếu chưa có, danh mục mới sẽ được tạo.</div>
+					<div class="form-text">Tên mới sẽ tạo danh mục chính. Để chọn nhóm cha, tạo trước tại mục Quản lý danh mục.</div>
 				</div>
 				<div class="col-md-4">
 					<label class="form-label">Dung tích</label>
