@@ -11,7 +11,7 @@
   const send=(data)=>new Promise(resolve=>{
     const worker=navigator.serviceWorker.controller||registration?.active;
     if(!worker)return resolve(null);
-    const channel=new MessageChannel(),timer=setTimeout(()=>resolve(null),5000);
+    const channel=new MessageChannel(),timer=setTimeout(()=>resolve(null),15000);
     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data);};
     worker.postMessage(data,[channel.port2]);
   });

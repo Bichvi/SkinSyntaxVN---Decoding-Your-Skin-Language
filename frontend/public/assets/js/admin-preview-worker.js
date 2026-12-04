@@ -4,6 +4,7 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
   const scope=self.registration.scope, contract=site?self.skinSyntaxSitePreviewContract:self.skinSyntaxAdminPreviewContract;
   const cacheName=namespace+'-preview-v1:'+new URL(scope).pathname;
   const assets=new URL(self.skinSyntaxAssetPath || 'assets/',scope);
+  const imageCacheName='skinsyntax-site-product-images-v1';
   let epoch=0,writes=Promise.resolve(),purging=false;
   const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   async function context() {
@@ -29,6 +30,39 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
   async function key(ctx,page) {
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(page.key));
     return new URL('__ss_'+profile+'_preview__/'+ctx+'/'+Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join(''),scope).href;
+  }
+  function publicImage(raw){
+    try{const u=new URL(raw);return u.protocol==='https:' && u.hostname==='media.hcdn.vn'
+      && /^\/(?:catalog|wysiwyg)\//.test(u.pathname) && !u.username && !u.password?u.href:null;}catch{return null;}
+  }
+  async function warmImages(images=[]){
+    if(!site)return;
+    const cache=await caches.open(imageCacheName);
+    await Promise.all([...new Set(images.map(publicImage).filter(Boolean))].slice(0,24).map(async url=>{
+      try{
+        const old=await cache.match(url);
+        if(old && Date.now()-Number(old.headers.get('X-SS-Image-Saved'))<contract.maxAge)return;
+        const reply=await fetch(url,{mode:'cors',credentials:'omit',signal:AbortSignal.timeout(4000)});
+        if(!reply.ok || reply.redirected || !/^image\//i.test(reply.headers.get('Content-Type')||''))return;
+        const declared=Number(reply.headers.get('Content-Length')||0);if(declared>1024*1024)return;
+        // Bound even chunked CDN responses; opaque responses are never stored.
+        const reader=reply.body.getReader(),chunks=[];let size=0;
+        while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;
+          if(size>1024*1024){await reader.cancel();return;}chunks.push(part.value);}
+        const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+        await cache.put(url,new Response(bytes,{headers:{'Content-Type':reply.headers.get('Content-Type'),'Content-Length':String(size),'X-SS-Image-Saved':String(Date.now())}}));
+      }catch{/* Missing CDN images must not block saved text or live navigation. */}
+    }));
+    const entries=await Promise.all((await cache.keys()).map(async key=>{const r=await cache.match(key);return {key,size:Number(r.headers.get('Content-Length')),saved:Number(r.headers.get('X-SS-Image-Saved'))};}));
+    entries.sort((a,b)=>a.saved-b.saved);let bytes=entries.reduce((n,e)=>n+e.size,0),count=entries.length;
+    for(const e of entries)if(count>60 || bytes>12000000 || Date.now()-e.saved>=contract.maxAge){await cache.delete(e.key);bytes-=e.size;count--;}
+  }
+  function handleImage(event,url){
+    if(!site || event.request.method!=='GET' || event.request.destination!=='image' || !publicImage(url.href))return false;
+    event.respondWith((async()=>{const cache=await caches.open(imageCacheName),hit=await cache.match(url.href);
+      if(hit && Date.now()-Number(hit.headers.get('X-SS-Image-Saved'))<contract.maxAge)return hit;
+      if(hit)await cache.delete(url.href);return fetch(event.request);
+    })());return true;
   }
   async function notifyClear(keepContext='') {
     const windows=await self.clients.matchAll({type:'window'});
@@ -110,7 +144,7 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
       const version=epoch;
       writes=writes.catch(()=>{}).then(()=>store(source,data,version));
       // Asset warming must not hold the private-write queue and delay navigation.
-      event.waitUntil(writes.then(async ok=>{if(ok)await cacheAssets([...(Array.isArray(data.links)?data.links:[]),...(site&&Array.isArray(data.images)?data.images.slice(0,24):[])]);ok=ok && version===epoch && data.context===await context();event.ports[0]?.postMessage({ok});}).catch(()=>event.ports[0]?.postMessage({ok:false})));
+      event.waitUntil(writes.then(async ok=>{if(ok)await Promise.all([cacheAssets([...(Array.isArray(data.links)?data.links:[]),...(site&&Array.isArray(data.images)?data.images.slice(0,24):[])]),warmImages(Array.isArray(data.images)?data.images:[])]);ok=ok && version===epoch && data.context===await context();event.ports[0]?.postMessage({ok});}).catch(()=>event.ports[0]?.postMessage({ok:false})));
     }
     if(data?.type===namespace+'-preview-sync') event.waitUntil((async()=>{
       const ctx=await context();if(ctx!==data.context || !ctx)return;
@@ -134,6 +168,6 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
     }}catch{/* Corrupt snapshots must not prevent worker installation. */}
     await cacheAssets([...new Set(links)]);
   }
-  return {beforeFetch,handleNavigation,precache};
+  return {beforeFetch,handleNavigation,handleImage,precache};
 };
 self.skinSyntaxAdminPreview=self.skinSyntaxCreateSavedPreview();

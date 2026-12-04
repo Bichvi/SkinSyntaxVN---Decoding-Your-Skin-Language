@@ -26,6 +26,10 @@ behavior throughout the customer website, in addition to admin.
   play a live broadcast, submit checkout or perform account mutations.
 - Bound site snapshots at 40 entries/20 MB for 24 hours. Unsupported Cookie Store
   uses normal network navigation. First visits need a connection.
+- Public product CDN images (`media.hcdn.vn/catalog` and `/wysiwyg`) have a separate
+  60-image/12 MB/24-hour cache with 1 MB per-image streaming limit. CORS fetches
+  omit credentials; opaque, redirected or non-image responses are not persisted.
+  Private account images and arbitrary external origins are not eligible.
 
 ## Verification and deployment gates
 
@@ -66,3 +70,6 @@ the new session/role/auth-version partition.
 - Graph change detection executed: 19 files, 24 indexed symbols, CRITICAL shared
   hook/SW reach. Dynamic dispatch and new files are not fully indexed; direct
   consumers and server/worker/client contracts were inspected manually.
+- A live product-page inspection confirmed the primary photo is on the public
+  CDN and supports readable CORS responses. Worker unit checks PASS for replay,
+  host restrictions and oversized chunked image rejection.

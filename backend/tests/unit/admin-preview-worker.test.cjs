@@ -5,14 +5,14 @@ const tick=()=>new Promise(r=>setImmediate(r));
 async function fixture(profile='admin'){
   const site=profile==='site',route=site?'goiy':'admin_reports',namespace='skinsyntax-'+profile,
     cacheName=namespace+'-preview-v1:/';
-  let ctx='a'.repeat(64),now=100000,gate,putGate;
+  let ctx='a'.repeat(64),now=100000,gate,putGate,fetcher;
   const listeners={},buckets=new Map(),notices=[];
   class Clock extends Date {static now(){return now;}}
   const caches={async open(name){if(!buckets.has(name))buckets.set(name,new Map());const rows=buckets.get(name);
     return {async put(key,value){if(putGate)await putGate();rows.set(String(key.url||key),value.clone());},async match(key){return rows.get(String(key.url||key))?.clone();},async keys(){return [...rows.keys()];},async delete(key){return rows.delete(String(key.url||key));}};},async delete(name){return buckets.delete(name);}};
   const self={registration:{scope:base},cookieStore:{get:async()=>ctx?{value:ctx}:undefined},clients:{matchAll:async()=>[{postMessage:m=>notices.push(m)}]},addEventListener:(t,f)=>listeners[t]=f};
   const sandbox={self,globalThis:self,caches,CACHE_NAME:'static-test',URL,URLSearchParams,Response,AbortSignal,TextEncoder,crypto:webcrypto,Date:Clock,
-    fetch:async()=>{if(gate)await gate;return new Response('');}};
+    fetch:async(...args)=>{if(gate)await gate;return fetcher?fetcher(...args):new Response('');}};
   vm.runInNewContext(fs.readFileSync('frontend/public/assets/js/admin-preview-contract.js','utf8'),sandbox);
   vm.runInNewContext(fs.readFileSync('frontend/public/assets/js/admin-preview-worker.js','utf8'),sandbox);
   if(site)vm.runInNewContext(fs.readFileSync('frontend/public/assets/js/site-preview-contract.js','utf8'),sandbox);
@@ -25,7 +25,7 @@ async function fixture(profile='admin'){
   const snapshot=(extra={})=>({type:namespace+'-snapshot',url:base+'index.php?r='+route,context:ctx,body:'<main class="'+(site?'page-shell':'admin-main')+'">Saved display</main>',styles:[],links:[],...extra});
   const navigate=async(target=route)=>{const e=event(target);const handled=worker.handleNavigation(e,e.url);return handled?await e.response:null;};
   const records=()=>buckets.get(cacheName);
-  return {worker,event,message,snapshot,navigate,records,notices,caches,self,setContext:v=>{ctx=v;},advance:n=>{now+=n;},setGate:p=>{gate=p;},setPutGate:f=>{putGate=f;}};
+  return {worker,event,message,snapshot,navigate,records,notices,caches,self,setFetch:f=>{fetcher=f;},setContext:v=>{ctx=v;},advance:n=>{now+=n;},setGate:p=>{gate=p;},setPutGate:f=>{putGate=f;}};
 }
 module.exports={fixture};
 if(require.main===module)(async()=>{

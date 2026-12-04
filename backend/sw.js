@@ -122,6 +122,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
+  if (self.skinSyntaxSitePreview.handleImage(event,url)) return;
   if (url.origin !== self.location.origin) return;
   self.skinSyntaxAdminPreview.beforeFetch(event,url);
   if (self.skinSyntaxAdminPreview.handleNavigation(event,url)) return;
