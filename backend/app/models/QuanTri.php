@@ -11,6 +11,8 @@ class QuanTri {
     private ?string $lastErrorMessage = null;
     /** @var array<int,array>|null Bộ nhớ đệm theo request cho toàn bộ hoa_don (chỉ đọc, không dùng Redis). */
     private ?array $allOrdersMemo = null;
+    /** Chat snapshots are local to this model/read request, never shared between users. */
+    private array $chatRowsMemo = [];
 
     /**
      * Nạp toàn bộ hoa_don một lần mỗi request và trả về dạng mảng. Chỉ dùng cho đường đọc/báo cáo;
@@ -19,7 +21,14 @@ class QuanTri {
     private function allOrders(): array {
         if ($this->allOrdersMemo === null) {
             $orders = [];
-            foreach ($this->db->hoa_don->find([]) as $doc) {
+            foreach ($this->db->hoa_don->find([], ['projection' => [
+                'ma_hoa_don' => 1, 'trang_thai' => 1, 'tong_tien' => 1,
+                'hinh_thuc_thanh_toan' => 1, 'payment_method' => 1,
+                'status_thanh_toan' => 1, 'payment_status' => 1,
+                'transaction_id' => 1, 'ghi_chu_thanh_toan' => 1,
+                'ngay_hoan_thanh' => 1, 'thoi_gian_hoan_thanh' => 1,
+                'ngay_dat' => 1, 'created_at' => 1,
+            ]]) as $doc) {
                 $orders[] = (array)$doc;
             }
             $this->allOrdersMemo = $orders;
@@ -417,24 +426,56 @@ class QuanTri {
         }
     }
 
+    /** Seven independent counts in one database round trip; filters stay collection-specific. */
+    private function dashboardCounts(): array {
+        $sources = [
+            'tong_san_pham' => ['san_pham', []],
+            'tong_danh_muc' => ['danh_muc', []],
+            'tong_khach_hang' => ['khach_hang', ['is_test_account' => ['$ne' => true]]],
+            'tong_nhan_vien' => ['nhan_vien', [
+                'is_test_account' => ['$ne' => true],
+                '$or' => [['deleted_at' => null], ['deleted_at' => ['$exists' => false]]],
+            ]],
+            'tong_don_hang' => ['hoa_don', []],
+            'danh_gia_cho_phan_hoi' => ['danh_gia_san_pham', [
+                'trang_thai' => ['$ne' => 'xoa'],
+                '$or' => [['phan_hoi_shop' => null], ['phan_hoi_shop.noi_dung' => ''],
+                    ['phan_hoi_shop.noi_dung' => ['$exists' => false]]],
+            ]],
+            'hoi_dap_cho_tra_loi' => ['hoi_dap_san_pham', [
+                '$or' => [['tra_loi' => null], ['tra_loi.noi_dung' => ''],
+                    ['tra_loi.noi_dung' => ['$exists' => false]]],
+            ]],
+        ];
+        $pipeline = [];
+        foreach ($sources as $key => [$collection, $filter]) {
+            $stages = $filter ? [['$match' => $filter]] : [];
+            $stages[] = ['$count' => 'n'];
+            $stages[] = ['$project' => ['_id' => 0, 'key' => ['$literal' => $key], 'n' => 1]];
+            if (!$pipeline) $pipeline = $stages;
+            else $pipeline[] = ['$unionWith' => ['coll' => $collection, 'pipeline' => $stages]];
+        }
+        $counts = array_fill_keys(array_keys($sources), 0);
+        foreach ($this->db->san_pham->aggregate($pipeline)->toArray() as $row) {
+            $key = (string)$row['key'];
+            if (array_key_exists($key, $counts)) $counts[$key] = (int)$row['n'];
+        }
+        return $counts;
+    }
+
     public function getDashboardSummary(): array {
+        $counts = $this->dashboardCounts();
         $summary = [
-            'tong_san_pham' => $this->db->san_pham->countDocuments([]),
-            'tong_danh_muc' => $this->db->danh_muc->countDocuments([]),
-            // U13: tài khoản E2E (is_test_account:true) không tính vào thống kê.
-            'tong_khach_hang' => $this->db->khach_hang->countDocuments(['is_test_account' => ['$ne' => true]]),
-            'tong_nhan_vien' => $this->db->nhan_vien->countDocuments(['is_test_account' => ['$ne' => true],
-                '$or' => [
-                    ['deleted_at' => null],
-                    ['deleted_at' => ['$exists' => false]]
-                ]
-            ]),
-            'tong_don_hang' => $this->db->hoa_don->countDocuments([]),
+            'tong_san_pham' => $counts['tong_san_pham'],
+            'tong_danh_muc' => $counts['tong_danh_muc'],
+            'tong_khach_hang' => $counts['tong_khach_hang'],
+            'tong_nhan_vien' => $counts['tong_nhan_vien'],
+            'tong_don_hang' => $counts['tong_don_hang'],
             'don_cho_xu_ly' => 0,
             'tong_doanh_thu' => 0,
             'chat_cho_tra_loi' => 0,
-            'danh_gia_cho_phan_hoi' => 0,
-            'hoi_dap_cho_tra_loi' => 0,
+            'danh_gia_cho_phan_hoi' => $counts['danh_gia_cho_phan_hoi'],
+            'hoi_dap_cho_tra_loi' => $counts['hoi_dap_cho_tra_loi'],
         ];
         foreach ($this->allOrders() as $orderDoc) {
             $order = (array)$orderDoc;
@@ -446,35 +487,7 @@ class QuanTri {
             }
         }
 
-        // Đếm tin nhắn chat chờ trả lời
-        $pipelineChat = [
-            ['$sort' => ['thoi_gian' => -1]],
-            ['$group' => [
-                '_id' => '$ma_kh',
-                'last_msg' => ['$first' => '$$ROOT']
-            ]],
-            ['$match' => ['last_msg.ma_nv' => null]]
-        ];
-        $chats = $this->db->lich_su_chat->aggregate($pipelineChat)->toArray();
-        $summary['chat_cho_tra_loi'] = count($chats);
-
-        // Đếm đánh giá chờ phản hồi trong collection chính.
-        $summary['danh_gia_cho_phan_hoi'] = $this->db->danh_gia_san_pham->countDocuments([
-            'trang_thai' => ['$ne' => 'xoa'],
-            '$or' => [
-                ['phan_hoi_shop' => null],
-                ['phan_hoi_shop.noi_dung' => ''],
-                ['phan_hoi_shop.noi_dung' => ['$exists' => false]]
-            ]
-        ]);
-
-        $summary['hoi_dap_cho_tra_loi'] = $this->db->hoi_dap_san_pham->countDocuments([
-            '$or' => [
-                ['tra_loi' => null],
-                ['tra_loi.noi_dung' => ''],
-                ['tra_loi.noi_dung' => ['$exists' => false]],
-            ],
-        ]);
+        $summary['chat_cho_tra_loi'] = count($this->chatConversationRows(true));
 
         return $summary;
     }
@@ -537,6 +550,44 @@ class QuanTri {
         return $result;
     }
 
+    /** Keep each notice query indexable and bounded, but send them in one command. */
+    private function notificationDocuments(int $orderLimit): array {
+        $sources = [
+            'orders' => [['ma_hoa_don' => ['$exists' => true]], $orderLimit],
+            'reviews' => [['loai' => 'review'], 5],
+            'questions' => [['loai' => ['$in' => ['hoi_dap_moi', 'question']]], 5],
+        ];
+        $pipeline = [];
+        foreach ($sources as $kind => [$filter, $limit]) {
+            $stages = [
+                ['$match' => $filter],
+                ['$sort' => ['created_at' => -1, 'ma_thong_bao' => -1]],
+                ['$limit' => $limit],
+                ['$project' => ['_id' => 0, 'kind' => ['$literal' => $kind], 'document' => '$$ROOT']],
+            ];
+            if (!$pipeline) $pipeline = $stages;
+            else $pipeline[] = ['$unionWith' => ['coll' => 'thong_bao', 'pipeline' => $stages]];
+        }
+        $pipeline[] = ['$unionWith' => ['coll' => 'thong_bao', 'pipeline' => [
+            ['$match' => ['$and' => [
+                ['$or' => [['ma_hoa_don' => ['$exists' => true]], ['loai' => 'review'],
+                    ['loai' => ['$in' => ['hoi_dap_moi', 'question']]]]],
+                ['$or' => [['da_doc' => false], ['da_doc' => ['$exists' => false]]]],
+            ]]],
+            ['$count' => 'n'],
+            ['$project' => ['_id' => 0, 'kind' => ['$literal' => 'unread'], 'n' => 1]],
+        ]]];
+        // $unionWith does not guarantee output ordering; preserve each menu's original order.
+        $pipeline[] = ['$sort' => ['document.created_at' => -1, 'document.ma_thong_bao' => -1]];
+        $documents = ['orders' => [], 'reviews' => [], 'questions' => [], 'unread_count' => 0];
+        foreach ($this->db->thong_bao->aggregate($pipeline) as $row) {
+            $kind = (string)$row['kind'];
+            if ($kind === 'unread') $documents['unread_count'] = (int)$row['n'];
+            elseif (isset($sources[$kind])) $documents[$kind][] = $row['document'];
+        }
+        return $documents;
+    }
+
     public function getNotificationCenterData(int $orderLimit = 5, int $chatLimit = 5): array {
         $orderLimit = max(1, min(10, $orderLimit));
         $chatLimit = max(1, min(10, $chatLimit));
@@ -552,22 +603,11 @@ class QuanTri {
             }
         }
 
-        $pipelineChat = [
-            ['$sort' => ['thoi_gian' => -1]],
-            ['$group' => [
-                '_id' => '$ma_kh',
-                'last_msg' => ['$first' => '$$ROOT']
-            ]],
-            ['$match' => ['last_msg.ma_nv' => null]]
-        ];
-        $chats = $this->db->lich_su_chat->aggregate($pipelineChat)->toArray();
-        $pendingChatsCount = count($chats);
+        $pendingChatsCount = count($this->chatConversationRows(true));
 
         $orders = [];
-        $notificationDocs = $this->db->thong_bao->find(
-            ['ma_hoa_don' => ['$exists' => true]],
-            ['sort' => ['created_at' => -1, 'ma_thong_bao' => -1], 'limit' => $orderLimit]
-        );
+        $notifications = $this->notificationDocuments($orderLimit);
+        $notificationDocs = $notifications['orders'];
 
         // Gom thông báo, nạp đơn hàng và khách hàng bằng truy vấn $in thay vì findOne từng dòng.
         $notices = [];
@@ -616,20 +656,14 @@ class QuanTri {
         }
 
         $reviewNotices = [];
-        foreach ($this->db->thong_bao->find(
-            ['loai' => 'review'],
-            ['sort' => ['created_at' => -1, 'ma_thong_bao' => -1], 'limit' => 5]
-        ) as $doc) {
+        foreach ($notifications['reviews'] as $doc) {
             $notice = (array)$doc;
             $notice['thoi_gian'] = $this->formatMongoDateForStorage($notice['created_at'] ?? null);
             $reviewNotices[] = $notice;
         }
 
         $questionNotices = [];
-        foreach ($this->db->thong_bao->find(
-            ['loai' => ['$in' => ['hoi_dap_moi', 'question']]],
-            ['sort' => ['created_at' => -1, 'ma_thong_bao' => -1], 'limit' => 5]
-        ) as $doc) {
+        foreach ($notifications['questions'] as $doc) {
             $notice = (array)$doc;
             $notice['thoi_gian'] = $this->formatMongoDateForStorage($notice['created_at'] ?? $notice['ngay_tao'] ?? null);
             $questionNotices[] = $notice;
@@ -642,16 +676,7 @@ class QuanTri {
         return [
             'pending_orders_count' => $pendingOrdersCount,
             'pending_chats_count' => $pendingChatsCount,
-            'unread_order_notifications_count' => $this->db->thong_bao->countDocuments([
-                '$and' => [
-                    ['$or' => [
-                        ['ma_hoa_don' => ['$exists' => true]],
-                        ['loai' => 'review'],
-                        ['loai' => ['$in' => ['hoi_dap_moi', 'question']]],
-                    ]],
-                    ['$or' => [['da_doc' => false], ['da_doc' => ['$exists' => false]]]],
-                ],
-            ]),
+            'unread_order_notifications_count' => $notifications['unread_count'],
             'orders' => $orders,
             'reviews' => $reviewNotices,
             'questions' => $questionNotices,
@@ -1569,6 +1594,7 @@ class QuanTri {
             $this->db->hoa_don->deleteMany(['ma_kh' => $id]);
 
             $this->db->lich_su_chat->deleteMany(['ma_kh' => $id]);
+            $this->chatRowsMemo = [];
             $this->db->lich_su_tim_kiem->deleteMany(['ma_kh' => $id]);
 
             return true;
@@ -1746,6 +1772,7 @@ class QuanTri {
 
         try {
             $this->db->lich_su_chat->updateMany(['ma_nv' => $id], ['$set' => ['ma_nv' => null]]);
+            $this->chatRowsMemo = [];
             $this->db->danh_gia->updateMany(['ma_nv_phan_hoi' => $id], ['$set' => ['ma_nv_phan_hoi' => null]]);
             $this->db->nhan_vien->deleteOne(['ma_nv' => $id]);
             return true;
@@ -2313,12 +2340,22 @@ class QuanTri {
         }
     }
 
-    public function listChatConversations(bool $pendingOnly = false, ?int $limit = null): array {
+    private function chatConversationRows(bool $pendingOnly): array {
+        $key = $pendingOnly ? 'pending' : 'all';
+        if (array_key_exists($key, $this->chatRowsMemo)) {
+            return $this->chatRowsMemo[$key];
+        }
         $pipeline = [
             ['$sort' => ['thoi_gian' => -1]],
             ['$group' => [
                 '_id' => '$ma_kh',
-                'latest_msg' => ['$first' => '$$ROOT']
+                'latest_msg' => ['$first' => [
+                    'ma_kh' => '$ma_kh', 'ma_nv' => '$ma_nv',
+                    'thoi_gian' => '$thoi_gian', 'noi_dung' => '$noi_dung',
+                ]],
+                'unanswered_count' => ['$sum' => ['$cond' => [
+                    ['$eq' => [['$ifNull' => ['$ma_nv', null]], null]], 1, 0,
+                ]]],
             ]]
         ];
 
@@ -2328,22 +2365,22 @@ class QuanTri {
 
         $pipeline[] = ['$sort' => ['latest_msg.thoi_gian' => -1]];
 
-        if ($limit !== null) {
-            $pipeline[] = ['$limit' => max(1, min(50, $limit))];
-        }
+        return $this->chatRowsMemo[$key] = $this->db->lich_su_chat->aggregate($pipeline)->toArray();
+    }
 
-        $cursor = $this->db->lich_su_chat->aggregate($pipeline);
+    public function listChatConversations(bool $pendingOnly = false, ?int $limit = null): array {
+        $rows = $this->chatConversationRows($pendingOnly);
+        if ($limit !== null) {
+            $rows = array_slice($rows, 0, max(1, min(50, $limit)));
+        }
+        $customerIds = array_map(static fn($doc) => ((array)$doc['latest_msg'])['ma_kh'], $rows);
+        $customers = $this->fetchCustomersByMaKh($customerIds);
         $results = [];
 
-        foreach ($cursor as $doc) {
+        foreach ($rows as $doc) {
             $latestMsg = (array)$doc['latest_msg'];
-            $kh = $this->db->khach_hang->findOne(['ma_kh' => $latestMsg['ma_kh']]);
-            
-            // Đếm tin chưa phản hồi
-            $unansweredCount = $this->db->lich_su_chat->countDocuments([
-                'ma_kh' => $latestMsg['ma_kh'],
-                'ma_nv' => null
-            ]);
+            $kh = $customers[$this->mongoLookupKey($latestMsg['ma_kh'])] ?? null;
+            $unansweredCount = (int)($doc['unanswered_count'] ?? 0);
 
             $dateObj = $latestMsg['thoi_gian'] ?? null;
             $timeStr = $dateObj instanceof \MongoDB\BSON\UTCDateTime ? $dateObj->toDateTime()->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('Y-m-d H:i:s') : '';
@@ -2355,7 +2392,7 @@ class QuanTri {
                 'cap_nhat_cuoi' => $timeStr,
                 'tin_nhan_moi' => $latestMsg['noi_dung'],
                 'tin_chua_phan_hoi' => $unansweredCount,
-                'dang_cho_phan_hoi' => $latestMsg['ma_nv'] === null ? 1 : 0
+                'dang_cho_phan_hoi' => ($latestMsg['ma_nv'] ?? null) === null ? 1 : 0
             ];
         }
 
@@ -2404,6 +2441,7 @@ class QuanTri {
                 'noi_dung' => trim($content),
                 'thoi_gian' => new \MongoDB\BSON\UTCDateTime()
             ]);
+            $this->chatRowsMemo = [];
             return ['ok' => true, 'message' => 'Đã gửi tin nhắn hỗ trợ.'];
         } catch (Throwable $e) {
             return ['ok' => false, 'message' => 'Không thể gửi tin nhắn lúc này.'];
@@ -2421,6 +2459,7 @@ class QuanTri {
                 'noi_dung' => trim($content),
                 'thoi_gian' => new \MongoDB\BSON\UTCDateTime()
             ]);
+            $this->chatRowsMemo = [];
             return true;
         } catch (Throwable $e) {
             return false;

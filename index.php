@@ -142,6 +142,16 @@ if (in_array($r, [
     }
 }
 
+// Password login does not need the storefront, reporting or live controllers.
+// Keep canonical session validation above and the existing cart merge on exit.
+if (($_GET['r'] ?? '') === 'xulydangnhap' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    require_once $backendRoot . '/app/controllers/AuthController.php';
+    require_once $backendRoot . '/app/services/AccountCartBridge.php';
+    AccountCartBridge::attachLoginMerge($pdo);
+    (new AuthController($pdo))->xulydangnhap();
+    exit;
+}
+
 require_once $backendRoot . '/app/controllers/HomeController.php';
 require_once $backendRoot . '/app/controllers/FavoriteController.php';
 require_once $backendRoot . '/app/controllers/SanPhamController.php';

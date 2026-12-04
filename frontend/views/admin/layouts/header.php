@@ -6,14 +6,16 @@
     <title>Quản trị SkinSyntaxVN</title>
     <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/images/favicon.svg">
     <link rel="alternate icon" href="<?= BASE_URL ?>/favicon.ico">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
+    <link rel="preload" href="<?= BASE_URL ?>/assets/fonts/quicksand-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="<?= BASE_URL ?>/assets/fonts/quicksand-vi-v1.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/storefront-fonts.css?v=<?= (int)@filemtime(dirname(__DIR__, 3) . '/public/assets/css/storefront-fonts.css') ?>">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/fontawesome.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/admin.css?v=<?= (int)@filemtime(dirname(__DIR__, 3) . '/public/assets/css/admin.css') ?>">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    <?php if (in_array($_GET['r'] ?? 'admin_dashboard', ['admin', 'admin_dashboard', 'staff_dashboard', 'admin_reports'], true)): ?>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous" defer></script>
+    <?php endif; ?>
     <script>
         (function() {
             var theme = localStorage.getItem('skinsyntax_admin_theme') || 'light';

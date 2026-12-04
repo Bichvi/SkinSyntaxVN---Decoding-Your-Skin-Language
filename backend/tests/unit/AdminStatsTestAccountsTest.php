@@ -21,7 +21,7 @@ class RecColl {
         self::$log[] = [$this->name, 'update', $update];
         return new class { public function getMatchedCount(): int { return 1; } };
     }
-    public function aggregate($p, $o = []) { return new class { public function toArray() { return []; } public function getIterator(): Iterator { return new ArrayIterator([]); } }; }
+    public function aggregate($p, $o = []) { self::$log[] = [$this->name, 'aggregate', $p]; return new class { public function toArray() { return []; } public function getIterator(): Iterator { return new ArrayIterator([]); } }; }
 }
 $db = new class { public function __get($n) { return new RecColl($n); } };
 
@@ -34,8 +34,16 @@ $entry = function (string $coll, string $op): ?array {
 };
 
 (new QuanTri($db))->getDashboardSummary();
-$check('dashboard: tong_khach_hang lọc is_test_account != true', $isTestExcluded($entry('khach_hang', 'count') ?? []));
-$nv = $entry('nhan_vien', 'count') ?? [];
+$dashboardPipeline = $entry('san_pham', 'aggregate') ?? [];
+$countFilter = static function (string $collection) use ($dashboardPipeline): array {
+    foreach ($dashboardPipeline as $stage) {
+        $union = $stage['$unionWith'] ?? [];
+        if (($union['coll'] ?? '') === $collection) return $union['pipeline'][0]['$match'] ?? [];
+    }
+    return [];
+};
+$check('dashboard: tong_khach_hang lọc is_test_account != true', $isTestExcluded($countFilter('khach_hang')));
+$nv = $countFilter('nhan_vien');
 $check('dashboard: tong_nhan_vien lọc is_test_account != true, giữ điều kiện deleted_at', $isTestExcluded($nv) && isset($nv['$or']));
 
 RecColl::$log = [];
