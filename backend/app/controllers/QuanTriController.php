@@ -19,6 +19,21 @@ require_once __DIR__ . '/../models/ContentCategory.php';
 require_once __DIR__ . '/../services/ProductReviewCsrf.php';
 
 class QuanTriController {
+    /** Auth guards run before this helper. Cache only read snapshots; exports bypass it. */
+    private function operationalSnapshot(string $scope, array $parameters, int $ttl, callable $load): array {
+        if (!class_exists('CacheService') || !CacheService::getInstance()->isAvailable()) return $load();
+        $user = current_user() ?? [];
+        $key = 'admin:read:v1:' . hash('sha256', serialize([
+            defined('MONGO_DB_NAME') ? MONGO_DB_NAME : '', $scope, $user['ma_nv'] ?? $user['id'] ?? '',
+            current_role(), $parameters,
+        ]));
+        $raw = CacheService::getInstance()->remember($key, $ttl, static fn() => base64_encode(serialize($load())));
+        $value = is_string($raw) ? @unserialize(base64_decode($raw, true) ?: '', ['allowed_classes' => [
+            \MongoDB\BSON\ObjectId::class, \MongoDB\BSON\UTCDateTime::class,
+            \MongoDB\Model\BSONDocument::class, \MongoDB\Model\BSONArray::class,
+        ]]) : null;
+        return is_array($value) ? $value : $load();
+    }
     private  $pdo;
     private QuanTri $model;
     private SanPham $sanPhamModel;
@@ -783,7 +798,7 @@ class QuanTriController {
             return;
         }
 
-        $this->renderAdmin('reports', [
+        $reportData = $this->operationalSnapshot('reports', $filters, 30, fn() => [
             'summary' => $this->model->getDashboardSummary(),
             'revenueByMonth' => empty($filters['error']) ? $this->model->getRevenueByMonth(120, $filters['start_date'], $filters['end_date']) : [],
             'topProducts' => empty($filters['error']) ? $this->model->getTopProductsByRevenue(8, $filters['start_date'], $filters['end_date']) : [],
@@ -791,6 +806,7 @@ class QuanTriController {
             'reportEndDate' => $filters['end_date'],
             'reportError' => $filters['error'],
         ]);
+        $this->renderAdmin('reports', $reportData);
     }
 
     private function parseReportDateFilters(): array {
@@ -1014,8 +1030,9 @@ class QuanTriController {
 
     public function staffDashboard(): void {
         $user = $this->requireRole(['admin', 'nhanvien']);
-        $summary = $this->model->getDashboardSummary();
         $dashboardFilters = $this->parseDashboardDateFilters();
+        $data = $this->operationalSnapshot('staff-dashboard', $dashboardFilters, 15, function () use ($user, $dashboardFilters): array {
+        $summary = $this->model->getDashboardSummary();
         global $db;
         $hoiDapModel = new HoiDap($db ?? $this->pdo);
         $questions = [];
@@ -1023,7 +1040,7 @@ class QuanTriController {
             $questions = $hoiDapModel->listAdminQuestions('pending', '', 6);
         } catch (Throwable $e) {}
 
-        $this->renderAdmin('staff_dashboard', [
+        return [
             'aftercareWorkQueue' => $this->loadAftercareWorkQueue($user),
             'summary' => $summary,
             'user' => $user,
@@ -1035,7 +1052,9 @@ class QuanTriController {
             'staffDashboardStartDate' => $dashboardFilters['start_date'],
             'staffDashboardEndDate' => $dashboardFilters['end_date'],
             'staffDashboardError' => $dashboardFilters['error'],
-        ]);
+        ];
+        });
+        $this->renderAdmin('staff_dashboard', $data);
     }
 
     public function staffOrders(): void {

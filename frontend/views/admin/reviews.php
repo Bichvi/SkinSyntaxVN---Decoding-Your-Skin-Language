@@ -135,10 +135,10 @@ $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) =
                                 <a class="list-group-item list-group-item-action p-3 border-bottom <?= $isActive ? 'bg-light border-start border-3 border-dark' : '' ?>" href="<?= h($detailUrl) ?>">
                                     <div class="d-flex gap-2.5 gap-2 align-items-start">
                                         <img src="<?= h(resolve_image_url($review['link_hinh_anh'] ?? '')) ?>" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--admin-border);" onerror="this.style.display='none'">
-                                        <div class="flex-grow-1 min-w-0">
-                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <div class="flex-grow-1" style="min-width:0;">
+                                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
                                                 <div class="fw-semibold small" style="color: var(--admin-text);">#<?= h((string)$itemId) ?> · <span class="text-warning"><?= str_repeat('★', $starCount) ?></span></div>
-                                                <span class="status-pill <?= $hasReply ? 'status-pill-completed' : 'status-pill-pending' ?>"><?= $hasReply ? 'Đã trả lời' : 'Chờ trả lời' ?></span>
+                                                <span class="status-pill flex-shrink-0 <?= $hasReply ? 'status-pill-completed' : 'status-pill-pending' ?>"><?= $hasReply ? 'Đã trả lời' : 'Chờ trả lời' ?></span>
                                             </div>
                                             <div class="small fw-semibold text-truncate mb-0.5" style="color: var(--admin-text); font-size: 0.82rem;"><?= h((string)($review['ten_khach_hang'] ?? 'Khách hàng')) ?></div>
                                             <div class="small text-muted text-truncate" style="font-size: 0.76rem;"><?= h((string)($review['ten_san_pham'] ?? 'Sản phẩm')) ?></div>
