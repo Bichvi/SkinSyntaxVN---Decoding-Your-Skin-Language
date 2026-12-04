@@ -80,6 +80,11 @@ class QuanTri {
         return $this->allOrders($match);
     }
 
+    /** Internal analytics rows for admin consumers; preserves legacy BSON/date values. */
+    public function getOrderAnalyticsRows(string $startDate, string $endDate): array {
+        return $this->ordersInRange($startDate, $endDate);
+    }
+
     /** Group raw states; PHP retains all status/payment and integer-casting rules. */
     private function orderAnalyticsGroups(): array {
         if ($this->orderGroupsMemo === null) {

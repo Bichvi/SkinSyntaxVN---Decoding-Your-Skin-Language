@@ -533,7 +533,10 @@ class ProductVideo {
 
         $pubsMap = [];
         try {
-            foreach ($this->db->{self::COLLECTION}->find([]) as $p) {
+            foreach ($this->db->{self::COLLECTION}->find([], ['projection' => [
+                'video_id' => 1, 'associated_product_ids' => 1, 'primary_product_id' => 1,
+                'is_published' => 1, 'title' => 1, 'display_priority' => 1, 'source' => 1,
+            ]]) as $p) {
                 $vid = (string)($p['video_id'] ?? '');
                 if ($vid !== '') {
                     $pubsMap[$vid] = $this->normalizeDocument($p);
@@ -593,9 +596,17 @@ class ProductVideo {
         $productInfoMap = [];
         if (!empty($productThumbs)) {
             try {
-                $pCursor = $this->db->san_pham->find([
-                    'ma_san_pham' => ['$in' => array_keys($productThumbs)]
-                ], ['projection' => ['ma_san_pham' => 1, 'ten_san_pham' => 1, 'link_hinh_anh' => 1, 'hinh_anh' => 1]]);
+                // Cards use only the first gallery image. Trim on MongoDB before
+                // transferring long pipe-separated image galleries over Atlas.
+                $image = static fn($field) => ['$cond' => [
+                    ['$eq' => [['$type' => '$' . $field], 'string']],
+                    ['$arrayElemAt' => [['$split' => ['$' . $field, '|']], 0]], '$' . $field,
+                ]];
+                $pCursor = $this->db->san_pham->aggregate([
+                    ['$match' => ['ma_san_pham' => ['$in' => array_keys($productThumbs)]]],
+                    ['$project' => ['ma_san_pham' => 1, 'ten_san_pham' => 1,
+                        'link_hinh_anh' => $image('link_hinh_anh'), 'hinh_anh' => $image('hinh_anh')]],
+                ]);
                 foreach ($pCursor as $pDoc) {
                     $pid = (string)($pDoc['ma_san_pham'] ?? $pDoc['_id']);
                     $rawImg = explode('|', (string)($pDoc['link_hinh_anh'] ?? $pDoc['hinh_anh'] ?? ''))[0];
