@@ -633,9 +633,13 @@ class SanPham {
         });
     }
 
-    // Danh sách sản phẩm gọn cho picker admin (không cache, cùng filter/sort với paginate admin)
+    // Same admin filter/sort; product edits invalidate the shared catalog cache.
     public function getProductPickerOptions(int $limit = 2000): array {
-        return $this->paginateWithProjection(1, max(1, $limit), '', '', '', '', false, '', 'default', self::PICKER_PROJECTION)['items'] ?? [];
+        $limit = max(1, $limit);
+        $database = method_exists($this->db, 'getDatabaseName') ? $this->db->getDatabaseName() : '';
+        return ProductQueryCache::remember('adminPicker:' . $database . ':' . $limit, 60, function () use ($limit): array {
+            return $this->paginateWithProjection(1, $limit, '', '', '', '', false, '', 'default', self::PICKER_PROJECTION)['items'] ?? [];
+        });
     }
 
     // Lấy nhiều sản phẩm trong 1 query: [id string => product đã normalize] (không lọc hiển thị, giống findById)
