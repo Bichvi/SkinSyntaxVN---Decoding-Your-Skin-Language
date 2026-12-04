@@ -1,0 +1,12 @@
+# Apply after docker-compose.yml and docker-compose.prod.yml; API only, no media workers.
+services:
+  ai-idol-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.ai-idol-api
+      args:
+        AI_IDOL_API_BASE_IMAGE: ${AI_IDOL_API_BASE_IMAGE:-python:3.11-slim}
+    image: skinsyntax-ai-idol-api:local
+    ports: !reset []
+    environment:
+      AI_IDOL_STORAGE_DIR: /app/storage

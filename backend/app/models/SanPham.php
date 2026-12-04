@@ -1233,6 +1233,15 @@ class SanPham {
                 if ($c1Name === '') continue;
 
                 $level2Ids = $children[$rootId] ?? [];
+                if (!$level2Ids) {
+                    $count = (int)($directCounts[$rootId] ?? 0);
+                    $tree[$c1Name] = ['root_id' => (int)$rootId, 'root_name' => $c1Name,
+                        'total_count' => $count, 'groups' => [[
+                            'id' => (int)$rootId, 'name' => $c1Name, 'slug' => (string)($rootCat['slug'] ?? ''),
+                            'is_leaf' => true, 'direct_count' => $count, 'recursive_count' => $count, 'children' => [],
+                        ]]];
+                    continue;
+                }
                 $groups = [];
                 $rootSum = 0;
                 $legacyFlat = [];
@@ -1243,7 +1252,7 @@ class SanPham {
                     $c2Name = $l2Cat['ten_danh_muc'];
                     if ($c2Name === '') continue;
 
-                    $isLeaf = !empty($l2Cat['is_leaf']) || empty($children[$l2Id]);
+                    $isLeaf = empty($children[$l2Id]);
                     $leaves = $leafIdsByNode[$l2Id] ?? [];
                     $recSum = 0;
                     foreach ($leaves as $leafId) {
@@ -3245,10 +3254,10 @@ class SanPham {
         $this->db->danh_muc->insertOne([
             'ma_danh_muc' => $id,
             'ten_danh_muc' => $name,
-            'danh_muc_day_du' => 'Sức Khỏe - Làm Đẹp -> Chăm Sóc Da Mặt -> ' . $name,
-            'full_path' => 'Sức Khỏe - Làm Đẹp -> Chăm Sóc Da Mặt -> ' . $name,
-            'parent_id' => 1001,
-            'level' => 2,
+            'danh_muc_day_du' => 'Sức Khỏe - Làm Đẹp -> ' . $name,
+            'full_path' => 'Sức Khỏe - Làm Đẹp -> ' . $name,
+            'parent_id' => null,
+            'level' => 1,
             'is_leaf' => true,
             'thu_tu_hien_thi' => 99,
             'trang_thai' => 'active',
