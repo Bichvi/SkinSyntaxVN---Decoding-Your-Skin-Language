@@ -31,6 +31,18 @@ class ReleaseDiskTest(unittest.TestCase):
 
 
 class ComposeCompatibilityTest(unittest.TestCase):
+    def test_security_process_and_fpm_identity_drift_are_blocked(self):
+        for field, value in {"user": "82:82", "group_add": ["82"], "entrypoint": ["php-fpm"],
+                             "healthcheck": {"disable": True}, "privileged": True,
+                             "security_opt": ["no-new-privileges:true"],
+                             "read_only": True, "stop_grace_period": "60s"}.items():
+            old = {"name": "skinsyntax", "services": {"php-backend": {}}, "volumes": {}}
+            candidate = copy.deepcopy(old)
+            candidate["services"]["php-backend"].update(image="ghcr.io/example/php", **{field: value})
+            with self.subTest(field=field):
+                self.assertEqual(compare(old, candidate, ["php-backend"]),
+                                 [f"php-backend: {field} changed"])
+
     def test_only_known_code_mounts_can_disappear(self):
         old = {"name": "skinsyntax", "services": {"php-backend": {
             "volumes": [{"type": "bind", "target": "/var/www/html"},

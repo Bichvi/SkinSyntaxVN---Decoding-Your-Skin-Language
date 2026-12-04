@@ -211,6 +211,7 @@ class LiveController {
 
         $liveSessions = [];
         foreach ($rawLives as $idx => $live) {
+            $roomId = (string)($live['ma_phong'] ?? $live['id'] ?? ($idx + 1));
             $p = null;
             if (!empty($live['ma_san_pham_ghim'])) {
                 $p = $productsById[(string)$live['ma_san_pham_ghim']] ?? null;
@@ -218,7 +219,6 @@ class LiveController {
             $cover = trim((string)($live['thumbnail'] ?? ''));
             $thumbImg = $cover !== '' ? live_cover_url($roomId, $cover) : (!empty($p['link_hinh_anh']) ? resolve_image_url((string)$p['link_hinh_anh']) : '');
 
-            $roomId = (string)($live['ma_phong'] ?? $live['id'] ?? ($idx + 1));
             $st = (string)($live['status'] ?? 'scheduled');
 
             $recordingAvailable = false;

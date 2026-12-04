@@ -419,6 +419,8 @@ def chat_agent():
     conversation: dict | None = None
     history: list[Any] = []
     recent_turns: list[dict] = []
+    if claims is None and isinstance(data.get('self_reported_turns'), list):
+        recent_turns = [{'role':'user', 'content':text[:400]} for text in data['self_reported_turns'][-3:] if isinstance(text, str)]
     if claims is not None:
         create_new_conversation, _save_chat_messages, get_conversation_by_id = _conversation_helpers()
         email = claims.em.strip()
@@ -466,6 +468,8 @@ def chat_agent():
         scanned_product=_scanned_product(data.get("scanned_product")),
         message=message,
         current_product_id=current_product_id,
+        catalog_context=data.get("catalog_context") if isinstance(data.get("catalog_context"), dict) else {},
+        verified_support=data.get("verified_support") if isinstance(data.get("verified_support"), dict) else {},
     )
 
     def generate() -> Iterator[str]:

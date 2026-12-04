@@ -348,14 +348,14 @@ assert_http() {
     curl --fail --silent --show-error --resolve "$host:$port:127.0.0.1" --max-time 15 \
         --output /dev/null "$production_url/" || return 1
     nginx_id=$(docker ps -q --filter 'label=com.docker.compose.project=skinsyntax' \
-        --filter 'label=com.docker.compose.service=nginx' | head -n 1)
+        --filter 'label=com.docker.compose.service=nginx' | sed -n '1p')
     [[ -n $nginx_id ]] || return 1
     docker exec "$nginx_id" wget -qO- http://127.0.0.1/index.php >/dev/null
 }
 
 service_container() {
     docker ps -q --filter 'label=com.docker.compose.project=skinsyntax' \
-        --filter "label=com.docker.compose.service=$1" | head -n 1
+        --filter "label=com.docker.compose.service=$1" | sed -n '1p'
 }
 
 assert_dependencies() {
@@ -377,7 +377,7 @@ assert_dependencies() {
     docker exec "$id" python -c 'import os,time; assert time.time()-os.path.getmtime("/tmp/search_worker.heartbeat") < 60' || return 1
     id=$(service_container voice-service); [[ -n $id ]] || return 1
     docker exec "$id" curl -fsS http://127.0.0.1:5002/api/health >/dev/null || return 1
-    id=$(docker ps -q --filter "name=^/${renderer}$" | head -n 1)
+    id=$(docker ps -q --filter "name=^/${renderer}$" | sed -n '1p')
     [[ -n $id ]] || { printf '[deploy] independent SYNA renderer is not running\n' >&2; return 1; }
     [[ -z $(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$id") ]] \
         || { printf '[deploy] SYNA renderer unexpectedly belongs to Compose\n' >&2; return 1; }
@@ -652,6 +652,8 @@ declare -A was_running=()
 for service in "${before_running[@]}"; do was_running[$service]=1; done
 if [[ $(manifest_release "$current_env") == legacy-bootstrap ]]; then
     ((${#requested_images[@]} == ${#required_image_keys[@]})) || die 'first immutable release requires all eight image groups'
+    [[ ${SKINSYNTAX_INITIAL_RELEASE_SHA:-} == "$release_sha" ]] \
+        || die 'initial immutable release lacks reviewed production/source equivalence approval for this commit'
 fi
 install -m 600 "$compose_overlay" "$candidate_overlay"
 validator=$(dirname "${BASH_SOURCE[0]}")/validate_production_compose.py

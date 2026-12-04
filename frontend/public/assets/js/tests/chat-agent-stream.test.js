@@ -111,8 +111,10 @@ test('sends the current product context with each agent turn', async () => {
     body = JSON.parse(options.body);
     return Promise.resolve({ ok: true, body: new ReadableStream({ start(c) { c.close(); } }) });
   });
-  await agent.send({ message: 'Có hợp da tôi không?', currentProductId: '191' });
+  await agent.send({ message: 'Có hợp da tôi không?', currentProductId: '191', recentUserMessages:['Da tôi dầu'], scanMessageId:'ls-a-1' });
   assert.equal(body.current_product_id, '191');
+  assert.deepEqual(body.recent_user_messages, ['Da tôi dầu']);
+  assert.equal(body.scan_message_id, 'ls-a-1');
 });
 
 test('clarification keeps options without repeating a question already in the bubble', () => {

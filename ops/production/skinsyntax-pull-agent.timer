@@ -1,0 +1,11 @@
+[Unit]
+Description=Check approved SkinSyntax releases every five minutes
+
+[Timer]
+OnBootSec=120
+OnUnitInactiveSec=300
+RandomizedDelaySec=15
+Unit=skinsyntax-pull-agent.service
+
+[Install]
+WantedBy=timers.target

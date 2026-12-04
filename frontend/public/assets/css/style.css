@@ -4116,6 +4116,15 @@ img, video, iframe, svg {
   z-index: 1080 !important;
 }
 
+/* Modals take priority over chat without changing its conversation or size. */
+body.modal-open :is(.ai-chat-widget, .support-chat-widget) {
+  visibility: hidden;
+}
+
+body.has-expanded-ai-chat.modal-open .site-header {
+  z-index: 1040 !important;
+}
+
 @media (max-width: 767.98px) {
   :is(.ai-chat-widget, .support-chat-widget) {
     --chat-gap: 12px;
@@ -4176,7 +4185,6 @@ img, video, iframe, svg {
     height: var(--chat-room);
   }
 
-  body.modal-open :is(.ai-chat-widget, .support-chat-widget),
   body:has(.offcanvas.show, .offcanvas.showing) :is(.ai-chat-widget, .support-chat-widget),
   body:has(.ai-chat-widget.is-open) .support-chat-widget:not(.is-open),
   body:has(.support-chat-widget.is-open) .ai-chat-widget:not(.is-open) {
