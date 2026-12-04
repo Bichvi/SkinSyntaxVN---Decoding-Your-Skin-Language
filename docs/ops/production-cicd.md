@@ -1,5 +1,9 @@
 # Production CI/CD runbook
 
+> 04/12/2026: chọn HTTPS pull để giữ AWS Free Plan, không dùng AWS OIDC.
+> [Bản tích hợp và điều kiện bật tự động](free-plan-autodeploy-20261204.md).
+> Đường SSM bên dưới được giữ làm tùy chọn; chưa bật deploy hoặc cài agent trên EC2.
+
 > Audit trực tiếp ngày 02/12/2026 ghi nhận CI và 8 image GHCR đã PASS,
 > deploy SSM còn BLOCKED bởi quyền GitHub, OIDC và bootstrap host.
 > [Kết quả hiện tại, kiểm thử và bước tiếp theo](cicd-readiness-20261202.md).

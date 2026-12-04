@@ -59,6 +59,7 @@ class ReleasePolicyTest(unittest.TestCase):
             "needs.measure.result": "success",
             "needs.plan.outputs.has_images": "true", "needs.plan.outputs.reconcile_config": "false",
             "needs.authorize.result": "success", "needs.authorize.outputs.enabled": "false",
+            "needs.authorize.outputs.transport": "ssm",
         }
         result.update(overrides)
         return result
@@ -111,6 +112,24 @@ class ReleasePolicyTest(unittest.TestCase):
             "needs.build.result": "skipped", "needs.authorize.outputs.enabled": "true",
         })))
 
+    def test_pull_and_ssm_are_mutually_exclusive_and_share_all_gates(self):
+        for transport in ("pull", "ssm", "", "untrusted"):
+            for enabled in ("false", "true"):
+                context = self.context(**{"needs.authorize.outputs.enabled": enabled,
+                                          "needs.authorize.outputs.transport": transport})
+                self.assertEqual(condition("publish_pull", context), enabled == "true" and transport == "pull")
+                self.assertEqual(condition("deploy", context), enabled == "true" and transport == "ssm")
+        context = self.context(**{"needs.authorize.outputs.enabled": "true",
+                                  "needs.authorize.outputs.transport": "pull"})
+        for field in ("needs.validate.result", "needs.plan.result", "needs.build.result",
+                      "needs.measure.result", "needs.authorize.result"):
+            with self.subTest(field=field):
+                self.assertFalse(condition("publish_pull", dict(context, **{field: "failure"})))
+        self.assertFalse(condition("publish_pull", dict(context, **{"github.ref": "refs/heads/dev"})))
+        self.assertIn("vars.PRODUCTION_DEPLOY_TRANSPORT || 'pull'", job("authorize"))
+        self.assertIn("environment: production", job("publish_pull"))
+        self.assertNotIn("aws-actions/configure-aws-credentials", job("publish_pull"))
+
     def test_build_only_dispatch_does_not_enter_environment(self) -> None:
         self.assertFalse(condition("authorize", self.context(**{"github.event_name": "workflow_dispatch"})))
         self.assertTrue(condition("authorize", self.context()))
@@ -126,13 +145,14 @@ class ReleasePolicyTest(unittest.TestCase):
         for value in (None, "", "false", "FALSE", "True", "TRUE", "1", "true ", " true", "true"):
             with self.subTest(value=value), tempfile.TemporaryDirectory() as folder:
                 output = Path(folder) / "output"
-                environment = dict(os.environ, GITHUB_OUTPUT=str(output))
+                environment = dict(os.environ, GITHUB_OUTPUT=str(output), PRODUCTION_DEPLOY_TRANSPORT="pull")
                 environment.pop("PRODUCTION_DEPLOY_ENABLED", None)
                 if value is not None:
                     environment["PRODUCTION_DEPLOY_ENABLED"] = value
                 result = subprocess.run([shell, "-c", source], env=environment, capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(output.read_text().strip(), f"enabled={'true' if value == 'true' else 'false'}")
+                self.assertEqual(output.read_text().splitlines(), [
+                    f"enabled={'true' if value == 'true' else 'false'}", "transport=pull"])
 
     def test_flag_is_rechecked_before_aws_credentials(self) -> None:
         deploy = job("deploy")

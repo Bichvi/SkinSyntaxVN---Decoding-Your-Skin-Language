@@ -40,6 +40,25 @@ def test_non_dict():
         assert normalize_profile(bad) == {"skin_type": None, "skin_issues": [], "avoid_ingredients": [], "goal": None}
 
 
+def test_canonical_budget_survives_legacy_normalization_and_prompt():
+    profile = normalize_profile({'skin_type':'Da dầu', 'budget_max':500000})
+    assert profile['budget'] == 500000
+    assert '- Ngân sách tối đa: 500.000 VND' in profile_context_lines(profile)
+
+
+def test_legacy_greeting_is_not_rewritten_as_old_product_question():
+    import re
+    _, tree = _tree()
+    function = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'contextualize_query')
+    namespace = {'re':re}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), '<legacy-greeting>', 'exec'), namespace)
+    class NeverCalled:
+        def invoke(self, *_):
+            raise AssertionError('Greeting must not be contextualized by a model')
+    for message in ['hi', 'Xin chào shop!', 'hello']:
+        assert namespace['contextualize_query'](message, 'Tìm serum cho da dầu', [NeverCalled()]) == message
+
+
 def test_lines():
     n = normalize_profile({"skin_type": "Da dầu", "concerns": ["Mụn", "Thâm"], "avoid_ingredients": ["Cồn"], "goal": "Sáng da"})
     assert profile_context_lines(n) == [

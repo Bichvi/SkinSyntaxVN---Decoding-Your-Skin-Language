@@ -2583,7 +2583,7 @@ $renderDetailFavorite = static function (string $position) use ($productIdForFor
                   data-ai-product-fit
                   data-product-id="<?= h($productIdForForms) ?>"
                   data-product-name="<?= h((string)($p['ten_san_pham'] ?? 'sản phẩm này')) ?>"
-                  aria-label="Hỏi Syna sản phẩm này có phù hợp với da của bạn không">
+                  aria-label="Hỏi Syna sản phẩm này có phù hợp với bạn không">
             ✦ Hỏi AI độ phù hợp →
           </button>
         </div>

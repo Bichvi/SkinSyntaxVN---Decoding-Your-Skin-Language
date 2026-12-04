@@ -2307,7 +2307,7 @@ $aiLabelScanOn = function_exists('ss_env')
             : '';
             
           var askMoreAction = product.name
-            ? '<button type="button" class="ai-chat-widget__meta-card-btn ai-chat-widget__meta-card-btn--ask" data-ai-ask-more="' + escapeHtml(product.name) + '">'
+            ? '<button type="button" class="ai-chat-widget__meta-card-btn ai-chat-widget__meta-card-btn--ask" data-ai-ask-more="' + escapeHtml(product.name) + '" data-ai-ask-more-id="' + escapeHtml(product.id || '') + '">'
               + '<i class="fa-solid fa-comment-dots"></i> Hỏi kỹ hơn'
               + '</button>'
             : '';
@@ -2691,6 +2691,9 @@ $aiLabelScanOn = function_exists('ss_env')
             message: content,
             conversationId: activeConversationId,
             currentProductId: currentProductId,
+            scanMessageId: (messages.filter(function (item) { return item.labelScan && item.id; }).slice(-1)[0] || {}).id,
+            recentUserMessages: !userLoggedIn ? messages.filter(function (item) { return item.role === 'user'; })
+              .slice(0, -1).slice(-3).map(function (item) { return String(item.content || '').slice(0, 400); }) : undefined,
             onMeta: function (payload) {
               if (!isCurrentAgentSend()) return;
               if (payload.conversation_id && activeConversationId !== payload.conversation_id) {
@@ -3078,7 +3081,7 @@ $aiLabelScanOn = function_exists('ss_env')
           var fitProductName = (productFitTrigger.getAttribute('data-product-name') || 'sản phẩm này').trim();
           var fitProductId = (productFitTrigger.getAttribute('data-product-id') || '').trim();
           var fitProductLabel = fitProductId !== '' ? fitProductName + ' (mã ' + fitProductId + ')' : fitProductName;
-          sendMessage('Sản phẩm ' + fitProductLabel + ' có phù hợp với da của tôi không? Nếu chưa đủ thông tin về da của tôi, hãy hỏi thêm trước khi kết luận.');
+          sendMessage('Sản phẩm ' + fitProductLabel + ' có phù hợp với tôi không? Hãy tư vấn theo đúng loại sản phẩm và mục đích sử dụng, chỉ dùng thông tin cá nhân có liên quan. Nếu thiếu thông tin cần thiết, hãy hỏi thêm trước khi kết luận.');
           return;
         }
 
@@ -3105,8 +3108,9 @@ $aiLabelScanOn = function_exists('ss_env')
         var askMore = event.target.closest('[data-ai-ask-more]');
         if (askMore) {
           var productName = askMore.getAttribute('data-ai-ask-more') || '';
+          var askProductId = askMore.getAttribute('data-ai-ask-more-id') || '';
           if (productName !== '') {
-            sendMessage('Hãy tư vấn chi tiết hơn về thành phần và cách dùng của sản phẩm: ' + productName);
+            sendMessage('Hãy tư vấn chi tiết hơn về thành phần và cách dùng của sản phẩm: ' + productName + (askProductId ? ' (mã ' + askProductId + ')' : ''));
           }
           return;
         }

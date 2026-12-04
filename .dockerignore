@@ -7,6 +7,7 @@
 .codex
 .gitnexus
 .runtime
+ops/artifacts/
 report/
 **/__pycache__
 **/*.pyc

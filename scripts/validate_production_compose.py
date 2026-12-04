@@ -85,7 +85,12 @@ def compare(previous, candidate, services):
         if name in APP_SERVICES and (new.get("build") or not new.get("image", "").startswith("ghcr.io/")):
             errors.append(f"{name}: expected an image-only GHCR service")
         for field in ("environment", "ports", "networks", "container_name", "command",
-                      "extra_hosts", "mem_limit", "cpus"):
+                      "entrypoint", "user", "group_add", "working_dir", "restart",
+                      "extra_hosts", "mem_limit", "mem_reservation", "cpus", "deploy",
+                      "healthcheck", "security_opt", "cap_add", "cap_drop", "privileged",
+                      "read_only", "init", "tmpfs", "devices", "ulimits", "pids_limit",
+                      "sysctls", "dns", "dns_search", "network_mode", "pid", "ipc",
+                      "stop_grace_period", "stop_signal", "secrets", "configs"):
             if old.get(field) != new.get(field):
                 errors.append(f"{name}: {field} changed")
         before, after = mount_table(old), mount_table(new)

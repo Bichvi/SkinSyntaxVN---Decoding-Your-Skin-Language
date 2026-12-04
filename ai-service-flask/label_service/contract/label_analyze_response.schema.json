@@ -7,7 +7,7 @@
   "required": ["status", "product", "ingredients", "conflicts", "schedule", "skin_fit", "alternatives",
                "warnings", "summary_vi", "sunscreen_note", "took_ms"],
   "properties": {
-    "status": {"enum": ["ok", "not_label", "unreadable", "vision_unavailable"]},
+    "status": {"enum": ["ok", "not_label", "unreadable", "vision_unavailable", "out_of_scope"]},
     "product": {
       "type": "object",
       "required": ["name", "brand", "product_type", "matched_product_id", "match_score"],

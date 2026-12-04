@@ -56,7 +56,14 @@ esac''',
             "docker": '''echo "$*" >> "$TEST_LOG"
 case "$1" in
   compose)
+    if [[ "$*" == *'config --format json'* ]]; then
+      printf '{"services":{},"x-resolved-fixture":true}\\n'
+      exit 0
+    fi
     [[ "${!#}" == '*' ]] || { echo 'Compose --hash requires a service argument' >&2; exit 22; }
+    [[ "$*" == *'-f - config --hash'* ]] || exit 23
+    read -r model
+    [[ "$model" == *'"x-resolved-fixture":true'* ]] || exit 24
     for s in $TEST_SERVICES; do echo "$s $TEST_HASH"; done;;
   ps)
     case "$*" in
@@ -88,7 +95,8 @@ esac''',
     def test_audit_only_then_save_exact_image_ids(self):
         audit = self.run_bootstrap("--audit-only")
         self.assertEqual(audit.returncode, 0, audit.stderr)
-        self.assertIn("config --hash *", self.log.read_text())
+        self.assertIn("config --format json", self.log.read_text())
+        self.assertIn("-f - config --hash *", self.log.read_text())
         self.assertFalse(self.state.exists())
         initialized = self.run_bootstrap()
         self.assertEqual(initialized.returncode, 0, initialized.stderr)
@@ -126,4 +134,25 @@ esac''',
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("interpolation input checksum mismatch", result.stderr)
         self.assertFalse(self.log.exists())
+        self.assertFalse(self.state.exists())
+
+    def test_reviewed_new_environment_overlay_still_requires_exact_live_hash(self):
+        new_overlay = self.config.parent / "runtime-environment.json"
+        new_overlay.write_text('{"services":{}}\n')
+        digest = hashlib.sha256(new_overlay.read_bytes()).hexdigest()
+        with self.config.open("a") as config:
+            config.write(f'SKINSYNTAX_PRODUCTION_COMPOSE_FILES+=("{new_overlay}")\n')
+            config.write(f'SKINSYNTAX_EXTERNAL_OVERLAYS+=("{new_overlay}")\n')
+            config.write(f'SKINSYNTAX_EXTERNAL_OVERLAY_SHA256+=({digest})\n')
+        self.assertIn("does not appear", self.run_bootstrap().stderr)
+        with self.config.open("a") as config:
+            config.write(f'SKINSYNTAX_BOOTSTRAP_NEW_OVERLAYS=("{new_overlay}")\n')
+        self.assertEqual(self.run_bootstrap("--audit-only").returncode, 0)
+        # The expected hash in the rendered-model mock remains different from
+        # the container label: approving an overlay cannot bypass this gate.
+        docker_mock = self.config.parent / "docker"
+        docker_mock.write_text(docker_mock.read_text().replace('echo "$s $TEST_HASH"', 'echo "$s ' + 'd' * 64 + '"'))
+        result = self.run_bootstrap()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("legacy configuration differs", result.stderr)
         self.assertFalse(self.state.exists())
