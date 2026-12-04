@@ -1089,7 +1089,8 @@ class QuanTri {
         $items = [];
         $lineRows = [];
         $productIds = [];
-        $cursor = $this->db->chi_tiet_hoa_don->find(['ma_hoa_don' => ['$in' => $completedOrderIds]]);
+        $cursor = $this->db->chi_tiet_hoa_don->find(['ma_hoa_don' => ['$in' => $completedOrderIds]],
+            ['projection' => ['ma_san_pham' => 1, 'so_luong' => 1, 'don_gia' => 1]]);
         foreach ($cursor as $doc) {
             $row = (array)$doc;
             $productId = (string)($row['ma_san_pham'] ?? '');
@@ -2176,20 +2177,51 @@ class QuanTri {
         if ($maKhDigits !== '') $filter['ma_khach_hang'] = (int)$maKhDigits;
 
         $items = [];
+        $rawReviews = [];
+        $migrated = [];
+        foreach ($this->db->danh_gia_san_pham->find([], ['projection' => ['legacy_ma_danh_gia' => 1]]) as $doc) {
+            $legacyId = $doc['legacy_ma_danh_gia'] ?? null;
+            // Match the old numeric Mongo lookup, including an explicit zero, but
+            // never treat a missing/null/string ID as a migrated numeric review.
+            if (is_int($legacyId) || is_float($legacyId)) {
+                $migrated[$this->mongoLookupKey($legacyId)] = true;
+            }
+        }
         foreach ($this->db->danh_gia_san_pham->find($filter, ['sort' => ['ngay_danh_gia' => 1, 'ma_danh_gia' => 1], 'limit' => 300]) as $doc) {
             $dg = (array)$doc;
             $dg['_source'] = 'danh_gia_san_pham';
-            $items[] = $this->hydrateReviewForStaff($dg);
+            $rawReviews[] = $dg;
         }
 
         foreach ($this->db->danh_gia->find($legacyFilter, ['sort' => ['ngay_danh_gia' => 1, 'ma_danh_gia' => 1], 'limit' => 300]) as $doc) {
             $legacy = (array)$doc;
             if ($star > 0 && (int)($legacy['so_sao'] ?? 0) !== $star) continue;
             if ($maKhDigits !== '' && (int)($legacy['ma_kh'] ?? 0) !== (int)$maKhDigits) continue;
-            if ($this->db->danh_gia_san_pham->findOne(['legacy_ma_danh_gia' => (int)($legacy['ma_danh_gia'] ?? 0)])) continue;
+            if (isset($migrated[$this->mongoLookupKey((int)($legacy['ma_danh_gia'] ?? 0))])) continue;
             $legacy['_source'] = 'danh_gia';
-            $items[] = $this->hydrateReviewForStaff($legacy);
+            $rawReviews[] = $legacy;
         }
+        $customers = $this->fetchCustomersByMaKh(array_map(static fn($r) => (int)($r['ma_khach_hang'] ?? $r['ma_kh'] ?? 0), $rawReviews));
+        $products = (new SanPham($this->db))->findManyByIds(array_column($rawReviews, 'ma_san_pham'), SanPham::CARD_PROJECTION);
+        $staffIds = $orderFilters = [];
+        foreach ($rawReviews as $review) {
+            $reply = (array)($review['phan_hoi_shop'] ?? []);
+            $staffId = $review['_source'] === 'danh_gia_san_pham' ? ($reply['ma_nhan_vien'] ?? null) : ($review['ma_nv_phan_hoi'] ?? null);
+            if (!empty($staffId)) $staffIds[] = (int)$staffId;
+            $orderId = (string)($review['ma_hoa_don'] ?? $review['order_id'] ?? '');
+            $customerId = (int)($review['ma_khach_hang'] ?? $review['ma_kh'] ?? 0);
+            if ($orderId !== '' && $customerId > 0) {
+                $orderFilters[] = ['ma_hoa_don' => ['$in' => ctype_digit($orderId) ? [$orderId, (int)$orderId] : [$orderId]], 'ma_kh' => $customerId];
+            }
+        }
+        $staff = $orders = [];
+        if ($staffIds) foreach ($this->db->nhan_vien->find(['ma_nv' => ['$in' => array_values(array_unique($staffIds))]],
+            ['projection' => ['ma_nv' => 1, 'ho_ten' => 1]]) as $doc) {
+            $staff[$this->mongoLookupKey($doc['ma_nv'])] ??= $doc;
+        }
+        if ($orderFilters) foreach ($this->db->hoa_don->find(['$or' => $orderFilters],
+            ['projection' => ['ma_hoa_don' => 1, 'ma_kh' => 1, 'trang_thai' => 1]]) as $doc) $orders[] = $doc;
+        foreach ($rawReviews as $review) $items[] = $this->hydrateReviewForStaff($review, $customers, $products, $staff, $orders);
 
         $items = array_values(array_filter($items, function ($review) use ($keyword, $replyStatus, $filters) {
             $hasReply = trim((string)($review['phan_hoi'] ?? '')) !== '';
@@ -2278,7 +2310,7 @@ class QuanTri {
         return $ref === '' && $legacyId > 0 ? ['ma_danh_gia' => $legacyId] : null;
     }
 
-    private function hydrateReviewForStaff(array $dg): array {
+    private function hydrateReviewForStaff(array $dg, ?array $customers = null, ?array $products = null, ?array $staff = null, ?array $orders = null): array {
         $rawRef = $dg['_id'] ?? null;
         $dg['review_ref'] = $rawRef instanceof \MongoDB\BSON\ObjectId
             ? 'oid:' . $rawRef
@@ -2286,13 +2318,13 @@ class QuanTri {
         $isNew = ($dg['_source'] ?? '') === 'danh_gia_san_pham';
         $customerId = (int)($dg['ma_khach_hang'] ?? $dg['ma_kh'] ?? 0);
         $dg['ma_kh'] = $customerId;
-        $kh = $customerId > 0 ? $this->db->khach_hang->findOne(['ma_kh' => $customerId]) : null;
+        $kh = $customerId > 0 ? ($customers !== null ? ($customers[$this->mongoLookupKey($customerId)] ?? null) : $this->db->khach_hang->findOne(['ma_kh' => $customerId])) : null;
         $dg['ten_khach_hang'] = $dg['ten_khach_hang'] ?? ($kh['ho_ten'] ?? 'Khách hàng');
         $dg['email'] = $kh['email'] ?? '';
         $dg['sdt_khach_hang'] = $kh['so_dien_thoai'] ?? '';
         $dg['ma_san_pham'] = (string)($dg['ma_san_pham'] ?? '');
 
-        $sp = $this->getProductBriefById($dg['ma_san_pham']);
+        $sp = $products !== null ? ($products[$dg['ma_san_pham']] ?? []) : $this->getProductBriefById($dg['ma_san_pham']);
         $dg['ten_san_pham'] = $sp['ten_san_pham'] ?? '';
         $dg['thuong_hieu'] = $sp['thuong_hieu'] ?? '';
         $dg['link_hinh_anh'] = $sp['link_hinh_anh'] ?? '';
@@ -2317,14 +2349,27 @@ class QuanTri {
         }
 
         if (!empty($dg['ma_nv_phan_hoi'])) {
-            $nv = $this->db->nhan_vien->findOne(['ma_nv' => (int)$dg['ma_nv_phan_hoi']]);
+            $nv = $staff !== null ? ($staff[$this->mongoLookupKey((int)$dg['ma_nv_phan_hoi'])] ?? null)
+                : $this->db->nhan_vien->findOne(['ma_nv' => (int)$dg['ma_nv_phan_hoi']]);
             $dg['ten_nhan_vien_phan_hoi'] = $nv ? ($nv['ho_ten'] ?? '') : '';
         }
 
         $linkedOrder = (string)($dg['ma_hoa_don'] ?? $dg['order_id'] ?? '');
         if ($linkedOrder !== '' && $customerId > 0) {
             $ids = ctype_digit($linkedOrder) ? [$linkedOrder, (int)$linkedOrder] : [$linkedOrder];
-            $hd = $this->db->hoa_don->findOne(['ma_hoa_don' => ['$in' => $ids], 'ma_kh' => $customerId]);
+            $hd = null;
+            if ($orders === null) {
+                $hd = $this->db->hoa_don->findOne(['ma_hoa_don' => ['$in' => $ids], 'ma_kh' => $customerId]);
+            } else {
+                $keys = array_map(fn($id) => $this->mongoLookupKey($id), $ids);
+                foreach ($orders as $order) {
+                    if ($this->mongoLookupKey($order['ma_kh'] ?? null) === $this->mongoLookupKey($customerId)
+                        && in_array($this->mongoLookupKey($order['ma_hoa_don'] ?? null), $keys, true)) {
+                        $hd = $order;
+                        break;
+                    }
+                }
+            }
             if ($hd) {
                 $dg['ma_van_don'] = $hd['ma_hoa_don'];
                 $dg['trang_thai_don_hang'] = $hd['trang_thai'];

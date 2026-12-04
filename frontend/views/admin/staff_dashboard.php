@@ -28,6 +28,7 @@ $workloadActivityTotal = array_sum(array_map(static fn(array $row): int => (int)
 $hasTaskData = $totalTaskCount > 0;
 $initialChar = mb_strtoupper(mb_substr(trim($staffName), 0, 1));
 ?>
+<p class="small text-muted px-4 pt-3 mb-0">Số liệu công việc được làm mới tối đa sau 15 giây.</p>
 
 <style>
 .staff-hero-card {

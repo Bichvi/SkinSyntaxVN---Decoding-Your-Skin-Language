@@ -29,6 +29,7 @@ foreach ($revenueByMonth as $row) {
 $averageRevenueWindow = !empty($revenueByMonth) ? (int)round($totalRevenueWindow / count($revenueByMonth)) : 0;
 $topProduct = $topProducts[0] ?? null;
 ?>
+<p class="small text-muted px-4 pt-3 mb-0">Số liệu hiển thị được làm mới tối đa sau 30 giây. File xuất lấy dữ liệu mới nhất.</p>
 
 <style>
 .report-hero-card {

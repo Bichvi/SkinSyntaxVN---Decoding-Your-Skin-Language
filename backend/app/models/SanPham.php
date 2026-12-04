@@ -639,7 +639,7 @@ class SanPham {
     }
 
     // Lấy nhiều sản phẩm trong 1 query: [id string => product đã normalize] (không lọc hiển thị, giống findById)
-    public function findManyByIds(array $ids): array {
+    public function findManyByIds(array $ids, array $projection = []): array {
         $wanted = [];
         foreach ($ids as $id) {
             $id = trim((string)($id ?? ''));
@@ -656,7 +656,7 @@ class SanPham {
         }
         $map = [];
         $products = [];
-        foreach ($this->db->san_pham->find(['$or' => $or]) as $doc) {
+        foreach ($this->db->san_pham->find(['$or' => $or], $projection ? ['projection' => $projection] : []) as $doc) {
             $p = $this->normalizeProductRecord($doc);
             $products[] = $p;
             $key = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
