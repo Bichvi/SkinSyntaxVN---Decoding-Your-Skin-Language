@@ -7,6 +7,9 @@
  */
 class CacheService
 {
+    // A cold Atlas routine frame takes ~48 s. Its producer must still own the
+    // lease when committing; expired ownership correctly refuses stale writes.
+    private const PRODUCER_LEASE_SECONDS = 120;
     private static ?CacheService $instance = null;
 
     private string $driver;
@@ -354,7 +357,7 @@ class CacheService
                 return false;
             }
             $owner = bin2hex(random_bytes(16));
-            $locked = $this->client->executeRaw(['SET', $lockKey, $owner, 'NX', 'EX', '45']);
+            $locked = $this->client->executeRaw(['SET', $lockKey, $owner, 'NX', 'EX', (string)self::PRODUCER_LEASE_SECONDS]);
             if ((string)$locked !== 'OK' || $this->client->get($fullKey) !== $raw) {
                 return false;
             }
@@ -379,7 +382,7 @@ LUA;
             return false;
         } finally {
             if (isset($owner, $locked) && (string)$locked === 'OK') {
-                // A 45 s safety lease must not delay the next 15/30 s refresh
+                // A safety lease must not delay the next 15/30 s refresh
                 // after this owner has finished. Never release a newer owner.
                 $release = <<<'LUA'
 if redis.call('GET', KEYS[1]) == ARGV[1] then
@@ -471,7 +474,7 @@ LUA;
     }
 
     /**
-     * Protect a public catalog cache miss with a short lease in the value key.
+     * Protect a public catalog cache miss with a bounded lease in the value key.
      * The existing catalog invalidation removes the value or the lease alike.
      */
     public function rememberCatalogPage(string $key, int $ttl, callable $load, int $waitMs = 150): array
@@ -488,7 +491,7 @@ LUA;
         $fullKey = $this->formatKey($key);
         $lease = 'catalog-loading:' . bin2hex(random_bytes(16));
         try {
-            $owner = (string)$this->client->executeRaw(['SET', $fullKey, $lease, 'NX', 'EX', '15']) === 'OK';
+            $owner = (string)$this->client->executeRaw(['SET', $fullKey, $lease, 'NX', 'EX', (string)self::PRODUCER_LEASE_SECONDS]) === 'OK';
         } catch (Throwable $error) {
             $this->lastError = 'Catalog cache lease unavailable: ' . get_class($error);
             return $load();
