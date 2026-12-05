@@ -23,11 +23,31 @@ class QuanTriController {
     private function operationalSnapshot(string $scope, array $parameters, int $ttl, callable $load): array {
         if (!class_exists('CacheService') || !CacheService::getInstance()->isAvailable()) return $load();
         $user = current_user() ?? [];
-        $key = 'admin:read:v1:' . hash('sha256', serialize([
+        $key = 'admin:read:v2:' . hash('sha256', serialize([
             defined('MONGO_DB_NAME') ? MONGO_DB_NAME : '', $scope, $user['ma_nv'] ?? $user['id'] ?? '',
             current_role(), $parameters,
         ]));
-        $raw = CacheService::getInstance()->remember($key, $ttl, static fn() => base64_encode(serialize($load())));
+        $cache = CacheService::getInstance();
+        $hardTtl = $ttl + 120;
+        $build = static fn(): array => [
+            'items' => base64_encode(serialize($load())), '__fresh_until' => time() + $ttl,
+        ];
+        $entry = $cache->rememberCatalogPage($key, $hardTtl, $build);
+        if (($entry['__fresh_until'] ?? 0) <= time()) {
+            if (($_SERVER['HTTP_X_SS_REVALIDATE'] ?? '') === '1') {
+                // The browser already displays its saved view and explicitly
+                // asks for updated HTML. Return the new calculation here.
+                $fresh = $build();
+                $cache->refreshIfCurrent($key, $entry, static fn(): array => [$fresh, $hardTtl]);
+                $entry = $fresh;
+            } else {
+                require_once __DIR__ . '/../services/AfterResponse.php';
+                AfterResponse::defer(static function () use ($cache, $key, $entry, $build, $hardTtl): void {
+                    $cache->refreshIfCurrent($key, $entry, static fn(): array => [$build(), $hardTtl]);
+                });
+            }
+        }
+        $raw = $entry['items'] ?? null;
         $value = is_string($raw) ? @unserialize(base64_decode($raw, true) ?: '', ['allowed_classes' => [
             \MongoDB\BSON\ObjectId::class, \MongoDB\BSON\UTCDateTime::class,
             \MongoDB\Model\BSONDocument::class, \MongoDB\Model\BSONArray::class,
