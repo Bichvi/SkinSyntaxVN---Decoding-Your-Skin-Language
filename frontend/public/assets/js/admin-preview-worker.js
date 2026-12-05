@@ -13,13 +13,15 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
   }
   async function cacheAssets(links=[]) {
     const cache=await caches.open(CACHE_NAME);
-    const fixed=['js/'+profile+'-preview-contract.js?v=1','js/admin-preview.js?v=6','css/admin-preview.css?v=3'];
+    const fixed=['js/'+profile+'-preview-contract.js?v=1','js/admin-preview.js?v=7','css/admin-preview.css?v=3'];
     async function asset(raw,fonts=true){
       try{
         const url=new URL(raw,assets);
         if(url.origin!==assets.origin || !url.pathname.startsWith(assets.pathname))return;
-        const hit=await cache.match(url.href),previous=hit?null:await caches.match?.(url.href);
-        const response=hit||previous||await fetch(url,{signal:AbortSignal.timeout(4000)});
+        // Recovery code must not be imported from a previous worker's cache.
+        const critical=/\/js\/(?:admin-preview|(?:admin|site)-preview-contract)\.js$/.test(url.pathname);
+        const hit=await cache.match(url.href),previous=hit||critical?null:await caches.match?.(url.href);
+        const response=hit||previous||await fetch(url,{cache:critical?'reload':'default',signal:AbortSignal.timeout(4000)});
         if(!response.ok || response.redirected)return;
         if(!hit)await cache.put(url.href,response.clone());
         if(fonts && url.pathname.endsWith('.css'))await Promise.all([...((await response.text()).matchAll(/url\(\s*["']?([^)'"\s]+)/g))].map(m=>asset(new URL(m[1],url),false)));
@@ -122,12 +124,14 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
     const html='<!doctype html><html lang="vi" data-theme="'+r.theme+'"'+(r.collapsed?' class="sidebar-is-collapsed"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
       '<meta name="'+meta+'-context" content="'+escape(ctx)+'"><meta name="'+meta+'-snapshot" content="'+r.savedAt+'"><title>'+escape(page.label)+' · Bản đã lưu</title>'+
       links.map(h=>'<link rel="stylesheet" href="'+escape(h)+'">').join('')+r.styles.map(s=>'<style>'+s+'</style>').join('')+'</head><body class="'+(site?'site-body site-saved-view':'admin-body')+'">'+r.body+
-      '<script src="'+assets.href+'js/'+profile+'-preview-contract.js?v=1" defer></script><script src="'+assets.href+'js/admin-preview.js?v=6" data-'+profile+'-preview-client data-base="'+escape(scope)+'" defer></script></body></html>';
+      '<script src="'+assets.href+'js/'+profile+'-preview-contract.js?v=1" defer></script><script src="'+assets.href+'js/admin-preview.js?v=7" data-'+profile+'-preview-client data-base="'+escape(scope)+'" defer></script></body></html>';
     return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',[site?'X-SS-Site-Preview':'X-SS-Admin-Preview']:'1','X-Content-Type-Options':'nosniff'}});
   }
   function beforeFetch(event,url) {
     const route=url.searchParams.get('r')||'';
-    const auth=/auth|oauth|dangnhap|dangxuat|xulydangky|callback|logout/.test(route) || url.searchParams.has('auth');
+    const inlineLogin=route==='xulydangnhap' && event.request.method==='POST'
+      && (event.request.headers.get('X-Requested-With')||'').toLowerCase()==='xmlhttprequest';
+    const auth=!inlineLogin && (/auth|oauth|dangnhap|dangxuat|xulydangky|callback|logout/.test(route) || url.searchParams.has('auth'));
     const passive=new Set(['product_view_activate','search_event','home_quick_profile','video_watch_heartbeat','video_watch_start','api_live_ping']);
     const mutation=site?event.request.method!=='GET' && !passive.has(route):event.request.method!=='GET' && /^(admin_|staff_)/.test(route);
     const legacyAction=site && event.request.mode==='navigate' && /^(?:xoa_|capnhat_|huydon|apdung_|bo_|favorite_toggle|chon_hoso_da|tao_hoso_da)/.test(route);

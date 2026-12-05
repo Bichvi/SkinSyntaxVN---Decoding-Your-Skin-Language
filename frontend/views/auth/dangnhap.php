@@ -152,7 +152,7 @@ $facebookEnabled = !empty($facebookEnabled);
             <span class="position-absolute top-50 start-50 translate-middle bg-white px-2 text-uppercase fw-semibold text-muted" style="font-size: 0.7rem; letter-spacing: 0.04em;">HOẶC ĐĂNG NHẬP VỚI EMAIL</span>
           </div>
 
-          <form method="post" action="<?= BASE_URL ?>/index.php?r=xulydangnhap">
+          <form method="post" action="<?= BASE_URL ?>/index.php?r=xulydangnhap" data-auth-login>
             <div class="mb-3">
               <label class="form-label text-uppercase fw-semibold small mb-1" style="color: #0F172A; font-size: 0.74rem; letter-spacing: 0.04em;">EMAIL</label>
               <div class="position-relative">

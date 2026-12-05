@@ -26,7 +26,9 @@ $messages = $messages ?? [];
 						<?php $isCustomer = !$isStaff; ?>
 						<div class="d-flex <?= $isCustomer ? 'justify-content-end' : 'justify-content-start' ?> mb-3">
 							<div class="rounded-4 p-3 <?= $isCustomer ? 'bg-primary text-white' : 'bg-white border' ?>" style="max-width: 78%; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);">
-								<div class="small fw-semibold mb-1"><?= h($isCustomer ? 'Bạn' : ($message['ten_nhan_vien'] ?? 'Nhân viên hỗ trợ')) ?></div>
+								<div class="small fw-semibold mb-1">
+                                    <?php if ($isStaff && !empty($message['staff_avatar_url'])): ?><img src="<?= h($message['staff_avatar_url']) ?>" alt="" width="28" height="28" class="rounded-circle me-1" style="object-fit:cover" loading="lazy"><?php endif; ?>
+                                    <?= h($isCustomer ? 'Bạn' : ($message['ten_nhan_vien'] ?? 'Nhân viên hỗ trợ')) ?></div>
 								<div><?= nl2br_safe($message['noi_dung'] ?? '') ?></div>
 								<div class="small mt-2 <?= $isCustomer ? 'text-white-50' : 'text-muted' ?>"><?= h(!empty($message['thoi_gian']) ? date('d/m/Y H:i', strtotime((string)$message['thoi_gian'])) : '') ?></div>
 							</div>

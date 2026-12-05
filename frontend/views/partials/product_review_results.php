@@ -55,7 +55,10 @@ $activeReviewFilter = ($_GET['review_filter'] ?? '') === 'images' ? 'images' : '
         <?php endif; ?>
         <?php $shopReply = $review['phan_hoi_shop'] ?? null; if (is_object($shopReply)) $shopReply = (array)$shopReply; ?>
         <?php if (!empty($shopReply['noi_dung'])): ?>
-          <div class="review-item__reply"><div class="small text-muted mb-1">Phản hồi từ SkinSyntax</div><div class="review-item__reply-box"><?= nl2br_safe($shopReply['noi_dung'] ?? '') ?></div></div>
+          <div class="review-item__reply"><div class="small text-muted mb-1 d-flex align-items-center gap-2">
+            <?php if (!empty($shopReply['staff_avatar_url'])): ?><img src="<?= h($shopReply['staff_avatar_url']) ?>" alt="" width="28" height="28" class="rounded-circle" style="object-fit:cover" loading="lazy"><?php endif; ?>
+            Phản hồi từ <?= h($shopReply['ten_nhan_vien'] ?? 'SkinSyntax') ?> · SkinSyntax
+          </div><div class="review-item__reply-box"><?= nl2br_safe($shopReply['noi_dung'] ?? '') ?></div></div>
         <?php endif; ?>
       </div>
     <?php endforeach; ?>

@@ -186,6 +186,17 @@ class ResumeDraftPhp(FakePhp):
         return super().call(route, payload)
 
 
+def test_completed_draft_restores_order_and_never_prepares_another():
+    receipt = {'status': 'created', 'draft_id': 'completed-draft', 'order_id': 701, 'tracking_url': 'index.php?r=hoso#tab-orders'}
+    ctx = context(php=ResumeDraftPhp({'ok': True, 'status': 'created', 'receipt': receipt}))
+    ctx.state = ConvState(open_draft_id='completed-draft', open_draft_qty={'p1': 2}, open_draft_deadline=1)
+    _, events, _ = run('Người Mẫu và 0900000000', ctx=ctx, turns=history(START, RECEIVER_QUESTION))
+    assert any(kind == 'ui' and value.get('kind') == 'order_created' for kind, value in events)
+    assert 'Đã tạo thành công đơn hàng #701' in ''.join(value.get('text', '') for kind, value in events if kind == 'token')
+    assert not any(payload.get('scope') for route, payload in ctx.php.calls if route == 'internal_agent_draft')
+    assert ctx.state.open_draft_id is None
+
+
 def test_expired_reference_is_checked_then_rebuilt_with_explicit_receiver():
     from agent_graph.php_client import PhpError
     ctx = context(php=ResumeDraftPhp(PhpError(404, "Not found")))

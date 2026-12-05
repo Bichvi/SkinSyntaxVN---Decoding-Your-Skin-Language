@@ -16,6 +16,76 @@ final class SurveyService
     public static function templates(): array
     {
         return [
+            'recommendation-v4' => [
+                'id' => 'recommendation-v4',
+                'version' => 4,
+                'feature' => 'recommendation',
+                'feature_label' => 'Gợi ý sản phẩm',
+                'roles' => ['khach_hang'],
+                'questions' => [
+                    ['id' => 'REC4_01', 'criterion' => 'routine_skin_fit', 'criterion_label' => 'Routine phù hợp với da', 'text' => 'Routine được đề xuất phù hợp với tình trạng da của tôi.'],
+                    ['id' => 'REC4_02', 'criterion' => 'product_need_fit', 'criterion_label' => 'Sản phẩm đáp ứng nhu cầu', 'text' => 'Các sản phẩm được đề xuất đáp ứng mục tiêu chăm sóc da ban đầu của tôi.'],
+                    ['id' => 'REC4_03', 'criterion' => 'budget_fit', 'criterion_label' => 'Phù hợp ngân sách', 'text' => 'Các sản phẩm được đề xuất phù hợp với ngân sách của tôi.', 'allow_na' => true],
+                    ['id' => 'REC4_04', 'criterion' => 'routine_step_clarity', 'criterion_label' => 'Xác định các bước chăm sóc da', 'text' => 'Sau khi xem routine được đề xuất, tôi biết nên thực hiện những bước chăm sóc da nào.'],
+                    ['id' => 'REC4_05', 'criterion' => 'overall_satisfaction', 'criterion_label' => 'Hài lòng sau khi nhận gợi ý', 'text' => 'Nhìn chung, tôi hài lòng với trải nghiệm nhận gợi ý routine trên SkinSyntaxVN.'],
+                ],
+            ],
+            'syna-chat-v4' => [
+                'id' => 'syna-chat-v4',
+                'version' => 4,
+                'feature' => 'syna_chat',
+                'feature_label' => 'Tư vấn SYNA',
+                'roles' => ['khach_hang'],
+                'questions' => [
+                    ['id' => 'SYNA4_01', 'criterion' => 'need_understanding', 'criterion_label' => 'Hiểu đúng câu hỏi', 'text' => 'Câu trả lời của SYNA đúng với vấn đề chăm sóc da tôi hỏi.'],
+                    ['id' => 'SYNA4_02', 'criterion' => 'information_clarity', 'criterion_label' => 'Dễ hiểu', 'text' => 'Tôi hiểu được nội dung SYNA giải thích.'],
+                    ['id' => 'SYNA4_03', 'criterion' => 'advice_fit', 'criterion_label' => 'Tư vấn phù hợp', 'text' => 'Lời khuyên của SYNA phù hợp với tình trạng da của tôi.'],
+                    ['id' => 'SYNA4_04', 'criterion' => 'next_step', 'criterion_label' => 'Biết bước tiếp theo', 'text' => 'Sau khi đọc tư vấn, tôi biết mình nên làm gì tiếp theo để chăm sóc da.', 'allow_na' => true],
+                    ['id' => 'SYNA4_05', 'criterion' => 'overall_satisfaction', 'criterion_label' => 'Hài lòng với tư vấn', 'text' => 'Nhìn chung, tôi hài lòng với trải nghiệm tư vấn của SYNA.'],
+                ],
+            ],
+            'customer-account-v4' => [
+                'id' => 'customer-account-v4',
+                'version' => 4,
+                'feature' => 'customer_account',
+                'feature_label' => 'Tài khoản khách hàng',
+                'roles' => ['khach_hang'],
+                'questions' => [
+                    ['id' => 'ACC4_01', 'criterion' => 'account_task_completion', 'criterion_label' => 'Hoàn thành việc cần làm', 'text' => 'Tôi làm được việc mình cần trong khu vực Tài khoản.'],
+                    ['id' => 'ACC4_02', 'criterion' => 'profile_update', 'criterion_label' => 'Cập nhật hồ sơ', 'text' => 'Tôi có thể cập nhật thông tin hồ sơ của mình.', 'allow_na' => true],
+                    ['id' => 'ACC4_03', 'criterion' => 'order_tracking', 'criterion_label' => 'Nhận biết tình trạng đơn', 'text' => 'Tôi biết đơn hàng của mình đang ở trạng thái nào.', 'allow_na' => true],
+                    ['id' => 'ACC4_04', 'criterion' => 'shipping_address', 'criterion_label' => 'Quản lý địa chỉ giao hàng', 'text' => 'Tôi có thể chỉnh sửa địa chỉ giao hàng khi cần.', 'allow_na' => true],
+                    ['id' => 'ACC4_05', 'criterion' => 'overall_satisfaction', 'criterion_label' => 'Hài lòng với khu vực Tài khoản', 'text' => 'Nhìn chung, tôi hài lòng với trải nghiệm sử dụng khu vực Tài khoản.'],
+                ],
+            ],
+            'staff-workspace-v4' => [
+                'id' => 'staff-workspace-v4',
+                'version' => 4,
+                'feature' => 'staff_workspace',
+                'feature_label' => 'Công cụ nhân viên',
+                'roles' => ['nhanvien'],
+                'questions' => [
+                    ['id' => 'STF4_01', 'criterion' => 'find_order', 'criterion_label' => 'Tìm đúng đơn', 'text' => 'Tôi tìm được đơn hàng được giao xử lý.'],
+                    ['id' => 'STF4_02', 'criterion' => 'order_information', 'criterion_label' => 'Đủ thông tin xử lý', 'text' => 'Thông tin hiển thị trên đơn hàng đủ để tôi xử lý đơn.'],
+                    ['id' => 'STF4_03', 'criterion' => 'order_status_update', 'criterion_label' => 'Cập nhật trạng thái đơn', 'text' => 'Tôi cập nhật được trạng thái đơn hàng theo tiến độ xử lý.', 'allow_na' => true],
+                    ['id' => 'STF4_04', 'criterion' => 'verify_order_state', 'criterion_label' => 'Kiểm tra trạng thái đã lưu', 'text' => 'Tôi kiểm tra được trạng thái của đơn hàng sau khi cập nhật.', 'allow_na' => true],
+                    ['id' => 'STF4_05', 'criterion' => 'overall_satisfaction', 'criterion_label' => 'Hài lòng với luồng xử lý đơn', 'text' => 'Nhìn chung, tôi hài lòng với trải nghiệm xử lý đơn hàng trên SkinSyntaxVN.'],
+                ],
+            ],
+            'admin-workspace-v4' => [
+                'id' => 'admin-workspace-v4',
+                'version' => 4,
+                'feature' => 'admin_workspace',
+                'feature_label' => 'Không gian quản trị',
+                'roles' => ['admin'],
+                'questions' => [
+                    ['id' => 'ADM4_01', 'criterion' => 'sales_lookup', 'criterion_label' => 'Tra cứu doanh thu', 'text' => 'Tôi tìm được số liệu doanh thu cho khoảng thời gian cần xem.'],
+                    ['id' => 'ADM4_02', 'criterion' => 'revenue_clarity', 'criterion_label' => 'Đọc số liệu doanh thu', 'text' => 'Tôi hiểu số liệu doanh thu hiển thị đang tính cho khoảng thời gian nào.'],
+                    ['id' => 'ADM4_03', 'criterion' => 'low_stock_visibility', 'criterion_label' => 'Nhận biết tồn kho thấp', 'text' => 'Tôi xác định được sản phẩm nào sắp hết hàng từ trang tổng quan.', 'allow_na' => true],
+                    ['id' => 'ADM4_04', 'criterion' => 'top_products', 'criterion_label' => 'Nhận biết sản phẩm bán chạy', 'text' => 'Tôi xác định được sản phẩm nào bán chạy trong khoảng thời gian cần xem.', 'allow_na' => true],
+                    ['id' => 'ADM4_05', 'criterion' => 'overall_satisfaction', 'criterion_label' => 'Hài lòng với trang quản trị', 'text' => 'Nhìn chung, tôi hài lòng với trải nghiệm theo dõi vận hành trên trang quản trị.'],
+                ],
+            ],
             'customer-account-v3' => [
                 'id' => 'customer-account-v3',
                 'version' => 3,
@@ -267,6 +337,23 @@ final class SurveyService
             'comment' => $comment,
             'submitted_at' => $submittedAt ?? new \MongoDB\BSON\UTCDateTime(),
         ];
+    }
+
+    /** Input is sorted newest first. Keep the earliest valid response per participant and template. */
+    public static function firstResponsesForReport(array $newestFirst): array
+    {
+        $seen = [];
+        $selected = [];
+        for ($i = count($newestFirst) - 1; $i >= 0; $i--) {
+            $raw = $newestFirst[$i];
+            $document = self::normalizeDocument(self::arrayValue($raw));
+            if ($document === null || $document['template_version'] !== 4 || $document['participant'] === '') continue;
+            $key = $document['role'] . '|' . $document['template_id'] . '|' . $document['participant'];
+            if (isset($seen[$key])) continue;
+            $seen[$key] = true;
+            $selected[] = $raw;
+        }
+        return array_reverse($selected);
     }
 
     public static function summarize(iterable $documents): array

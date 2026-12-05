@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../services/AccountAccess.php';
+require_once __DIR__ . '/../services/ChatOrderReceipts.php';
 
 final class ChatAgentInternalController
 {
@@ -257,6 +258,13 @@ final class ChatAgentInternalController
     {
         $body = $this->requestBody();
         if (isset($body['draft_id']) && !isset($body['scope'])) {
+            $id=(string)$body['draft_id'];
+            $completed=(new ChatOrderReceipts($this->db))->forDrafts([$id],['sub'=>$sub,'email'=>(string)($claims['em'] ?? '')]);
+            if (isset($completed[$id])) {
+                $this->audit($sub,'internal_agent_draft',['draft_id'=>$id],'created');
+                $this->respond(['ok'=>true,'status'=>'created','receipt'=>$completed[$id]],200);
+                return;
+            }
             $card = $this->draftService()->get((string)$body['draft_id'], $sub);
             $this->audit($sub, 'internal_agent_draft', ['draft_id' => substr((string)$body['draft_id'], 0, 64)], $card === null ? 'not_found' : 'ok');
             $this->respond($card === null ? ['error' => 'Not found'] : ['ok' => true, 'card' => $card], $card === null ? 404 : 200);

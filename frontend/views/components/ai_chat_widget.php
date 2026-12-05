@@ -1912,13 +1912,18 @@ $aiLabelScanOn = function_exists('ss_env')
       var input = widget.querySelector('[data-ai-chat-input]');
       var submit = widget.querySelector('[data-ai-chat-submit]');
       var synaSurvey = widget.querySelector('[data-syna-survey]');
+      var synaSurveyHint = widget.querySelector('[data-syna-survey-hint]');
+      var setSynaSurveyVisible = function (visible) {
+        if (synaSurvey) synaSurvey.hidden = !visible;
+        if (synaSurveyHint) synaSurveyHint.hidden = visible;
+      };
       var surveyConversation = 0;
       var resetSynaSurvey = function () {
         surveyConversation++;
-        if (synaSurvey) synaSurvey.hidden = true;
+        setSynaSurveyVisible(false);
       };
       var showSynaSurvey = function (conversation) {
-        if (synaSurvey && conversation === surveyConversation) synaSurvey.hidden = false;
+        if (conversation === surveyConversation) setSynaSurveyVisible(true);
       };
       var status = widget.querySelector('[data-ai-chat-status]');
       var quickPrompts = widget.querySelectorAll('[data-ai-chat-prompt]');
@@ -2099,19 +2104,29 @@ $aiLabelScanOn = function_exists('ss_env')
               saveMessages();
               renderMessages();
               scrollToBottom();
-              // History stores a reference only. Recheck ownership, expiry and used state
-              // before restoring the latest card; never persist receiver/OTP data locally.
-              var latestDraft = messages.slice().reverse().find(function (m) { return m.role === 'assistant' && m.draftRef; });
-              if (latestDraft) {
-                fetch('index.php?r=chat_order_draft&draft_id=' + encodeURIComponent(latestDraft.draftRef), { cache: 'no-store' })
-                  .then(function (res) { return res.json(); })
+              // Committed orders outlive the temporary draft. Restore all recent
+              // confirmations in one owner-checked batch; only the latest open
+              // draft can offer another confirmation action.
+              var references=Array.from(new Set(messages.filter(function(m){return m.role==='assistant' && m.draftRef;}).map(function(m){return m.draftRef;}))).slice(-50);
+              var latestRef=references[references.length-1];
+              if (references.length) {
+                fetch('index.php?r=chat_order_draft&'+(references.length===1?'draft_id=':'draft_ids=') + encodeURIComponent(references.join(',')), { cache: 'no-store' })
+                  .then(function (res) { return res.json().then(function(body){body.http_status=res.status;return body;}); })
                   .then(function (result) {
                     if (loadGeneration !== conversationLoadGeneration || activeConversationId !== convId) return;
-                    if (result.ok && result.card && result.card.draft_id === latestDraft.draftRef) {
-                      latestDraft.agentUi = { kind: 'draft_card', payload: result.card, messageId: 'history-draft:' + latestDraft.draftRef };
-                    } else {
-                      latestDraft.content += '\nĐơn nháp này không còn khả dụng. Bạn có thể nhờ Syna chuẩn bị lại.';
-                    }
+                    var statuses=result.results || {};
+                    if(references.length===1)statuses[latestRef]=result;
+                    messages.forEach(function(message){
+                      var status=statuses[message.draftRef];if(!status)return;
+                      if(status.ok && status.status==='created' && status.receipt && status.receipt.draft_id===message.draftRef){
+                        message.content='Đã tạo thành công đơn hàng #'+status.receipt.order_id+'. Bạn có thể theo dõi đơn hàng bên dưới.';
+                        message.agentUi={kind:'order_created',payload:status.receipt,messageId:'history-draft:'+message.draftRef};
+                      }else if(message.draftRef===latestRef){
+                        if(status.ok && status.card && status.card.draft_id===latestRef)message.agentUi={kind:'draft_card',payload:status.card,messageId:'history-draft:'+latestRef};
+                        else if(result.http_status===404 || result.http_status===410 || (result.results && status.error==='Not found'))message.content+='\nĐơn nháp này không còn khả dụng. Bạn có thể nhờ Syna chuẩn bị lại.';
+                      }
+                    });
+                    saveMessages();
                     renderMessages();
                   })
                   .catch(function () {});
@@ -2214,16 +2229,21 @@ $aiLabelScanOn = function_exists('ss_env')
         safe = safe.replace(/^[\*\-]\s+(.+)$/gm, '<li>$1</li>');
         // numbered list items
         safe = safe.replace(/^\d+\.\s+(.+)$/gm, '<li>$1</li>');
-        // wrap consecutive <li> in <ul>
-        safe = safe.replace(/((?:<li>.*?<\/li>\n?)+)/g, '<ul>$1</ul>');
-        // paragraphs: split by double newlines
-        safe = safe.split(/\n{2,}/).map(function (block) {
-          block = block.trim();
-          if (!block) return '';
-          if (/^<(h[1-4]|ul|ol|hr|li)/.test(block)) return block;
-          return '<p>' + block.replace(/\n/g, '<br>') + '</p>';
-        }).join('');
-        return safe;
+        // Block markup must stay outside paragraphs. Turning its source
+        // newlines into <br> created blank rows between every list item.
+        var blocks=[],paragraph=[],list=[];
+        var flushParagraph=function(){if(paragraph.length){blocks.push('<p>'+paragraph.join('<br>')+'</p>');paragraph=[];}};
+        var flushList=function(){if(list.length){blocks.push('<ul>'+list.join('')+'</ul>');list=[];}};
+        safe.split(/\r?\n/).forEach(function(line){
+          line=line.trim();
+          if(/^<li>.*<\/li>$/.test(line)){flushParagraph();list.push(line);return;}
+          if(!line){flushParagraph();return;}
+          flushList();
+          if(/^<(?:h[1-4]|hr)(?:>|\s)/.test(line)){flushParagraph();blocks.push(line);}
+          else paragraph.push(line);
+        });
+        flushParagraph();flushList();
+        return blocks.join('');
       };
 
       var scrollToBottom = function () {
@@ -2537,7 +2557,7 @@ $aiLabelScanOn = function_exists('ss_env')
           var persistable = messages.slice(-12).filter(function (item) {
             return !item || item.typing !== true;
           }).map(function (item) {
-            if (item && item.agentUi && item.agentUi.kind === 'draft_card') {
+            if (item && item.agentUi && (item.agentUi.kind === 'draft_card' || item.agentUi.kind === 'order_created')) {
               return { role: 'assistant', content: item.content || 'Đơn nháp', draftRef: item.agentUi.payload && item.agentUi.payload.draft_id };
             }
             return item;
@@ -2971,6 +2991,19 @@ $aiLabelScanOn = function_exists('ss_env')
           input.focus();
         }
       };
+
+      document.addEventListener('skinsyntax:chat-order-created',function(event){
+        var receipt=event.detail||{};
+        if(!/^[a-f0-9]{32}$/.test(receipt.draft_id||'') || !Number.isSafeInteger(Number(receipt.order_id)) || Number(receipt.order_id)<=0)return;
+        messages.forEach(function(message){
+          var ref=message.draftRef || (message.agentUi && message.agentUi.payload && message.agentUi.payload.draft_id);
+          if(ref!==receipt.draft_id)return;
+          message.draftRef=ref;
+          message.content='Đã tạo thành công đơn hàng #'+receipt.order_id+'. Bạn có thể theo dõi đơn hàng bên dưới.';
+          message.agentUi={kind:'order_created',payload:receipt};
+        });
+        saveMessages();renderMessages();
+      });
 
       if (newChatBtn) {
         newChatBtn.addEventListener('click', startNewChat);

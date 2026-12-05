@@ -265,5 +265,15 @@ $check('checkout_defaults_incomplete_receiver_is_null_with_missing', $status ===
 $check('checkout_defaults_complete_receiver_has_empty_missing', $status === 200
     && is_array($body['receiver'] ?? null) && ($body['missing'] ?? null) === []);
 
+require_once __DIR__.'/../fixtures/ChatOrderMemoryDb.php';
+$receiptDb=new ChatOrderMemoryDb();$receiptId=str_repeat('a',32);
+$receiptDb->khach_hang->docs=[['ma_kh'=>7,'email'=>'owner@example.test']];
+$receiptDb->hoa_don->docs=[['ma_hoa_don'=>701,'ma_kh'=>7,'tong_tien'=>130000,'dia_chi_giao_hang'=>'PRIVATE ADDRESS']];
+$receiptDb->chat_agent_audit->docs=[['actor'=>'agent-1','source'=>'php','action'=>'chat_order_confirm','outcome'=>'created','params'=>['draft_id'=>$receiptId,'order_id'=>701]]];
+$receiptController=new ChatAgentInternalController('internal-secret','token-secret',$receiptDb,$core,$audit,$service,
+    static fn($email)=>['ma_kh'=>7],$orderResolver,fixtureAgentAccountAccess());
+[$receiptStatus,$receiptBody]=$invoke($receiptController,$claims,['draft_id'=>$receiptId],'internal_agent_draft');
+$check('completed_draft_read_is_private_receipt_without_a_new_draft',$receiptStatus===200 && ($receiptBody['status']??'')==='created'
+    && ($receiptBody['receipt']['order_id']??0)===701 && !str_contains(json_encode($receiptBody),'PRIVATE'));
 echo PHP_EOL . "{$pass} passed, {$fail} failed" . PHP_EOL;
 exit($fail ? 1 : 0);

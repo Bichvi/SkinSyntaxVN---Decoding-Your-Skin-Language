@@ -197,7 +197,7 @@ $socialLinks = [
   <meta name="theme-color" content="#0f3d2e">
   <meta name="ss-auth-tag" content="<?= h(function_exists('ss_auth_tag') ? ss_auth_tag() : 'guest') ?>">
   <meta name="ss-site-context" content="<?= h(class_exists('SitePreviewContext') ? SitePreviewContext::context() : '') ?>">
-  <meta name="ss-site-cacheable" content="<?= (http_response_code() ?: 200) === 200 && !isset($_GET['auth']) && !isset($_GET['review_order']) ? '1' : '0' ?>">
+  <meta name="ss-site-cacheable" content="<?= ($sitePreviewCacheable ?? true) && (http_response_code() ?: 200) === 200 && !isset($_GET['auth']) && !isset($_GET['review_order']) ? '1' : '0' ?>">
   <?php if (!empty($p['ma_san_pham'])): ?><meta name="ss-product-id" content="<?= h((string)$p['ma_san_pham']) ?>"><?php endif; ?>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -941,7 +941,7 @@ echo strtr((string)file_get_contents($loadingAssetDirectory . '/syna.html'), [
                     <span class="position-absolute top-50 start-50 translate-middle bg-white px-2 text-uppercase fw-bold text-muted" style="font-size: 0.72rem; letter-spacing: 0.05em;">HOẶC ĐĂNG NHẬP VỚI SKINSYNTAX</span>
                   </div>
 
-                  <form method="post" action="<?= BASE_URL ?>/index.php?r=xulydangnhap">
+                  <form method="post" action="<?= BASE_URL ?>/index.php?r=xulydangnhap" data-auth-login>
                     <?php if ($pendingOAuthLogin !== null): ?>
                       <input type="hidden" name="oauth_link_token" value="<?= h($pendingOAuthLogin['form_token']) ?>">
                     <?php endif; ?>

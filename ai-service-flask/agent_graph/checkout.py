@@ -174,6 +174,15 @@ def try_checkout(ctx: ToolContext, message: str, history: list[Any]) -> bool:
             if ctx.php is None:
                 raise PhpError(0, "PHP unavailable")
             result = ctx.php.call("internal_agent_draft", {"draft_id": draft_id})
+            receipt = result.get("receipt")
+            if result.get("status") == "created" and isinstance(receipt, dict) and receipt.get("order_id"):
+                ctx.state.pending = None
+                ctx.state.open_draft_id = None
+                ctx.state.open_draft_qty = None
+                ctx.state.open_draft_deadline = None
+                ctx.emit("ui", {"kind": "order_created", "payload": receipt})
+                ctx.emit("token", {"text": f"Đã tạo thành công đơn hàng #{receipt['order_id']}. Bạn có thể theo dõi đơn hàng bằng nút bên dưới."})
+                return True
             active_card = result.get("card")
             if not isinstance(active_card, dict) or active_card.get("draft_id") != draft_id:
                 return reply("Chưa đọc được đơn nháp. Bạn thử lại giúp mình nhé.")

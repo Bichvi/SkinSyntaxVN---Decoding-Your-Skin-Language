@@ -16,6 +16,10 @@ final class SitePreviewContext
         $route = (string)($_GET['r'] ?? '');
         $authChange = preg_match('/auth|oauth|dangnhap|dangxuat|xulydangky|callback|logout/', $route)
             || isset($_GET['auth']);
+        // Failed inline login keeps the current document and its partition.
+        // A successful login rotates the session; the destination prepares a new one.
+        if ($route === 'xulydangnhap' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+            && strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest') $authChange = false;
         $context = $authChange ? '' : self::context();
         if (($_COOKIE['ss_site_context'] ?? '') !== $context) {
             setcookie('ss_site_context', $context, [

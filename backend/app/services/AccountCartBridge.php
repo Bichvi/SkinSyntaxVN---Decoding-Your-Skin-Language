@@ -20,7 +20,7 @@ final class AccountCartBridge
         }
     }
 
-    public static function begin($db): ?array
+    public static function begin($db, bool $commitAtShutdown = true): ?array
     {
         if (!function_exists('is_logged_in') || !is_logged_in()
             || !function_exists('current_role') || current_role() !== 'khach_hang') {
@@ -55,7 +55,7 @@ final class AccountCartBridge
             $_SESSION[self::BASELINE_SESSION_KEY] = $accountCart;
 
             $context = ['customer_id' => $customerId, 'before' => $accountCart];
-            register_shutdown_function(static function () use ($db, $context): void {
+            if ($commitAtShutdown) register_shutdown_function(static function () use ($db, $context): void {
                 self::commit($db, $context);
             });
             return $context;
@@ -106,6 +106,12 @@ final class AccountCartBridge
                 error_log('Account cart login merge unavailable: ' . get_class($error));
             }
         });
+    }
+
+    /** Explicit checkout commit before the JSON response/redirect, once only. */
+    public static function finish($db, array $context): void
+    {
+        self::commit($db, $context);
     }
 
     private static function commit($db, array $context): void
