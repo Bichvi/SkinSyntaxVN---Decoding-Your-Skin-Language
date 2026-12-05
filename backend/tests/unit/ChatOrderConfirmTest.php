@@ -324,7 +324,8 @@ $check('changed_draft_for_id_zero_user_keeps_em_sub', $emChanged['status'] === '
 function controllerResponse(array $options): array
 {
     $_SESSION = ['gio_hang' => ['p1' => 2]];
-    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $_SERVER['REQUEST_METHOD'] = $options['method'] ?? 'POST';
+    $_GET = ['draft_id' => $options['draft_id'] ?? 'draft-1'];
     $_SERVER['HTTP_ORIGIN'] = array_key_exists('origin', $options) ? (string)$options['origin'] : 'https://shop.test';
     $body = json_encode([
         'draft_id' => $options['draft_id'] ?? 'draft-1',
@@ -332,7 +333,7 @@ function controllerResponse(array $options): array
         'payment_method' => $options['payment_method'] ?? '',
         'otp' => $options['otp'] ?? '',
     ]);
-    $gate = new ChatAgentGate(null, []);
+    $gate = new ChatAgentGate(null, $options['gate_env'] ?? []);
     $controller = new ChatAgentController(
         null,
         $options['confirm_service'] ?? null,
@@ -643,6 +644,38 @@ $updatedShipping = $shippingService->confirm('old-shipping', $user, $shippingSes
 $check('old_shipping_draft_requires_confirmation_of_updated_total', $updatedShipping['status'] === 'changed'
     && $updatedShipping['card']['shipping'] === 0 && $updatedShipping['card']['total'] === 700000
     && $shippingPayload === null);
+
+$readCalls = 0;
+[$readService, $readStore] = chatOrderConfirmServiceFixture(static function () use (&$readCalls): int { $readCalls++; return 999; });
+$readId = str_repeat('a', 32);
+chatOrderConfirmDraft($readStore, $readId);
+$readOptions = ['action' => 'draftCard', 'method' => 'GET', 'draft_id' => $readId,
+    'confirm_service' => $readService, 'gate_env' => ['SYNA_AGENT_V2' => '1']];
+[$restored, $readStatus] = controllerResponse($readOptions);
+$check('history_draft_owner_gets_fresh_card_without_order_or_otp', $readStatus === 200
+    && ($restored['card']['draft_id'] ?? '') === $readId
+    && ($restored['card']['server_now'] ?? 0) === 1_800_000_000
+    && ($restored['card']['receiver']['phone'] ?? '') === '0901 234 123'
+    && $readCalls === 0 && empty($readStore->docs[$readId]['used_at']));
+foreach ([
+    ['logged_in' => false, 'expected' => 401],
+    ['user' => ['id' => 'another-customer', 'email' => 'other@example.test'], 'expected' => 404],
+    ['draft_id' => str_repeat('b', 32), 'expected' => 404],
+    ['draft_id' => 'invalid', 'expected' => 404],
+    ['method' => 'POST', 'expected' => 405],
+    ['gate_env' => ['SYNA_AGENT_V2' => '1', 'SYNA_AGENT_PURCHASE_DISABLED' => '1'], 'expected' => 404],
+    ['gate_env' => [], 'expected' => 404],
+    ['user' => ['id' => 'customer-1', 'role' => 'admin'], 'expected' => 404],
+] as $index => $case) {
+    [$body, $status] = controllerResponse(array_replace($readOptions, $case));
+    $check('history_draft_rejects_unauthorized_or_invalid_' . $index, $status === $case['expected'] && !isset($body['card']) && $readCalls === 0);
+}
+foreach (['used', 'expired'] as $condition) {
+    $readStore->docs[$readId]['used_at'] = $condition === 'used' ? 1_800_000_001 : null;
+    $readStore->docs[$readId]['expires_at'] = $condition === 'expired' ? 1_800_000_000 : 1_800_000_600;
+    [$body, $status] = controllerResponse($readOptions);
+    $check('history_draft_rejects_' . $condition, $status === 404 && !isset($body['card']) && $readCalls === 0);
+}
 
 echo PHP_EOL . "{$pass} passed, {$fail} failed" . PHP_EOL;
 exit($fail ? 1 : 0);

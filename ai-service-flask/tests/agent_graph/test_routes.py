@@ -187,7 +187,7 @@ def test_graph_build_failure_yields_terminal_error(route_app, monkeypatch):
     assert events == ["event: meta", "event: error"]
 
 
-def test_graph_none_yields_error_without_persistence(route_app, monkeypatch):
+def test_graph_none_keeps_the_accepted_user_turn_and_error(route_app, monkeypatch):
     app, routes = route_app
     captured = {"saved": False}
     from chatbot_service import chatbot_flask
@@ -204,7 +204,7 @@ def test_graph_none_yields_error_without_persistence(route_app, monkeypatch):
     assert [line for line in response.data.decode().splitlines() if line.startswith("event: ")] == [
         "event: meta", "event: error"
     ]
-    assert captured["saved"] is False
+    assert captured["saved"] is True
 
 
 def test_unknown_events_are_not_streamed(route_app, monkeypatch):
@@ -245,6 +245,91 @@ def test_run_turn_is_closed_when_client_stops_reading(route_app, monkeypatch):
     response.close()
 
     assert closed.wait(1)
+
+
+@pytest.mark.parametrize("terminal,payload,text", [
+    ("done", {}, "Đã chuẩn bị đơn nháp."),
+    ("error", {"message": "Không thể xử lý lúc này."}, ""),
+])
+def test_terminal_turn_is_saved_before_client_can_close(route_app, monkeypatch, terminal, payload, text):
+    app, routes = route_app
+    saved = []
+    from chatbot_service import chatbot_flask
+    monkeypatch.setattr(routes, "identity_from_request", lambda _request: _claims())
+    monkeypatch.setattr(chatbot_flask, "create_new_conversation", lambda *_args: "conv-fixture")
+    monkeypatch.setattr(chatbot_flask, "save_chat_messages", lambda *args: saved.append(args))
+    def fake_run_turn(*_args, **_kwargs):
+        if text:
+            yield "token", {"text": text}
+        yield terminal, payload
+    monkeypatch.setattr(routes, "run_turn", fake_run_turn)
+    response = app.test_client().post("/api/agent/chat", headers=_headers(), json={"message": "COD"}, buffered=False)
+    for chunk in response.response:
+        if f"event: {terminal}" in chunk.decode():
+            assert len(saved) == 1, "A displayed terminal event must already have durable history"
+            break
+    response.close()
+    assert len(saved) == 1
+    assert saved[0][0:3] == ("conv-fixture", "user@example.test", "COD")
+    assert saved[0][3] == (text or payload["message"])
+
+
+def test_close_immediately_after_meta_retains_accepted_message(route_app, monkeypatch):
+    app, routes = route_app
+    saved = []
+    monkeypatch.setattr(routes, "identity_from_request", lambda _request: _claims())
+    monkeypatch.setattr(routes, "_conversation_helpers", lambda: (lambda *_args: "conv-fixture", lambda *args: saved.append(args), lambda *_args: None))
+    response = app.test_client().post("/api/agent/chat", headers=_headers(), json={"message": "COD"}, buffered=False)
+    response.close()
+    assert len(saved) == 1 and saved[0][2] == "COD" and "gián đoạn" in saved[0][3]
+
+
+def test_draft_history_persists_reference_without_receiver_or_tokens(route_app, monkeypatch):
+    app, routes = route_app
+    saved = []
+    monkeypatch.setattr(routes, "identity_from_request", lambda _request: _claims())
+    monkeypatch.setattr(routes, "_conversation_helpers", lambda: (lambda *_args: "conv-fixture", lambda *args: saved.append(args), lambda *_args: None))
+    def turn(*_args, **_kwargs):
+        yield "ui", {"kind": "draft_card", "payload": {"draft_id": "a" * 32, "receiver": {"phone": "secret"}, "csrf": "secret"}}
+        yield "token", {"text": "Đơn nháp."}
+        yield "done", {}
+    monkeypatch.setattr(routes, "run_turn", turn)
+    response = app.test_client().post("/api/agent/chat", headers=_headers(), json={"message": "COD"})
+    _ = response.data
+    assert len(saved) == 1
+    assert saved[0][6] == {"kind": "draft_card", "payload": {"draft_id": "a" * 32}}
+
+
+def test_mongo_history_roundtrip_keeps_cod_and_only_a_draft_reference(route_app, monkeypatch):
+    from types import SimpleNamespace
+    from bson.objectid import ObjectId
+    from chatbot_service import chatbot_flask, conversation_repository
+    conv_id = "a" * 24
+    reference = {"kind": "draft_card", "payload": {"draft_id": "b" * 32, "receiver": "never-store", "csrf": "never-store"}}
+    expected = {"kind": "draft_card", "payload": {"draft_id": "b" * 32}}
+    class Collection:
+        calls = []
+        def update_one(self, query, changes):
+            self.calls.append((query, changes))
+        def find_one(self, query):
+            return {"_id": ObjectId(conv_id), "user_email": "user@example.test", "messages": self.calls[-1][1]["$push"]["messages"]["$each"]}
+    collection = Collection()
+    for module in (conversation_repository, chatbot_flask):
+        monkeypatch.setattr(module, "get_mongodb_connection", lambda: SimpleNamespace(chat_conversations=collection))
+        module.save_chat_messages(conv_id, "user@example.test", "COD", "Đơn nháp.", None, None, reference)
+        query, changes = collection.calls[-1]
+        assert query == {"_id": ObjectId(conv_id), "user_email": "user@example.test"}
+        pair = changes["$push"]["messages"]["$each"]
+        assert pair[0]["content"] == "COD" and pair[1]["agent_ui"] == expected
+        assert "never-store" not in str(pair)
+    monkeypatch.setattr(chatbot_flask, "identity_from_request", lambda _request: _claims())
+    with chatbot_flask.app.test_request_context():
+        result = chatbot_flask.get_conversation(conv_id)
+        assert result.json["conversation"]["messages"][0]["content"] == "COD"
+        assert result.json["conversation"]["messages"][1]["agent_ui"] == expected
+    monkeypatch.setattr(chatbot_flask, "identity_from_request", lambda _request: AgentClaims("8", "other@example.test", "sid", ("chat",), 2_000_000_000, "jti"))
+    with chatbot_flask.app.test_request_context():
+        assert chatbot_flask.get_conversation(conv_id)[1] == 403
 
 
 def test_registration_flag_controls_fresh_flask_app(monkeypatch):

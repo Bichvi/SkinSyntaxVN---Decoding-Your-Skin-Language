@@ -38,6 +38,37 @@ final class ChatAgentController
     ) {
     }
 
+    public function draftCard(): void
+    {
+        $this->jsonHeaders();
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+            $this->respond(['error' => 'Method not allowed'], 405);
+            return;
+        }
+        $user = $this->user();
+        $sub = ChatAgentIdentity::subFor($user);
+        if (!$this->loggedIn() || $sub === '') {
+            $this->respond(['error' => 'Authentication required'], 401);
+            return;
+        }
+        $gate = $this->gate ??= self::defaultGate();
+        if (!$gate->agentEnabled() || !$gate->purchaseEnabled() || $this->isStaff($user)) {
+            $this->respond(['error' => 'Not found'], 404);
+            return;
+        }
+        $id = (string)($_GET['draft_id'] ?? '');
+        if (!preg_match('/^[a-f0-9]{32}$/D', $id)) {
+            $this->respond(['error' => 'Not found'], 404);
+            return;
+        }
+        try {
+            $card = $this->service()->draftCard($id, $sub);
+            $this->respond($card === null ? ['error' => 'Not found'] : ['ok' => true, 'card' => $card], $card === null ? 404 : 200);
+        } catch (Throwable $e) {
+            $this->respond(['error' => 'Chưa tải được đơn nháp. Bạn thử lại sau nhé.'], 503);
+        }
+    }
+
     public function stream(): void
     {
         $gate = $this->gate ??= self::defaultGate();

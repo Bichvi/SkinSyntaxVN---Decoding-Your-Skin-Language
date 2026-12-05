@@ -2123,7 +2123,7 @@ def create_new_conversation(email: str, first_message: str) -> str:
         print(f"[ERROR] create_new_conversation: {e}")
         raise e
 
-def save_chat_messages(conv_id: str, email: str, user_text: str, assistant_text: str, products: list = None, conflicts: list = None):
+def save_chat_messages(conv_id: str, email: str, user_text: str, assistant_text: str, products: list = None, conflicts: list = None, agent_ui=None):
     try:
         db = get_mongodb_connection()
         now = datetime.utcnow()
@@ -2140,6 +2140,10 @@ def save_chat_messages(conv_id: str, email: str, user_text: str, assistant_text:
             "conflicts": conflicts or []
         }
         
+        from .conversation_repository import draft_reference
+        reference = draft_reference(agent_ui)
+        if reference:
+            assistant_msg["agent_ui"] = reference
         preview = assistant_text[:100] + "..." if len(assistant_text) > 100 else assistant_text
         db.chat_conversations.update_one(
             {"_id": ObjectId(conv_id), "user_email": email},
@@ -3731,13 +3735,15 @@ def get_conversation(conv_id):
             return jsonify({"ok": False, "message": "Forbidden"}), 403
             
         messages = []
+        from .conversation_repository import draft_reference
         for m in conv.get("messages", []):
             messages.append({
                 "role": m.get("role"),
                 "content": m.get("content"),
                 "timestamp": m["timestamp"].isoformat() if isinstance(m.get("timestamp"), datetime) else str(m.get("timestamp")),
                 "products": m.get("products", []),
-                "conflicts": m.get("conflicts", [])
+                "conflicts": m.get("conflicts", []),
+                "agent_ui": draft_reference(m.get("agent_ui")) if m.get("role") == "assistant" else None
             })
             
         return jsonify({

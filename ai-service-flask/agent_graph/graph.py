@@ -731,6 +731,15 @@ def build_graph(router_llm, agent_llm_factory, legacy: Callable[[str, dict], dic
         if _cancelled(state) or _timed_out(state):
             _emit_timeout(state)
             return {"halted": True, "intent_queue": []}
+        from .checkout import try_checkout
+        handled, checkout_handled = _bounded(state, lambda: try_checkout(ctx, state["message"], state["history"]))
+        if not handled:
+            _emit_timeout(state)
+            return {"halted": True, "intent_queue": []}
+        if checkout_handled:
+            ctx.state.intent_queue = []
+            _snapshot_state(state)
+            return {"halted": True, "intent_queue": []}
         from .grounding import reply as grounded_reply
         grounded = grounded_reply(ctx, state["message"], state.get("recent_turns") or [])
         if grounded is not None:
