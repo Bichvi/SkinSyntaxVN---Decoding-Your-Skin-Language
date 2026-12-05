@@ -627,12 +627,13 @@ document.addEventListener('DOMContentLoaded', async function () {
 $storefrontCacheScope = is_callable(['StorefrontLoadingShell','sessionCacheScope'])
     ? StorefrontLoadingShell::sessionCacheScope() : '';
 ?>
+<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/auth-login.js?v=1') ?>" defer></script>
 <script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/storefront-swr-contract.js?v=3') ?>" defer></script>
 <script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/home-preview.js?v=4') ?>" data-storefront-client
         data-base="<?= h(BASE_URL . '/index.php') ?>" data-private-scope="<?= h($storefrontCacheScope) ?>" data-prefetch="on" defer></script>
 <script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/product-prefetch.js?v=4') ?>" defer></script>
 <script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/site-preview-contract.js?v=1') ?>" defer></script>
-<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/admin-preview.js?v=6') ?>" data-site-preview-client data-base="<?= h(BASE_URL . '/') ?>" defer></script>
+<script src="<?= h(($loadingAssets ?? BASE_URL . '/assets') . '/js/admin-preview.js?v=7') ?>" data-site-preview-client data-base="<?= h(BASE_URL . '/') ?>" defer></script>
 <script defer src="<?= BASE_URL ?>/assets/js/page-refresh.js?v=<?= @filemtime(dirname(__DIR__, 2) . '/public/assets/js/page-refresh.js') ?: '1' ?>"></script>
 <script>
   if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost')) {

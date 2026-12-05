@@ -106,17 +106,28 @@ def fixture(action):
     elif action == "messages":
         return jsonify(ok=True, conversation={"messages": data["messages"]})
     elif action == "draft":
+        def status(draft_id):
+            if draft_id != new_id or "card" not in data:
+                return {"error": "Not found"}
+            if data["orders"]:
+                return {"ok": True, "status": "created", "receipt": {"status": "created", "draft_id": new_id, "order_id": 123, "total": 230000, "tracking_url": "index.php?r=hoso#tab-orders"}}
+            return {"ok": True, "card": data["card"]}
+        if request.args.get("ids"):
+            return jsonify(ok=True, results={value: status(value) for value in request.args["ids"].split(",")})
         if request.args.get("id") != new_id or "card" not in data:
             return jsonify(error="Not found"), 404
+        if data["orders"]:
+            return jsonify(status(new_id))
         return jsonify(ok=True, card=data["card"])
     elif action == "otp":
         assert data["prepared"] == 1
         data["otp_requests"] += 1
         return jsonify(ok=True, email_masked="h***@example.test", expires_in=300, resend_in=60)
     elif action == "confirm":
-        assert data["otp_requests"] == 1 and request.json.get("otp") == "123456"
+        assert data["otp_requests"] == 1 and data["orders"] == 0 and request.json.get("otp") == "123456"
         data["orders"] += 1
-        return jsonify(ok=True, status="created", order_id=123, next={"type": "view_order"})
+        return jsonify(ok=True, status="created", order_id=123, cart_count=0,
+                       receipt={"status": "created", "draft_id": new_id, "order_id": 123, "total": 230000}, next={"type": "view_order"})
     return jsonify(prepared=data["prepared"], model_calls=data["model_calls"], otp_requests=data["otp_requests"], orders=data["orders"],
                    persisted=data["messages"][-2]["content"] == name + " và " + phone,
                    has_reference=data["messages"][-1].get("agent_ui", {}).get("payload", {}).get("draft_id") == new_id)

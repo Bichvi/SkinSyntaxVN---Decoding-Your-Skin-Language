@@ -16,6 +16,7 @@ require_once __DIR__ . '/../services/RateLimiter.php';
 require_once __DIR__ . '/ShopAssistantController.php';
 require_once __DIR__ . '/LabelScanController.php';
 require_once __DIR__ . '/../services/ChatCatalogContext.php';
+require_once __DIR__ . '/../services/ChatOrderReceipts.php';
 
 final class ChatAgentController
 {
@@ -34,7 +35,8 @@ final class ChatAgentController
         private ?string $internalSecret = null,
         private $profileResolver = null,
         private ?ChatOrderOtp $otp = null,
-        private $mailer = null
+        private $mailer = null,
+        private ?ChatOrderReceipts $orderReceipts = null
     ) {
     }
 
@@ -56,14 +58,25 @@ final class ChatAgentController
             $this->respond(['error' => 'Not found'], 404);
             return;
         }
-        $id = (string)($_GET['draft_id'] ?? '');
-        if (!preg_match('/^[a-f0-9]{32}$/D', $id)) {
+        $batch = isset($_GET['draft_ids']);
+        $raw = $batch ? ($_GET['draft_ids'] ?? '') : ($_GET['draft_id'] ?? '');
+        $ids = is_string($raw) ? array_values(array_unique(explode(',', $raw))) : [];
+        if (!$ids || count($ids)>50 || array_filter($ids, static fn($id)=>!preg_match('/^[a-f0-9]{32}$/D', $id))) {
             $this->respond(['error' => 'Not found'], 404);
             return;
         }
         try {
-            $card = $this->service()->draftCard($id, $sub);
-            $this->respond($card === null ? ['error' => 'Not found'] : ['ok' => true, 'card' => $card], $card === null ? 404 : 200);
+            $completed = ($this->orderReceipts ?? new ChatOrderReceipts($this->db))->forDrafts($ids, $user);
+            $results = [];
+            foreach ($ids as $id) {
+                if (isset($completed[$id])) $results[$id]=['ok'=>true,'status'=>'created','receipt'=>$completed[$id]];
+                elseif ($id===end($ids)) {
+                    $card=$this->service()->draftCard($id,$sub);
+                    $results[$id]=$card===null?['error'=>'Not found']:['ok'=>true,'status'=>'pending','card'=>$card];
+                } else $results[$id]=['error'=>'Not found'];
+            }
+            $result=$results[$ids[0]];
+            $this->respond($batch?['ok'=>true,'results'=>$results]:$result, $batch || !empty($result['ok']) ? 200 : 404);
         } catch (Throwable $e) {
             $this->respond(['error' => 'Chưa tải được đơn nháp. Bạn thử lại sau nhé.'], 503);
         }
@@ -343,10 +356,18 @@ final class ChatAgentController
             $otp = $this->otp();
             $otpInput = is_string($body['otp'] ?? null) ? (string)preg_replace('/\s+/', '', $body['otp']) : '';
             $otp->verify($sub, $draftId, $otpInput);
+            $cartContext = null;
+            if ($this->db !== null) {
+                require_once __DIR__.'/../services/AccountCartBridge.php';
+                $cartContext = AccountCartBridge::begin($this->db, false);
+                if ($cartContext === null) throw new DomainException('Chưa đồng bộ được giỏ hàng. Bạn thử lại nhé.',503);
+            }
             $result = $this->service()->confirm($draftId, $user, $_SESSION);
             $auditParams['payment_method'] = (string)($result['payment_method'] ?? ($result['card']['payment_method'] ?? $auditParams['payment_method']));
             $outcome = (string)($result['status'] ?? 'created');
             if ($outcome === 'created') {
+                if ($cartContext !== null) AccountCartBridge::finish($this->db, $cartContext);
+                $result['cart_count']=array_sum(array_map('intval',(array)($_SESSION['gio_hang'] ?? [])));
                 $auditParams['order_id'] = (int)($result['order_id'] ?? 0);
                 $otp->consume($sub);
             } elseif ($outcome === 'changed') {

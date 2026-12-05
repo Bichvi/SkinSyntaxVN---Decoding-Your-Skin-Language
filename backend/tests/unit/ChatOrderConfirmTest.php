@@ -326,6 +326,7 @@ function controllerResponse(array $options): array
     $_SESSION = ['gio_hang' => ['p1' => 2]];
     $_SERVER['REQUEST_METHOD'] = $options['method'] ?? 'POST';
     $_GET = ['draft_id' => $options['draft_id'] ?? 'draft-1'];
+    if(isset($options['draft_ids']))$_GET=['draft_ids'=>$options['draft_ids']];
     $_SERVER['HTTP_ORIGIN'] = array_key_exists('origin', $options) ? (string)$options['origin'] : 'https://shop.test';
     $body = json_encode([
         'draft_id' => $options['draft_id'] ?? 'draft-1',
@@ -352,7 +353,8 @@ function controllerResponse(array $options): array
         null,
         null,
         $options['otp_obj'] ?? null,
-        $options['mailer'] ?? null
+        $options['mailer'] ?? null,
+        $options['order_receipts'] ?? null
     );
     $action = $options['action'] ?? 'confirm';
     ob_start();
@@ -677,5 +679,29 @@ foreach (['used', 'expired'] as $condition) {
     $check('history_draft_rejects_' . $condition, $status === 404 && !isset($body['card']) && $readCalls === 0);
 }
 
+require_once __DIR__.'/../fixtures/ChatOrderMemoryDb.php';
+$receiptDb=new ChatOrderMemoryDb();
+$receiptDb->khach_hang->docs=[['ma_kh'=>7,'email'=>'user@example.test']];
+$receiptDb->hoa_don->docs=[['ma_hoa_don'=>701,'ma_kh'=>7,'tong_tien'=>130000]];
+$receiptDb->chat_agent_audit->docs=[['actor'=>'customer-1','action'=>'chat_order_confirm','source'=>'php','outcome'=>'created','params'=>['draft_id'=>$readId,'order_id'=>701]]];
+$receiptOptions=$readOptions+['order_receipts'=>new ChatOrderReceipts($receiptDb)];
+[$receiptBody,$receiptStatus]=controllerResponse($receiptOptions);
+$check('history_created_order_survives_expired_draft', $receiptStatus===200 && ($receiptBody['receipt']['order_id']??0)===701 && !isset($receiptBody['card']) && $readCalls===0);
+$pendingId=str_repeat('d',32);chatOrderConfirmDraft($readStore,$pendingId);
+[$batchBody,$batchStatus]=controllerResponse($receiptOptions+['draft_ids'=>$readId.','.$pendingId]);
+$check('history_batch_restores_completed_and_latest_open_draft', $batchStatus===200 && ($batchBody['results'][$readId]['status']??'')==='created' && ($batchBody['results'][$pendingId]['card']['draft_id']??'')===$pendingId);
+[$foreignReceipt,$foreignStatus]=controllerResponse(array_replace($receiptOptions,['user'=>['id'=>'another','email'=>'other@example.test']]));
+$check('history_receipt_foreign_owner_stays_404', $foreignStatus===404 && !isset($foreignReceipt['receipt']));
+[$invalidBatch,$invalidBatchStatus]=controllerResponse($receiptOptions+['draft_ids'=>$readId.',invalid']);
+$check('history_invalid_batch_stays_404', $invalidBatchStatus===404 && !isset($invalidBatch['results']));
+
+$keyPayload=null;
+[$keyService,$keyStore]=chatOrderConfirmServiceFixture(static function(array $payload)use(&$keyPayload):int{$keyPayload=$payload;return 707;});
+$keyDraft=str_repeat('c',32);chatOrderConfirmDraft($keyStore,$keyDraft);
+$keySession=['gio_hang'=>['p1'=>2,'p2'=>1]];$keyResult=$keyService->confirm($keyDraft,$user,$keySession);
+$check('confirm_uses_stable_namespaced_checkout_key',($keyPayload['checkout_key']??'')===hash('sha256','chat-order:'.$keyDraft));
+$check('created_receipt_and_tracking_link_survive_draft_expiry',($keyResult['receipt']['order_id']??0)===707
+    && ($keyResult['receipt']['draft_id']??'')===$keyDraft && str_ends_with($keyResult['next']['url'],'index.php?r=hoso#tab-orders'));
+$check('created_returns_only_remaining_cart_count',($keyResult['cart_count']??-1)===1 && $keySession['gio_hang']===['p2'=>1]);
 echo PHP_EOL . "{$pass} passed, {$fail} failed" . PHP_EOL;
 exit($fail ? 1 : 0);

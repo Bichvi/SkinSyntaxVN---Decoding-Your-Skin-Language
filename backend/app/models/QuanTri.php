@@ -5,6 +5,7 @@ require_once __DIR__ . '/SanPham.php';
 require_once __DIR__ . '/../services/ProductReviewInvitations.php';
 require_once __DIR__ . '/../services/CommerceCsrf.php';
 require_once __DIR__ . '/../services/AccountAccess.php';
+require_once __DIR__ . '/../services/StaffIdentity.php';
 
 class QuanTri {
     private $db;
@@ -2659,17 +2660,19 @@ class QuanTri {
 
     public function getChatMessages(int $maKh): array {
         $options = ['sort' => ['thoi_gian' => 1]];
-        $cursor = $this->db->lich_su_chat->find(['ma_kh' => $maKh], $options);
+        $cursor = iterator_to_array($this->db->lich_su_chat->find(['ma_kh' => $maKh], $options));
+        $staff = StaffIdentity::load($this->db, array_map(static fn($row) => $row['ma_nv'] ?? 0, $cursor));
+        $kh = $cursor ? $this->db->khach_hang->findOne(['ma_kh' => $maKh]) : null;
         $items = [];
 
         foreach ($cursor as $doc) {
             $chat = (array) $doc;
             
             if (!empty($chat['ma_nv'])) {
-                $nv = $this->db->nhan_vien->findOne(['ma_nv' => $chat['ma_nv']]);
-                $chat['ten_nhan_vien'] = $nv ? $nv['ho_ten'] : '';
+                $nv = $staff[(int)$chat['ma_nv']] ?? [];
+                $chat['ten_nhan_vien'] = $nv['name'] ?? '';
+                $chat['staff_avatar_url'] = $nv['avatar_url'] ?? '';
             } else {
-                $kh = $this->db->khach_hang->findOne(['ma_kh' => $chat['ma_kh']]);
                 $chat['ten_khach_hang'] = $kh ? $kh['ho_ten'] : '';
             }
 

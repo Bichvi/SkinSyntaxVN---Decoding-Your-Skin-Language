@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../services/StaffIdentity.php';
 require_once __DIR__ . '/../services/ProductReviewReward.php';
 
 class DanhGia {
@@ -351,6 +352,15 @@ class DanhGia {
                 ?: strcmp($a['_source'], $b['_source']);
         });
 
+        $staff = StaffIdentity::load($this->db, array_map(static fn($row) => $row['phan_hoi_shop']['ma_nhan_vien'] ?? 0, $items));
+        foreach ($items as &$item) {
+            $id = (int)($item['phan_hoi_shop']['ma_nhan_vien'] ?? 0);
+            if (isset($staff[$id])) {
+                $item['phan_hoi_shop']['ten_nhan_vien'] = $staff[$id]['name'];
+                $item['phan_hoi_shop']['staff_avatar_url'] = $staff[$id]['avatar_url'];
+            }
+        }
+        unset($item);
         if ($unfiltered) $this->reviewReadCache[$productId] = $items;
         return $items;
     }

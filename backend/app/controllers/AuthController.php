@@ -8,6 +8,7 @@ require_once __DIR__ . "/../services/Mailer.php";
 require_once __DIR__ . "/../services/SocialOAuth.php";
 require_once __DIR__ . "/../services/AccountAccess.php";
 require_once __DIR__ . "/../services/SignupTurnstile.php";
+require_once __DIR__ . "/../services/StaffAccount.php";
 
 class AuthController {
     private $pdo;
@@ -225,9 +226,7 @@ class AuthController {
             return $this->accountAccess->contextForAccount($collection, $account);
         } catch (AccountAccessDenied $error) {
             unset($_SESSION['user'], $_SESSION['auth_context'], $_SESSION['oauth_pending_link']);
-            set_flash('error', 'Tài khoản hiện đang bị tạm khóa hoặc ngừng hoạt động.');
-            header('Location: ' . BASE_URL . '/index.php?auth=login');
-            exit;
+            $this->loginFailure('Tài khoản hiện đang bị tạm khóa hoặc ngừng hoạt động.', 403);
         }
     }
 
@@ -247,11 +246,40 @@ class AuthController {
         if ($returnRoute === 'thanhtoan'
             && !empty($_SESSION['checkout_items'])
             && is_array($_SESSION['checkout_items'])) {
-            header('Location: ' . BASE_URL . '/index.php?r=thanhtoan');
-            exit;
+            $this->loginRedirect(BASE_URL . '/index.php?r=thanhtoan');
         }
 
-        header('Location: ' . BASE_URL . '/index.php?r=home');
+        $this->loginRedirect(BASE_URL . '/index.php?r=home');
+    }
+
+    private function inlinePasswordLogin(): bool {
+        return ($_GET['r'] ?? '') === 'xulydangnhap'
+            && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+            && strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest'
+            && str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+    }
+
+    private function loginFailure(string $message, int $status = 401): never {
+        if ($this->inlinePasswordLogin()) {
+            http_response_code($status);
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+            echo json_encode(['ok' => false, 'message' => $message], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        set_flash('error', $message);
+        header('Location: ' . BASE_URL . '/index.php?auth=login');
+        exit;
+    }
+
+    private function loginRedirect(string $url): never {
+        if ($this->inlinePasswordLogin()) {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+            echo json_encode(['ok' => true, 'redirect' => $url], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        header('Location: ' . $url);
         exit;
     }
 
@@ -354,9 +382,7 @@ class AuthController {
         // Giới hạn số lần thử đăng nhập (chống dò mật khẩu).
         $t = AuthThrottle::check('login', $email);
         if (!$t['allowed']) {
-            set_flash('error', AuthThrottle::message($t['retry_after']));
-            header('Location: ' . BASE_URL . '/index.php?auth=login');
-            exit;
+            $this->loginFailure(AuthThrottle::message($t['retry_after']), 429);
         }
 
         try {
@@ -365,18 +391,14 @@ class AuthController {
         } catch (\MongoDB\Driver\Exception\ConnectionException $e) {
             // Mất kết nối CSDL (thường là Atlas chập chờn): báo gọn thay vì trang Fatal error.
             error_log('[auth] MongoDB connection error on login: ' . get_class($e));
-            set_flash('error', 'Không kết nối được cơ sở dữ liệu. Vui lòng thử lại sau ít giây.');
-            header('Location: ' . BASE_URL . '/index.php?auth=login');
-            exit;
+            $this->loginFailure('Không kết nối được cơ sở dữ liệu. Vui lòng thử lại sau ít giây.', 503);
         }
         if ($staff && !empty($staff['mat_khau']) && password_verify($matkhau, (string)$staff['mat_khau'])) {
 
             $staffStatus = strtolower(trim((string)($staff['trang_thai'] ?? 'active')));
             $isDeleted = !empty($staff['deleted_at'] ?? null);
             if ($isDeleted || in_array($staffStatus, ['inactive', 'deleted', 'locked', 'disabled', 'tam_khoa'], true)) {
-                set_flash('error', 'Tài khoản nhân viên hiện đang bị tạm khóa hoặc ngừng hoạt động.');
-                header('Location: ' . BASE_URL . '/index.php?auth=login');
-                exit;
+                $this->loginFailure('Tài khoản nhân viên hiện đang bị tạm khóa hoặc ngừng hoạt động.', 403);
             }
 
             $context = $this->requireLoginContext('nhan_vien', $staff);
@@ -403,14 +425,11 @@ class AuthController {
             $this->recordSuccessfulLoginMethod('email');
             set_flash('success', 'Đăng nhập thành công.');
             $target = $roleName === 'admin' ? 'admin_dashboard' : 'staff_dashboard';
-            header("Location: " . BASE_URL . "/index.php?r={$target}");
-            exit;
+            $this->loginRedirect(BASE_URL . "/index.php?r={$target}");
         }
 
         if ($staff) {
-            set_flash('error', 'Email hoặc mật khẩu không đúng.');
-            header('Location: ' . BASE_URL . '/index.php?auth=login');
-            exit;
+            $this->loginFailure('Email hoặc mật khẩu không đúng.');
         }
 
         if ($u && password_verify($matkhau, (string)$u['mat_khau'])) {
@@ -422,9 +441,7 @@ class AuthController {
             $this->redirectCustomerAfterLogin();
         }
 
-        set_flash('error', 'Email hoặc mật khẩu không đúng.');
-        header('Location: ' . BASE_URL . '/index.php?auth=login');
-        exit;
+        $this->loginFailure('Email hoặc mật khẩu không đúng.');
     }
 
     public function quenMatKhau(): void {
@@ -467,13 +484,14 @@ class AuthController {
             $redirectAfterRequest(BASE_URL . '/index.php?auth=forgot');
         }
 
-        $account = $this->model->timTheoEmail($email);
-        if (!$account) {
+        $staff = $this->model->timNhanVienTheoEmail($email);
+        $account = $staff ?? $this->model->timTheoEmail($email);
+        if (!$account || ($staff && !AccountAccess::allowed($staff))) {
             $setResetFlash('success', 'Nếu email tồn tại trong hệ thống, liên kết đặt lại mật khẩu sẽ được gửi tới hộp thư của bạn.');
             $redirectAfterRequest(BASE_URL . '/index.php?r=dangnhap');
         }
 
-        $token = $this->model->createPasswordResetToken($email);
+        $token = $staff ? (new StaffAccount($this->pdo))->createResetToken($staff) : $this->model->createPasswordResetToken($email);
         if (!$token) {
             $setResetFlash('error', 'Không thể tạo yêu cầu đặt lại mật khẩu lúc này.');
             $redirectAfterRequest(BASE_URL . '/index.php?auth=forgot');
@@ -525,13 +543,21 @@ class AuthController {
                 exit;
             }
 
+            $previewToken = $this->model->validatePasswordResetToken($token);
+            if (($previewToken['account_collection'] ?? '') === 'nhan_vien' && !StaffAccount::validPassword($matKhauMoi)) {
+                set_flash('error', 'Mật khẩu mới cần từ 10 đến 72 ký tự.');
+                header('Location: ' . BASE_URL . '/index.php?r=dat_lai_mat_khau&token=' . urlencode($token));
+                exit;
+            }
             $tokenRow = $this->model->consumePasswordResetToken($token);
             if (!$tokenRow) {
                 set_flash('error', 'Liên kết đặt lại mật khẩu đã hết hạn hoặc đã được sử dụng.');
                 header('Location: ' . BASE_URL . '/index.php?auth=forgot');
                 exit;
             }
-            $result = $this->model->capNhatMatKhauTheoEmail((string)($tokenRow['email'] ?? ''), $matKhauMoi);
+            $result = ($tokenRow['account_collection'] ?? '') === 'nhan_vien'
+                ? (new StaffAccount($this->pdo))->resetPassword($tokenRow, $matKhauMoi)
+                : $this->model->capNhatMatKhauTheoEmail((string)($tokenRow['email'] ?? ''), $matKhauMoi);
             if (!empty($result['ok'])) {
                 set_flash('success', 'Đặt lại mật khẩu thành công. Bạn có thể đăng nhập ngay bây giờ.');
                 header('Location: ' . BASE_URL . '/index.php?r=dangnhap');

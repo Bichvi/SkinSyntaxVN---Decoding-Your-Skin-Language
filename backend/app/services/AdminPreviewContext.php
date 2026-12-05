@@ -22,6 +22,8 @@ final class AdminPreviewContext
         $route = (string)($_GET['r'] ?? '');
         $authChange = in_array($route, ['dangxuat','logout','xulydangnhap','dangnhap','auth_callback'], true)
             || isset($_GET['auth']);
+        if ($route === 'xulydangnhap' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+            && strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest') $authChange = false;
         $context = $authChange ? '' : self::context();
         if (($_COOKIE['ss_admin_context'] ?? '') !== $context) {
             setcookie('ss_admin_context', $context, [

@@ -5,6 +5,15 @@ $feedbackFeature = trim((string)($feedbackFeature ?? ''));
 $feedbackRole = current_role();
 $feedbackTemplate = SurveyService::templateFor($feedbackFeature, $feedbackRole);
 if ($feedbackTemplate === null) return;
+$isRoutineSurvey = $feedbackFeature === 'recommendation';
+$feedbackCommentPrompt = match ($feedbackFeature) {
+    'recommendation' => 'Sau khi xem routine, điều gì còn khiến bạn khó chọn sản phẩm hoặc quyết định bước chăm sóc tiếp theo?',
+    'syna_chat' => 'Bạn còn cần SYNA làm rõ điều gì sau câu trả lời vừa rồi?',
+    'customer_account' => 'Bạn còn gặp khó khăn ở thao tác nào trong khu vực Tài khoản?',
+    'staff_workspace' => 'Bước nào khi xử lý đơn hàng còn gây khó khăn cho bạn?',
+    'admin_workspace' => 'Thông tin nào trên trang tổng quan còn khó tìm hoặc khó hiểu?',
+    default => 'Góp ý thêm',
+};
 
 $_SESSION['feature_feedback_csrf'] ??= bin2hex(random_bytes(24));
 $feedbackAccountId = SurveyService::accountId(current_user() ?? []);
@@ -20,6 +29,9 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(dirname(__DIR__, 3)
     $surveyAssetBase .= '/frontend/public';
 }
 ?>
+<?php if ($feedbackFeature === 'syna_chat'): ?>
+  <p class="survey-chat-hint" data-syna-survey-hint>Hỏi SYNA về chăm sóc da. Sau khi nhận tư vấn, bạn có thể đánh giá ngay tại đây.</p>
+<?php endif; ?>
 <div class="survey-invitation"
      data-survey-invitation
      data-survey-key="<?= h($surveyInviteKey) ?>"
@@ -28,7 +40,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(dirname(__DIR__, 3)
      data-survey-frequency-days="14">
   <button class="survey-invitation__trigger" type="button" data-survey-open aria-haspopup="dialog" aria-controls="<?= h($feedbackDialogId) ?>">
     <i class="bi bi-chat-square-heart" aria-hidden="true"></i>
-    <span>Đánh giá trải nghiệm</span>
+    <span><?= $feedbackFeature === 'syna_chat' ? 'Đánh giá tư vấn SYNA' : 'Đánh giá trải nghiệm' ?></span>
   </button>
 
   <dialog class="survey-dialog" id="<?= h($feedbackDialogId) ?>" data-survey-dialog aria-labelledby="<?= h($feedbackDialogId) ?>-title">
@@ -39,7 +51,15 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(dirname(__DIR__, 3)
       <header class="survey-dialog__header">
         <div>
           <h2 id="<?= h($feedbackDialogId) ?>-title"><?= h($feedbackPrompt) ?></h2>
-          <p>Chọn mức đồng ý với từng câu. <?= $feedbackTemplate['version'] >= 3 ? 'Nếu chưa trải nghiệm nội dung được hỏi, hãy chọn “Chưa sử dụng / Không áp dụng” khi có lựa chọn này.' : 'Góp ý của bạn giúp SkinSyntax cải thiện trải nghiệm.' ?></p>
+          <?php if ($isRoutineSurvey): ?>
+            <p>Phản hồi giúp nhóm đánh giá trải nghiệm nhận gợi ý routine. Bạn có thể bỏ qua. Nếu không đặt ngân sách hoặc chưa xem giá, chọn “Không áp dụng” ở câu về ngân sách.</p>
+          <?php elseif ($feedbackFeature === 'staff_workspace'): ?>
+            <p>Trả lời dựa trên lần bạn vừa xử lý đơn hàng. Với bước chưa thực hiện, chọn “Không áp dụng” nếu có.</p>
+          <?php elseif ($feedbackFeature === 'admin_workspace'): ?>
+            <p>Trả lời sau khi xem trang tổng quan cho một khoảng thời gian cụ thể. Với nội dung chưa xem, chọn “Không áp dụng” nếu có.</p>
+          <?php else: ?>
+            <p>Chọn mức đồng ý với từng câu. <?= $feedbackTemplate['version'] >= 3 ? 'Nếu chưa trải nghiệm nội dung được hỏi, hãy chọn “Chưa sử dụng / Không áp dụng” khi có lựa chọn này.' : 'Góp ý của bạn giúp SkinSyntax cải thiện trải nghiệm.' ?></p>
+          <?php endif; ?>
         </div>
         <button class="survey-dialog__close" type="button" data-survey-close aria-label="Đóng khảo sát">
           <i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -73,8 +93,8 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(dirname(__DIR__, 3)
       </div>
 
       <label class="survey-comment">
-        <span>Góp ý thêm <small>Không bắt buộc</small></span>
-        <textarea name="comment" maxlength="1000" rows="3" placeholder="Điều gì giúp trải nghiệm tốt hơn? Không nhập thông tin cá nhân hoặc nội dung tư vấn nhạy cảm."></textarea>
+        <span><?= h($feedbackCommentPrompt) ?> <small>Không bắt buộc</small></span>
+        <textarea name="comment" maxlength="1000" rows="3" placeholder="Vui lòng tránh nhập tên, email, mã đơn hoặc thông tin sức khỏe cá nhân."></textarea>
       </label>
       </div>
 
@@ -90,7 +110,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(dirname(__DIR__, 3)
     <section class="survey-success" data-survey-success hidden aria-live="polite">
       <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
       <h2>Cảm ơn bạn đã phản hồi</h2>
-      <p>Đánh giá đã được lưu cho đúng lượt trải nghiệm này.</p>
+      <p>Đánh giá của bạn đã được lưu.</p>
       <button class="survey-button survey-button--primary" type="button" data-survey-close>Đóng</button>
     </section>
   </dialog>

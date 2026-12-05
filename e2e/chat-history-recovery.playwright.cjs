@@ -14,13 +14,14 @@ const {execFileSync}=require('node:child_process');
    try{res.setHeader('Content-Type',file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':'image/png');return res.end(await fs.readFile(file));}catch{res.writeHead(404);return res.end();}
   }
   if(route==='ai_chat_get_messages'){
-   if(readyHistory){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({ok:true,conversation:{messages:[{role:'user',content:'OLD QUESTION'},{role:'assistant',content:'OLD ANSWER'}]}}));}
+   if(readyHistory){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({ok:true,conversation:{messages:[{role:'user',content:'OLD QUESTION'},{role:'assistant',content:'OLD ANSWER\n\n- One\n\n- Two\n\n- Three\n\nClosing paragraph'}]}}));}
    if(!historyMode){held=res;return;}
    res.setHeader('Content-Type','application/json');
    return res.end(JSON.stringify({ok:true,conversation:{messages:[{role:'user',content:'COD'},{role:'assistant',content:'Đơn nháp mẫu đã sẵn sàng để kiểm tra.',agent_ui:{kind:'draft_card',payload:{draft_id:draftId}}}]}}));
   }
   if(route==='chat_order_draft'){
    draftReads++;res.setHeader('Content-Type','application/json');
+   if(historyMode==='created')return res.end(JSON.stringify({ok:true,status:'created',receipt:{status:'created',draft_id:draftId,order_id:701,total:130000,payment_method:'cod',payment_status:'pending',tracking_url:'index.php?r=hoso#tab-orders'}}));
    if(historyMode==='expired'){res.writeHead(404);return res.end(JSON.stringify({error:'Not found'}));}
    const now=Math.floor(Date.now()/1000);
    return res.end(JSON.stringify({ok:true,card:{draft_id:draftId,expires_at:now+600,server_now:now,items:[{id:'p1',name:'Fixture product',qty:1,unit_price:100000}],receiver:{phone:'PRIVATE RECEIVER',address:'PRIVATE ADDRESS'},subtotal:100000,shipping:30000,total:130000,payment_method:'cod'}}));
@@ -65,7 +66,7 @@ const {execFileSync}=require('node:child_process');
   if(mode==='send')assert.equal(await page.getByText('COD',{exact:true}).count(),1);
   assert.deepEqual(errors,[]);results.push({width,mode,passed:true});await context.close();
  }
- for(const width of [1440,390])for(const mode of ['open','expired']){
+ for(const width of [1440,390])for(const mode of ['created','open','expired']){
   historyMode=mode;const before=draftReads;
   const context=await browser.newContext({viewport:{width,height:950}});
   await context.addInitScript(()=>{sessionStorage.setItem('aiChatActiveConversationIdV4:history-example-test','A');sessionStorage.setItem('aiChatExpandedV4:history-example-test','1');});
@@ -73,7 +74,12 @@ const {execFileSync}=require('node:child_process');
   await page.goto(base,{waitUntil:'domcontentloaded'});await page.evaluate(()=>window.openSynaChat());
   await page.waitForFunction(()=>document.querySelector('[data-ai-chat-widget]').classList.contains('is-open'));
   if(width>=768 && !await page.locator('[data-ai-chat-widget]').evaluate(el=>el.classList.contains('is-expanded')))await page.locator('[data-ai-chat-expand]').click();
-  if(mode==='open')await page.getByRole('button',{name:'Xác nhận đặt hàng',exact:true}).waitFor();
+  if(mode==='created'){
+   await page.getByText('Đặt hàng thành công',{exact:true}).waitFor({timeout:4000});
+   assert.equal(await page.getByText(/Đơn nháp này không còn khả dụng/).count(),0,'Created orders never become expired drafts');
+   assert.ok((await page.getByRole('link',{name:'Xem đơn hàng của tôi'}).getAttribute('href')).endsWith('index.php?r=hoso#tab-orders'));
+  }
+  else if(mode==='open')await page.getByRole('button',{name:'Xác nhận đặt hàng',exact:true}).waitFor();
   else await page.getByText(/Đơn nháp này không còn khả dụng/).waitFor();
   assert.equal(await page.getByText('COD',{exact:true}).count(),1,'Reopened history retains COD');
   assert.equal(draftReads,before+1,'Card is checked against the server once');
@@ -92,7 +98,13 @@ const {execFileSync}=require('node:child_process');
   await context.addInitScript(()=>{sessionStorage.setItem('aiChatActiveConversationIdV4:history-example-test','A');sessionStorage.setItem('aiChatExpandedV4:history-example-test','1');sessionStorage.setItem('aiChatGreeting:history-example-test','1');});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base,{waitUntil:'domcontentloaded'});await page.evaluate(()=>window.openSynaChat());
-  if(mode!=='pending-history')await page.getByText('OLD ANSWER',{exact:true}).waitFor();
+  if(mode!=='pending-history'){
+   await page.getByText('OLD ANSWER',{exact:true}).waitFor();
+   const list=page.locator('[data-ai-chat-stream] ul').first();
+   assert.equal(await list.locator('li').count(),3,'Markdown list keeps all items');
+   assert.equal(await list.locator('br').count(),0,'List source newlines never create blank rows');
+   assert.ok(await page.getByText('Closing paragraph',{exact:true}).count(),'Text after the list remains readable');
+  }
   else {const until=Date.now()+5000;while(!held&&Date.now()<until)await page.waitForTimeout(30);assert.ok(held);}
   await page.waitForFunction(()=>document.querySelector('[data-ai-chat-widget]').classList.contains('is-open'));
   if(width>=768 && !await page.locator('[data-ai-chat-widget]').evaluate(el=>el.classList.contains('is-expanded')))await page.locator('[data-ai-chat-expand]').click();

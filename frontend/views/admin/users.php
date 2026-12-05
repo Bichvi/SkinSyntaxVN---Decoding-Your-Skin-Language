@@ -175,6 +175,7 @@ foreach ($customers as $customerItem) {
         <div>
             <h1 class="h4 fw-bold mb-0" style="color: var(--admin-text);">Khách hàng & nhân viên</h1>
         </div>
+        <a class="btn btn-outline-secondary" href="#staff-list"><i class="bi bi-people me-1" aria-hidden="true"></i>Xem danh sách nhân viên</a>
     </div>
 
     <div class="admin-card mb-3 p-3" style="border-radius: 8px !important;">
@@ -382,10 +383,10 @@ foreach ($customers as $customerItem) {
         </div>
 
         <!-- Staff List Table -->
-        <div class="col-12">
+        <div class="col-12" id="staff-list" tabindex="-1" style="scroll-margin-top: 96px;">
             <div class="admin-card p-0 overflow-hidden mb-0 staff-panel" style="border-radius: 8px !important;">
                 <div class="p-3 border-bottom background-subtle">
-                    <h6 class="fw-bold mb-0" style="color: var(--admin-text);">Nhân viên</h6>
+                    <h6 class="fw-bold mb-0" style="color: var(--admin-text);">Danh sách nhân viên</h6>
                 </div>
                 <div class="table-responsive">
                     <table class="table admin-table align-middle mb-0 staff-table">

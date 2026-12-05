@@ -18,6 +18,7 @@ require_once __DIR__ . '/../services/ProductReviewInvitations.php';
 require_once __DIR__ . '/../services/AuthThrottle.php';
 require_once __DIR__ . '/../services/PhoneVerificationService.php';
 require_once __DIR__ . '/../models/CustomerAftercare.php';
+require_once __DIR__ . '/../services/StaffAccount.php';
 
 class TaiKhoanController {
     private  $pdo;
@@ -315,6 +316,19 @@ class TaiKhoanController {
 
     public function hoso(): void {
         $user = $this->requireLogin();
+        if (in_array(current_role(), ['admin', 'nhanvien'], true)) {
+            header('Cache-Control: private, no-store');
+            header('X-SS-No-Store-Page: 1');
+            $staffAccount = (new StaffAccount($this->pdo))->current($user);
+            if (!$staffAccount) {
+                http_response_code(403);
+                echo 'Tài khoản không khả dụng. Vui lòng liên hệ quản lý.';
+                return;
+            }
+            $_SESSION['staff_password_csrf'] ??= bin2hex(random_bytes(24));
+            $this->render('staff_account', ['staffAccount' => $staffAccount, 'sitePreviewCacheable' => false]);
+            return;
+        }
         $pendingReviewTab = ($_GET['tab'] ?? '') === 'review-pending';
         $showCustomerAftercare = current_role() === 'khach_hang';
         $aftercareTab = $showCustomerAftercare && ($_GET['tab'] ?? '') === 'aftercare';
@@ -962,26 +976,37 @@ class TaiKhoanController {
         }
         try {
             header('Cache-Control: no-store');
-            $filters = $this->surveyFilters($_GET);
+            $format = strtolower(trim((string)($_GET['format'] ?? '')));
+            $filterInput = $_GET;
+            // Old bookmarked dashboard URLs open the current report. Explicit historical exports remain readable.
+            if (!in_array($format, ['csv', 'json'], true) && in_array($filterInput['version'] ?? '', ['all', '1'], true)) {
+                $filterInput['version'] = '4';
+            }
+            $filters = $this->surveyFilters($filterInput);
             $cursor = $this->pdo->feature_feedback->find($filters['query'], [
                 'projection' => [
                     '_id' => 1, 'schema_version' => 1, 'template_id' => 1, 'template_version' => 1,
                     'question_version' => 1, 'participant' => 1, 'role' => 1, 'feature' => 1,
                     'answers' => 1, 'rating' => 1, 'comment' => 1, 'submitted_at' => 1,
                 ],
-                'sort' => ['submitted_at' => -1],
+                'sort' => ['submitted_at' => -1, '_id' => -1],
             ]);
             $documents = iterator_to_array($cursor, false);
             $summary = SurveyService::summarize($documents);
-            $format = strtolower(trim((string)($_GET['format'] ?? '')));
+            $scope = is_string($_GET['scope'] ?? null) ? $_GET['scope'] : 'responses';
+            $reportSummary = $filters['values']['version'] === '4'
+                && (!in_array($format, ['csv', 'json'], true) || $scope === 'report')
+                ? SurveyService::summarize(SurveyService::firstResponsesForReport($documents))
+                : null;
             if ($format === 'json') {
                 $this->json(['ok' => true, 'filters' => $filters['values'], 'summary' => $summary]);
             }
             if ($format === 'csv') {
-                $this->exportSurveyCsv($documents, $summary, (string)($_GET['scope'] ?? 'responses'));
+                $this->exportSurveyCsv($documents, $scope === 'report' ? ($reportSummary ?? $summary) : $summary, $scope);
             }
             $this->renderAdmin('feature_feedback', [
                 'summary' => $summary,
+                'reportSummary' => $reportSummary,
                 'surveyFilters' => $filters['values'],
                 'surveyTemplates' => SurveyService::templates(),
             ]);
@@ -998,9 +1023,9 @@ class TaiKhoanController {
             'to' => trim((string)($input['to'] ?? '')),
             'feature' => trim((string)($input['feature'] ?? '')),
             'role' => trim((string)($input['role'] ?? '')),
-            'version' => is_string($input['version'] ?? null) ? trim($input['version']) : 'all',
+            'version' => is_string($input['version'] ?? null) ? trim($input['version']) : '4',
         ];
-        if (!in_array($values['version'], ['1', '2', '3', 'all'], true)) $values['version'] = 'all';
+        if (!in_array($values['version'], ['1', '2', '3', '4', 'all'], true)) $values['version'] = '4';
         $allowedFeatures = array_values(array_unique(array_column(SurveyService::templates(), 'feature')));
         if (in_array($values['feature'], $allowedFeatures, true)) {
             $query['feature'] = $values['feature'];
@@ -1035,13 +1060,13 @@ class TaiKhoanController {
     }
 
     private function exportSurveyCsv(array $documents, array $summary, string $scope): void {
-        $scope = $scope === 'summary' ? 'summary' : 'responses';
+        $scope = in_array($scope, ['summary', 'report'], true) ? $scope : 'responses';
         $filename = 'skinsyntax-survey-' . $scope . '-' . date('Ymd-His') . '.csv';
         header('Content-Type: text/csv; charset=UTF-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
         echo "\xEF\xBB\xBF";
         $output = fopen('php://output', 'wb');
-        if ($scope === 'summary') {
+        if ($scope !== 'responses') {
             fputcsv($output, ['template_id', 'version', 'feature', 'role', 'question_id', 'criterion', 'question_text', 'answer_count', 'average', 'satisfaction_rate', 'rating_1', 'rating_2', 'rating_3', 'rating_4', 'rating_5', 'median', 'positive_count', 'not_applicable_count']);
             foreach ($summary['criteria'] as $row) {
                 fputcsv($output, array_map([$this, 'surveyCsvValue'], [
@@ -1281,6 +1306,22 @@ class TaiKhoanController {
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['ok' => false, 'message' => 'Method not allowed'], 405);
+        }
+
+        if (in_array(current_role(), ['admin', 'nhanvien'], true)) {
+            $csrf = $_SESSION['staff_password_csrf'] ?? '';
+            if (!is_string($_POST['csrf'] ?? null) || $csrf === '' || !hash_equals($csrf, $_POST['csrf'])) {
+                $this->json(['ok' => false, 'message' => 'Hãy mở lại trang tài khoản rồi thử lại.'], 403);
+            }
+            $throttle = AuthThrottle::check('login', 'staff-password:' . (string)($user['ma_nv'] ?? ''));
+            if (!$throttle['allowed']) $this->json(['ok' => false, 'message' => AuthThrottle::message($throttle['retry_after'])], 429);
+            $next = (string)($_POST['mat_khau_moi'] ?? '');
+            if ($next !== (string)($_POST['xac_nhan_mat_khau'] ?? '')) {
+                $this->json(['ok' => false, 'message' => 'Xác nhận mật khẩu không khớp.'], 422);
+            }
+            $result = (new StaffAccount($this->pdo))->changePassword($user, (string)($_POST['mat_khau_hien_tai'] ?? ''), $next);
+            if ($result['ok']) unset($_SESSION['user'], $_SESSION['auth_context'], $_SESSION['staff_password_csrf']);
+            $this->json($result, $result['ok'] ? 200 : 422);
         }
 
         $matKhauHienTai = (string)($_POST['mat_khau_hien_tai'] ?? '');
