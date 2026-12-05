@@ -38,15 +38,19 @@
     };
     const main=document.createElement('main'),p=document.createElement('p'),retry=document.createElement('button'),home=document.createElement('a');
     main.className='admin-preview-empty';p.setAttribute('role','status');
-    p.textContent=navigator.onLine?'Đang tải lại trang theo phiên hiện tại…':'Bạn đang ngoại tuyến. Kết nối mạng để tải lại trang theo phiên hiện tại.';
+    p.textContent=navigator.onLine?'Chưa tải được trang. Bạn có thể thử lại.':'Bạn đang ngoại tuyến. Kết nối mạng để tải lại trang.';
     retry.type='button';retry.textContent='Tải lại trang';retry.addEventListener('click',reload);
-    home.href=scope.href;home.textContent='Về trang chủ';main.append(p,retry,home);document.body.append(main);
+    home.href=scope.href;home.textContent='Về trang chủ';main.append(p,retry,home);
+    // Fast online recovery navigates directly. Only a real failure/offline state
+    // needs controls; never paint the previous account while recovery is pending.
+    const showRecovery=()=>document.body.append(main);
     window.addEventListener('online',()=>{if(!navigationPending)reload();},{once:true});
     // A server/cookie failure must not create an automatic reload loop.
     let recent=false;
     try{const last=JSON.parse(sessionStorage.getItem(recoveryKey));recent=last?.context===cookie() && Date.now()-last.at<15000;}catch{recent=freshAttempt;}
+    if(!navigator.onLine || (recent && !navigationPending))showRecovery();
+    else setTimeout(showRecovery,8000);
     if(navigator.onLine && !recent && !navigationPending)reload();
-    else if(navigator.onLine && !navigationPending)p.textContent='Chưa tải lại được trang theo phiên hiện tại. Bạn có thể thử lại.';
   }
   function message(e){
     if(e.data?.type!==namespace+'-preview-revoked' || e.data.keepContext===ctx)return;
