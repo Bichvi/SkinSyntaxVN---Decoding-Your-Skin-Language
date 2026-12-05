@@ -52,6 +52,12 @@ function profileAssertReadOnlyPipeline($value): void {
     }
 }
 class HomeProfileDatabase extends MongoDB\Database {
+    // A session carries causal timestamps, not a writable collection/manager.
+    public function startReadOnlySession(): ?MongoDB\Driver\Session {
+        $manager=parent::getManager();
+        if($manager->selectServer(new MongoDB\Driver\ReadPreference('primary'))->getType()===MongoDB\Driver\Server::TYPE_STANDALONE)return null;
+        return $manager->startSession(['causalConsistency'=>true]);
+    }
     public function __construct(MongoDB\Database $source) {
         parent::__construct($source->getManager(),$source->getDatabaseName(),[
             'typeMap'=>$source->getTypeMap(),'readConcern'=>$source->getReadConcern(),
