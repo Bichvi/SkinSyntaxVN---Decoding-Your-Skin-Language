@@ -7,7 +7,7 @@
     ctx=document.querySelector('meta[name="'+meta+'-context"]')?.content||'',snapshot=document.querySelector('meta[name="'+meta+'-snapshot"]');
   if(!page || !/^[a-f0-9]{64}$/.test(ctx))return;
   const freshAttempt=new URL(location.href).searchParams.has('__ss_'+profile+'_fresh');
-  let registration,observer,saveTimer,request,disposed=false,lastSaved=0,notice,navigationPending=false;
+  let registration,observer,saveTimer,noticeTimer,request,disposed=false,lastSaved=0,notice,navigationPending=false;
   // Login/logout may rotate cookies while the outgoing document is still alive.
   // Hide its old display without interrupting that already-started navigation.
   if(window.navigation)window.navigation.addEventListener('navigate',event=>{
@@ -25,7 +25,7 @@
     channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data);};
     worker.postMessage(data,[channel.port2]);
   });
-  function dispose(){disposed=true;request?.abort();observer?.disconnect();clearTimeout(saveTimer);navigator.serviceWorker.removeEventListener('message',message);window.removeEventListener('online',online);window.removeEventListener('pageshow',show);window.removeEventListener('focus',show);document.removeEventListener('visibilitychange',visible);globalThis.cookieStore?.removeEventListener('change',show);}
+  function dispose(){disposed=true;request?.abort();observer?.disconnect();clearTimeout(saveTimer);clearTimeout(noticeTimer);navigator.serviceWorker.removeEventListener('message',message);window.removeEventListener('online',online);window.removeEventListener('pageshow',show);window.removeEventListener('focus',show);document.removeEventListener('visibilitychange',visible);globalThis.cookieStore?.removeEventListener('change',show);}
   async function revoke(){
     if(disposed)return;dispose();
     // Remove the old account's display before any asynchronous recovery.
@@ -109,12 +109,12 @@
       theme:document.documentElement.dataset.theme,collapsed:document.documentElement.classList.contains('sidebar-is-collapsed')});
     if(result?.ok){lastSaved=Date.now();document.documentElement.dataset[profile+'SnapshotSaved']='1';}
   }
-  function status(text){if(notice)notice.querySelector('p').textContent=text;}
+  function status(text,immediate=false){if(notice){notice.querySelector('p').textContent=text;if(immediate || !navigator.onLine)notice.hidden=false;}}
   async function refresh(){
     if(disposed || request || cookie()!==ctx)return;
     request=new AbortController();const timer=setTimeout(()=>request?.abort(),45000);
     const url=new URL(page.url);url.searchParams.set('__ss_'+profile+'_fresh','1');
-    status(navigator.onLine?'Đang hiển thị bản đã lưu. Đang cập nhật dữ liệu mới…':'Đang ngoại tuyến. Bạn có thể xem bản đã lưu.');
+    status(navigator.onLine?'Bản đã lưu · Đang cập nhật…':'Đang ngoại tuyến · Bản đã lưu');
     try{
       const response=await fetch(url,{credentials:'same-origin',cache:'no-store',signal:request.signal});
       const html=await response.text(),fresh=new DOMParser().parseFromString(html,'text/html'),freshCtx=fresh.querySelector('meta[name="'+meta+'-context"]')?.content;
@@ -123,30 +123,38 @@
       if(!response.ok || !html.toLowerCase().includes('</html>') || !fresh.querySelector(mainSelector) || /Fatal error|Uncaught Error/.test(html))throw new Error('Fresh page unavailable');
       if(freshCtx!==ctx){await send({type:namespace+'-preview-purge'});if(!disposed && !navigationPending)location.replace(url);return;}
       dispose();document.open();document.write(html);document.close();
-    }catch{status(navigator.onLine?'Chưa cập nhật được dữ liệu mới. Đang giữ bản đã lưu để xem.':'Đang ngoại tuyến. Bạn có thể xem bản đã lưu.');}
+    }catch{status(navigator.onLine?'Chưa cập nhật được · Đang xem bản lưu':'Đang ngoại tuyến · Bản đã lưu',true);}
     finally{clearTimeout(timer);request=null;}
   }
   async function preview(){
-    notice=document.createElement('section');notice.className='admin-preview-notice';notice.setAttribute('aria-label','Trạng thái dữ liệu đã lưu');
+    notice=document.createElement('section');notice.className='admin-preview-notice';notice.hidden=navigator.onLine;notice.setAttribute('aria-label','Trạng thái dữ liệu đã lưu');
     const info=document.createElement('div'),p=document.createElement('p'),saved=Number(snapshot.content);info.className='admin-preview-info';p.setAttribute('role','status');
     p.textContent='Chỉ xem trong lúc cập nhật.';info.append(p);
-    if(saved){const time=document.createElement('time');time.dateTime=new Date(saved).toISOString();time.textContent='Bản lưu lúc '+new Date(saved).toLocaleString('vi-VN');info.append(time);}
     const retry=document.createElement('button');retry.type='button';retry.textContent='Cập nhật';retry.addEventListener('click',refresh);
-    const details=document.createElement('details'),summary=document.createElement('summary'),nav=document.createElement('nav');summary.textContent='Trang đã lưu';details.append(summary,nav);
+    const details=document.createElement('details'),summary=document.createElement('summary'),nav=document.createElement('nav');summary.textContent='Tùy chọn';details.append(summary,nav);
+    if(saved){const time=document.createElement('time');time.dateTime=new Date(saved).toISOString();time.textContent='Bản lưu lúc '+new Date(saved).toLocaleString('vi-VN');nav.append(time);}
     const clear=document.createElement('button');clear.type='button';clear.textContent='Xóa bản lưu';clear.addEventListener('click',async()=>{await send({type:namespace+'-preview-purge'});revoke();});
-    notice.append(info,retry,details,clear);document.body.prepend(notice);
-    const data=await send({type:namespace+'-preview-list',context:ctx});
-    for(const item of data?.pages||[]){if(!contract.page(item.url,scope))continue;const a=document.createElement('a');a.href=item.url;a.textContent=item.label;nav.append(a);}
+    nav.append(retry,clear);notice.append(info,details);document.body.append(notice);
+    let listed=false;
+    details.addEventListener('toggle',async()=>{
+      if(!details.open || listed || disposed)return;listed=true;
+      const data=await send({type:namespace+'-preview-list',context:ctx});if(disposed)return;
+      for(const item of data?.pages||[]){if(!contract.page(item.url,scope))continue;const a=document.createElement('a');a.href=item.url;a.textContent=item.label;nav.append(a);}
+    });
+    noticeTimer=setTimeout(()=>{if(!disposed)notice.hidden=false;},1200);
     refresh();
   }
   async function start(){
     if(cookie()!==ctx)return revoke();
-    try{registration=await navigator.serviceWorker.register(new URL('index.php?r=pwa_sw',scope),{scope:scope.pathname});await navigator.serviceWorker.ready;}catch{return;}
+    const registering=Promise.resolve().then(()=>navigator.serviceWorker.register(new URL('index.php?r=pwa_sw',scope),{scope:scope.pathname})).then(value=>{registration=value;return navigator.serviceWorker.ready;});
+    // Cached display already has a controlling worker. Fresh data must not wait
+    // for worker update checks, sync acknowledgements or history enumeration.
+    if(snapshot){registering.catch(()=>{});void send({type:namespace+'-preview-sync',context:ctx});return preview();}
+    try{await registering;}catch{return;}
     if(disposed)return;
     await send({type:namespace+'-preview-sync',context:ctx});
     if(disposed)return;
     document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(a && ['dangxuat','logout'].includes(new URL(a.href).searchParams.get('r')))send({type:namespace+'-preview-purge'});},true);
-    if(snapshot)return preview();
     saveTimer=setTimeout(save,600);
     observer=new MutationObserver(()=>{clearTimeout(saveTimer);saveTimer=setTimeout(save,700);});
     const main=document.querySelector(mainSelector);if(main)observer.observe(main,{childList:true,subtree:true,characterData:true});
