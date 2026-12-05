@@ -1580,6 +1580,14 @@ class SanPham {
         return $this->paginateWithProjection($page, $perPage, $q, $cap1Val, $cap2Val, $statusFilter, $onlyVisibleOnWebsite, $stockStatusFilter, $sort, $onlyVisibleOnWebsite ? self::LISTING_PROJECTION : null, $extra);
     }
 
+    /** Listing cards only; detail, admin and recommendation ingredient data keep their existing projections. */
+    public function paginateCatalogCards(int $page, int $perPage, string $q, string $cap1, string $cap2, string $sort, array $extra = []): array {
+        $projection = self::CARD_PROJECTION + array_fill_keys([
+            'so_luong_kho', 'so_luong', 'stock', 'quantity', 'status',
+        ], 1);
+        return $this->paginateWithProjection($page, $perPage, $q, $cap1, $cap2, '', true, '', $sort, $projection, $extra);
+    }
+
     private function paginateWithProjection(int $page, int $perPage, string $q, string $cap1Val, string $cap2Val, string $statusFilter, bool $onlyVisibleOnWebsite, string $stockStatusFilter, string $sort, ?array $projection, array $extra = []): array {
         $page = max(1, $page);
         $perPage = max(1, $perPage);
@@ -1815,7 +1823,8 @@ class SanPham {
         // In particular, retain price "0": it is an actual range constraint.
         $cacheExtra = $extra;
         foreach (['brand'=>'', 'price_min'=>'', 'price_max'=>'', 'skin'=>'',
-                  'min_rating'=>0, 'on_sale'=>false, 'in_stock'=>false] as $field=>$empty) {
+                  'min_rating'=>0, 'on_sale'=>false, 'in_stock'=>false,
+                  'brands'=>[], 'categories'=>[], 'skins'=>[]] as $field=>$empty) {
             if (array_key_exists($field, $cacheExtra) && $cacheExtra[$field] === $empty) unset($cacheExtra[$field]);
         }
         ksort($cacheExtra);
@@ -2019,6 +2028,11 @@ class SanPham {
             'items' => [['$skip' => max(0, $skip)], ['$limit' => max(1, $limit)], ['$project' => ['_score' => 0]]],
             'total' => [['$count' => 'n']],
         ]];
+        if ($projection !== null && in_array(1, $projection, true)) {
+            // Apply inclusion only after ranking/limit: never remove fields used
+            // to compute relevance, break ties, filter, or count all matches.
+            $stages[count($stages)-1]['$facet']['items'][2] = ['$project' => $projection];
+        }
         return $stages;
     }
 

@@ -1,14 +1,48 @@
 <?php
 // Test-only facade. raw() deliberately cannot escape to a writable driver handle.
-final class MongoCollectionGuard {
+final class MongoCollectionGuard extends MongoDB\Collection {
     public static int $blockedWrites=0;
-    public function __construct(private MongoDB\Collection $collection) {}
+    public function __construct(MongoDB\Collection $collection) {
+        parent::__construct($collection->getManager(),$collection->getDatabaseName(),$collection->getCollectionName(),[
+            'typeMap'=>$collection->getTypeMap(),'readConcern'=>$collection->getReadConcern(),
+            'readPreference'=>$collection->getReadPreference(),'writeConcern'=>$collection->getWriteConcern()]);
+    }
+    private function refuse(): never { self::$blockedWrites++;throw new RuntimeException('Read-only profile refuses Mongo mutations/driver escape'); }
+    public function __debugInfo(): array { return ['database'=>$this->getDatabaseName(),'collection'=>$this->getCollectionName(),'read_only'=>true]; }
+    public function aggregate($pipeline,array $options=[]): MongoDB\Driver\CursorInterface { if(!is_array($pipeline))$this->refuse();profileAssertReadOnlyPipeline($pipeline);return parent::aggregate($pipeline,$options); }
+    public function withOptions(array $options=[]): MongoDB\Collection { return new self(parent::withOptions($options)); }
+    public function getManager(): never { $this->refuse(); }
+    public function explain(...$args): never { $this->refuse(); }
+    public function bulkWrite(...$args): never { $this->refuse(); }
+    public function count(...$args): never { $this->refuse(); }
+    public function createIndex(...$args): never { $this->refuse(); }
+    public function createIndexes(...$args): never { $this->refuse(); }
+    public function createSearchIndex(...$args): never { $this->refuse(); }
+    public function createSearchIndexes(...$args): never { $this->refuse(); }
+    public function deleteMany(...$args): never { $this->refuse(); }
+    public function deleteOne(...$args): never { $this->refuse(); }
+    public function drop(...$args): never { $this->refuse(); }
+    public function dropIndex(...$args): never { $this->refuse(); }
+    public function dropIndexes(...$args): never { $this->refuse(); }
+    public function dropSearchIndex(...$args): never { $this->refuse(); }
+    public function findOneAndDelete(...$args): never { $this->refuse(); }
+    public function findOneAndReplace(...$args): never { $this->refuse(); }
+    public function findOneAndUpdate(...$args): never { $this->refuse(); }
+    public function insertMany(...$args): never { $this->refuse(); }
+    public function insertOne(...$args): never { $this->refuse(); }
+    public function mapReduce(...$args): never { $this->refuse(); }
+    public function rename(...$args): never { $this->refuse(); }
+    public function replaceOne(...$args): never { $this->refuse(); }
+    public function updateMany(...$args): never { $this->refuse(); }
+    public function updateOne(...$args): never { $this->refuse(); }
+    public function updateSearchIndex(...$args): never { $this->refuse(); }
+    public function watch(...$args): never { $this->refuse(); }
     public function __call(string $method,array $args): mixed {
         if (!in_array($method,['find','findOne','aggregate','countDocuments','estimatedDocumentCount','distinct','listIndexes','getCollectionName','getDatabaseName'],true)) {
             self::$blockedWrites++;throw new RuntimeException('Read-only profile refuses Mongo mutations');
         }
         if ($method==='aggregate') profileAssertReadOnlyPipeline($args[0]??[]);
-        return $this->collection->$method(...$args);
+        throw new RuntimeException('Unsupported read-only collection method');
     }
 }
 function profileAssertReadOnlyPipeline($value): void {
@@ -24,9 +58,9 @@ class HomeProfileDatabase extends MongoDB\Database {
             'readPreference'=>$source->getReadPreference(),'writeConcern'=>$source->getWriteConcern()]);
     }
     private function refuse(): never { MongoCollectionGuard::$blockedWrites++;throw new RuntimeException('Read-only database refuses mutation/driver escape'); }
-    public function __get(string $name) { return $this->selectCollection($name); }
-    public function selectCollection(string $name,array $options=[]) { return new MongoCollectionGuard(parent::selectCollection($name,$options)); }
-    public function command($command,array $options=[]) {
+    public function __get(string $name): MongoDB\Collection { return $this->selectCollection($name); }
+    public function selectCollection(string $name,array $options=[]): MongoDB\Collection { return new MongoCollectionGuard(parent::selectCollection($name,$options)); }
+    public function command($command,array $options=[]): MongoDB\Driver\CursorInterface {
         $parts=(array)$command;$name=array_key_first($parts);
         if(!in_array($name,['find','count','distinct','listIndexes','listCollections','ping','aggregate','explain'],true))$this->refuse();
         if($name==='explain') {
@@ -37,18 +71,18 @@ class HomeProfileDatabase extends MongoDB\Database {
         if($name==='aggregate')profileAssertReadOnlyPipeline($parts['pipeline']??[]);
         return parent::command($command,$options);
     }
-    public function aggregate(array $pipeline,array $options=[]) { profileAssertReadOnlyPipeline($pipeline);return parent::aggregate($pipeline,$options); }
-    public function getManager() { $this->refuse(); }
-    public function createCollection(...$args) { $this->refuse(); }
-    public function createEncryptedCollection(...$args): array { $this->refuse(); }
-    public function drop(...$args) { $this->refuse(); }
-    public function dropCollection(...$args) { $this->refuse(); }
-    public function modifyCollection(...$args) { $this->refuse(); }
-    public function renameCollection(...$args) { $this->refuse(); }
-    public function selectGridFSBucket(...$args) { $this->refuse(); }
-    public function watch(...$args) { $this->refuse(); }
-    public function withOptions(array $options=[]) { return new self(parent::withOptions($options)); }
-    public function __debugInfo() { return ['database'=>$this->getDatabaseName(),'read_only'=>true]; }
+    public function aggregate($pipeline,array $options=[]): MongoDB\Driver\CursorInterface { if(!is_array($pipeline))$this->refuse();profileAssertReadOnlyPipeline($pipeline);return parent::aggregate($pipeline,$options); }
+    public function getManager(): never { $this->refuse(); }
+    public function createCollection(...$args): never { $this->refuse(); }
+    public function createEncryptedCollection(...$args): never { $this->refuse(); }
+    public function drop(...$args): never { $this->refuse(); }
+    public function dropCollection(...$args): never { $this->refuse(); }
+    public function modifyCollection(...$args): never { $this->refuse(); }
+    public function renameCollection(...$args): never { $this->refuse(); }
+    public function selectGridFSBucket(...$args): never { $this->refuse(); }
+    public function watch(...$args): never { $this->refuse(); }
+    public function withOptions(array $options=[]): MongoDB\Database { return new self(parent::withOptions($options)); }
+    public function __debugInfo(): array { return ['database'=>$this->getDatabaseName(),'read_only'=>true]; }
 }
 class MongoDatabaseCompat {
     private HomeProfileDatabase $database;

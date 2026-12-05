@@ -25,6 +25,8 @@ try {
     $plain=$model->catalogFacets('','','',[]);
     $defaults=['brand'=>'','price_min'=>'','price_max'=>'','skin'=>'','min_rating'=>0,'on_sale'=>false,'in_stock'=>false];
     $check($model->catalogFacets('','','',$defaults)===$plain && $collection->aggregates===1, 'empty form and header reuse one producer');
+    $model->catalogFacets('','','',$defaults + ['brands'=>[], 'categories'=>[], 'skins'=>[]]);
+    $check($collection->aggregates===1, 'empty plural listing controls reuse the header producer');
     $model->catalogFacets('','','',['price_min'=>'0']);
     $check($collection->aggregates===2, 'zero price remains a real constraint');
     $model->catalogFacets('','','',['in_stock'=>true]);
