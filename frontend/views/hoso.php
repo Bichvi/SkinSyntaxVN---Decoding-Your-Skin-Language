@@ -216,9 +216,15 @@ $loyaltyProgressPercent = min(
   ($completedOrderCount / max(1, $targetOrders)) * 100
 );
 $loyaltyProgressLabel = number_format($completedOrderSpend, 0, ',', '.') . 'đ / ' . number_format($targetSpend, 0, ',', '.') . 'đ';
-$loyaltyProgressHint = $nextTierLabel === ''
-  ? 'Bạn đã đạt hạng thành viên cao nhất hiện tại.'
-  : 'Cần thêm ' . number_format($spendRemaining, 0, ',', '.') . 'đ và ' . number_format($ordersRemaining, 0, ',', '.') . ' đơn hoàn thành để lên ' . $nextTierLabel . '.';
+if ($nextTierLabel === '') {
+  $loyaltyProgressHint = 'Bạn đã đạt hạng thành viên cao nhất hiện tại.';
+} elseif ($ordersRemaining === 0) {
+  $loyaltyProgressHint = 'Đã đủ số đơn. Còn ' . number_format($spendRemaining, 0, ',', '.') . 'đ chi tiêu hoàn thành để lên ' . $nextTierLabel . '.';
+} elseif ($spendRemaining === 0) {
+  $loyaltyProgressHint = 'Đã đủ chi tiêu. Còn ' . number_format($ordersRemaining, 0, ',', '.') . ' đơn hoàn thành để lên ' . $nextTierLabel . '.';
+} else {
+  $loyaltyProgressHint = 'Còn ' . number_format($spendRemaining, 0, ',', '.') . 'đ chi tiêu và ' . number_format($ordersRemaining, 0, ',', '.') . ' đơn hoàn thành để lên ' . $nextTierLabel . '.';
+}
 $loyaltyHint = 'Hạng được xét bằng chi tiêu và số đơn hoàn thành, không dùng điểm.';
 
 $loyaltyProgressPercent = max(0, min(100, (float)$loyaltyProgressPercent));
@@ -1348,13 +1354,16 @@ $legacyBirthYear = $accountBirth['ngay_sinh'] === null ? $accountBirth['nam_sinh
                     <div class="loyalty-progress-target">Đã đạt tối đa</div>
                   <?php endif; ?>
                 </div>
-                <div class="loyalty-progress-bar" aria-hidden="true">
+                <div class="loyalty-progress-bar" role="progressbar"
+                     aria-label="<?= h($nextTierLabel === '' ? 'Tiến độ hạng ' . $displayTier : 'Tiến độ lên ' . $nextTierLabel) ?>"
+                     aria-valuemin="0" aria-valuemax="100"
+                     aria-valuenow="<?= h(number_format($loyaltyProgressPercent, 2, '.', '')) ?>"
+                     aria-valuetext="<?= h($loyaltyProgressHint) ?>">
                   <div class="loyalty-progress-fill" style="width: <?= h(number_format($loyaltyProgressPercent, 2, '.', '')) ?>%;"></div>
                 </div>
                 <div class="loyalty-progress-scale">
-                  <span>0</span>
-                  <span>VIP</span>
-                  <span>Kim Cương</span>
+                  <span>0%</span>
+                  <span>100% · <?= h($nextTierLabel !== '' ? $nextTierLabel : $displayTier) ?></span>
                 </div>
                 <div class="loyalty-progress-meta">
                   <div class="loyalty-progress-points"><?= h($loyaltyProgressLabel) ?></div>
