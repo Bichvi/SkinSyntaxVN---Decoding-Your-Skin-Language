@@ -42,4 +42,10 @@ Local PASS: 121 assertions across navigation caching, card projection, read-only
 
 Explain evidence: latest/popular product reads examine 24 index keys / 24 documents and report 0 ms execution, while remote request elapsed is 130–140 ms even with ID-only projection. Network/payload latency is significant. A wire-compression A/B (zlib) did not improve the 24-product batch and was not adopted. Direct card projection reduced reply from about 128 KB to 105 KB and repeated batch read from about 1540 ms to 1316 ms in diagnostic samples; full-page comparison remains pending. Keep all image candidates to preserve image quality and fallbacks.
 
+Additional authenticated fresh HTML measurements revealed a material remaining hotspot: staff_dashboard 5244 ms, admin_reports 13843 ms, staff_reviews 3333 ms (same authenticated browser, cache disabled, X-SS-Revalidate: 1). Read-only model timing isolated reports: dashboard summary 1235 ms, revenue/month 4322 ms, top-products 5879 ms. This justifies extending the same performance work to reports before release.
+
+Reports now hydrate names only after choosing the requested top 8/30 products and transfer order-line values with compact aliases. Per-line PHP quantity/amount casts and sorting remain unchanged. Staff/report snapshots retain their per-account/role/filter keys and fresh TTLs, with a 120 s bounded refresh window for ordinary navigation. Explicit browser X-SS-Revalidate: 1 requests compute updated data when stale; saved-view speed must not be reported as fresh-data speed. Exports continue bypassing snapshots.
+
+Additional PASS: seven private snapshot boundary/background/explicit-refresh checks, four top-product projection/casting/export checks, nine existing dashboard analytics assertions. GitNexus retry with one parser worker completed successfully at 98937b7; full structured review of subsequent changes returned 11 symbols / 10 processes / HIGH, with no partial/truncated result. Manual review covers read snapshots after guards, exports and report callers.
+
 Production deployment and clean-browser after measurements pending.

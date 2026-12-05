@@ -1093,28 +1093,25 @@ class QuanTri {
 
         $items = [];
         $lineRows = [];
-        $productIds = [];
-        $cursor = $this->db->chi_tiet_hoa_don->find(['ma_hoa_don' => ['$in' => $completedOrderIds]],
-            ['projection' => ['ma_san_pham' => 1, 'so_luong' => 1, 'don_gia' => 1]]);
+        $cursor = $this->db->chi_tiet_hoa_don->aggregate([
+            ['$match' => ['ma_hoa_don' => ['$in' => $completedOrderIds]]],
+            ['$project' => ['_id' => 0, 'p' => '$ma_san_pham', 'q' => '$so_luong', 'a' => '$don_gia']],
+        ]);
         foreach ($cursor as $doc) {
-            $row = (array)$doc;
+            $wire = (array)$doc;
+            $row = ['ma_san_pham' => $wire['p'] ?? '', 'so_luong' => $wire['q'] ?? null, 'don_gia' => $wire['a'] ?? null];
             $productId = (string)($row['ma_san_pham'] ?? '');
             if ($productId === '') {
                 continue;
             }
             $lineRows[] = [$productId, $row];
-            $productIds[$productId] = true;
         }
-
-        // Tra cứu tên sản phẩm bằng một truy vấn $or thay vì findOne cho từng dòng; giữ nguyên các dạng
-        // string/int của ma_san_pham và id như truy vấn cũ.
-        $productNames = $this->lookupProductNamesByIds(array_keys($productIds));
 
         foreach ($lineRows as [$productId, $row]) {
             if (!isset($items[$productId])) {
                 $items[$productId] = [
                     'ma_san_pham' => $productId,
-                    'ten_san_pham' => $productNames[$productId] ?? $productId,
+                    'ten_san_pham' => $productId,
                     'so_don_vi' => 0,
                     'doanh_thu' => 0,
                 ];
@@ -1125,7 +1122,13 @@ class QuanTri {
         }
 
         usort($items, static fn($a, $b) => (int)$b['doanh_thu'] <=> (int)$a['doanh_thu']);
-        return array_slice(array_values($items), 0, $limit);
+        $items = array_slice(array_values($items), 0, $limit);
+        // Names do not participate in revenue, ties or pagination. Fetch only
+        // the selected rows; exports retain their requested (up to 30) names.
+        $productNames = $this->lookupProductNamesByIds(array_column($items, 'ma_san_pham'));
+        foreach ($items as &$item) $item['ten_san_pham'] = $productNames[$item['ma_san_pham']] ?? $item['ma_san_pham'];
+        unset($item);
+        return $items;
     }
 
     /**
