@@ -6,7 +6,17 @@
   const scope=new URL(marker.dataset.base,location.href),page=contract.page(location.href,scope),
     ctx=document.querySelector('meta[name="'+meta+'-context"]')?.content||'',snapshot=document.querySelector('meta[name="'+meta+'-snapshot"]');
   if(!page || !/^[a-f0-9]{64}$/.test(ctx))return;
-  let registration,observer,saveTimer,request,disposed=false,lastSaved=0,notice;
+  const freshAttempt=new URL(location.href).searchParams.has('__ss_'+profile+'_fresh');
+  let registration,observer,saveTimer,request,disposed=false,lastSaved=0,notice,navigationPending=false;
+  // Login/logout may rotate cookies while the outgoing document is still alive.
+  // Hide its old display without interrupting that already-started navigation.
+  if(window.navigation)window.navigation.addEventListener('navigate',event=>{
+    if(event.destination.sameDocument)return;
+    navigationPending=true;
+    event.signal.addEventListener('abort',()=>{navigationPending=false;},{once:true});
+  });
+  // Browser-initiated navigation does not always emit a Navigation API event.
+  window.addEventListener('beforeunload',()=>{navigationPending=true;});
   const cookie=()=>{try{return decodeURIComponent(document.cookie.match(new RegExp('(?:^|;\\s*)ss_'+profile+'_context=([^;]*)'))?.[1]||'');}catch{return '';}};
   const send=(data)=>new Promise(resolve=>{
     const worker=navigator.serviceWorker.controller||registration?.active;
@@ -16,9 +26,35 @@
     worker.postMessage(data,[channel.port2]);
   });
   function dispose(){disposed=true;request?.abort();observer?.disconnect();clearTimeout(saveTimer);navigator.serviceWorker.removeEventListener('message',message);window.removeEventListener('online',online);window.removeEventListener('pageshow',show);window.removeEventListener('focus',show);document.removeEventListener('visibilitychange',visible);globalThis.cookieStore?.removeEventListener('change',show);}
-  async function revoke(){if(disposed)return;dispose();document.body.replaceChildren();const p=document.createElement('p');p.className='admin-preview-empty';p.textContent='Phiên đăng nhập đã thay đổi. Kết nối mạng và đăng nhập lại để xem dữ liệu.';document.body.append(p);}
-  function message(e){if(e.data?.type===namespace+'-preview-revoked' && e.data.keepContext!==ctx)revoke();}
-  function show(e){if(cookie()!==ctx)revoke();else if(e.persisted && snapshot)refresh();}
+  async function revoke(){
+    if(disposed)return;dispose();
+    // Remove the old account's display before any asynchronous recovery.
+    document.body.replaceChildren();
+    const url=new URL(location.href);url.searchParams.set('__ss_'+profile+'_fresh','1');
+    const recoveryKey=namespace+'-preview-recovery:'+scope.pathname;
+    const reload=()=>{
+      try{sessionStorage.setItem(recoveryKey,JSON.stringify({context:cookie(),at:Date.now()}));}catch{}
+      location.replace(url.href);
+    };
+    const main=document.createElement('main'),p=document.createElement('p'),retry=document.createElement('button'),home=document.createElement('a');
+    main.className='admin-preview-empty';p.setAttribute('role','status');
+    p.textContent=navigator.onLine?'Đang tải lại trang theo phiên hiện tại…':'Bạn đang ngoại tuyến. Kết nối mạng để tải lại trang theo phiên hiện tại.';
+    retry.type='button';retry.textContent='Tải lại trang';retry.addEventListener('click',reload);
+    home.href=scope.href;home.textContent='Về trang chủ';main.append(p,retry,home);document.body.append(main);
+    window.addEventListener('online',()=>{if(!navigationPending)reload();},{once:true});
+    // A server/cookie failure must not create an automatic reload loop.
+    let recent=false;
+    try{const last=JSON.parse(sessionStorage.getItem(recoveryKey));recent=last?.context===cookie() && Date.now()-last.at<15000;}catch{recent=freshAttempt;}
+    if(navigator.onLine && !recent && !navigationPending)reload();
+    else if(navigator.onLine && !navigationPending)p.textContent='Chưa tải lại được trang theo phiên hiện tại. Bạn có thể thử lại.';
+  }
+  function message(e){
+    if(e.data?.type!==namespace+'-preview-revoked' || e.data.keepContext===ctx)return;
+    // An old tab's delayed sync is not a revocation of the current cookie.
+    if(e.data.keepContext && cookie()===ctx)return;
+    revoke();
+  }
+  function show(e){if(e.type==='pageshow')navigationPending=false;if(cookie()!==ctx)revoke();else if(e.persisted && snapshot)refresh();}
   function visible(){if(document.visibilityState==='visible')show({});}
   function online(){if(snapshot)refresh();}
   navigator.serviceWorker.addEventListener('message',message);window.addEventListener('pageshow',show);window.addEventListener('online',online);window.addEventListener('focus',show);document.addEventListener('visibilitychange',visible);globalThis.cookieStore?.addEventListener('change',show);
@@ -82,9 +118,10 @@
     try{
       const response=await fetch(url,{credentials:'same-origin',cache:'no-store',signal:request.signal});
       const html=await response.text(),fresh=new DOMParser().parseFromString(html,'text/html'),freshCtx=fresh.querySelector('meta[name="'+meta+'-context"]')?.content;
-      if([401,403,404,410].includes(response.status) || response.redirected || cookie()!==ctx){await send({type:namespace+'-preview-purge'});if(navigator.onLine)location.replace(url);else revoke();return;}
+      if(disposed || navigationPending)return;
+      if([401,403,404,410].includes(response.status) || response.redirected || cookie()!==ctx){await send({type:namespace+'-preview-purge'});if(disposed || navigationPending)return;if(navigator.onLine)location.replace(url);else revoke();return;}
       if(!response.ok || !html.toLowerCase().includes('</html>') || !fresh.querySelector(mainSelector) || /Fatal error|Uncaught Error/.test(html))throw new Error('Fresh page unavailable');
-      if(freshCtx!==ctx){await send({type:namespace+'-preview-purge'});location.replace(url);return;}
+      if(freshCtx!==ctx){await send({type:namespace+'-preview-purge'});if(!disposed && !navigationPending)location.replace(url);return;}
       dispose();document.open();document.write(html);document.close();
     }catch{status(navigator.onLine?'Chưa cập nhật được dữ liệu mới. Đang giữ bản đã lưu để xem.':'Đang ngoại tuyến. Bạn có thể xem bản đã lưu.');}
     finally{clearTimeout(timer);request=null;}
