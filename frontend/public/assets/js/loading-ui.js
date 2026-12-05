@@ -232,7 +232,9 @@
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
       || link.hasAttribute('download') || (link.target && link.target !== '_self') || link.matches('[data-ss-no-loading], [data-bs-toggle]')) return;
     const next = new URL(link.href, location.href);
-    if (next.origin !== location.origin || !/^https?:$/.test(next.protocol)
+    // Keep the current page visible until the product document is ready.
+    // A global mask here would hide the benefit of hover prefetch.
+    if (next.origin !== location.origin || !/^https?:$/.test(next.protocol) || next.searchParams.get('r') === 'chitiet'
       || (next.pathname === location.pathname && next.search === location.search && next.href.includes('#'))) return;
     // Other document handlers (login, cart, tabs) may still cancel this click.
     setTimeout(() => { if (!event.defaultPrevented) begin({ retryUrl: next.href, navigation:true }); }, 0);
@@ -258,7 +260,7 @@
       // Observe actual navigations, including keyboard and location changes.
       window.navigation.addEventListener('navigate', event => {
         const next = new URL(event.destination.url);
-        if (event.destination.sameDocument || next.origin !== location.origin || event.formData
+        if (event.destination.sameDocument || next.origin !== location.origin || event.formData || next.searchParams.get('r') === 'chitiet'
           || event.downloadRequest != null || event.sourceElement?.matches('[data-ss-no-loading]')) return;
         const feedback = begin({ retryUrl: next.href, navigation:true });
         event.signal.addEventListener('abort', feedback.end, { once: true });
