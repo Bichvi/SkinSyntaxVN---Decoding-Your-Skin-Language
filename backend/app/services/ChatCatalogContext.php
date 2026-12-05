@@ -24,8 +24,20 @@ final class ChatCatalogContext
     public static function isRecommendation(string $message): bool
     {
         $text = SupportKnowledge::fold($message);
-        return preg_match('/\b(goi y|tim giup|tim cho|de xuat|chon giup|gioi thieu|tu van.*san pham)\b/', $text) === 1
+        return preg_match('/\b(goi y|rcm|recommend|tim giup|tim cho|de xuat|chon giup|gioi thieu|tu van.*san pham)\b/', $text) === 1
             || (self::category($message) !== null && preg_match('/\b(tu van|cho toi|cho tui|can mua)\b/', $text) === 1);
+    }
+
+    public static function requestedBrands(string $message, array $options): array
+    {
+        $text = SupportKnowledge::fold($message);
+        $matched = [];
+        foreach ($options as $option) {
+            $name = trim((string)($option['ten_thuong_hieu'] ?? ''));
+            $folded = SupportKnowledge::fold($name);
+            if ($folded !== '' && preg_match('/\b'.preg_quote($folded, '/').'\b/u', $text)) $matched[$folded] = $name;
+        }
+        return array_values($matched);
     }
 
     public static function productId(string $message, ?string $currentId): ?string
@@ -66,6 +78,7 @@ final class ChatCatalogContext
         $category = self::category($message);
         $recommend = self::isRecommendation($message) && self::productId($message, null) === null;
         $id = self::productId($message, $currentId);
+        $brands = [];
         $cartRequest = preg_match('/\b(phan tich|kiem tra|xung dot|co gi|xem)\b.*\bgio(?: hang)?\b|\bgio hang.*\b(phan tich|xung dot)\b/', SupportKnowledge::fold($message));
         if (!$recommend && !$id && !$cartRequest) return [];
         try {
@@ -77,12 +90,28 @@ final class ChatCatalogContext
             if ($cartRequest) $ids = array_map(static fn($item)=>(string)$item['id'], $cart);
             elseif ($recommend) {
                 $ids = [];
+                $brandOptions = $model->getBrands();
+                $brands = self::requestedBrands($message, $brandOptions);
                 // Select small candidate IDs once; do not recount/paginate the entire catalog on
                 // every chat turn. Visibility is still enforced below by the storefront model.
                 $filter = [];
                 if ($category) {
                     $leaf = new MongoDB\BSON\Regex('(?:^|->\\s*)'.preg_quote($category, '/').'\\s*$', 'i');
                     $filter = ['$or'=>[['loai_san_pham'=>$leaf], ['danh_muc_day_du'=>$leaf]]];
+                }
+                if ($brands) {
+                    $brandIds = [];
+                    foreach ($brandOptions as $option) {
+                        if (!in_array((string)($option['ten_thuong_hieu'] ?? ''), $brands, true)) continue;
+                        $bid = $option['ma_thuong_hieu'] ?? null;
+                        if ($bid !== null) {
+                            $brandIds[] = $bid;
+                            $brandIds[] = (string)$bid;
+                        }
+                    }
+                    $brandName = new MongoDB\BSON\Regex('^(?:'.implode('|', array_map(static fn($b)=>preg_quote($b, '/'), $brands)).')$', 'i');
+                    $brandFilter = ['$or'=>[['thuong_hieu'=>$brandName], ['ma_thuong_hieu'=>['$in'=>$brandIds]]]];
+                    $filter = $filter ? ['$and'=>[$filter, $brandFilter]] : $brandFilter;
                 }
                 foreach ($db->san_pham->find($filter, ['projection'=>['_id'=>0, 'ma_san_pham'=>1],
                     'sort'=>['so_luong_danh_gia'=>-1, 'ma_san_pham'=>-1], 'limit'=>2049]) as $item) {
@@ -106,11 +135,11 @@ final class ChatCatalogContext
                 $products[] = self::facts($pid, $row, $full[$pid] ?? []);
             }
             return ['source'=>'storefront', 'kind'=>$kind, 'category'=>$category, 'requested_id'=>$id,
-                'complete'=>$complete, 'products'=>$products];
+                'complete'=>$complete, 'requested_brands'=>$brands, 'products'=>$products];
         } catch (Throwable $e) {
             error_log('[SYNA] public catalog context unavailable: '.get_class($e));
             return ['source'=>'storefront', 'kind'=>$cartRequest?'cart':($recommend?'recommend':'product'),
-                'category'=>$category, 'requested_id'=>$id, 'unavailable'=>true, 'products'=>[]];
+                'category'=>$category, 'requested_id'=>$id, 'requested_brands'=>$brands, 'unavailable'=>true, 'products'=>[]];
         }
     }
 }

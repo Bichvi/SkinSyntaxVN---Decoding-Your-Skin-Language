@@ -486,17 +486,17 @@
     card.addEventListener('focusin', function () { activateStep(card.dataset.stepKey, false); });
   });
   root.querySelectorAll('[data-layer-index]').forEach(function (layer) {
-    var activateLayer = function () {
+    var activateLayer = function (shouldScroll) {
       if (layer.hidden || !layer.dataset.layerStep) return;
-      activateStep(layer.dataset.layerStep, true);
+      activateStep(layer.dataset.layerStep, shouldScroll === true);
     };
-    layer.addEventListener('mouseenter', activateLayer);
-    layer.addEventListener('focus', activateLayer);
-    layer.addEventListener('click', activateLayer);
+    layer.addEventListener('mouseenter', function () { activateLayer(false); });
+    layer.addEventListener('focus', function () { activateLayer(false); });
+    layer.addEventListener('click', function () { activateLayer(true); });
     layer.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        activateLayer();
+        activateLayer(true);
       }
     });
   });

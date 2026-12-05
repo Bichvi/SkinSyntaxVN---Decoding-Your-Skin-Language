@@ -2386,9 +2386,15 @@ $aiLabelScanOn = function_exists('ss_env')
 
         var html = '';
         if (messages.length === 0) {
+          stream.innerHTML = welcome ? welcome.outerHTML : '';
+          if (window.SkinSyntaxAgent && typeof window.SkinSyntaxAgent.cleanupDraftCards === 'function') {
+            window.SkinSyntaxAgent.cleanupDraftCards(stream);
+          }
+          welcome = stream.querySelector('[data-ai-chat-welcome]');
           if (welcome) {
             welcome.hidden = false;
           }
+          updateStatus();
           scrollToBottom();
           return;
         }
@@ -2670,6 +2676,9 @@ $aiLabelScanOn = function_exists('ss_env')
 
         messages = messages.filter(function (item) { return !item || item.typing !== true; });
 
+        var sendGeneration = ++agentSendGeneration;
+        var isCurrentSend = function () { return sendGeneration === agentSendGeneration; };
+
         openWidget();
         addMessage({ role: 'user', content: content });
         setLoading(true);
@@ -2704,7 +2713,7 @@ $aiLabelScanOn = function_exists('ss_env')
         } catch (e) {
         }
         if (!skipAgent && widget.dataset.agentV2 === '1' && window.SkinSyntaxAgent) {
-          var agentSendId = ++agentSendGeneration;
+          var agentSendId = sendGeneration;
           var handedOffToLegacy = false;
           var isCurrentAgentSend = function () { return agentSendId === agentSendGeneration; };
           var agentMessage = messages[messages.length - 1];
@@ -2827,6 +2836,7 @@ $aiLabelScanOn = function_exists('ss_env')
             });
           })
           .then(function (payload) {
+            if (!isCurrentSend()) return;
             messages = messages.filter(function (item) {
               return item.id !== typingId;
             });
@@ -2879,6 +2889,7 @@ $aiLabelScanOn = function_exists('ss_env')
             }
           })
           .catch(function () {
+            if (!isCurrentSend()) return;
             messages = messages.filter(function (item) {
               return item.id !== typingId;
             });
@@ -2898,6 +2909,7 @@ $aiLabelScanOn = function_exists('ss_env')
             });
           })
           .finally(function () {
+            if (!isCurrentSend()) return;
             if (loadingInterval) {
               clearInterval(loadingInterval);
               loadingInterval = null;
@@ -2945,13 +2957,18 @@ $aiLabelScanOn = function_exists('ss_env')
         messages = [];
         saveMessages();
         renderMessages();
-        injectGreeting();
+        injectGreeting(true);
         
         if (historyList) {
           var items = historyList.querySelectorAll('.ai-chat-widget__history-item');
           items.forEach(function (item) {
             item.classList.remove('is-active');
           });
+        }
+        if (input) {
+          input.value = '';
+          input.style.height = 'auto';
+          input.focus();
         }
       };
 
@@ -3296,10 +3313,10 @@ $aiLabelScanOn = function_exists('ss_env')
         return lines.join('\n');
       };
 
-      var injectGreeting = function () {
+      var injectGreeting = function (force) {
         if (!greetingKey) return;
         try {
-          if (window.sessionStorage.getItem(greetingKey) === '1') return; // already shown
+          if (!force && window.sessionStorage.getItem(greetingKey) === '1') return;
           window.sessionStorage.setItem(greetingKey, '1');
         } catch (e) {}
 
