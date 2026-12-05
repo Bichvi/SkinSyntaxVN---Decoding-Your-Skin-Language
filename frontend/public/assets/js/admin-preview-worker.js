@@ -13,7 +13,7 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
   }
   async function cacheAssets(links=[]) {
     const cache=await caches.open(CACHE_NAME);
-    const fixed=['js/'+profile+'-preview-contract.js?v=1','js/admin-preview.js?v=4','css/admin-preview.css?v=2'];
+    const fixed=['js/'+profile+'-preview-contract.js?v=1','js/admin-preview.js?v=5','css/admin-preview.css?v=3'];
     async function asset(raw,fonts=true){
       try{
         const url=new URL(raw,assets);
@@ -101,22 +101,28 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
   }
   async function read(ctx,page) {
     if(!ctx || purging) return null;
+    const version=epoch;
     try {
-      await writes;
+      // Atomic cache reads can use the previous complete snapshot while a
+      // background save is pending. Revocation below still wins every race.
       const cache=await caches.open(cacheName),response=await cache.match(await key(ctx,page));
       if(!response)return null;
       const r=await response.json(),age=Date.now()-r.savedAt;
       if(r.context!==ctx || age<0 || age>=contract.maxAge || !valid(r)){await cache.delete(await key(ctx,page));return null;}
-      if(ctx!==await context())return null;
+      const current=await context();
+      if(version!==epoch || purging || ctx!==current)return null;
       return r;
     } catch {return null;}
   }
   function render(record,ctx,page) {
-    const r=record||{body:'<main class="admin-preview-empty"><h1>Trang này chưa có bản lưu</h1><p>Kết nối mạng để mở trang lần đầu.</p></main>',styles:[],links:[new URL('css/admin-preview.css?v=2',assets).href],savedAt:0,theme:'light'};
+    const r=record||{body:'<main class="admin-preview-empty"><h1>Trang này chưa có bản lưu</h1><p>Kết nối mạng để mở trang lần đầu.</p></main>',styles:[],links:[new URL('css/admin-preview.css?v=3',assets).href],savedAt:0,theme:'light'};
+    // Existing snapshots may still reference the old full-width notice CSS.
+    const previewStyle=new URL('css/admin-preview.css?v=3',assets);
+    const links=[...r.links.filter(h=>{try{return new URL(h,assets).pathname!==previewStyle.pathname;}catch{return false;}}),previewStyle.href];
     const html='<!doctype html><html lang="vi" data-theme="'+r.theme+'"'+(r.collapsed?' class="sidebar-is-collapsed"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
       '<meta name="'+meta+'-context" content="'+escape(ctx)+'"><meta name="'+meta+'-snapshot" content="'+r.savedAt+'"><title>'+escape(page.label)+' · Bản đã lưu</title>'+
-      r.links.map(h=>'<link rel="stylesheet" href="'+escape(h)+'">').join('')+r.styles.map(s=>'<style>'+s+'</style>').join('')+'</head><body class="'+(site?'site-body site-saved-view':'admin-body')+'">'+r.body+
-      '<script src="'+assets.href+'js/'+profile+'-preview-contract.js?v=1" defer></script><script src="'+assets.href+'js/admin-preview.js?v=4" data-'+profile+'-preview-client data-base="'+escape(scope)+'" defer></script></body></html>';
+      links.map(h=>'<link rel="stylesheet" href="'+escape(h)+'">').join('')+r.styles.map(s=>'<style>'+s+'</style>').join('')+'</head><body class="'+(site?'site-body site-saved-view':'admin-body')+'">'+r.body+
+      '<script src="'+assets.href+'js/'+profile+'-preview-contract.js?v=1" defer></script><script src="'+assets.href+'js/admin-preview.js?v=5" data-'+profile+'-preview-client data-base="'+escape(scope)+'" defer></script></body></html>';
     return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',[site?'X-SS-Site-Preview':'X-SS-Admin-Preview']:'1','X-Content-Type-Options':'nosniff'}});
   }
   function beforeFetch(event,url) {

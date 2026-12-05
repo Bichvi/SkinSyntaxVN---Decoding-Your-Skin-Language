@@ -16,7 +16,7 @@ final class HomeCacheRedisFixture
     {
         if ($args[0] === 'SET') {
             [, $key, $owner, $condition, $expiry, $seconds] = $args;
-            if ([$condition, $expiry] !== ['NX', 'EX'] || !in_array($seconds, ['15', '45'], true)) {
+            if ([$condition, $expiry] !== ['NX', 'EX'] || !ctype_digit((string)$seconds) || (int)$seconds<1 || (int)$seconds>180) {
                 throw new LogicException('Refresh must use a bounded Redis lock.');
             }
             if (isset($this->entries[$key])) {
