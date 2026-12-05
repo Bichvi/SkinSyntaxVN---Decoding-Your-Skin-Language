@@ -67,6 +67,35 @@ $db = new class {
 };
 $check('standalone Mongo keeps its original primary read without a session', CatalogReplicaRead::aggregate($db, 'san_pham', $pipeline, $options) === $db->san_pham->rows && array_column($db->san_pham->calls, 0) === ['primary']);
 
+// The application's normal guard trips a global breaker on connection timeouts.
+// A replica timeout must not prevent an otherwise healthy primary fallback.
+$state = (object)['breaker' => false, 'primary_reads' => 0];
+$db = new class($state) {
+    public $san_pham;
+    public $session;
+    public function __construct(public $state) {
+        $this->session = new ReplicaSessionFixture();
+        $this->san_pham = new class($state) {
+            public function __construct(private $state) {}
+            public function findOne($filter, $options) { $options['session']->time = 123; return ['_id' => 1]; }
+            public function aggregate($pipeline, $options) {
+                if ($this->state->breaker) throw new RuntimeException('Application primary breaker is open');
+                if (isset($options['session'])) { $this->state->breaker = true; throw new MongoDB\Driver\Exception\ConnectionTimeoutException('Replica timeout', 89); }
+                $this->state->primary_reads++;
+                return new ArrayIterator([['id' => 1]]);
+            }
+        };
+    }
+    public function raw() { return $this; }
+    public function startReadOnlySession() { return $this->session; }
+    public function selectCollection($name) { return new class {
+        public function aggregate($pipeline, $options) { throw new MongoDB\Driver\Exception\ConnectionTimeoutException('Replica timeout', 89); }
+    }; }
+};
+try { $value = CatalogReplicaRead::aggregate($db, 'san_pham', $pipeline, $options); }
+catch (RuntimeException $error) { $value = null; }
+$check('replica timeout cannot trip the primary application breaker', $value === [['id' => 1]] && !$state->breaker && $state->primary_reads === 1 && $db->session->ended);
+
 // Exercise the actual model, not just the read helper; a missing integration must fail.
 require getenv('SS_CATALOG_MODEL_TEST_PATH') ?: __DIR__ . '/../../app/models/GoiYContentBased.php';
 $db = new ReplicaDatabaseFixture();
