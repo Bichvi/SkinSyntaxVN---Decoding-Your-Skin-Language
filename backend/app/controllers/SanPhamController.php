@@ -549,10 +549,10 @@ class SanPhamController {
             'c2' => $cap2,
             'sort' => $sort,
             'x' => $extra,
-            'v' => 5
+            'v' => 6
         ]));
 
-        $load = fn(): array => $this->model->paginate($page, $perPage, $q, $cap1, $cap2, '', true, '', $sort, $extra);
+        $load = fn(): array => $this->model->paginateCatalogCards($page, $perPage, $q, $cap1, $cap2, $sort, $extra);
         return class_exists('CacheService')
             ? CacheService::getInstance()->rememberPublicData($filterKey, 120, 180, $load)
             : $load();
