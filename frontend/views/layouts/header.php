@@ -206,7 +206,7 @@ $socialLinks = [
   <?php $loadingAssets = is_callable(['StorefrontLoadingShell', 'assetBase']) ? StorefrontLoadingShell::assetBase() : BASE_URL . '/assets'; ?>
   <link rel="stylesheet" href="<?= h($loadingAssets . '/css/loading-ui.css?v=7') ?>">
   <link rel="stylesheet" href="<?= h($loadingAssets . '/css/admin-preview.css?v=2') ?>">
-  <script src="<?= h($loadingAssets . '/js/loading-ui.js?v=8') ?>" data-ss-assets="<?= h($loadingAssets) ?>" defer></script>
+  <script src="<?= h($loadingAssets . '/js/loading-ui.js?v=9') ?>" data-ss-assets="<?= h($loadingAssets) ?>" defer></script>
   <?php if (!empty($seoDescription)): ?><meta name="description" content="<?= h((string)$seoDescription) ?>"><?php endif; ?>
   <?php if (!empty($seoOgTitle)): ?><meta property="og:type" content="article"><meta property="og:title" content="<?= h((string)$seoOgTitle) ?>"><meta property="og:description" content="<?= h((string)($seoOgDescription ?? '')) ?>"><meta property="og:url" content="<?= h((string)($seoOgUrl ?? '')) ?>"><?php if (!empty($seoOgImage)): ?><meta property="og:image" content="<?= h((string)$seoOgImage) ?>"><?php endif; ?><?php endif; ?>
   <?php if (!empty($seoJsonLd) && is_array($seoJsonLd)): ?><script type="application/ld+json"><?= json_encode($seoJsonLd, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP) ?></script><?php endif; ?>

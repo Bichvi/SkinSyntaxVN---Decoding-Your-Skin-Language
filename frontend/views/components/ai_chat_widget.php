@@ -97,10 +97,108 @@ $aiLabelScanOn = function_exists('ss_env')
   && in_array(strtolower(trim((string)ss_env('LABEL_SCAN_ENABLED', '0'))), ['1', 'true', 'on', 'yes'], true);
 ?>
 <?php if ($pdo !== null): ?>
+  <!-- Style the launcher before its HTML can paint in a streamed response. -->
+  <style data-ai-chat-launcher-style>
+    .ai-chat-widget {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 1084;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      transition: bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ai-chat-widget__trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: 200px;
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #183B2B;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(24, 59, 43, 0.22);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      position: relative;
+    }
+
+    .ai-chat-widget__trigger:hover {
+      background: #122B1F;
+      box-shadow: 0 10px 24px rgba(24, 59, 43, 0.32);
+      transform: translateY(-2px);
+    }
+
+    .ai-chat-widget__trigger:hover .ai-chat-widget__trigger-avatar img {
+      transform: scale(1.08) translateY(-1px);
+    }
+
+    .ai-chat-widget.is-open .ai-chat-widget__trigger {
+      display: none;
+    }
+
+    .ai-chat-widget__trigger-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #2D6A4F;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: grid;
+      place-items: center;
+    }
+
+    .ai-chat-widget__trigger-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.2s ease;
+    }
+
+    .ai-chat-widget__trigger-text {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .ai-chat-widget__trigger-text strong {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .ai-chat-widget__trigger-text small {
+      color: rgba(248, 251, 255, 0.8);
+      font-size: 11px;
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 767.98px) {
+      .ai-chat-widget__trigger {
+        justify-content: center;
+        max-width: none;
+      }
+
+      .ai-chat-widget__trigger-avatar {
+        width: 36px;
+        height: 36px;
+      }
+    }
+  </style>
   <div class="ai-chat-widget" data-ai-chat-widget data-agent-v2="<?= $aiChatAgentV2 ?>" data-chat-csrf="<?= htmlspecialchars($aiChatPurchaseCsrf, ENT_QUOTES, 'UTF-8') ?>" data-vnpay-host="<?= htmlspecialchars($aiChatVnpayHost, ENT_QUOTES, 'UTF-8') ?>">
     <button class="ai-chat-widget__trigger" type="button" data-ai-chat-toggle aria-expanded="false" aria-controls="aiChatPanel" aria-label="Chat với Syna" title="Chat với Syna (AI Advisor)">
       <span class="ai-chat-widget__trigger-avatar" aria-hidden="true">
-        <img src="<?= BASE_URL ?>/assets/images/syna-chat-144.png" alt="SYNA Mascot">
+        <img src="<?= BASE_URL ?>/assets/images/syna-chat-144.png" width="34" height="34" alt="SYNA Mascot">
       </span>
       <span class="ai-chat-widget__trigger-text">
         <strong>Chat với Syna</strong>
@@ -263,90 +361,6 @@ $aiLabelScanOn = function_exists('ss_env')
   </div>
 
   <style>
-    .ai-chat-widget {
-      position: fixed;
-      right: 24px;
-      bottom: 24px;
-      z-index: 1084;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 12px;
-      transition: bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .ai-chat-widget__trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      width: 200px;
-      padding: 8px 14px;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: #183B2B;
-      color: #ffffff;
-      box-shadow: 0 8px 20px rgba(24, 59, 43, 0.22);
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-      position: relative;
-    }
-
-    .ai-chat-widget__trigger:hover {
-      background: #122B1F;
-      box-shadow: 0 10px 24px rgba(24, 59, 43, 0.32);
-      transform: translateY(-2px);
-    }
-
-    .ai-chat-widget__trigger:hover .ai-chat-widget__trigger-avatar img {
-      transform: scale(1.08) translateY(-1px);
-    }
-
-    .ai-chat-widget.is-open .ai-chat-widget__trigger {
-      display: none;
-    }
-
-    .ai-chat-widget__trigger-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
-      background: #2D6A4F;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      display: grid;
-      place-items: center;
-    }
-
-    .ai-chat-widget__trigger-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.2s ease;
-    }
-
-    .ai-chat-widget__trigger-text {
-      display: flex;
-      flex-direction: column;
-      text-align: left;
-      line-height: 1.25;
-      min-width: 0;
-    }
-
-    .ai-chat-widget__trigger-text strong {
-      font-size: 13px;
-      font-weight: 600;
-      color: #ffffff;
-    }
-
-    .ai-chat-widget__trigger-text small {
-      color: rgba(248, 251, 255, 0.8);
-      font-size: 11px;
-      font-weight: 400;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .ai-chat-widget__panel {
       width: min(360px, calc(100vw - 24px));
       max-height: min(68vh, 520px);
@@ -1383,16 +1397,6 @@ $aiLabelScanOn = function_exists('ss_env')
     }
 
     @media (max-width: 767.98px) {
-      .ai-chat-widget__trigger {
-        justify-content: center;
-        max-width: none;
-      }
-
-      .ai-chat-widget__trigger-avatar {
-        width: 36px;
-        height: 36px;
-      }
-
       .ai-chat-widget.is-expanded .ai-chat-widget__sidebar {
         width: 100%;
         max-height: min(30%, 180px);

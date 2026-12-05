@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'skinsyntax-static-';
-const CACHE_NAME = CACHE_PREFIX + 'v20';
+const CACHE_NAME = CACHE_PREFIX + 'v21';
 const ASSET_ROOT = new URL(self.skinSyntaxAssetPath || 'assets/', self.registration.scope).pathname;
 importScripts(
   ASSET_ROOT + 'js/product-prefetch-worker.js?v=6',
