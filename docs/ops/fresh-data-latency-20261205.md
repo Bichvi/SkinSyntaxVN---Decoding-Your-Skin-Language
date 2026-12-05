@@ -48,4 +48,6 @@ Reports now hydrate names only after choosing the requested top 8/30 products an
 
 Additional PASS: seven private snapshot boundary/background/explicit-refresh checks, four top-product projection/casting/export checks, nine existing dashboard analytics assertions. GitNexus retry with one parser worker completed successfully at 98937b7; full structured review of subsequent changes returned 11 symbols / 10 processes / HIGH, with no partial/truncated result. Manual review covers read snapshots after guards, exports and report callers.
 
+The 45 s refresh lease also persisted after a successful refresh, blocking subsequent 15/30 s refreshes. Added token-checked lease release in `finally`, preserving the replacement worker's lease. HomeCacheRefreshTest reproduced the completed-owner lock leak before the fix; all nine cases pass afterward, including invalidation and replacement-owner protection. Added an opt-in Redis integration check using synthetic rows and an isolated `ssperf-operational:` namespace; it never loads DB configuration, mutates application files or calls model invalidation. Its execution awaits the deployed runtime.
+
 Production deployment and clean-browser after measurements pending.

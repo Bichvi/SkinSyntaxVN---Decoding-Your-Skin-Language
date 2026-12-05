@@ -377,6 +377,19 @@ LUA;
         } catch (Throwable $e) {
             $this->lastError = 'Background cache refresh failed: ' . $e->getMessage();
             return false;
+        } finally {
+            if (isset($owner, $locked) && (string)$locked === 'OK') {
+                // A 45 s safety lease must not delay the next 15/30 s refresh
+                // after this owner has finished. Never release a newer owner.
+                $release = <<<'LUA'
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+    return redis.call('DEL', KEYS[1])
+end
+return 0
+LUA;
+                try { $this->client->executeRaw(['EVAL', $release, '1', $lockKey, $owner]); }
+                catch (Throwable $ignored) { /* The bounded lease still expires. */ }
+            }
         }
     }
 
