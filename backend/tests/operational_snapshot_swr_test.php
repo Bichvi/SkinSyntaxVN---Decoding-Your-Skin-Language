@@ -35,8 +35,12 @@ $cache->entries[$key]['__fresh_until']=time()-1;$number=250;
 $_SERVER['HTTP_X_SS_REVALIDATE']='1';
 $check($call()['value']===250 && $reads===3,'explicit browser revalidation returns newly computed data');
 unset($_SERVER['HTTP_X_SS_REVALIDATE']);
+foreach(['__ss_admin_fresh','__ss_home_fresh'] as $marker){
+ $cache->entries[$key]['__fresh_until']=time()-1;$number++;
+ $_GET[$marker]='1';$check($call()['value']===$number,'saved-preview URL marker '.$marker.' returns newly computed data');unset($_GET[$marker]);
+}
 $cache->entries[$key]['__fresh_until']=time()-1;$call();unset($cache->entries[$key]);AfterResponse::run();
-$check(!isset($cache->entries[$key]) && $reads===3,'deleted snapshot cannot be restored by queued refresh');
+$check(!isset($cache->entries[$key]) && $reads===5,'deleted snapshot cannot be restored by queued refresh');
 $call();$actor=['id'=>2,'role'=>'admin'];$call();$actor=['id'=>2,'role'=>'nhanvien'];$call();$call('reports',['start_date'=>'2026-12-01']);
 $check(count($cache->entries)===4,'account, role and filter boundaries remain separate');
 $cache->available=false;$number=300;

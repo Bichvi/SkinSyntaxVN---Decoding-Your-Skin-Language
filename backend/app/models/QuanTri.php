@@ -49,15 +49,15 @@ class QuanTri {
     }
 
     /** Conservative prefilter: ambiguous legacy date values still reach the PHP parser. */
-    private function ordersInRange(string $startDate, string $endDate): array {
+    private function ordersInRange(string $startDate, string $endDate, array $additionalMatch = []): array {
         $zone = new DateTimeZone('Asia/Ho_Chi_Minh');
         $start = DateTimeImmutable::createFromFormat('!Y-m-d', $startDate, $zone);
         $end = DateTimeImmutable::createFromFormat('!Y-m-d', $endDate, $zone);
         if (!$start || !$end || $start->format('Y-m-d') !== $startDate || $end->format('Y-m-d') !== $endDate || $start > $end) {
-            return $this->allOrders();
+            return $this->allOrders($additionalMatch);
         }
         $next = $end->modify('+1 day');
-        if (strlen($next->format('Y-m-d')) !== 10) return $this->allOrders();
+        if (strlen($next->format('Y-m-d')) !== 10) return $this->allOrders($additionalMatch);
         $utc = new DateTimeZone('UTC');
         $bounds = static fn(DateTimeImmutable $d): array => ['$dateFromString' => [
             'dateString' => $d->setTimezone($utc)->format('Y-m-d\TH:i:s\Z'),
@@ -77,7 +77,7 @@ class QuanTri {
                 ]]],
             ], 'default' => true,
         ]]]]];
-        return $this->allOrders($match);
+        return $this->allOrders($additionalMatch ? ['$and' => [$match, $additionalMatch]] : $match);
     }
 
     /** Internal analytics rows for admin consumers; preserves legacy BSON/date values. */
@@ -97,6 +97,20 @@ class QuanTri {
             ]]]) as $group) $this->orderGroupsMemo[] = (array)$group;
         }
         return $this->orderGroupsMemo;
+    }
+
+    /** Use observed raw states, retaining the PHP status/payment/date rules. */
+    private function revenueOrdersInRange(string $startDate, string $endDate): array {
+        if ($startDate === '' && $endDate === '' && $this->allOrdersMemo !== null) return $this->allOrdersMemo;
+        $states = [];
+        foreach ($this->orderAnalyticsGroups() as $group) {
+            $state = ((array)$group['_id'])['trang_thai'] ?? null;
+            if ($this->normalizeOrderStatus($state) === 'completed') $states[] = $state;
+        }
+        if (!$states) return [];
+        return $this->ordersInRange($startDate, $endDate, [
+            'trang_thai' => ['$in' => array_values(array_unique($states, SORT_REGULAR))],
+        ]);
     }
 
     private function operationOrders(): iterable {
@@ -1050,7 +1064,7 @@ class QuanTri {
         $limit = max(1, min(120, $limit));
         $months = [];
 
-        foreach ($this->allOrders() as $doc) {
+        foreach ($this->revenueOrdersInRange($startDate, $endDate) as $doc) {
             $order = (array)$doc;
             if (!$this->isRevenueOrder($order) || !$this->isOrderInReportRange($order, $startDate, $endDate)) {
                 continue;
@@ -1080,7 +1094,7 @@ class QuanTri {
     public function getTopProductsByRevenue(int $limit = 8, string $startDate = '', string $endDate = ''): array {
         $limit = max(1, min(30, $limit));
         $completedOrderIds = [];
-        foreach ($this->ordersInRange($startDate, $endDate) as $doc) {
+        foreach ($this->revenueOrdersInRange($startDate, $endDate) as $doc) {
             $order = (array)$doc;
             if ($this->isRevenueOrder($order) && $this->isOrderInReportRange($order, $startDate, $endDate)) {
                 $completedOrderIds[] = $order['ma_hoa_don'];

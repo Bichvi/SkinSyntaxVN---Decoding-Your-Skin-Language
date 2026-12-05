@@ -34,7 +34,9 @@ class QuanTriController {
         ];
         $entry = $cache->rememberCatalogPage($key, $hardTtl, $build);
         if (($entry['__fresh_until'] ?? 0) <= time()) {
-            if (($_SERVER['HTTP_X_SS_REVALIDATE'] ?? '') === '1') {
+            if (($_SERVER['HTTP_X_SS_REVALIDATE'] ?? '') === '1'
+                || ($_GET['__ss_admin_fresh'] ?? '') === '1'
+                || ($_GET['__ss_home_fresh'] ?? '') === '1') {
                 // The browser already displays its saved view and explicitly
                 // asks for updated HTML. Return the new calculation here.
                 $fresh = $build();
