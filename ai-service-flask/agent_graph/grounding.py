@@ -142,11 +142,19 @@ def _recommend(context: dict, profile: dict, message: str, recent: list[dict]) -
         return {'text': 'Mình chưa có thông tin loại da của bạn trong cuộc tư vấn này. Bạn thuộc loại da nào và đang muốn cải thiện vấn đề gì để mình chọn sản phẩm phù hợp?', 'cards': []}
     count = requested_count(message, recent)
     category = context.get('category')
+    # The BFF resolves names against the brand registry before limiting candidate
+    # IDs. Keep compatibility with older BFFs by matching available brand labels.
+    brands = context.get('requested_brands') or list(dict.fromkeys(
+        p.get('brand') for p in context.get('products') or []
+        if isinstance(p, dict) and p.get('brand') and _has(message, fold(p['brand']))))
+    brand_keys = {fold(b) for b in brands}
     avoids = set().union(*(avoid_terms(v) for v in profile.get('avoid_ingredients') or []))
     budget = profile.get('budget_max')
     picked, missing = [], 0
     for product in context.get('products') or []:
         if not isinstance(product, dict) or not product.get('in_stock') or not product.get('id'):
+            continue
+        if brand_keys and fold(product.get('brand')) not in brand_keys:
             continue
         # Match the leaf, not a word appearing in a hair/cosmetic description or an inferred benefit.
         leaf = str(product.get('category') or '').split('->')[-1]
@@ -173,6 +181,8 @@ def _recommend(context: dict, profile: dict, message: str, recent: list[dict]) -
     picked.sort(key=rank)
     chosen = picked[:count]
     group = category.split('/')[0].strip().lower() if category else 'sản phẩm'
+    if brands:
+        group += ' của ' + ', '.join(brands)
     if len(chosen) == count:
         intro = f'Mình gợi ý {count} {group} để bạn tham khảo theo thông tin đã cung cấp.'
     else:

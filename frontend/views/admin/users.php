@@ -327,12 +327,17 @@ foreach ($customers as $customerItem) {
                             <?php else: ?>
                                 <?php foreach ($customers as $item): ?>
                                     <?php
-                                    $loaiKh = trim((string)($item['loaikh'] ?? 'Thuong'));
+                                    $customerTier = mb_strtolower(trim((string)($item['loaikh'] ?? 'Thuong')), 'UTF-8');
+                                    $customerTierLabel = 'Thường';
                                     $loyaltyClass = 'loyalty-chip--regular';
-                                    if (strcasecmp($loaiKh, 'Kim Cuong') === 0) {
+                                    if (in_array($customerTier, ['kim cuong', 'kim cương'], true)) {
+                                        $customerTierLabel = 'Kim Cương';
                                         $loyaltyClass = 'loyalty-chip--diamond';
-                                    } elseif (strcasecmp($loaiKh, 'VIP') === 0) {
+                                    } elseif ($customerTier === 'vip') {
+                                        $customerTierLabel = 'VIP';
                                         $loyaltyClass = 'loyalty-chip--vip';
+                                    } elseif (!in_array($customerTier, ['', 'thuong', 'thường'], true)) {
+                                        $customerTierLabel = trim((string)$item['loaikh']);
                                     }
                                     ?>
                                     <tr>
@@ -351,7 +356,7 @@ foreach ($customers as $customerItem) {
                                             <div class="small text-muted" style="font-size: 0.76rem;"><?= h($item['so_dien_thoai'] ?? 'Chưa có SĐT') ?></div>
                                         </td>
                                         <td>
-                                            <span class="loyalty-chip <?= $loyaltyClass ?>"><?= h($loaiKh) ?></span>
+                                            <span class="loyalty-chip <?= $loyaltyClass ?>"><?= h($customerTierLabel) ?></span>
                                             <div class="loyalty-points"><?= number_format((int)($item['diemtl'] ?? 0), 0, ',', '.') ?> pts</div>
                                         </td>
                                         <td>

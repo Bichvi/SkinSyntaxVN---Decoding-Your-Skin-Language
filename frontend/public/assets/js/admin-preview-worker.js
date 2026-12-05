@@ -13,7 +13,7 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
   }
   async function cacheAssets(links=[]) {
     const cache=await caches.open(CACHE_NAME);
-    const fixed=['js/'+profile+'-preview-contract.js?v=1','js/admin-preview.js?v=5','css/admin-preview.css?v=3'];
+    const fixed=['js/'+profile+'-preview-contract.js?v=1','js/admin-preview.js?v=6','css/admin-preview.css?v=3'];
     async function asset(raw,fonts=true){
       try{
         const url=new URL(raw,assets);
@@ -122,7 +122,7 @@ self.skinSyntaxCreateSavedPreview = (profile='admin') => {
     const html='<!doctype html><html lang="vi" data-theme="'+r.theme+'"'+(r.collapsed?' class="sidebar-is-collapsed"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
       '<meta name="'+meta+'-context" content="'+escape(ctx)+'"><meta name="'+meta+'-snapshot" content="'+r.savedAt+'"><title>'+escape(page.label)+' · Bản đã lưu</title>'+
       links.map(h=>'<link rel="stylesheet" href="'+escape(h)+'">').join('')+r.styles.map(s=>'<style>'+s+'</style>').join('')+'</head><body class="'+(site?'site-body site-saved-view':'admin-body')+'">'+r.body+
-      '<script src="'+assets.href+'js/'+profile+'-preview-contract.js?v=1" defer></script><script src="'+assets.href+'js/admin-preview.js?v=5" data-'+profile+'-preview-client data-base="'+escape(scope)+'" defer></script></body></html>';
+      '<script src="'+assets.href+'js/'+profile+'-preview-contract.js?v=1" defer></script><script src="'+assets.href+'js/admin-preview.js?v=6" data-'+profile+'-preview-client data-base="'+escape(scope)+'" defer></script></body></html>';
     return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',[site?'X-SS-Site-Preview':'X-SS-Admin-Preview']:'1','X-Content-Type-Options':'nosniff'}});
   }
   function beforeFetch(event,url) {

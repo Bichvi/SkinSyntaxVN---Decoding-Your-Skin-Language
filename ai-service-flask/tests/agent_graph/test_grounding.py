@@ -13,6 +13,38 @@ from fakes import FakePhp, ScriptedChatModel, ScriptedRouter
 CATEGORY = 'Serum / Tinh Chất'
 
 
+@pytest.mark.parametrize('brand,message', [
+    ('Cocoon', 'Gợi ý cho tui 3 sản phẩm serum Cocoon phù hợp với da mặt'),
+    ('Simple', 'Gợi ý cho tui 3 sản phẩm serum simple phù hợp với da mặt'),
+])
+def test_requested_brand_never_fills_with_other_brands(brand, message):
+    rows = [dict(product(1), brand=brand), dict(product(2), brand='Naruko'), dict(product(3), brand='Neogen')]
+    out = reply(ctx(rows, {'skin_type': 'Da dầu'}), message, [])
+    assert [p['id'] for p in out['cards']] == ['1']
+    assert '1/3' in out['text'] and brand in out['text']
+
+
+def test_known_requested_brand_with_no_eligible_stock_does_not_leak_other_brands():
+    rows = [dict(product(1), brand='Cocoon')]
+    out = reply(ctx(rows, {'skin_type': 'Da dầu'}, requested_brands=['Simple']), 'Gợi ý 3 serum Simple', [])
+    assert out['cards'] == [] and '0/3' in out['text'] and 'Simple' in out['text']
+
+
+def test_latest_brand_overrides_previous_brand_without_assistant_mentions():
+    rows = [dict(product(1), brand='Simple'), dict(product(2), brand='Cocoon')]
+    recent = [{'role': 'user', 'content': 'Gợi ý 3 serum Simple'}, {'role': 'assistant', 'content': 'Cocoon và Simple'}]
+    out = reply(ctx(rows, {'skin_type': 'Da dầu'}), 'Gợi ý 3 serum Cocoon', recent)
+    assert [p['id'] for p in out['cards']] == ['2']
+
+
+def test_brand_name_is_a_whole_phrase_and_supports_punctuation():
+    rows = [dict(product(1), brand='La Roche-Posay'), dict(product(2), brand='Simple')]
+    out = reply(ctx(rows, {'skin_type': 'Da dầu'}), 'Gợi ý 3 serum la roche posay', [])
+    assert [p['id'] for p in out['cards']] == ['1']
+    out = reply(ctx(rows, {'skin_type': 'Da dầu'}), 'Gợi ý 3 serum simplest', [])
+    assert len(out['cards']) == 2
+
+
 def product(pid, **changes):
     return dict(id=str(pid), name=f'Serum {pid}', price=300000, category=CATEGORY,
                 skin_type='Mọi loại da', in_stock=True, ingredients_verified=True,
