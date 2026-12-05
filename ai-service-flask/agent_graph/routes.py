@@ -16,6 +16,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from . import config
 from .auth import identity_from_request
+from .checkout import conversation_checkout_turns
 from .graph import build_graph, run_turn
 from .llm import build_agent_llms, build_router_llms, with_schema, with_tools
 from .php_client import PhpClient
@@ -482,6 +483,7 @@ def chat_agent():
         current_product_id=current_product_id,
         catalog_context=data.get("catalog_context") if isinstance(data.get("catalog_context"), dict) else {},
         verified_support=data.get("verified_support") if isinstance(data.get("verified_support"), dict) else {},
+        checkout_turns=conversation_checkout_turns(conversation),
     )
 
     def generate() -> Iterator[str]:

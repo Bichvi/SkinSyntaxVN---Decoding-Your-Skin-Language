@@ -1,0 +1,29 @@
+# Resume checkout after errors and expired drafts
+
+Baseline main 2a1b8ed057797e432027acf423fdc492f0236615. User reports a failed combined name/phone reply after an expired draft. Use an isolated checkout on D because C has zero free bytes; preserve the user's working files. Prior deployment authorization remains in force. Never log supplied credentials or receiver data; live checks stop before OTP/real-order confirmation.
+
+Evidence: deterministic checkout currently refuses every existing draft ID; history passed to that collector is limited to ten messages; name parsing accepts the entire combined name/phone string as a name and leaves phone missing. Generic failure replies can also hide the last receiver question. These leave clear checkout continuations on the failing model path.
+
+Plan and acceptance:
+
+1. Keep the model's ten-message history limit. Add bounded server-owned checkout context from the authenticated conversation, independent of client self-reported history and Redis. Preserve cancellation/subset boundaries and keep receiver information out of Redis.
+2. Parse a name and phone supplied together or separately only in checkout collection context. Re-read existing drafts through the scoped PHP endpoint: reuse active cards, clear only confirmed expired/missing references, and rebuild drafts with current price/stock/cart validation. No real-order creation, TTL extension or expiry bypass.
+3. Add reproductions for the screenshot, long histories, repeated errors, expired and active drafts, missing/foreign scope, cancellation, backend failure and reopening. Run focused/full agent tests and appropriate PHP/browser checks, detect graph changes, deploy approved main, verify the actual conversation without confirming an order.
+
+Impact: try_checkout is UNKNOWN in the existing graph; manual caller is build_graph.route_node. ToolContext is LOW (9 upstream nodes); its new optional context field must default empty. chat_agent is CRITICAL (975), _conversation_messages CRITICAL (943), _stream_turn CRITICAL (616). Warned user before boundary edits. Prefer adding context in chat_agent; leave model-history truncation and streaming persistence unchanged. This checkout uses a separate Git clone on D, with shared read-only base objects; no new worktree path is created on the full C drive.
+
+## Implemented behavior and evidence
+
+Read-only live inspection: the owned conversation has 20 messages, the latest combined receiver reply and generic failure are stored, and its saved draft reference returns authenticated HTTP 404. The latest whole-cart request still happens to be within ten messages in this instance; long-window loss is an additional reproducible failure, not the sole explanation for this screenshot.
+
+COMBINE: derive at most 120 turns of checkout-only context from the already authenticated Mongo conversation, keeping only the latest explicit whole-cart segment and allowlisted draft references. Model history remains ten messages/four router turns. No new database fields/migration or Redis receiver fields. Ignore client-supplied checkout context. Respect cancellation/subset changes, scopes and existing backend receiver/stock/price/payment validation.
+
+Parse combined receiver answers in either order, phone-only/name-only replies, and retry after generic failures without mistaking acknowledgements or renewal commands for a person's name. An authenticated draft read checks the existing reference; 404/410 clears stale draft quantities and rebuilds a fresh validated card. An active, unchanged referenced card is reused with its original expiry. Denial/outage/malformed reads preserve the reference and perform no write. Explicit receiver changes are sent through the existing replacement tool. All paths stop at a draft; OTP/order confirmation still uses the original PHP flow.
+
+Reproduction before implementation: eight selected tests failed, one cancellation check passed. Initial full agent run after changes: 381 passed; subsequent edge coverage: 386 passed. The release run includes command/acknowledgement parsing checks and is recorded before commit. PHP draft tests 83, confirmation/OTP/history tests 61, and JS card/SSE/OTP tests 24 passed. The loopback browser harness runs actual PHP widget + Flask route + graph with fake PHP/store/payment dependencies: both widths 1440/390 passed expired-draft recovery, combined receiver parsing, persisted history/card reload and mocked OTP/order creation, with zero model calls. No production OTP/email/order is sent by this harness.
+
+GitNexus refreshed successfully on D using GITNEXUS_HOME/TEMP on D and one worker: 33,354 nodes, 83,813 edges. Fresh try_checkout impact is LOW, one route-node caller/one indexed flow. Index limitations remain: callable candidate cap 32, cross-language unresolved property sites and capped process discovery (612 reported flows); do not infer no impact from missing flows. Pre-commit detect_changes must include all changed/new files without partial/truncated output.
+
+Rollout baseline is source release 2a1b8ed and operator /tmp/ss-fresh-data-release.swjpa205. Preserve the enabled purchase flag and all secrets/images/data mounts; recreate ai-service as well as PHP/nginx because the change is Python-side. No unrelated service restart or schema change. Live acceptance must replay the existing failing receiver turn, show a fresh owned card, then reopen the conversation and stop before OTP/order confirmation.
+
+Release checks: final full agent suite 388 passed (67.73s), PHP draft 83/confirmation 61 and JS 24 passed; two loopback browser flows including mocked OTP/orders passed. detect_changes scope all/limit 1000 reports eight changed files, 33 changed symbols and one indexed affected process, MEDIUM risk, with no partial/truncated marker. Broader index limits above remain disclosed. Syntax/diff checks must be confirmed immediately before commit.
