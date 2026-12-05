@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'skinsyntax-static-';
-const CACHE_NAME = CACHE_PREFIX + 'v21';
+const CACHE_NAME = CACHE_PREFIX + 'v22';
 const ASSET_ROOT = new URL(self.skinSyntaxAssetPath || 'assets/', self.registration.scope).pathname;
 importScripts(
   ASSET_ROOT + 'js/product-prefetch-worker.js?v=6',
@@ -127,8 +127,9 @@ self.addEventListener('fetch', (event) => {
   self.skinSyntaxAdminPreview.beforeFetch(event,url);
   if (self.skinSyntaxAdminPreview.handleNavigation(event,url)) return;
   self.skinSyntaxSitePreview.beforeFetch(event,url);
-  if (self.skinSyntaxSitePreview.handleNavigation(event,url)) return;
+  // Consume prepared product HTML before the general saved-page handler.
   if (self.skinSyntaxProductPrefetch.handle(event, url)) return;
+  if (self.skinSyntaxSitePreview.handleNavigation(event,url)) return;
 
   if (request.mode === 'navigate' && url.pathname === new URL('index.php', self.registration.scope).pathname
     && url.searchParams.get('r') === 'dangxuat') {
