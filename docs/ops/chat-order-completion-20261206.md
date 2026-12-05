@@ -37,3 +37,16 @@ Executed checks:
 - Dedicated Mongo `AdminReviewBatchTest` **NOT RUN**: its required isolated `admin-perf-mongo` fixture is not configured here; it refuses execution. Read-model tests run without production data.
 
 No schema migration, new dependency or production test order is required. Release and live verification evidence is recorded after deployment; local fixture results alone are not a deployment claim.
+
+## Deployed release and live verification
+
+PR [#40](https://github.com/Bichvi/SkinSyntaxVN---Decoding-Your-Skin-Language/pull/40) merged as `98012f3552eace2e76ec0202603e6aaef465c7d8`; source/config CI passed before merge. The source-only release is deployed and verified in `/var/lib/skinsyntax-order-permission-retry-20261206-98012f3`.
+
+- Source: 2,113 files, 184,001,857 bytes, tree hash `61690a59b3f0d11f55a8f9db875556773f8c80d7e12e319bbb9c157200b35e42`. Incremental staging replaced 50 files (1,017,092 bytes); the seven previously deployed survey changes are included in the pinned Git release.
+- AI, PHP and Nginx switched in that order. Final receipt: `completed=true`, `same_image_ids=true`, `unrelated_containers_unchanged=true`, 101.75 seconds. Final input/environment/model verification passed. No data-volume/configuration changes or production test orders.
+- Initial attempts returned an Nginx **403**, not an application login error. Both automatically rolled back and verified recovery. Captured response and directory inspection established that the staging process inherited `umask 077`, creating code directories as `0700` despite a requested `0755`. The operator repaired only 175 code directory traversal modes, verified all 2,113 file bytes unchanged, and checked readability under both `82:82` and `101:101` in network-isolated read-only containers. Data/environment file permissions were not changed. The local staging helper now sets its umask explicitly. The successful corrected rollout needed no bounded HTTP retry.
+- Six complete public HTML responses passed with HTTP 200. EC2-side total response times: login 253 ms, registration 56 ms, home 71 ms, catalog 74 ms, product 506 **2,494 ms**, recommendation page 58 ms. These are server-side smoke measurements, not end-user rendering times or a guarantee of zero delay. The product-detail cold response remains slower than the other measured pages.
+- Isolated live guest browser: a single synthetic invalid login retained the same document (`performance.timeOrigin`), URL and email, kept the modal open, showed “Email hoặc mật khẩu không đúng.” and re-enabled submission; no recovery interstitial appeared. No real credentials were used for this check.
+- Browser service worker is activated with `skinsyntax-static-v26`. Live client v7 and inline-login asset hashes match normalized committed bytes. Worker/client/form/receipt assets returned 200; the old recovery-loader text is absent. Recommendation-page navigation and opening the chat also passed without the old interstitial.
+
+Staff avatar/password, authenticated order completion and cart removal were validated with the synthetic PHP/browser fixtures above; no real staff password, avatar, email recovery or customer order was changed merely to validate the deployment. Follow-up documentation changes do not alter the deployed source tree.
