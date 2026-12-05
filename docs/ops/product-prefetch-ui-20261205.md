@@ -15,4 +15,8 @@ The chatbot launcher markup preceded its CSS in a streamed response. Its image c
 
 ## Release verification
 
-Production deployment and actual hover-prefetch checks are performed after the reviewed commit reaches main. Synthetic delayed navigation measures the visibility bug, not production latency or a claim of zero network delay.
+UI changes deployed from main `f41f3d6` (PR #30). Six public HTTP smoke routes returned complete HTML and status 200. Actual production desktop browser checks confirmed no global mask, no oversized chatbot paint, and the early launcher style. However, the prepared product did not receive `X-SS-From-Prefetch` at navigation.
+
+Worker instrumentation in an isolated browser context showed the product prefetch GET handled successfully, but the subsequent navigation was consumed before reaching the product handler. The general site saved-page handler ran first. The correction places the product handler immediately before that saved-page navigation handler in all three SW entry files, preserving both invalidation hooks and the cold navigation fallback; cache version becomes v22. Six routing regression cases fail before this change and pass afterward. Private replay still performs its original live-session check. GitNexus SW impact is ambiguous/UNKNOWN (index three commits behind); direct manual dispatch and served-copy inspection resolves the ordering used here.
+
+Synthetic delayed navigation measures the visibility bug, not production latency or a claim of zero network delay. Production hover validation will also verify the prefetch response header after the ordering correction.
