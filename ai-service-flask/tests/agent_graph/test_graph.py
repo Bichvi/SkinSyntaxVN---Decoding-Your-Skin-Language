@@ -1000,7 +1000,9 @@ def test_g5_sentence_is_fine_with_draft_and_flagged_without():
     assert claims_false_commitment(G5_SENTENCE, has_open_draft=False) == "draft"
 
 
-def _buy_run(responses, *, state=None, message="đặt cả giỏ, giao về địa chỉ cũ, COD"):
+def _buy_run(responses, *, state=None, message="mình muốn đặt sản phẩm này"):
+    # Keep these tests on the model's purchase-claim guard. Explicit whole-cart
+    # collection has its own model-independent tests in test_checkout_recovery.
     router = ScriptedRouter(output("BUY"))
     model = ScriptedChatModel(responses=responses)
     graph = build_graph(router, lambda tools: model.bind_tools(tools), lambda *_args: {"answer": "legacy"})
@@ -1050,7 +1052,7 @@ def test_draft_claim_after_draft_card_emitted_this_turn_is_fine():
     ])
     graph = build_graph(router, lambda tools: model.bind_tools(tools), lambda *_args: {"answer": "legacy"})
     events = list(run_turn(
-        graph, message="đặt cả giỏ", ctx=context(scopes=("draft:create",), php=php),
+        graph, message="mình muốn đặt sản phẩm này", ctx=context(scopes=("draft:create",), php=php),
         history=[], recent_turns=[], legacy_payload={},
     ))
     assert ("token", {"text": G5_SENTENCE}) in events
@@ -1089,7 +1091,7 @@ def test_false_claim_in_step_cap_summary_is_replaced_by_fallback(monkeypatch):
     ])
     graph = build_graph(router, lambda tools: model.bind_tools(tools), lambda *_args: {"answer": "legacy"})
     events = list(run_turn(
-        graph, message="đặt cả giỏ", ctx=context(scopes=("draft:create",)),
+        graph, message="mình muốn đặt sản phẩm này", ctx=context(scopes=("draft:create",)),
         history=[], recent_turns=[], legacy_payload={},
     ))
     texts = [payload["text"] for kind, payload in events if kind == "token"]

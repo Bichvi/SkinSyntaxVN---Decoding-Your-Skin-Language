@@ -146,6 +146,13 @@ final class ChatOrderConfirmService
         return $this->drafts->withFullReceiver($card, $sub);
     }
 
+    /** Rebuild an owned, unused, unexpired card; never confirms or sends OTP. */
+    public function draftCard(string $draftId, string $sub): ?array
+    {
+        $card = $this->drafts->get($draftId, $sub);
+        return $card === null ? null : $this->drafts->withFullReceiver($card, $sub);
+    }
+
     public function paymentMethod(string $draftId): string
     {
         $draft = $this->store->find($draftId);

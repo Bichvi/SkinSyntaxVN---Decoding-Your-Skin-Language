@@ -1,6 +1,12 @@
 <?php
 declare(strict_types=1);
 
+if ($r === 'chat_order_draft') {
+    require_once __DIR__ . '/../controllers/ChatAgentController.php';
+    (new ChatAgentController($pdo ?? null))->draftCard();
+    return true;
+}
+
 if ($r === 'chat_order_confirm') {
     require_once __DIR__ . '/../controllers/ChatAgentController.php';
     (new ChatAgentController($pdo ?? null))->confirm();
