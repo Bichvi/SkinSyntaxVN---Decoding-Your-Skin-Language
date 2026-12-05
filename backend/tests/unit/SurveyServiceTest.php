@@ -89,14 +89,14 @@ foreach (SurveyService::templates() as $registered) {
     array_push($questionIds, ...array_column($registered['questions'], 'id'));
 }
 surveyAssert(count($questionIds) === count(array_unique($questionIds)), 'Question IDs must be unique across templates.');
-foreach (['recommendation' => 'recommendation-v3', 'syna_chat' => 'syna-chat-v3', 'customer_account' => 'customer-account-v3'] as $feature => $id) {
-    surveyAssert(SurveyService::templateFor($feature, 'khach_hang')['id'] === $id, 'New interactions use v3.');
+foreach (['recommendation' => 'recommendation-v4', 'syna_chat' => 'syna-chat-v4', 'customer_account' => 'customer-account-v4'] as $feature => $id) {
+    surveyAssert(SurveyService::templateFor($feature, 'khach_hang')['id'] === $id, 'New interactions use deployed v4.');
 }
-surveyAssert(SurveyService::templateFor('staff_workspace', 'nhanvien')['version'] === 2, 'Staff continues on v2.');
-surveyAssert(SurveyService::templateFor('admin_workspace', 'admin')['version'] === 2, 'Admin continues on v2.');
+surveyAssert(SurveyService::templateFor('staff_workspace', 'nhanvien')['version'] === 4, 'Staff uses deployed v4.');
+surveyAssert(SurveyService::templateFor('admin_workspace', 'admin')['version'] === 4, 'Admin uses deployed v4.');
 surveyThrows(fn() => SurveyService::validateAnswers($template, array_fill_keys(array_keys($rawAnswers), SurveyService::NOT_APPLICABLE)), 'v2 does not accept an inapplicable answer.');
 
-$v3 = SurveyService::templateFor('recommendation', 'khach_hang');
+$v3 = SurveyService::templateFor('recommendation', 'khach_hang', 3);
 $ratings = ['REC01' => '2', 'REC02' => '3', 'REC03' => SurveyService::NOT_APPLICABLE, 'REC04' => SurveyService::NOT_APPLICABLE, 'REC05' => '5'];
 surveyThrows(fn() => SurveyService::validateAnswers($v3, array_replace($ratings, ['REC01' => SurveyService::NOT_APPLICABLE])), 'Core item cannot be skipped as inapplicable.');
 surveyThrows(fn() => SurveyService::validateAnswers($v3, array_replace($ratings, ['REC03' => '0'])), 'Zero is never a valid choice.');
@@ -119,4 +119,11 @@ $forged['answers'][0]['rating'] = null;
 $forged['answers'][0]['status'] = SurveyService::NOT_APPLICABLE;
 surveyAssert(SurveyService::summarize([$forged])['surveys'] === 0, 'Unexpected stored N/A invalidates the response.');
 
+$v4 = SurveyService::templateFor('recommendation', 'khach_hang');
+$v4Ratings = array_fill_keys(array_column($v4['questions'], 'id'), '4');
+$v4Answers = SurveyService::validateAnswers($v4, $v4Ratings);
+$earliest = SurveyService::buildResponseDocument($v4, 'khach_hang', $participant, str_repeat('e', 32), $v4Answers, 'first response', $submittedAt);
+$later = SurveyService::buildResponseDocument($v4, 'khach_hang', $participant, str_repeat('f', 32), $v4Answers, 'later response', $submittedAt);
+surveyAssert(SurveyService::firstResponsesForReport([$later, $earliest, $first]) === [$earliest], 'Deployed v4 report retains the first valid response; historical data stays exportable.');
+surveyAssert(count(SurveyService::exportRows([$later, $earliest, $first])) === 15, 'Historical and repeat responses remain in full export.');
 echo "SurveyServiceTest: PASS\n";

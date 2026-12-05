@@ -1,0 +1,25 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/../../app/services/ChatOrderReceipts.php';
+require_once __DIR__.'/../fixtures/ChatOrderMemoryDb.php';
+define('BASE_URL','https://shop.test');
+$db=new ChatOrderMemoryDb();$ids=[str_repeat('a',32),str_repeat('b',32),str_repeat('c',32)];
+$user=['id'=>'owner','email'=>'owner@example.test'];
+$db->khach_hang->docs=[['ma_kh'=>7,'email'=>$user['email']],['ma_kh'=>8,'email'=>'other@example.test']];
+$db->hoa_don->docs=[['ma_hoa_don'=>701,'ma_kh'=>7,'tong_tien'=>130000,'hinh_thuc_thanh_toan'=>'cod','sdt_nguoi_nhan'=>'PRIVATE PHONE','dia_chi_giao_hang'=>'PRIVATE ADDRESS'],['ma_hoa_don'=>702,'ma_kh'=>7,'tong_tien'=>140000],['ma_hoa_don'=>703,'ma_kh'=>8,'tong_tien'=>150000]];
+$db->commerce_checkout_keys->docs=[['_id'=>hash('sha256',$user['email'].':'.ChatOrderReceipts::checkoutKey($ids[0])),'order_id'=>701]];
+$db->chat_agent_audit->docs=[['actor'=>'owner','source'=>'php','action'=>'chat_order_confirm','outcome'=>'created','params'=>['draft_id'=>$ids[1],'order_id'=>702]],['actor'=>'owner','source'=>'php','action'=>'chat_order_confirm','outcome'=>'created','params'=>['draft_id'=>$ids[2],'order_id'=>703]]];
+$repo=new ChatOrderReceipts($db);$receipts=$repo->forDrafts($ids,$user);
+$check=static function($ok,$label){if(!$ok)throw new RuntimeException($label);};
+$check(array_keys($receipts)===array_slice($ids,0,2),'Only committed owned orders are returned');
+$check($receipts[$ids[0]]['order_id']===701 && $receipts[$ids[1]]['order_id']===702,'Current checkout key and legacy audit both restore the real order');
+$check($receipts[$ids[0]]['tracking_url']==='https://shop.test/index.php?r=hoso#tab-orders','Tracking link selects orders');
+$check(!str_contains(json_encode($receipts),'PRIVATE'),'No receiver fields can leave receipt endpoint');
+$check($repo->forDrafts($ids,['id'=>'other','email'=>'other@example.test'])===[],'Other account cannot read an opaque reference');
+$check($repo->forDrafts($ids,['id'=>'owner'])===[],'Subject alone is insufficient');
+$check($repo->forDrafts(['invalid'],$user)===[],'Invalid reference rejected');
+$check($repo->forDrafts($ids,['id'=>'owner','email'=>'OWNER@EXAMPLE.TEST'])===$receipts,'Canonical email casing');
+$check(count($db->chat_order_drafts->docs)===0,'Restoration survives missing/expired draft storage');
+$db->chat_agent_audit->docs[0]['outcome']='rejected:otp_invalid';
+$check(!isset($repo->forDrafts($ids,$user)[$ids[1]]),'Rejected confirmations are not orders');
+echo "PASS 10 private durable order receipt contracts\n";

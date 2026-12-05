@@ -7,11 +7,42 @@ foreach ($surveyTemplates as $template) $featureLabels[$template['feature']] = $
 $featureLabels += ['recommendation' => 'Gợi ý sản phẩm', 'customer_account' => 'Tài khoản khách hàng', 'admin_workspace' => 'Không gian quản trị', 'staff_workspace' => 'Công cụ nhân viên'];
 $roleLabels = ['khach_hang' => 'Khách hàng', 'admin' => 'Quản trị viên', 'nhanvien' => 'Nhân viên', 'unknown' => 'Không xác định'];
 $criteriaGroups = [];
+$satisfactionByTemplate = [];
 foreach ($summary['criteria'] as $criterion) {
     $groupLabel = ($roleLabels[$criterion['role']] ?? $criterion['role']) . ' · '
-        . ($featureLabels[$criterion['feature']] ?? $criterion['feature']) . ' · ' . $criterion['template_id'];
+        . ($featureLabels[$criterion['feature']] ?? $criterion['feature']);
     $criteriaGroups[$groupLabel][] = $criterion;
 }
+foreach (($reportSummary['criteria'] ?? []) as $criterion) {
+    if ($criterion['criterion'] === 'overall_satisfaction') {
+        $satisfactionByTemplate[$criterion['template_id']] = $criterion;
+    }
+}
+$currentTemplates = array_filter($surveyTemplates, static fn(array $template): bool =>
+    $template['version'] === 4
+    && ($surveyFilters['feature'] === '' || $surveyFilters['feature'] === $template['feature'])
+    && ($surveyFilters['role'] === '' || in_array($surveyFilters['role'], $template['roles'], true)));
+$reportLines = [];
+foreach ($currentTemplates as $id => $template) {
+    $item = $satisfactionByTemplate[$id] ?? null;
+    $reportLines[] = $template['feature_label'] . ' — ' . (empty($item['count'])
+        ? '[chưa có phiếu hợp lệ]'
+        : sprintf('%d/%d người chọn mức 4–5 (%s%%)', $item['positive_count'], $item['count'], number_format($item['satisfaction_rate'], 1, ',', '.')));
+}
+$reportDraft = implode("\n", [
+    'ĐÁNH GIÁ TRẢI NGHIỆM SAU DÙNG THỬ',
+    'Thời gian: ' . ($surveyFilters['from'] ?: '[ngày bắt đầu]') . ' đến ' . ($surveyFilters['to'] ?: '[ngày kết thúc]'),
+    'Đối tượng và cách mời: [vai trò, tiêu chí chọn, kênh mời]',
+    'Nhiệm vụ đã thực hiện: [mô tả tác vụ tương ứng với từng nhóm]',
+    'Số người được mời / hoàn thành tác vụ: [điền nếu đã theo dõi]',
+    'Cách tính: giữ phiếu hợp lệ đầu tiên theo mã người tham gia trong từng chức năng. Mức 4–5 ở câu hài lòng được tính trên số người có điểm.',
+    '',
+    ...$reportLines,
+    '',
+    'Khó khăn ghi nhận: [chủ đề góp ý và số người đề cập]',
+    'Đề xuất cải thiện: [thay đổi ứng với từng khó khăn]',
+    'Giới hạn: [cỡ mẫu, cách tuyển, chức năng chưa có phản hồi]',
+]);
 $filterQuery = array_filter($surveyFilters, static fn($value) => $value !== '');
 $exportUrl = static function (string $scope) use ($filterQuery): string {
     return BASE_URL . '/index.php?' . http_build_query(['r' => 'admin_feature_feedback', 'format' => 'csv', 'scope' => $scope] + $filterQuery);
@@ -40,12 +71,10 @@ $barSegments = static function (array $distribution): string {
   <header class="survey-dashboard__heading">
     <div>
       <h1>Khảo sát &amp; đánh giá</h1>
-      <p>Dữ liệu Likert phản ánh trải nghiệm người dùng, không phải độ chính xác của thuật toán gợi ý.</p>
+      <p>Xem người dùng hài lòng ở đâu và còn vướng ở bước nào sau khi dùng thử SkinSyntaxVN.</p>
     </div>
     <div class="survey-dashboard__exports">
-      <a href="<?= h($exportUrl('summary')) ?>"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> CSV tổng hợp</a>
-      <a href="<?= h($exportUrl('responses')) ?>"><i class="bi bi-download" aria-hidden="true"></i> CSV phản hồi</a>
-      <a href="<?= h($jsonUrl) ?>"><i class="bi bi-braces" aria-hidden="true"></i> JSON</a>
+      <a href="<?= h($exportUrl($surveyFilters['version'] === '4' ? 'report' : 'summary')) ?>"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Tải số liệu báo cáo (CSV)</a>
     </div>
   </header>
 
@@ -55,22 +84,48 @@ $barSegments = static function (array $distribution): string {
     <label>Đến ngày<input type="date" name="to" value="<?= h($surveyFilters['to']) ?>"></label>
     <label>Chức năng<select name="feature"><option value="">Tất cả</option><?php foreach ($featureLabels as $value => $label): ?><option value="<?= h($value) ?>" <?= $surveyFilters['feature'] === $value ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select></label>
     <label>Vai trò<select name="role"><option value="">Tất cả</option><?php foreach (array_slice($roleLabels, 0, 3, true) as $value => $label): ?><option value="<?= h($value) ?>" <?= $surveyFilters['role'] === $value ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select></label>
-    <label>Phiên bản<select name="version">
-      <?php foreach (['all' => 'Tất cả', '3' => 'v3 · Khảo sát khách hàng', '2' => 'v2 · Nhân viên, quản trị và lịch sử', '1' => 'v1 · Lịch sử'] as $value => $label): ?>
+    <label>Đợt khảo sát<select name="version">
+      <?php foreach (['4' => 'Đợt hiện tại', '3' => 'Bộ câu hỏi trước (v3)', '2' => 'Bộ câu hỏi trước (v2)'] as $value => $label): ?>
         <option value="<?= h((string)$value) ?>" <?= $surveyFilters['version'] === (string)$value ? 'selected' : '' ?>><?= h($label) ?></option>
       <?php endforeach; ?>
     </select></label>
     <div class="survey-filter__actions"><button type="submit">Áp dụng</button><a href="<?= h(BASE_URL . '/index.php?r=admin_feature_feedback') ?>">Đặt lại</a></div>
   </form>
 
+  <details class="survey-report-help">
+    <summary>Cách lấy số liệu cho báo cáo</summary>
+    <p>Chọn chức năng và khoảng ngày trước khi xuất. Với đợt hiện tại, CSV báo cáo lấy phiếu hợp lệ đầu tiên của mỗi mã trong từng chức năng. Các bản xuất dưới đây dùng để đối chiếu toàn bộ lượt gửi.</p>
+    <div class="survey-dashboard__exports">
+      <a href="<?= h($exportUrl('responses')) ?>">CSV từng câu trả lời</a>
+      <a href="<?= h($exportUrl('summary')) ?>">CSV tổng hợp mọi phiếu</a>
+      <a href="<?= h($jsonUrl) ?>">Dữ liệu JSON</a>
+    </div>
+  </details>
+
   <dl class="survey-kpi-strip">
-    <div><dt><?= $surveyFilters['version'] === 'all' ? 'Mã người tham gia duy nhất' : 'Người tham gia duy nhất' ?></dt><dd><?= number_format((int)$summary['participants'], 0, ',', '.') ?></dd></div>
-    <div><dt>Lượt khảo sát hợp lệ</dt><dd><?= number_format((int)$summary['surveys'], 0, ',', '.') ?></dd></div>
-    <div><dt>Câu trả lời có điểm</dt><dd><?= number_format((int)$summary['answers'], 0, ',', '.') ?></dd></div>
+    <div><dt>Mã người tham gia</dt><dd><?= number_format((int)$summary['participants'], 0, ',', '.') ?></dd></div>
+    <div><dt>Phiếu đã gửi</dt><dd><?= number_format((int)$summary['surveys'], 0, ',', '.') ?></dd></div>
     <div><dt>Lượt chọn Không áp dụng</dt><dd><?= number_format((int)($summary['not_applicable_count'] ?? 0), 0, ',', '.') ?></dd></div>
   </dl>
-  <?php if ($surveyFilters['version'] === 'all'): ?>
-    <p class="survey-notice">Khi xem mọi phiên bản, số mã định danh có thể khác số người duy nhất. Thống kê điểm nằm ở từng câu hỏi.</p>
+  <?php if ($surveyFilters['version'] === '4' && $currentTemplates !== []): ?>
+    <section class="survey-panel survey-satisfaction">
+      <header><div><h2>Mức hài lòng theo chức năng</h2><p>Mỗi mã được tính một lần trong mỗi chức năng, theo phiếu hợp lệ đầu tiên trong khoảng đang lọc.</p></div></header>
+      <table>
+        <thead><tr><th scope="col">Chức năng</th><th scope="col">Số người chọn 4–5</th></tr></thead>
+        <tbody>
+          <?php foreach ($currentTemplates as $id => $template): $item = $satisfactionByTemplate[$id] ?? null; ?>
+            <tr><th scope="row"><?= h($template['feature_label']) ?></th>
+              <td><?= empty($item['count']) ? 'Chưa có phiếu' : sprintf('%d/%d (%s%%)', $item['positive_count'], $item['count'], number_format($item['satisfaction_rate'], 1, ',', '.')) ?></td></tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </section>
+    <details class="survey-panel survey-report-draft">
+      <summary>Soạn phần báo cáo khóa luận</summary>
+      <p>Web tự điền kết quả. Bổ sung các mục trong ngoặc vuông, rồi chép nội dung sang báo cáo. Các chỉnh sửa trong ô này chưa được lưu trên máy chủ.</p>
+      <label for="survey-report-draft">Bản nháp đánh giá trải nghiệm</label>
+      <textarea id="survey-report-draft" rows="16"><?= h($reportDraft) ?></textarea>
+    </details>
   <?php endif; ?>
 
   <?php if ((int)$summary['surveys'] === 0): ?>
@@ -80,16 +135,12 @@ $barSegments = static function (array $distribution): string {
       <p>Thử mở rộng khoảng thời gian hoặc bắt đầu mời người dùng thật sau khi họ hoàn thành một trải nghiệm.</p>
     </section>
   <?php else: ?>
-    <?php if ((int)$summary['legacy_surveys'] > 0): ?>
-      <p class="survey-notice"><i class="bi bi-info-circle" aria-hidden="true"></i> Có <?= number_format((int)$summary['legacy_surveys'], 0, ',', '.') ?> lượt phiên bản 1, mỗi lượt có một câu trả lời tổng hợp. Một người có thể mang hai mã nếu đã trả lời cả v1 và v2. Lọc theo phiên bản để đếm người trong từng đợt.</p>
-    <?php endif; ?>
-
     <div class="survey-dashboard__grid">
       <section class="survey-panel survey-panel--wide">
-        <header><div><h2>Điểm theo từng tiêu chí</h2><p>Mỗi hàng giữ nguyên question ID và phiên bản để tránh gộp các thang đo không tương đương.</p></div></header>
+        <header><div><h2>Chi tiết từng câu hỏi</h2><p>Mở một chức năng để xem phân bố điểm và góp ý ở phần bên dưới.</p></div></header>
         <div class="survey-criteria">
-          <?php $groupIndex = 0; foreach ($criteriaGroups as $groupLabel => $items): ?>
-          <details class="survey-question-group" <?= $groupIndex++ === 0 ? 'open' : '' ?>>
+          <?php foreach ($criteriaGroups as $groupLabel => $items): ?>
+          <details class="survey-question-group">
             <summary><?= h($groupLabel) ?> <span><?= count($items) ?> câu hỏi</span></summary>
           <?php foreach ($items as $criterion): ?>
             <article class="survey-criterion">
@@ -119,19 +170,6 @@ $barSegments = static function (array $distribution): string {
         </div>
       </section>
 
-      <div class="survey-dashboard__side">
-      <section class="survey-panel">
-        <header><div><h2>Số lượt phản hồi</h2><p>Theo chức năng, vai trò và phiên bản.</p></div></header>
-        <?php foreach (['feature' => 'Chức năng', 'role' => 'Vai trò', 'version' => 'Phiên bản'] as $dimension => $heading): ?>
-          <h3><?= h($heading) ?></h3>
-          <div class="survey-group-list">
-            <?php foreach (($summary['groups'][$dimension] ?? []) as $key => $group): ?>
-              <div><span><?= h($dimension === 'feature' ? ($featureLabels[$key] ?? $key) : ($dimension === 'role' ? ($roleLabels[$key] ?? $key) : $key)) ?></span><strong><?= (int)$group['surveys'] ?> lượt · <?= (int)$group['answers'] ?> có điểm · <?= (int)$group['not_applicable_count'] ?> không áp dụng</strong></div>
-            <?php endforeach; ?>
-          </div>
-        <?php endforeach; ?>
-      </section>
-      </div>
     </div>
 
     <section class="survey-panel survey-comments">

@@ -17,7 +17,7 @@ $isAccountHubAvatar = !empty($accountHubAvatar);
     <?php if ($isAccountHubAvatar): ?>
       <div class="account-avatar__body">
         <h3>Ảnh đại diện</h3>
-        <p id="account-avatar-hint">JPG, PNG hoặc WebP, tối đa 512 KB. Ảnh hiển thị cùng bình luận livestream của bạn.</p>
+        <p id="account-avatar-hint">JPG, PNG hoặc WebP, tối đa 512 KB. <?= in_array(current_role(), ['admin', 'nhanvien'], true) ? 'Ảnh hiển thị khi chat hỗ trợ, trả lời đánh giá và bình luận livestream.' : 'Ảnh hiển thị cùng bình luận livestream của bạn.' ?></p>
         <div class="account-avatar__actions">
           <input class="form-control" type="file" name="avatar" aria-label="Chọn ảnh đại diện mới" aria-describedby="account-avatar-hint" accept="image/jpeg,image/png,image/webp" required>
           <button class="btn btn-outline-brand" type="submit">Tải ảnh lên</button>

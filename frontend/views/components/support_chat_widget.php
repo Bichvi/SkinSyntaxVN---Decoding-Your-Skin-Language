@@ -78,7 +78,9 @@ if (is_logged_in() && current_role() === 'khach_hang') {
             <?php $isStaff = !empty($message['ma_nv']); ?>
             <div class="support-chat-widget__bubble-row <?= $isStaff ? 'support-chat-widget__bubble-row--staff' : 'support-chat-widget__bubble-row--customer' ?>">
               <div class="support-chat-widget__bubble <?= $isStaff ? 'support-chat-widget__bubble--staff' : 'support-chat-widget__bubble--customer' ?>">
-                <div class="support-chat-widget__bubble-author"><?= h($isStaff ? ($message['ten_nhan_vien'] ?? 'Nhân viên hỗ trợ') : ($message['ten_khach_hang'] ?? 'Bạn')) ?></div>
+                <div class="support-chat-widget__bubble-author">
+                  <?php if ($isStaff && !empty($message['staff_avatar_url'])): ?><img src="<?= h($message['staff_avatar_url']) ?>" alt="" width="28" height="28" class="rounded-circle me-1" style="object-fit:cover" loading="lazy"><?php endif; ?>
+                  <?= h($isStaff ? ($message['ten_nhan_vien'] ?? 'Nhân viên hỗ trợ') : ($message['ten_khach_hang'] ?? 'Bạn')) ?></div>
                 <div class="support-chat-widget__bubble-text"><?= nl2br_safe($message['noi_dung'] ?? '') ?></div>
                 <div class="support-chat-widget__bubble-time"><?= h(!empty($message['thoi_gian']) ? date('d/m/Y H:i', strtotime((string)($message['thoi_gian'] ?? ''))) : '') ?></div>
               </div>

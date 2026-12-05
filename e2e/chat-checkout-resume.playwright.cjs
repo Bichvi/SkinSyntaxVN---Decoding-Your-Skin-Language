@@ -21,7 +21,7 @@ const http=require('node:http'),fs=require('node:fs/promises'),path=require('nod
     if(route==='ai_chat_get_conversations'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({ok:true,conversations:[{id:'A',title:'Checkout fixture'}]}));}
     let endpoint,body,headers={'Content-Type':'application/json'};
     if(route==='ai_chat_get_messages')endpoint='/fixture/messages';
-    if(route==='chat_order_draft')endpoint='/fixture/draft?id='+encodeURIComponent(url.searchParams.get('draft_id'));
+    if(route==='chat_order_draft')endpoint='/fixture/draft?'+(url.searchParams.has('draft_ids')?'ids='+encodeURIComponent(url.searchParams.get('draft_ids')):'id='+encodeURIComponent(url.searchParams.get('draft_id')));
     if(['ai_chat_agent_stream','chat_order_otp','chat_order_confirm'].includes(route)){
      const chunks=[];for await(const c of req)chunks.push(c);body=JSON.parse(Buffer.concat(chunks).toString());
      if(route==='ai_chat_agent_stream'){
@@ -40,7 +40,7 @@ const http=require('node:http'),fs=require('node:fs/promises'),path=require('nod
    await fetch(upstream+'/fixture/reset',{method:'POST'});
    const context=await browser.newContext({viewport:{width,height:1000}}),page=await context.newPage(),errors=[];activePage=page;
    page.on('pageerror',e=>errors.push(e.message));
-   await context.addInitScript(()=>{sessionStorage.setItem('aiChatActiveConversationIdV4:history-example-test','A');sessionStorage.setItem('aiChatExpandedV4:history-example-test','1');});
+   await context.addInitScript(()=>{sessionStorage.setItem('aiChatActiveConversationIdV4:history-example-test','A');sessionStorage.setItem('aiChatExpandedV4:history-example-test','1');window.__cartCount=2;window.updateSkinSyntaxCartCount=count=>{window.__cartCount=count;sessionStorage.setItem('fixtureCartCount',String(count));};});
    await page.goto(base,{waitUntil:'domcontentloaded'});await page.evaluate(()=>window.openSynaChat());
    stage='expired notice';await page.getByText(/Đơn nháp này không còn khả dụng/).waitFor();
    await page.locator('[data-ai-chat-input]').fill('Người Mẫu và 0900000000');await page.locator('[data-ai-chat-submit]').click();
@@ -55,9 +55,19 @@ const http=require('node:http'),fs=require('node:fs/promises'),path=require('nod
    await page.getByRole('textbox',{name:'Mã xác nhận 6 số'}).fill('123456');
    await page.getByRole('button',{name:'Xác nhận',exact:true}).click();
    await page.getByText('Đặt hàng thành công',{exact:true}).waitFor();
+   assert.equal(await page.evaluate(()=>window.__cartCount),0,'Successful confirm updates the header count immediately');
    state=await(await fetch(upstream+'/fixture/state')).json();
    assert.equal(state.otp_requests,1);assert.equal(state.orders,1);assert.equal(state.model_calls,0);assert.deepEqual(errors,[]);
-   results.push({width,expiredDraftRecovered:true,receiverParsed:true,historyRestored:true,mockedOtpOrder:true,modelCalls:0});await context.close();
+   stage='tracking redirect';await page.waitForURL(u=>u.searchParams.get('r')==='hoso' && u.hash==='#tab-orders');
+   await page.evaluate(()=>window.openSynaChat());
+   stage='restored success';await page.getByText('Đặt hàng thành công',{exact:true}).waitFor();
+   assert.equal(await page.getByText(/Đơn nháp này không còn khả dụng/).count(),0);
+   assert.equal(await page.getByRole('button',{name:'Xác nhận đặt hàng',exact:true}).count(),0);
+   await page.goto(base+'/?r=goiy',{waitUntil:'domcontentloaded'});await page.evaluate(()=>window.openSynaChat());
+   await page.getByText('Đặt hàng thành công',{exact:true}).waitFor();await page.waitForTimeout(900);
+   assert.equal(new URL(page.url()).searchParams.get('r'),'goiy','Restoring a receipt does not redirect the user again');
+   state=await(await fetch(upstream+'/fixture/state')).json();assert.equal(state.orders,1);
+   results.push({width,expiredDraftRecovered:true,receiverParsed:true,historyRestored:true,mockedOtpOrder:true,cartCountUpdated:true,ordersTabRedirect:true,successSurvivesReload:true,modelCalls:0});await context.close();
   }
   console.log(JSON.stringify(results));
  }catch(e){
