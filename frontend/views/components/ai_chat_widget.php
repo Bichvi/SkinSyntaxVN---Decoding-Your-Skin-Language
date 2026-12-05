@@ -1956,6 +1956,7 @@ $aiLabelScanOn = function_exists('ss_env')
       }
 
       var activeConversationId = null;
+      var conversationLoadGeneration = 0;
       var sidebar = widget.querySelector('[data-ai-chat-sidebar]');
       var historyList = widget.querySelector('[data-ai-history-list]');
       var newChatBtn = widget.querySelector('[data-ai-new-chat]');
@@ -2058,6 +2059,11 @@ $aiLabelScanOn = function_exists('ss_env')
 
       var selectConversation = function (convId) {
         resetSynaSurvey();
+        var loadGeneration = ++conversationLoadGeneration;
+        agentSendGeneration += 1;
+        if (window.SkinSyntaxAgent && typeof window.SkinSyntaxAgent.abort === 'function') window.SkinSyntaxAgent.abort();
+        if (loadingInterval) { clearInterval(loadingInterval); loadingInterval = null; }
+        setLoading(false);
         activeConversationId = convId;
         try {
           window.sessionStorage.setItem('aiChatActiveConversationIdV4:' + storageScope, convId);
@@ -2075,25 +2081,47 @@ $aiLabelScanOn = function_exists('ss_env')
         stream.innerHTML = '<div style="text-align:center; padding:20px; color:#757575;">Đang tải cuộc trò chuyện...</div>';
         if (welcome) welcome.hidden = true;
         
-        fetch('index.php?r=ai_chat_get_messages&conversation_id=' + encodeURIComponent(convId))
+        fetch('index.php?r=ai_chat_get_messages&conversation_id=' + encodeURIComponent(convId), { cache: 'no-store' })
           .then(function(res) { return res.json(); })
           .then(function(data) {
+            if (loadGeneration !== conversationLoadGeneration || activeConversationId !== convId) return;
             if (data.ok && data.conversation) {
               messages = data.conversation.messages.map(function(m) {
                 return {
                   role: m.role,
                   content: m.content,
                   products: m.products,
-                  conflicts: m.conflicts
+                  conflicts: m.conflicts,
+                  draftRef: m.agent_ui && m.agent_ui.kind === 'draft_card' && m.agent_ui.payload
+                    && /^[a-f0-9]{32}$/.test(m.agent_ui.payload.draft_id || '') ? m.agent_ui.payload.draft_id : null
                 };
               });
+              saveMessages();
               renderMessages();
               scrollToBottom();
+              // History stores a reference only. Recheck ownership, expiry and used state
+              // before restoring the latest card; never persist receiver/OTP data locally.
+              var latestDraft = messages.slice().reverse().find(function (m) { return m.role === 'assistant' && m.draftRef; });
+              if (latestDraft) {
+                fetch('index.php?r=chat_order_draft&draft_id=' + encodeURIComponent(latestDraft.draftRef), { cache: 'no-store' })
+                  .then(function (res) { return res.json(); })
+                  .then(function (result) {
+                    if (loadGeneration !== conversationLoadGeneration || activeConversationId !== convId) return;
+                    if (result.ok && result.card && result.card.draft_id === latestDraft.draftRef) {
+                      latestDraft.agentUi = { kind: 'draft_card', payload: result.card, messageId: 'history-draft:' + latestDraft.draftRef };
+                    } else {
+                      latestDraft.content += '\nĐơn nháp này không còn khả dụng. Bạn có thể nhờ Syna chuẩn bị lại.';
+                    }
+                    renderMessages();
+                  })
+                  .catch(function () {});
+              }
             } else {
               stream.innerHTML = '<div style="text-align:center; padding:20px; color:#f43f5e;">Lỗi tải cuộc trò chuyện</div>';
             }
           })
           .catch(function() {
+            if (loadGeneration !== conversationLoadGeneration || activeConversationId !== convId) return;
             stream.innerHTML = '<div style="text-align:center; padding:20px; color:#f43f5e;">Lỗi kết nối tải cuộc trò chuyện</div>';
           });
       };
@@ -2504,7 +2532,7 @@ $aiLabelScanOn = function_exists('ss_env')
             return !item || item.typing !== true;
           }).map(function (item) {
             if (item && item.agentUi && item.agentUi.kind === 'draft_card') {
-              return { role: 'assistant', content: 'Đơn nháp (đã hết phiên)' };
+              return { role: 'assistant', content: item.content || 'Đơn nháp', draftRef: item.agentUi.payload && item.agentUi.payload.draft_id };
             }
             return item;
           });
@@ -2638,6 +2666,7 @@ $aiLabelScanOn = function_exists('ss_env')
         if (content === '') {
           return;
         }
+        conversationLoadGeneration += 1;
 
         messages = messages.filter(function (item) { return !item || item.typing !== true; });
 
@@ -2689,6 +2718,7 @@ $aiLabelScanOn = function_exists('ss_env')
               agentMessage.typing = false;
               agentMessage.content = agentText;
             }
+            saveMessages();
             renderMessages();
           };
           window.SkinSyntaxAgent.send({
@@ -2763,7 +2793,7 @@ $aiLabelScanOn = function_exists('ss_env')
             if (!isCurrentAgentSend() || handedOffToLegacy) return;
             if (loadingInterval) { clearInterval(loadingInterval); loadingInterval = null; }
             setLoading(false);
-            // Server lưu tin nhắn bất đồng bộ sau khi stream xong, nên chờ chút rồi làm mới ngầm.
+            // Refresh titles/previews after the server has acknowledged the saved turn.
             if (userLoggedIn) {
               window.setTimeout(loadConversations, 1200);
             }
@@ -2903,11 +2933,17 @@ $aiLabelScanOn = function_exists('ss_env')
 
       var startNewChat = function () {
         resetSynaSurvey();
+        conversationLoadGeneration += 1;
+        agentSendGeneration += 1;
+        if (window.SkinSyntaxAgent && typeof window.SkinSyntaxAgent.abort === 'function') window.SkinSyntaxAgent.abort();
+        if (loadingInterval) { clearInterval(loadingInterval); loadingInterval = null; }
+        setLoading(false);
         activeConversationId = null;
         try {
           window.sessionStorage.removeItem('aiChatActiveConversationIdV4:' + storageScope);
         } catch (e) {}
         messages = [];
+        saveMessages();
         renderMessages();
         injectGreeting();
         
