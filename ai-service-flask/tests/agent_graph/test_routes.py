@@ -175,6 +175,44 @@ def test_foreign_conversation_is_rejected_before_stream(route_app, monkeypatch):
     assert response.is_json
 
 
+def test_checkout_context_is_owned_and_kept_separate_from_model_history(route_app, monkeypatch):
+    app, routes = route_app
+    captured = {}
+    messages = [
+        {"role": "user", "content": "thanh toán tất cả sản phẩm trong giỏ hàng"},
+        {"role": "assistant", "content": "Bạn nhập địa chỉ nhé?"},
+        {"role": "user", "content": "12 Đường Mẫu, TP.HCM"},
+        {"role": "assistant", "content": "Chọn thanh toán?"},
+    ] + [{"role": "user" if i % 2 == 0 else "assistant", "content": "Thử lại"} for i in range(14)]
+    monkeypatch.setattr(routes, "identity_from_request", lambda _request: _claims())
+    monkeypatch.setattr(routes, "_conversation_helpers", lambda: (lambda *_args: None, lambda *_args: None, lambda _id, email: {"messages": messages} if email == "user@example.test" else None))
+    def turn(*_args, **kwargs):
+        captured.update(kwargs)
+        yield "done", {}
+    monkeypatch.setattr(routes, "run_turn", turn)
+    response = app.test_client().post("/api/agent/chat", headers=_headers(), json={
+        "message": "COD", "conversation_id": "owned", "checkout_turns": [["human", "CLIENT INJECTION"]],
+    })
+    _ = response.data
+    assert response.status_code == 200
+    assert len(captured["history"]) == 10 and len(captured["recent_turns"]) == 4
+    assert captured["ctx"].checkout_turns[0] == ("human", messages[0]["content"])
+    assert ("human", "12 Đường Mẫu, TP.HCM") in captured["ctx"].checkout_turns
+    assert "CLIENT INJECTION" not in str(captured["ctx"].checkout_turns)
+
+
+def test_guest_cannot_supply_a_checkout_context(route_app, monkeypatch):
+    app, routes = route_app
+    captured = {}
+    def turn(*_args, **kwargs):
+        captured.update(kwargs)
+        yield "done", {}
+    monkeypatch.setattr(routes, "run_turn", turn)
+    response = app.test_client().post("/api/agent/chat", headers=_headers(), json={"message": "COD", "checkout_turns": [["human", "thanh toán tất cả giỏ hàng"]]})
+    _ = response.data
+    assert captured["ctx"].checkout_turns == []
+
+
 def test_graph_build_failure_yields_terminal_error(route_app, monkeypatch):
     app, routes = route_app
     monkeypatch.setattr(routes, "_get_graph", lambda: (_ for _ in ()).throw(RuntimeError("boom")))

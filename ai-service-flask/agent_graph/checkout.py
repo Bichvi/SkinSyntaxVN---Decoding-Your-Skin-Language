@@ -6,6 +6,7 @@ import re
 from typing import Any
 
 from .router import fold
+from .php_client import PhpError
 from .tools import ToolContext, build_tools
 
 _NEGATIVE = re.compile(r"\b(?:khong|chua|huy|thoi)\b|\bdung (?:dat|mua|thanh toan|chot)\b")
@@ -51,6 +52,73 @@ def _turns(history: list[Any]) -> list[tuple[str, str]]:
     return result
 
 
+def conversation_checkout_turns(conversation: dict | None) -> list[tuple[str, str]]:
+    """Bounded, server-owned context; the model still receives its existing short window."""
+    if not isinstance(conversation, dict) or not isinstance(conversation.get("messages"), list):
+        return []
+    turns = []
+    for item in conversation["messages"][-120:]:
+        if not isinstance(item, dict) or not isinstance(item.get("content"), str):
+            continue
+        role = {"user": "human", "assistant": "ai"}.get(item.get("role"))
+        if role is None:
+            continue
+        turns.append((role, item["content"][:2000]))
+        reference = item.get("agent_ui")
+        if role == "ai" and isinstance(reference, dict) and reference.get("kind") == "draft_card":
+            payload = reference.get("payload")
+            draft_id = payload.get("draft_id") if isinstance(payload, dict) else None
+            if isinstance(draft_id, str) and re.fullmatch(r"[a-f0-9]{32}", draft_id):
+                turns.append(("draft", draft_id))
+    start = next((i for i in range(len(turns) - 1, -1, -1) if turns[i][0] == "human" and _whole_cart(turns[i][1])), None)
+    return turns[start:] if start is not None else []
+
+
+def _prompt(value: str) -> bool:
+    text = _text(value)
+    return any(word in text for word in ("dia chi", "nguoi nhan", "dien thoai", "thanh toan")) and (
+        "?" in value or any(word in text for word in ("ban muon", "chon ", "nhap ", "cung cap", "cho minh biet"))
+    )
+
+
+def _receiver_fields(value: str, prompt: str) -> dict[str, str]:
+    """Accept literal receiver answers, including name + phone in either order."""
+    if "?" in value:
+        return {}
+    fields = {}
+    phone = re.search(r"(?<![\w\d])(?:\+?84|0)(?:[ .-]?\d){9}(?!\d)", value)
+    asks_name = "ten nguoi nhan" in prompt
+    asks_phone = "dien thoai" in prompt
+    labelled_name = bool(re.search(r"tên\s+(?:người\s+nhận\s*)?[:：]", value, re.I))
+    labelled_phone = bool(re.search(r"(?:số điện thoại|sđt|sdt)\s*[:：]", value, re.I))
+    if not (asks_name or asks_phone or labelled_name or labelled_phone):
+        return fields
+    remainder = value.strip()
+    if phone:
+        digits = re.sub(r"\D", "", phone.group())
+        fields["sdt_nguoi_nhan"] = "0" + digits[2:] if digits.startswith("84") else digits
+        remainder = value[:phone.start()] + " " + value[phone.end():]
+    if asks_name or labelled_name or (phone and asks_phone):
+        name = re.sub(r"(?:tên người nhận|tên|người nhận)\s*[:：]|(?:tên người nhận|tên)\s+là\s+", " ", remainder, flags=re.I)
+        if phone:
+            name = re.sub(r"(?:số điện thoại|sđt|sdt)\s*[:：]?", " ", name, flags=re.I)
+        name = re.sub(r"\bvà\b", " ", name, flags=re.I).strip(" ,;:|-.\n\r\t")
+        name = " ".join(name.split())
+        normalized_name = _text(name)
+        command = "don nhap" in normalized_name or re.match(r"^(?:tui muon|minh muon|toi muon|giup minh|giup tui)\b", normalized_name)
+        if not command and normalized_name not in ("ok", "okay", "oke", "dong y", "da", "vang", "nhe") and 2 <= len(name) <= 100 and re.fullmatch(r"[^\W\d_]+(?:[ .'’-][^\W\d_]+)*", name):
+            fields["ten_nguoi_nhan"] = name
+    return fields
+
+
+def _cancelled(value: str) -> bool:
+    return bool(re.search(r"\b(?:(?:khong|chua|dung) (?:muon )?(?:dat|mua|thanh toan)|huy (?:don|dat hang)|thoi (?:khong|dung))\b", _text(value)))
+
+
+def _scope_change(value: str) -> bool:
+    return bool(re.search(r"\b(?:chi (?:muon )?(?:dat|mua) (?:\d{1,2}\b|mot|san pham|mon|chai|tuyp)|dat lai don|doi so luong|bo san pham)\b", _text(value)))
+
+
 def _decode(value: Any) -> dict:
     if isinstance(value, dict):
         return value
@@ -65,20 +133,23 @@ def _decode(value: Any) -> dict:
 
 
 def try_checkout(ctx: ToolContext, message: str, history: list[Any]) -> bool:
-    """Handle only a new, explicit whole-cart checkout; leave draft edits and ambiguous intent to the agent."""
-    if ctx.state.open_draft_id:
-        return False
-    turns = _turns(history)
+    """Collect and resume explicit whole-cart drafts without a model dependency."""
+    turns = ctx.checkout_turns or _turns(history)
     start = next((i for i in range(len(turns) - 1, -1, -1) if turns[i][0] == "human" and _whole_cart(turns[i][1])), None)
     fresh = _whole_cart(message)
     if not fresh and start is None:
         return False
     turns = [] if fresh else turns[start:]
-    prompt = _text(next((value for role, value in reversed(turns) if role == "ai"), ""))
+    if any(role == "human" and _cancelled(value) for role, value in turns[1:]):
+        return False
+    if _scope_change(message) or any(role == "human" and _scope_change(value) for role, value in turns[1:]):
+        return False
+    prompt = _text(next((value for role, value in reversed(turns) if role == "ai" and _prompt(value)), ""))
     current = _text(message)
     # Never turn an unrelated question, cancellation, subset/quantity change, or a payment explanation into a purchase.
-    collecting_prompt = any(word in prompt for word in ("dia chi", "nguoi nhan", "dien thoai", "thanh toan", "su co", "gian doan"))
-    answer = _payment(message) or _DEFAULT.search(current) or _address(message)
+    renew = bool(re.fullmatch(r"(?:(?:(?:minh|tui|toi) (?:muon )?)?(?:tao|chuan bi|lap) lai(?: don nhap)?(?: (?:giup|cho) (?:minh|tui|toi))?(?: nhe)?|tiep tuc dat hang)", current))
+    collecting_prompt = bool(prompt) or any(role == "draft" for role, _ in turns)
+    answer = _payment(message) or _DEFAULT.search(current) or _address(message) or _receiver_fields(message, prompt) or renew
     name_reply = "ten nguoi nhan" in prompt and 2 <= len(message.strip()) <= 100 and not message.rstrip().endswith("?")
     phone_reply = bool(re.fullmatch(r"[+\d\s().-]{8,20}", message.strip()))
     if not fresh and (not collecting_prompt or not (answer or name_reply or phone_reply) or _NEGATIVE.search(current) or "đừng" in message.lower()):
@@ -95,32 +166,64 @@ def try_checkout(ctx: ToolContext, message: str, history: list[Any]) -> bool:
     if not ctx.cart_snapshot:
         return reply("Giỏ hàng của bạn đang trống. Bạn thêm sản phẩm vào giỏ trước nhé.")
 
-    tools = {tool.name: tool for tool in build_tools(ctx)}
-    defaults = _decode(tools["get_checkout_defaults"].invoke({}))
-    if defaults.get("error"):
-        return reply(str(defaults.get("message") or "Chưa đọc được thông tin giao hàng. Bạn thử lại giúp mình nhé."))
+    last_reference = next((value for role, value in reversed(turns) if role == "draft"), None)
+    draft_id = ctx.state.open_draft_id or last_reference
+    active_card = None
+    if draft_id and not fresh:
+        try:
+            if ctx.php is None:
+                raise PhpError(0, "PHP unavailable")
+            result = ctx.php.call("internal_agent_draft", {"draft_id": draft_id})
+            active_card = result.get("card")
+            if not isinstance(active_card, dict) or active_card.get("draft_id") != draft_id:
+                return reply("Chưa đọc được đơn nháp. Bạn thử lại giúp mình nhé.")
+            ctx.state.open_draft_id = draft_id
+        except PhpError as exc:
+            if exc.status not in (404, 410):
+                return reply("Chưa đọc được đơn nháp. Bạn thử lại giúp mình nhé.")
+            ctx.state.open_draft_id = None
+            ctx.state.open_draft_qty = None
+            ctx.state.open_draft_deadline = None
 
     choice = None
     given: dict[str, str] = {}
     payment = None
     preceding = ""
+    changed_after_draft = False
+    seen_draft = False
     for role, value in [*turns, ("human", message)]:
+        if role == "draft":
+            seen_draft = value == draft_id
+            changed_after_draft = False
+            continue
         if role == "ai":
-            preceding = _text(value)
+            if _prompt(value):
+                preceding = _text(value)
             continue
         normalized = _text(value)
+        fields = _receiver_fields(value, preceding)
         if _DEFAULT.search(normalized):
             choice = "default"
             given = {}
+            changed_after_draft |= seen_draft
         elif _address(value):
             choice = "new"
             given["dia_chi_giao_hang"] = value.strip()
-        elif "dien thoai" in preceding and re.fullmatch(r"[+\d\s().-]{8,20}", value.strip()):
-            given["sdt_nguoi_nhan"] = value.strip()
-        elif "ten nguoi nhan" in preceding and not _whole_cart(value) and not _payment(value) and not re.fullmatch(r"[+\d\s().-]{8,20}", value.strip()):
-            given["ten_nguoi_nhan"] = value.strip()
+            changed_after_draft |= seen_draft
+        elif fields and not _whole_cart(value) and not _payment(value):
+            given.update(fields)
+            changed_after_draft |= seen_draft
         payment = _payment(value) or payment
-        preceding = ""
+
+    if active_card and seen_draft and not changed_after_draft and not renew and payment == active_card.get("payment_method"):
+        ctx.emit("ui", {"kind": "draft_card", "payload": active_card})
+        ctx.emit("token", {"text": "Đơn nháp vẫn còn hiệu lực. Bạn kiểm tra thông tin trên thẻ và bấm “Xác nhận đặt hàng” khi đã đúng nhé."})
+        return True
+
+    tools = {tool.name: tool for tool in build_tools(ctx)}
+    defaults = _decode(tools["get_checkout_defaults"].invoke({}))
+    if defaults.get("error"):
+        return reply(str(defaults.get("message") or "Chưa đọc được thông tin giao hàng. Bạn thử lại giúp mình nhé."))
 
     missing = [field for field in defaults.get("missing", []) if field not in given]
     if choice is None:
