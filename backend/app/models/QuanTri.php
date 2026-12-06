@@ -15,14 +15,46 @@ class QuanTri {
      * người gọi nhận bản sao theo giá trị nên không làm thay đổi bộ nhớ đệm.
      */
     private function allOrders(): array {
-        if ($this->allOrdersMemo === null) {
+        if ($this->allOrdersMemo !== null) {
+            return $this->allOrdersMemo;
+        }
+        // Tải cả hoa_don (~2 MB) qua Atlas mất ~20 s, nên giữ bản serialize (giữ nguyên kiểu BSON) trong Redis
+        // theo kiểu stale-while-revalidate: sau 60 s vẫn trả bản cache ngay rồi làm mới sau response.
+        $cacheKey = 'admin:all_orders:v1';
+        $build = function (): array {
             $orders = [];
             foreach ($this->db->hoa_don->find([]) as $doc) {
                 $orders[] = (array)$doc;
             }
-            $this->allOrdersMemo = $orders;
+            return [['blob' => base64_encode(serialize($orders)), '__refresh_after' => time() + 60], 86400];
+        };
+        $hasCache = class_exists('CacheService');
+        if ($hasCache) {
+            $c = CacheService::getInstance()->get($cacheKey);
+            $orders = is_array($c) && is_string($c['blob'] ?? null)
+                ? @unserialize((string)base64_decode($c['blob']), ['allowed_classes' => [
+                    'MongoDB\\Model\\BSONDocument', 'MongoDB\\Model\\BSONArray', 'MongoDB\\BSON\\UTCDateTime',
+                    'MongoDB\\BSON\\ObjectId', 'MongoDB\\BSON\\Decimal128', 'MongoDB\\BSON\\Int64',
+                ]])
+                : null;
+            if (is_array($orders)) {
+                $isSoftExpired = time() >= (int)($c['__refresh_after'] ?? 0);
+                if (!$isSoftExpired || function_exists('fastcgi_finish_request')) {
+                    if ($isSoftExpired) {
+                        require_once __DIR__ . '/../services/AfterResponse.php';
+                        AfterResponse::defer(static function () use ($cacheKey, $c, $build): void {
+                            CacheService::getInstance()->refreshIfCurrent($cacheKey, $c, $build);
+                        });
+                    }
+                    return $this->allOrdersMemo = $orders;
+                }
+            }
         }
-        return $this->allOrdersMemo;
+        [$data, $ttl] = $build();
+        if ($hasCache) {
+            CacheService::getInstance()->set($cacheKey, $data, $ttl);
+        }
+        return $this->allOrdersMemo = unserialize(base64_decode($data['blob']), ['allowed_classes' => true]);
     }
     private const VIP_THRESHOLD = 500;
     private const DIAMOND_THRESHOLD = 1500;
@@ -416,63 +448,87 @@ class QuanTri {
     }
 
     public function getDashboardSummary(): array {
+        $safeCount = function (string $collection, array $filter = []): int {
+            try {
+                return (int)$this->db->{$collection}->countDocuments($filter);
+            } catch (Throwable $e) {
+                error_log('getDashboardSummary count ' . $collection . ' failed: ' . $e->getMessage());
+                return 0;
+            }
+        };
         $summary = [
-            'tong_san_pham' => $this->db->san_pham->countDocuments([]),
-            'tong_danh_muc' => $this->db->danh_muc->countDocuments([]),
+            'tong_san_pham' => $safeCount('san_pham'),
+            'tong_danh_muc' => $safeCount('danh_muc'),
             // U13: tài khoản E2E (is_test_account:true) không tính vào thống kê.
-            'tong_khach_hang' => $this->db->khach_hang->countDocuments(['is_test_account' => ['$ne' => true]]),
-            'tong_nhan_vien' => $this->db->nhan_vien->countDocuments(['is_test_account' => ['$ne' => true],
+            'tong_khach_hang' => $safeCount('khach_hang', ['is_test_account' => ['$ne' => true]]),
+            'tong_nhan_vien' => $safeCount('nhan_vien', ['is_test_account' => ['$ne' => true],
                 '$or' => [
                     ['deleted_at' => null],
                     ['deleted_at' => ['$exists' => false]]
                 ]
             ]),
-            'tong_don_hang' => $this->db->hoa_don->countDocuments([]),
+            'tong_don_hang' => $safeCount('hoa_don'),
             'don_cho_xu_ly' => 0,
             'tong_doanh_thu' => 0,
             'chat_cho_tra_loi' => 0,
             'danh_gia_cho_phan_hoi' => 0,
             'hoi_dap_cho_tra_loi' => 0,
         ];
-        foreach ($this->allOrders() as $orderDoc) {
-            $order = (array)$orderDoc;
-            if ($this->normalizeOrderStatus($order['trang_thai'] ?? '') === 'pending') {
-                $summary['don_cho_xu_ly']++;
+        try {
+            foreach ($this->allOrders() as $orderDoc) {
+                $order = (array)$orderDoc;
+                if ($this->normalizeOrderStatus($order['trang_thai'] ?? '') === 'pending') {
+                    $summary['don_cho_xu_ly']++;
+                }
+                if ($this->isRevenueOrder($order)) {
+                    $summary['tong_doanh_thu'] += (int)($order['tong_tien'] ?? 0);
+                }
             }
-            if ($this->isRevenueOrder($order)) {
-                $summary['tong_doanh_thu'] += (int)($order['tong_tien'] ?? 0);
-            }
+        } catch (Throwable $e) {
+            error_log('getDashboardSummary orders failed: ' . $e->getMessage());
         }
 
         // Đếm tin nhắn chat chờ trả lời
-        $pipelineChat = [
-            ['$sort' => ['thoi_gian' => -1]],
-            ['$group' => [
-                '_id' => '$ma_kh',
-                'last_msg' => ['$first' => '$$ROOT']
-            ]],
-            ['$match' => ['last_msg.ma_nv' => null]]
-        ];
-        $chats = $this->db->lich_su_chat->aggregate($pipelineChat)->toArray();
-        $summary['chat_cho_tra_loi'] = count($chats);
+        try {
+            $pipelineChat = [
+                ['$sort' => ['thoi_gian' => -1]],
+                ['$group' => [
+                    '_id' => '$ma_kh',
+                    'last_msg' => ['$first' => '$$ROOT']
+                ]],
+                ['$match' => ['last_msg.ma_nv' => null]]
+            ];
+            $chats = $this->db->lich_su_chat->aggregate($pipelineChat)->toArray();
+            $summary['chat_cho_tra_loi'] = count($chats);
+        } catch (Throwable $e) {
+            error_log('getDashboardSummary chat failed: ' . $e->getMessage());
+        }
 
         // Đếm đánh giá chờ phản hồi trong collection chính.
-        $summary['danh_gia_cho_phan_hoi'] = $this->db->danh_gia_san_pham->countDocuments([
-            'trang_thai' => ['$ne' => 'xoa'],
-            '$or' => [
-                ['phan_hoi_shop' => null],
-                ['phan_hoi_shop.noi_dung' => ''],
-                ['phan_hoi_shop.noi_dung' => ['$exists' => false]]
-            ]
-        ]);
+        try {
+            $summary['danh_gia_cho_phan_hoi'] = $this->db->danh_gia_san_pham->countDocuments([
+                'trang_thai' => ['$ne' => 'xoa'],
+                '$or' => [
+                    ['phan_hoi_shop' => null],
+                    ['phan_hoi_shop.noi_dung' => ''],
+                    ['phan_hoi_shop.noi_dung' => ['$exists' => false]]
+                ]
+            ]);
+        } catch (Throwable $e) {
+            error_log('getDashboardSummary reviews failed: ' . $e->getMessage());
+        }
 
-        $summary['hoi_dap_cho_tra_loi'] = $this->db->hoi_dap_san_pham->countDocuments([
-            '$or' => [
-                ['tra_loi' => null],
-                ['tra_loi.noi_dung' => ''],
-                ['tra_loi.noi_dung' => ['$exists' => false]],
-            ],
-        ]);
+        try {
+            $summary['hoi_dap_cho_tra_loi'] = $this->db->hoi_dap_san_pham->countDocuments([
+                '$or' => [
+                    ['tra_loi' => null],
+                    ['tra_loi.noi_dung' => ''],
+                    ['tra_loi.noi_dung' => ['$exists' => false]],
+                ],
+            ]);
+        } catch (Throwable $e) {
+            error_log('getDashboardSummary questions failed: ' . $e->getMessage());
+        }
 
         return $summary;
     }
@@ -541,25 +597,34 @@ class QuanTri {
 
         // Đếm đơn chờ xử lý bằng một aggregate theo trạng thái thay vì quét toàn bộ hoa_don.
         $pendingOrdersCount = 0;
-        foreach ($this->db->hoa_don->aggregate([
-            ['$group' => ['_id' => '$trang_thai', 'n' => ['$sum' => 1]]],
-        ]) as $statusGroup) {
-            $statusGroup = (array)$statusGroup;
-            if ($this->normalizeOrderStatus($statusGroup['_id'] ?? '') === 'pending') {
-                $pendingOrdersCount += (int)($statusGroup['n'] ?? 0);
+        try {
+            foreach ($this->db->hoa_don->aggregate([
+                ['$group' => ['_id' => '$trang_thai', 'n' => ['$sum' => 1]]],
+            ]) as $statusGroup) {
+                $statusGroup = (array)$statusGroup;
+                if ($this->normalizeOrderStatus($statusGroup['_id'] ?? '') === 'pending') {
+                    $pendingOrdersCount += (int)($statusGroup['n'] ?? 0);
+                }
             }
+        } catch (Throwable $e) {
+            error_log('getNotificationCenterData pending orders failed: ' . $e->getMessage());
         }
 
-        $pipelineChat = [
-            ['$sort' => ['thoi_gian' => -1]],
-            ['$group' => [
-                '_id' => '$ma_kh',
-                'last_msg' => ['$first' => '$$ROOT']
-            ]],
-            ['$match' => ['last_msg.ma_nv' => null]]
-        ];
-        $chats = $this->db->lich_su_chat->aggregate($pipelineChat)->toArray();
-        $pendingChatsCount = count($chats);
+        $pendingChatsCount = 0;
+        try {
+            $pipelineChat = [
+                ['$sort' => ['thoi_gian' => -1]],
+                ['$group' => [
+                    '_id' => '$ma_kh',
+                    'last_msg' => ['$first' => '$$ROOT']
+                ]],
+                ['$match' => ['last_msg.ma_nv' => null]]
+            ];
+            $chats = $this->db->lich_su_chat->aggregate($pipelineChat)->toArray();
+            $pendingChatsCount = count($chats);
+        } catch (Throwable $e) {
+            error_log('getNotificationCenterData chat count failed: ' . $e->getMessage());
+        }
 
         $orders = [];
         $notificationDocs = $this->db->thong_bao->find(
@@ -614,33 +679,47 @@ class QuanTri {
         }
 
         $reviewNotices = [];
-        foreach ($this->db->thong_bao->find(
-            ['loai' => 'review'],
-            ['sort' => ['created_at' => -1, 'ma_thong_bao' => -1], 'limit' => 5]
-        ) as $doc) {
-            $notice = (array)$doc;
-            $notice['thoi_gian'] = $this->formatMongoDateForStorage($notice['created_at'] ?? null);
-            $reviewNotices[] = $notice;
+        try {
+            foreach ($this->db->thong_bao->find(
+                ['loai' => 'review'],
+                ['sort' => ['created_at' => -1, 'ma_thong_bao' => -1], 'limit' => 5]
+            ) as $doc) {
+                $notice = (array)$doc;
+                $notice['thoi_gian'] = $this->formatMongoDateForStorage($notice['created_at'] ?? null);
+                $reviewNotices[] = $notice;
+            }
+        } catch (Throwable $e) {
+            error_log('getNotificationCenterData review notices failed: ' . $e->getMessage());
+            $reviewNotices = [];
         }
 
         $questionNotices = [];
-        foreach ($this->db->thong_bao->find(
-            ['loai' => ['$in' => ['hoi_dap_moi', 'question']]],
-            ['sort' => ['created_at' => -1, 'ma_thong_bao' => -1], 'limit' => 5]
-        ) as $doc) {
-            $notice = (array)$doc;
-            $notice['thoi_gian'] = $this->formatMongoDateForStorage($notice['created_at'] ?? $notice['ngay_tao'] ?? null);
-            $questionNotices[] = $notice;
+        try {
+            foreach ($this->db->thong_bao->find(
+                ['loai' => ['$in' => ['hoi_dap_moi', 'question']]],
+                ['sort' => ['created_at' => -1, 'ma_thong_bao' => -1], 'limit' => 5]
+            ) as $doc) {
+                $notice = (array)$doc;
+                $notice['thoi_gian'] = $this->formatMongoDateForStorage($notice['created_at'] ?? $notice['ngay_tao'] ?? null);
+                $questionNotices[] = $notice;
+            }
+        } catch (Throwable $e) {
+            error_log('getNotificationCenterData question notices failed: ' . $e->getMessage());
+            $questionNotices = [];
         }
 
-        $conversations = $this->listChatConversations(true, $chatLimit);
+        try {
+            $conversations = $this->listChatConversations(true, $chatLimit);
+        } catch (Throwable $e) {
+            error_log('getNotificationCenterData conversations failed: ' . $e->getMessage());
+            $conversations = [];
+        }
         $latestOrder = $orders[0] ?? [];
         $latestChat = $conversations[0] ?? [];
 
-        return [
-            'pending_orders_count' => $pendingOrdersCount,
-            'pending_chats_count' => $pendingChatsCount,
-            'unread_order_notifications_count' => $this->db->thong_bao->countDocuments([
+        $unreadNotificationsCount = 0;
+        try {
+            $unreadNotificationsCount = $this->db->thong_bao->countDocuments([
                 '$and' => [
                     ['$or' => [
                         ['ma_hoa_don' => ['$exists' => true]],
@@ -649,7 +728,15 @@ class QuanTri {
                     ]],
                     ['$or' => [['da_doc' => false], ['da_doc' => ['$exists' => false]]]],
                 ],
-            ]),
+            ]);
+        } catch (Throwable $e) {
+            error_log('getNotificationCenterData unread count failed: ' . $e->getMessage());
+        }
+
+        return [
+            'pending_orders_count' => $pendingOrdersCount,
+            'pending_chats_count' => $pendingChatsCount,
+            'unread_order_notifications_count' => $unreadNotificationsCount,
             'orders' => $orders,
             'reviews' => $reviewNotices,
             'questions' => $questionNotices,
@@ -848,19 +935,23 @@ class QuanTri {
         }
 
         $linkedLegacyReviewIds = [];
-        foreach ($this->db->danh_gia_san_pham->find([], ['projection' => ['phan_hoi_shop' => 1, 'legacy_ma_danh_gia' => 1]]) as $reviewDoc) {
-            $review = (array)$reviewDoc;
-            if (isset($review['legacy_ma_danh_gia']) && $review['legacy_ma_danh_gia'] !== '') {
-                $linkedLegacyReviewIds[(string)$review['legacy_ma_danh_gia']] = true;
+        try {
+            foreach ($this->db->danh_gia_san_pham->find([], ['projection' => ['phan_hoi_shop' => 1, 'legacy_ma_danh_gia' => 1]]) as $reviewDoc) {
+                $review = (array)$reviewDoc;
+                if (isset($review['legacy_ma_danh_gia']) && $review['legacy_ma_danh_gia'] !== '') {
+                    $linkedLegacyReviewIds[(string)$review['legacy_ma_danh_gia']] = true;
+                }
+                $reply = $review['phan_hoi_shop'] ?? null;
+                if (is_object($reply)) {
+                    $reply = (array)$reply;
+                }
+                if (!is_array($reply) || trim((string)($reply['noi_dung'] ?? '')) === '') {
+                    continue;
+                }
+                $increment($rows, $reply['ngay_phan_hoi'] ?? null, 'so_phan_hoi_danh_gia');
             }
-            $reply = $review['phan_hoi_shop'] ?? null;
-            if (is_object($reply)) {
-                $reply = (array)$reply;
-            }
-            if (!is_array($reply) || trim((string)($reply['noi_dung'] ?? '')) === '') {
-                continue;
-            }
-            $increment($rows, $reply['ngay_phan_hoi'] ?? null, 'so_phan_hoi_danh_gia');
+        } catch (Throwable $e) {
+            error_log('getStaffWorkloadTrend reviews read failed: ' . $e->getMessage());
         }
 
         foreach ($this->db->danh_gia->find([], ['projection' => ['ma_danh_gia' => 1, 'phan_hoi' => 1, 'ngay_phan_hoi' => 1]]) as $legacyDoc) {
@@ -881,7 +972,37 @@ class QuanTri {
      * Phân loại sản phẩm theo trạng thái hiển thị và tồn kho hiện tại.
      * Mỗi sản phẩm chỉ thuộc một nhóm để biểu đồ luôn phản ánh đúng tổng kho.
      */
+    /**
+     * Đếm SP theo trạng thái cho dashboard. Phép đếm phải quét cả san_pham qua Atlas (~4 s), nên cache Redis
+     * kiểu stale-while-revalidate: sau 60 s vẫn trả bản cache ngay rồi làm mới sau response.
+     */
     public function getProductStatusSummary(): array {
+        $cacheKey = 'admin:product_status_summary:v1';
+        $build = fn(): array => [['counts' => $this->computeProductStatusSummary(), '__refresh_after' => time() + 60], 86400];
+        $hasCache = class_exists('CacheService');
+        if ($hasCache) {
+            $c = CacheService::getInstance()->get($cacheKey);
+            if (is_array($c) && is_array($c['counts'] ?? null)) {
+                $isSoftExpired = time() >= (int)($c['__refresh_after'] ?? 0);
+                if (!$isSoftExpired || function_exists('fastcgi_finish_request')) {
+                    if ($isSoftExpired) {
+                        require_once __DIR__ . '/../services/AfterResponse.php';
+                        AfterResponse::defer(static function () use ($cacheKey, $c, $build): void {
+                            CacheService::getInstance()->refreshIfCurrent($cacheKey, $c, $build);
+                        });
+                    }
+                    return $c['counts'];
+                }
+            }
+        }
+        [$data, $ttl] = $build();
+        if ($hasCache) {
+            CacheService::getInstance()->set($cacheKey, $data, $ttl);
+        }
+        return $data['counts'];
+    }
+
+    private function computeProductStatusSummary(): array {
         $counts = [
             'dang_ban' => 0,
             'sap_het_hang' => 0,
@@ -2457,6 +2578,14 @@ class QuanTri {
     }
 
     public function sendCustomerChat(string $customerEmail, string $content): array {
+        $emailTrim = trim($customerEmail);
+        if ($emailTrim !== '') {
+            // Phiên còn mở nhưng tài khoản đã bị xóa khỏi CSDL: không tự tạo hồ sơ mới.
+            $emailRegex = new \MongoDB\BSON\Regex('^' . preg_quote($emailTrim) . '$', 'i');
+            if (!$this->db->khach_hang->findOne(['email' => $emailRegex]) && !$this->db->nguoidung->findOne(['email' => $emailRegex])) {
+                return ['ok' => false, 'message' => 'Không xác định được khách hàng để gửi tin nhắn.'];
+            }
+        }
         $kh = $this->resolveKhachHangByEmail($customerEmail, 'Khach hang');
         if (!$kh || empty($kh['ma_kh'])) {
             return ['ok' => false, 'message' => 'Không xác định được khách hàng để gửi tin nhắn.'];

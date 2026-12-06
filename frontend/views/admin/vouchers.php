@@ -251,11 +251,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!codeInput) return true;
         codeInput.value = String(codeInput.value || '').toUpperCase().trim();
         if (codeInput.value === '') {
-            setError('ma_code', 'Vui lòng nhập mã voucher.');
+            setError('ma_code', 'Mã voucher và tên voucher là bắt buộc.');
             return false;
         }
-        if (!/^[A-Z0-9_-]{3,50}$/.test(codeInput.value)) {
-            setError('ma_code', 'Mã voucher chỉ gồm chữ in hoa, số, dấu gạch ngang hoặc gạch dưới (3-50 ký tự).');
+        if (!/^[A-Z0-9_-]+$/.test(codeInput.value) || codeInput.value.length < 3 || codeInput.value.length > 50) {
+            setError('ma_code', 'Mã voucher chỉ được chứa chữ in hoa, số, dấu gạch ngang hoặc gạch dưới.');
             return false;
         }
         setError('ma_code', '');
@@ -266,7 +266,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!nameInput) return true;
         var name = String(nameInput.value || '').trim();
         if (name === '') {
-            setError('ten_voucher', 'Vui lòng nhập tên voucher.');
+            setError('ten_voucher', 'Mã voucher và tên voucher là bắt buộc.');
             return false;
         }
         if (name.length > 255) {

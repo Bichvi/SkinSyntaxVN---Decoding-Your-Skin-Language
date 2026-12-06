@@ -263,7 +263,17 @@ document.addEventListener('DOMContentLoaded', function () {
             event.preventDefault();
             var formData = new FormData(chatForm);
             var content = String(formData.get('noi_dung') || '').trim();
+            var errBox = document.getElementById('staff-chat-error');
+            if (!errBox) {
+                errBox = document.createElement('div');
+                errBox.id = 'staff-chat-error';
+                errBox.className = 'col-12 text-danger small';
+                errBox.setAttribute('role', 'alert');
+                chatForm.appendChild(errBox);
+            }
+            errBox.textContent = '';
             if (!content) {
+                errBox.textContent = 'Vui lòng nhập nội dung tin nhắn.';
                 if (chatTextarea) {
                     chatTextarea.focus();
                 }

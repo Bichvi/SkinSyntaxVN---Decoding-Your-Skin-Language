@@ -122,6 +122,47 @@ def test_k04_logged_in_without_profile_saves_chat_turn():
     assert kwargs["conflicts"] == out["conflicts"] and kwargs["products"] == []
 
 
+def test_saver_receives_label_scan_without_usage_when_ok():
+    saved = []
+    s, _ = make(cart={"456": R1_KEYS}, saver=lambda *a, **k: saved.append((a, k)))
+    out = s.analyze(req(product_ids=("456",), conversation_id="c1", email="a@b.vn"))
+    ls = saved[0][1]["label_scan"]
+    assert out["status"] == "ok" and "usage" not in ls
+    assert ls["product"] == out["product"] and ls["conflicts"] == out["conflicts"]
+    assert "image" not in ls and "image_b64" not in ls
+
+
+def test_saver_gets_no_label_scan_when_not_ok():
+    saved = []
+    s, _ = make(lt=label(is_label=False), saver=lambda *a, **k: saved.append((a, k)))
+    out = s.analyze(req(conversation_id="c1", email="a@b.vn"))
+    assert out["status"] != "ok"
+    assert all("label_scan" not in k for _, k in saved)
+
+
+def test_save_chat_messages_stores_label_scan_and_thumb_flag(monkeypatch):
+    from bson.objectid import ObjectId
+    from chatbot_service import conversation_repository as repo
+
+    calls = []
+
+    class Coll:
+        def update_one(self, flt, upd):
+            calls.append(upd)
+
+    class Db:
+        chat_conversations = Coll()
+
+    monkeypatch.setattr(repo, "get_mongodb_connection", lambda: Db())
+    cid = str(ObjectId())
+    repo.save_chat_messages(cid, "a@b.vn", "u", "a", label_scan={"status": "ok"})
+    user_msg, asst_msg = calls[0]["$push"]["messages"]["$each"]
+    assert asst_msg["label_scan"] == {"status": "ok"} and user_msg["label_thumb"] is True
+    repo.save_chat_messages(cid, "a@b.vn", "u", "a")
+    user_msg, asst_msg = calls[1]["$push"]["messages"]["$each"]
+    assert "label_scan" not in asst_msg and "label_thumb" not in user_msg
+
+
 def test_saver_not_called_without_conversation_or_email_and_errors_swallowed():
     saved = []
     s, _ = make(saver=lambda *a, **k: saved.append(1))

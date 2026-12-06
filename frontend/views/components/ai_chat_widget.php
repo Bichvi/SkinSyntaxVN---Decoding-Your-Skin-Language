@@ -2072,13 +2072,23 @@ $aiLabelScanOn = function_exists('ss_env')
           .then(function(res) { return res.json(); })
           .then(function(data) {
             if (data.ok && data.conversation) {
-              messages = data.conversation.messages.map(function(m) {
-                return {
+              messages = data.conversation.messages.map(function(m, idx) {
+                var item = {
                   role: m.role,
                   content: m.content,
                   products: m.products,
                   conflicts: m.conflicts
                 };
+                // Tin quét nhãn: dựng lại thẻ từ kết quả đã lưu; ảnh không lưu nên chỉ hiện ghi chú
+                if (m.label_scan && typeof m.label_scan === 'object') {
+                  item.labelScan = m.label_scan;
+                  item.id = 'h-' + convId + '-' + idx;
+                }
+                if (m.label_thumb) {
+                  item.labelThumb = true;
+                  item.id = 'h-' + convId + '-' + idx;
+                }
+                return item;
               });
               renderMessages();
               scrollToBottom();

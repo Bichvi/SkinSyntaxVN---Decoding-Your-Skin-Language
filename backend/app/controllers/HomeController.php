@@ -476,59 +476,9 @@ class HomeController {
         // currently active room, then the next scheduled/ready room. Never
         // label an arbitrary product or an empty room as "live".
         try {
-            $liveModel = new PhienLive($this->pdo);
-            $allLives = array_filter($liveModel->getAllLives(), static fn(array $live): bool => ($live['quyen_xem'] ?? 'public') !== 'private');
-            foreach ($allLives as $candidateLive) {
-                if (($candidateLive['status'] ?? '') === 'live') {
-                    $homeLiveSession = $candidateLive;
-                    break;
-                }
-            }
-            if ($homeLiveSession === null) {
-                foreach ($allLives as $candidateLive) {
-                    if (in_array(($candidateLive['status'] ?? ''), ['scheduled', 'ready'], true)) {
-                        $homeLiveSession = $candidateLive;
-                        break;
-                    }
-                }
-            }
-            if ($homeLiveSession !== null) {
-                $pinnedProductId = trim((string)($homeLiveSession['ma_san_pham_ghim'] ?? ''));
-                $recentDeals = array_reverse((array)($homeLiveSession['danh_sach_deal'] ?? []));
-                $recentByProduct = [];
-
-                foreach ($recentDeals as $deal) {
-                    $productId = trim((string)($deal['ma_san_pham'] ?? ''));
-                    if ($productId === '' || isset($recentByProduct[$productId])) {
-                        continue;
-                    }
-                    $recentByProduct[$productId] = (array)$deal;
-                    if (count($recentByProduct) >= 4) {
-                        break;
-                    }
-                }
-
-                // Legacy sessions may only have a pinned product and no deal queue.
-                if (!$recentByProduct && $pinnedProductId !== '') {
-                    $recentByProduct[$pinnedProductId] = [
-                        'ma_san_pham' => $pinnedProductId,
-                        'gia_uu_dai_live' => (float)($homeLiveSession['gia_uu_dai_live'] ?? 0),
-                    ];
-                }
-
-                $catalogProducts = $this->model->findManyByIds(array_keys($recentByProduct));
-                foreach ($recentByProduct as $productId => $deal) {
-                    $product = $catalogProducts[$productId] ?? null;
-                    if (!$product || !$this->model->isProductAvailable($product)) {
-                        continue;
-                    }
-                    $catalogPrice = (float)($product['gia_ban'] ?? 0);
-                    $livePrice = (float)($deal['gia_uu_dai_live'] ?? 0);
-                    $product['home_live_price'] = $livePrice > 0 ? $livePrice : $catalogPrice;
-                    $product['home_live_is_pinned'] = $pinnedProductId !== '' && $pinnedProductId === $productId;
-                    $homeLiveProducts[] = $product;
-                }
-            }
+            $homeLiveSelection = $this->loadHomeLiveSelection();
+            $homeLiveSession = $homeLiveSelection['session'];
+            $homeLiveProducts = $homeLiveSelection['products'];
 
             // Keep real products from the selected room first, then complete
             // the showcase with the newest visible catalog items. This keeps
@@ -680,8 +630,122 @@ class HomeController {
     }
 
     /**
+     * Chọn phiên live cho banner trang chủ + danh sách SP của phòng, cache ở key home:live_selection:v2.
+     * Stale-while-revalidate như composite trang chủ: sau 30s (15s khi không có phiên) vẫn trả bản cache
+     * ngay rồi làm mới sau khi đã gửi response; hết hạn cứng 10 phút. Lỗi khi dựng -> không cache, ném lên index().
+     *
+     * @return array{session: ?array, products: array}
+     */
+    private function loadHomeLiveSelection(): array {
+        $cacheKey = 'home:live_selection:v2';
+        $hasCache = class_exists('CacheService');
+        if ($hasCache) {
+            $c = CacheService::getInstance()->get($cacheKey);
+            if (is_array($c) && array_key_exists('session', $c) && is_array($c['products'] ?? null)) {
+                $isSoftExpired = time() >= (int)($c['__refresh_after'] ?? 0);
+                if (!$isSoftExpired || function_exists('fastcgi_finish_request')) {
+                    if ($isSoftExpired) {
+                        require_once __DIR__ . '/../services/AfterResponse.php';
+                        AfterResponse::defer(function () use ($cacheKey, $c): void {
+                            CacheService::getInstance()->refreshIfCurrent(
+                                $cacheKey,
+                                $c,
+                                fn(): array => $this->buildHomeLiveSelection()
+                            );
+                        });
+                    }
+                    return ['session' => is_array($c['session']) ? $c['session'] : null, 'products' => $c['products']];
+                }
+            }
+        }
+
+        [$selection, $ttl] = $this->buildHomeLiveSelection();
+        if ($hasCache) {
+            CacheService::getInstance()->set($cacheKey, $selection, $ttl);
+        }
+        return ['session' => $selection['session'], 'products' => $selection['products']];
+    }
+
+    /**
+     * Dựng dữ liệu banner live từ MongoDB (2 truy vấn Atlas).
+     *
+     * @return array{0: array{session: ?array, products: array, __refresh_after: int}, 1: int} [dữ liệu, TTL cứng]
+     */
+    private function buildHomeLiveSelection(): array {
+        $homeLiveSession = null;
+        $homeLiveProducts = [];
+        $liveModel = new PhienLive($this->pdo);
+        $allLives = array_filter($liveModel->getAllLives(), static fn(array $live): bool => ($live['quyen_xem'] ?? 'public') !== 'private');
+        foreach ($allLives as $candidateLive) {
+            if (($candidateLive['status'] ?? '') === 'live') {
+                $homeLiveSession = $candidateLive;
+                break;
+            }
+        }
+        if ($homeLiveSession === null) {
+            foreach ($allLives as $candidateLive) {
+                if (in_array(($candidateLive['status'] ?? ''), ['scheduled', 'ready'], true)) {
+                    $homeLiveSession = $candidateLive;
+                    break;
+                }
+            }
+        }
+        if ($homeLiveSession !== null) {
+            $pinnedProductId = trim((string)($homeLiveSession['ma_san_pham_ghim'] ?? ''));
+            $recentDeals = array_reverse((array)($homeLiveSession['danh_sach_deal'] ?? []));
+            $recentByProduct = [];
+
+            foreach ($recentDeals as $deal) {
+                $productId = trim((string)($deal['ma_san_pham'] ?? ''));
+                if ($productId === '' || isset($recentByProduct[$productId])) {
+                    continue;
+                }
+                $recentByProduct[$productId] = (array)$deal;
+                if (count($recentByProduct) >= 4) {
+                    break;
+                }
+            }
+
+            // Legacy sessions may only have a pinned product and no deal queue.
+            if (!$recentByProduct && $pinnedProductId !== '') {
+                $recentByProduct[$pinnedProductId] = [
+                    'ma_san_pham' => $pinnedProductId,
+                    'gia_uu_dai_live' => (float)($homeLiveSession['gia_uu_dai_live'] ?? 0),
+                ];
+            }
+
+            $catalogProducts = $this->model->findManyByIds(array_keys($recentByProduct));
+            foreach ($recentByProduct as $productId => $deal) {
+                $product = $catalogProducts[$productId] ?? null;
+                if (!$product || !$this->model->isProductAvailable($product)) {
+                    continue;
+                }
+                $catalogPrice = (float)($product['gia_ban'] ?? 0);
+                $livePrice = (float)($deal['gia_uu_dai_live'] ?? 0);
+                $product['home_live_price'] = $livePrice > 0 ? $livePrice : $catalogPrice;
+                $product['home_live_is_pinned'] = $pinnedProductId !== '' && $pinnedProductId === $productId;
+                $homeLiveProducts[] = $product;
+            }
+        }
+
+        $slim = null;
+        if ($homeLiveSession !== null) {
+            $slim = [];
+            foreach (['id', 'status', 'tieu_de', 'tom_tat_phien_live', 'streamer', 'khung_gio_bat_dau'] as $k) {
+                $slim[$k] = (string)($homeLiveSession[$k] ?? '');
+            }
+        }
+        return [[
+            'session' => $slim,
+            'products' => $homeLiveProducts,
+            '__refresh_after' => time() + ($slim !== null ? 30 : 15),
+        ], 600];
+    }
+
+    /**
      * Chép 3 trường nhãn (cong_dung/loai_da/van_de_da keys) vào SP đang hiển thị ở 3 khối còn thiếu nhãn.
-     * Không đổi thứ tự/thành phần danh sách; 1 truy vấn findVisibleByIds, cache 10 phút theo danh sách id.
+     * Không đổi thứ tự/thành phần danh sách; cache 10 phút theo từng SP (home:card_tags:v2:<id>),
+     * chỉ id chưa có cache mới gọi 1 truy vấn findTagFieldsByIds (projection hẹp 3 trường).
      */
     private function enrichCardTags(array &$sections, array &$latest): void {
         try {
@@ -709,26 +773,32 @@ class HomeController {
             }
             $idList = array_keys($ids);
             sort($idList, SORT_STRING);
-            $cacheKey = 'home:card_tags:v1:' . md5(implode(',', $idList));
-            $map = null;
-            if (class_exists('CacheService')) {
-                $hit = CacheService::getInstance()->get($cacheKey);
-                $map = is_array($hit) ? $hit : null;
-            }
-            if ($map === null) {
-                $map = [];
-                foreach ($this->model->findVisibleByIds($idList) as $full) {
-                    $fid = $idOf($full);
-                    if ($fid === '') {
-                        continue;
-                    }
-                    foreach ($fields as $f) {
-                        $v = $full[$f] ?? [];
-                        $map[$fid][$f] = is_iterable($v) ? array_values(is_array($v) ? $v : iterator_to_array($v)) : [];
+            $map = [];
+            $hasCache = class_exists('CacheService');
+            $missingIds = $idList;
+            if ($hasCache) {
+                $keys = [];
+                foreach ($idList as $id) {
+                    $keys['home:card_tags:v2:' . $id] = (string)$id;
+                }
+                $hits = CacheService::getInstance()->mget(array_keys($keys), null);
+                $missingIds = [];
+                foreach ($keys as $key => $id) {
+                    $v = $hits[$key] ?? null;
+                    if (is_array($v)) {
+                        $map[$id] = $v;
+                    } else {
+                        $missingIds[] = $id;
                     }
                 }
-                if (class_exists('CacheService')) {
-                    CacheService::getInstance()->set($cacheKey, $map, 600);
+            }
+            if ($missingIds) {
+                foreach ($this->model->findTagFieldsByIds($missingIds, $fields) as $fid => $tags) {
+                    $fid = (string)$fid;
+                    $map[$fid] = $tags;
+                    if ($hasCache) {
+                        CacheService::getInstance()->set('home:card_tags:v2:' . $fid, $tags, 600);
+                    }
                 }
             }
             $apply = static function (array &$list) use ($map, $idOf, $fields): void {
@@ -796,11 +866,63 @@ class HomeController {
     }
 
     private function homeGraphRecommender(): HomeGraphRecommender {
-        $model = $this->model;
         return new HomeGraphRecommender(
             HomeRecommendClient::fromEnv(),
-            static function (array $ids) use ($model): array { return $model->findVisibleByIds($ids); }
+            function (array $ids): array { return $this->cachedVisibleProductsByIds($ids); }
         );
+    }
+
+    /**
+     * Như findVisibleByIds nhưng cache từng SP 10 phút (key home:visible_product:v1:<id>);
+     * chỉ truy vấn DB cho id chưa có trong cache. Trả về danh sách đúng thứ tự $ids, bỏ id không tìm thấy.
+     */
+    private function cachedVisibleProductsByIds(array $ids): array {
+        $order = [];
+        foreach ($ids as $id) {
+            $id = trim((string)$id);
+            if ($id !== '' && ctype_digit($id) && !in_array($id, $order, true)) {
+                $order[] = $id;
+            }
+        }
+        if (!$order) {
+            return [];
+        }
+        $found = [];
+        $hasCache = class_exists('CacheService');
+        if ($hasCache) {
+            $keys = [];
+            foreach ($order as $id) {
+                $keys['home:visible_product:v1:' . $id] = $id;
+            }
+            $hits = CacheService::getInstance()->mget(array_keys($keys), null);
+            foreach ($keys as $key => $id) {
+                $v = $hits[$key] ?? null;
+                if (is_array($v)) {
+                    $found[$id] = $v;
+                }
+            }
+        }
+        $missing = array_values(array_filter($order, static fn(string $id): bool => !isset($found[$id])));
+        if ($missing) {
+            foreach ($this->model->findVisibleByIds($missing) as $p) {
+                $pid = (string)($p['ma_san_pham'] ?? '');
+                if ($pid === '' || !is_array($p)) {
+                    continue;
+                }
+                $found[$pid] = $p;
+                if ($hasCache) {
+                    // Sửa SP ở admin đã xóa toàn bộ home:* (SanPham/QuanTri/FlashSale) nên giữ 10 phút như nhãn thẻ.
+                    CacheService::getInstance()->set('home:visible_product:v1:' . $pid, $p, 600);
+                }
+            }
+        }
+        $out = [];
+        foreach ($order as $id) {
+            if (isset($found[$id])) {
+                $out[] = $found[$id];
+            }
+        }
+        return $out;
     }
 
     /**
@@ -1395,8 +1517,8 @@ class HomeController {
                 $expected = $_SESSION['clear_cart_csrf'] ?? '';
                 $token = $_POST['csrf'] ?? null;
                 if (!is_string($token) || $expected === '' || !hash_equals($expected, $token)) {
-                    http_response_code(403);
-                    echo 'Vui lòng tải lại trang giỏ hàng rồi thử lại.';
+                    set_flash('error', 'Vui lòng tải lại trang giỏ hàng rồi thử lại.');
+                    header('Location: ' . BASE_URL . '/index.php?r=giohang', true, 303);
                     return;
                 }
                 unset($_SESSION['gio_hang'], $_SESSION['live_cart_offers'], $_SESSION['checkout_items'],
@@ -1457,6 +1579,7 @@ class HomeController {
                     $items[$product_id] = [
                         'product' => $product,
                         'qty' => $qty,
+                        'stock' => $stock,
                         'pricing' => $pricing,
                         'unit_price' => (int)$pricing['effective_price'],
                     ];
@@ -2760,7 +2883,14 @@ class HomeController {
         if (
             trim((string)($newReceiver['ten_nguoi_nhan'] ?? '')) === ''
             || trim((string)($newReceiver['sdt_nguoi_nhan'] ?? '')) === ''
-            || trim((string)($newReceiver['dia_chi_chi_tiet'] ?? '')) === ''
+        ) {
+            return [
+                'ok' => false,
+                'message' => 'Vui lòng điền đầy đủ thông tin nhận hàng.',
+            ];
+        }
+        if (
+            trim((string)($newReceiver['dia_chi_chi_tiet'] ?? '')) === ''
             || trim((string)($newReceiver['phuong_xa'] ?? '')) === ''
             || trim((string)($newReceiver['quan_huyen'] ?? '')) === ''
             || trim((string)($newReceiver['tinh_thanh'] ?? '')) === ''
@@ -4258,6 +4388,11 @@ class HomeController {
             echo json_encode(['ok' => false, 'message' => 'Vui lòng nhập nội dung cần hỏi AI.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             return;
         }
+        if (mb_strlen($message, 'UTF-8') > 2000) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'message' => 'Tin nhắn phải có từ 1 đến 2000 ký tự.', 'error' => 'Tin nhắn phải có từ 1 đến 2000 ký tự.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            return;
+        }
 
         $user = current_user() ?? [];
         $email = trim((string)($user['email'] ?? ''));
@@ -4709,7 +4844,41 @@ class HomeController {
 
         $response = $this->callFlaskService('GET', '/api/chat/conversations/' . rawurlencode($id), [], $email);
         http_response_code($response['status'] >= 200 && $response['status'] < 300 ? $response['status'] : 500);
-        echo $response['body'] !== '' ? $response['body'] : json_encode(['ok' => false, 'message' => $response['error']]);
+        $body = $response['body'];
+        if ($body !== '' && $response['status'] >= 200 && $response['status'] < 300) {
+            $body = $this->presentLabelScansInHistory($body);
+        }
+        echo $body !== '' ? $body : json_encode(['ok' => false, 'message' => $response['error']]);
+    }
+
+    /** Dựng lại thẻ quét nhãn trong lịch sử qua presenter (giá/hiển thị mới); lỗi bất kỳ -> trả nguyên body Flask. */
+    private function presentLabelScansInHistory(string $body): string {
+        try {
+            $data = json_decode($body, true);
+            $messages = is_array($data) ? ($data['conversation']['messages'] ?? null) : null;
+            if (!is_array($messages) || strpos($body, '"label_scan"') === false) {
+                return $body;
+            }
+            require_once __DIR__ . '/../services/SearchRecommendClient.php';
+            require_once __DIR__ . '/../services/LabelScanPresenter.php';
+            $lookup = function (array $ids): array {
+                try {
+                    return $this->model->findVisibleByIds($ids);
+                } catch (Throwable $e) {
+                    error_log('[LABEL_SCAN] history product lookup failed: ' . get_class($e));
+                    return [];
+                }
+            };
+            $data['conversation']['messages'] = LabelScanPresenter::presentHistory(
+                $messages,
+                ['SearchRecommendClient', 'validateLabelResponse'],
+                $lookup
+            );
+            $encoded = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            return is_string($encoded) ? $encoded : $body;
+        } catch (Throwable $e) {
+            return $body;
+        }
     }
 
     public function createConversation(): void {
@@ -4850,9 +5019,11 @@ class HomeController {
         }
 
         $contentProducts = [];
+        $contentFailed = false;
         try {
             $contentProducts = $this->buildContentBasedRoutineProducts($profile);
         } catch (Throwable $e) {
+            $contentFailed = true;
             error_log('goiy content-based routine error: ' . $e->getMessage());
         }
 
@@ -4867,6 +5038,17 @@ class HomeController {
             }
             $seenIds[$id] = true;
             $products[] = $product;
+        }
+
+        if (!$products && !$contentFailed) {
+            // Hồ sơ hợp lệ nhưng không có sản phẩm phù hợp (ví dụ ngân sách quá thấp): không phải lỗi dịch vụ.
+            return [
+                'ok' => true,
+                'source' => 'content_based',
+                'answer_text' => '',
+                'products' => [],
+                'candidate_count' => $this->goiYModel->lastScoredCount(),
+            ];
         }
 
         if (!$products) {
@@ -5430,6 +5612,10 @@ class HomeController {
         $status = (int)($response['status'] ?? 0);
         $error = strtolower(trim((string)($response['error'] ?? '')));
 
+        if ($status === 0 || $status >= 500) {
+            return 'Tạm thời chưa kết nối được. Hệ thống sẽ tự động thử lại.';
+        }
+
         if (in_array($status, [401, 403], true)) {
             return 'SePay từ chối xác thực API. Hãy kiểm tra lại API token hoặc quyền User API trên tài khoản SePay.';
         }
@@ -5451,7 +5637,7 @@ class HomeController {
             return 'SePay đang giới hạn tần suất gọi API. Hãy đợi vài giây rồi thử lại.';
         }
 
-        return 'Không gọi được SePay API.';
+        return 'Tạm thời chưa kết nối được. Hệ thống sẽ tự động thử lại.';
     }
 
     private function fetchSePayTransactionsForOrder(array $order): array {
@@ -6064,7 +6250,7 @@ class HomeController {
             error_log('xulydathang error: ' . $e->getMessage());
             $message = $e->getMessage();
             if (stripos($message, 'kho') === false && stripos($message, 'hết hàng') === false) {
-                $message = 'Không thể đặt hàng lúc này. Vui lòng thử lại.';
+                $message = 'Không thể đặt hàng lúc này. Vui lòng thử lại. Hãy kiểm tra lịch sử đơn hàng trước khi đặt lại để tránh tạo đơn trùng.';
             }
             set_flash('error', $message);
             redirect(BASE_URL . '/index.php?r=thanhtoan');

@@ -109,7 +109,8 @@ $freeShipPercent = $shippingThreshold > 0 ? min(100, (int)round(($total / $shipp
                   <tr class="cart-item"
                       data-product-id="<?= h($product_id) ?>"
                       data-unit-price="<?= (int)round($unitPrice) ?>"
-                      data-qty="<?= $qty ?>">
+                      data-qty="<?= $qty ?>"
+                      data-stock="<?= isset($item['stock']) && $item['stock'] !== null ? (int)$item['stock'] : '' ?>">
                     <td class="text-center">
                       <input class="form-check-input cart-check item-select" type="checkbox" checked aria-label="Chọn sản phẩm <?= h($product['ten_san_pham'] ?? 'Sản phẩm') ?>">
                     </td>
@@ -770,7 +771,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!productId || !input) return;
 
     const prevQty = getRowQty(row);
-    const qty = Math.min(999, Math.max(1, Number(newQty) || 1));
+    const stockLimit = parseInt(row.dataset.stock || '', 10);
+    const maxQty = Number.isFinite(stockLimit) && stockLimit > 0 ? Math.min(999, stockLimit) : 999;
+    const qty = Math.min(maxQty, Math.max(1, Number(newQty) || 1));
+    if (Number(newQty) > maxQty) {
+      input.value = String(maxQty);
+    }
 
     setRowBusy(row, true);
     postCartAction('update_qty', productId, qty)

@@ -178,10 +178,12 @@ def _entries(aliases: Mapping[str, Any]) -> dict[str, Any]:
     return {e.key: e for e in aliases.values()}
 
 
-def _default_saver(conv_id: str, email: str, user_text: str, assistant_text: str, products: list, conflicts: list) -> Any:
+def _default_saver(conv_id: str, email: str, user_text: str, assistant_text: str, products: list, conflicts: list,
+                   label_scan: dict | None = None) -> Any:
     from chatbot_service.conversation_repository import save_chat_messages
 
-    return save_chat_messages(conv_id, email, user_text, assistant_text, products=products, conflicts=conflicts)
+    return save_chat_messages(conv_id, email, user_text, assistant_text, products=products, conflicts=conflicts,
+                              label_scan=label_scan)
 
 
 def _empty_profile() -> dict:
@@ -489,8 +491,13 @@ class LabelAnalyzeService:
                              f"{top.get('cart_product_name') or 'sản phẩm trong giỏ'} ({top['severity']})")
             lines.append(f"- Hợp da: {VERDICT_VI.get(result['skin_fit']['verdict'], 'chưa đánh giá')}")
             name = result["product"]["name"][:NAME_FOR_SUMMARY] or "không rõ tên"
+            extra = {}
+            if result.get("status") == "ok":
+                # Lưu kết quả (không có usage, không có ảnh) để mở lại hội thoại còn dựng được thẻ quét
+                extra["label_scan"] = {k: v for k, v in result.items() if k != "usage"}
             saver(req.conversation_id, req.email, f"📷 Ảnh nhãn: {name}", "\n".join(lines[:5]),
-                  products=[{"id": a["product_id"]} for a in result["alternatives"]], conflicts=result["conflicts"])
+                  products=[{"id": a["product_id"]} for a in result["alternatives"]], conflicts=result["conflicts"],
+                  **extra)
         except Exception as exc:
             logger.warning("label save failed: %s correlation_id=%s", type(exc).__name__, cid)
 

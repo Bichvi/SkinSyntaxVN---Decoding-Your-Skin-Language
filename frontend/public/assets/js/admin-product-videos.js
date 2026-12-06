@@ -798,7 +798,10 @@
 
   $('apvRewardToggle').addEventListener('click', async () => {
     const campaign = rewardCampaign;
-    if (!campaign) return;
+    if (!campaign || !String(campaign.campaign_id || '').trim()) {
+      showBox($('apvRewardAlert'), 'Thiếu mã chiến dịch (campaign_id).');
+      return;
+    }
     const alertBox = $('apvRewardAlert');
     const button = $('apvRewardToggle');
     const next = !campaign.is_active;

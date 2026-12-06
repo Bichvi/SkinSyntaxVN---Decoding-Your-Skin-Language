@@ -567,7 +567,7 @@ class FlashSaleCampaign {
             }
         } catch (\Throwable $e) {
             error_log('FlashSaleCampaign saveCampaign error: ' . $e->getMessage());
-            $this->setLastErrorMessage('Lỗi lưu chiến dịch: ' . $e->getMessage());
+            $this->setLastErrorMessage('Lỗi lưu chiến dịch Flash Sale.');
             return null;
         }
     }
@@ -856,6 +856,7 @@ class FlashSaleCampaign {
      * Quick toggle enabled/disabled status of a campaign.
      */
     public function toggleCampaign(int $campaignId): ?bool {
+        $this->setLastErrorMessage(null);
         if ($campaignId <= 0) return null;
         try {
             $doc = $this->db->{self::COLLECTION_NAME}->findOne(['ma_campaign' => $campaignId]);
@@ -872,6 +873,7 @@ class FlashSaleCampaign {
             return $newActive;
         } catch (\Throwable $e) {
             error_log('FlashSaleCampaign toggleCampaign error: ' . $e->getMessage());
+            $this->setLastErrorMessage('Không thể thay đổi trạng thái chiến dịch. Vui lòng thử lại.');
             return null;
         }
     }

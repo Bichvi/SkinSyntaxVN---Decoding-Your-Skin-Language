@@ -76,6 +76,25 @@ test('renderCard: full result has every block', () => {
   assert.doesNotMatch(html, /data-ls-action="skin"/);
 });
 
+test('renderCard: matched shop product gets an add-to-cart button', () => {
+  const html = LS.renderCard(fullResult(), 'm1b');
+  assert.match(html, /<button type="button" class="ai-label-card__addcart" data-ai-add-cart="SP1">/);
+  assert.match(html, /Thêm vào giỏ/);
+});
+
+test('renderCard: no add-to-cart button without a matched id or a safe url', () => {
+  const noId = fullResult();
+  noId.product = Object.assign({}, noId.product, { matched_product_id: null });
+  assert.doesNotMatch(LS.renderCard(noId, 'm1c'), /data-ai-add-cart="/);
+  const badUrl = fullResult();
+  badUrl.product = Object.assign({}, badUrl.product, { url: 'javascript:alert(1)' });
+  assert.doesNotMatch(LS.renderCard(badUrl, 'm1d'), /data-ai-add-cart="/);
+  const evilId = fullResult();
+  evilId.product = Object.assign({}, evilId.product, { matched_product_id: '"><img src=x onerror=alert(1)>' });
+  const html = LS.renderCard(evilId, 'm1e');
+  assert.equal(html.includes('<img src=x'), false);
+});
+
 test('renderCard: minimal result hides empty blocks', () => {
   const html = LS.renderCard({
     status: 'ok', product: { name: '', brand: '', product_type: 'other', matched_product_id: null, match_score: null },
@@ -346,3 +365,11 @@ for (const withCards of [true, false]) {
     assert.match(html, /<\/b>, <b>vitamin C/);
   });
 }
+
+test('thumbHtml: no in-memory image -> privacy placeholder instead of empty string', () => {
+  const html = LS.thumbHtml('unknown');
+  assert.match(html, /ai-label-card__thumb--gone/);
+  assert.match(html, /Ảnh không được lưu để bảo vệ riêng tư/);
+  assert.match(html, /role="img"/);
+  assert.equal(html.includes('<img'), false);
+});

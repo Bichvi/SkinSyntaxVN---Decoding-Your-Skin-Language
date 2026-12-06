@@ -9,7 +9,13 @@ $autoCheckUrl = trim((string)($autoCheckUrl ?? ''));
 // Normalize status to check if already paid or failed
 $paymentStatusRaw = strtolower(trim((string)($order['payment_status'] ?? '')));
 $statusRaw = strtolower(trim((string)($order['status_thanh_toan'] ?? $transferData['payment_status'] ?? '')));
-$statusNorm = preg_replace('/[\x{0300}-\x{036f}]/u', '', str_replace(['đ', 'Đ'], ['d', 'D'], mb_strtolower($statusRaw, 'UTF-8')));
+$statusLower = mb_strtolower($statusRaw, 'UTF-8');
+if (class_exists('Normalizer')) {
+  $statusLower = Normalizer::normalize($statusLower, Normalizer::FORM_D) ?: $statusLower;
+} else {
+  $statusLower = strtr($statusLower, ['á' => 'a', 'à' => 'a', 'ả' => 'a', 'ã' => 'a', 'ạ' => 'a', 'â' => 'a', 'ấ' => 'a', 'ầ' => 'a', 'ẩ' => 'a', 'ẫ' => 'a', 'ậ' => 'a', 'ă' => 'a', 'ắ' => 'a', 'ằ' => 'a', 'ẳ' => 'a', 'ẵ' => 'a', 'ặ' => 'a', 'é' => 'e', 'è' => 'e', 'ẻ' => 'e', 'ẽ' => 'e', 'ẹ' => 'e', 'ê' => 'e', 'ế' => 'e', 'ề' => 'e', 'ể' => 'e', 'ễ' => 'e', 'ệ' => 'e', 'í' => 'i', 'ì' => 'i', 'ỉ' => 'i', 'ĩ' => 'i', 'ị' => 'i', 'ó' => 'o', 'ò' => 'o', 'ỏ' => 'o', 'õ' => 'o', 'ọ' => 'o', 'ô' => 'o', 'ố' => 'o', 'ồ' => 'o', 'ổ' => 'o', 'ỗ' => 'o', 'ộ' => 'o', 'ơ' => 'o', 'ớ' => 'o', 'ờ' => 'o', 'ở' => 'o', 'ỡ' => 'o', 'ợ' => 'o', 'ú' => 'u', 'ù' => 'u', 'ủ' => 'u', 'ũ' => 'u', 'ụ' => 'u', 'ư' => 'u', 'ứ' => 'u', 'ừ' => 'u', 'ử' => 'u', 'ữ' => 'u', 'ự' => 'u', 'ý' => 'y', 'ỳ' => 'y', 'ỷ' => 'y', 'ỹ' => 'y', 'ỵ' => 'y']);
+}
+$statusNorm = preg_replace('/[\x{0300}-\x{036f}]/u', '', str_replace(['đ', 'Đ'], ['d', 'D'], $statusLower));
 
 $isPaid = in_array($statusNorm, ['da thanh toan', 'paid', 'thanh cong'], true);
 $isFailed = in_array($paymentStatusRaw, ['failed', 'cancelled'], true) || in_array($statusNorm, ['thanh toan that bai', 'thanh toan da huy', 'quá hạn thanh toán', 'qua han thanh toan'], true);
@@ -58,7 +64,7 @@ $isPendingVnpay = $isVnpay && !$isPaid && !$isFailed && (
         <div class="mb-3 text-success" style="font-size: 48px;">
           <i class="fa-solid fa-shield-check"></i>
         </div>
-        <h4 class="fw-bold text-success mb-2">Đã nhận tiền thanh toán thành công!</h4>
+        <h4 class="fw-bold text-success mb-2">Đã nhận tiền <?= $isQrTransfer ? 'chuyển khoản' : 'thanh toán' ?> thành công!</h4>
         <p class="text-muted small mb-4">Trạng thái thanh toán: <span class="badge bg-success px-3 py-2 rounded-pill fs-6">Đã thanh toán</span></p>
         <div class="d-flex gap-2 justify-content-center flex-wrap">
           <a class="btn btn-success fw-bold px-4 py-2 rounded-3" href="<?= BASE_URL ?>/index.php?r=hoso" style="background: #059669; border: none;">

@@ -149,7 +149,7 @@ $orderPageUrl = static function (int $page) use ($orderListRoute, $q, $status, $
                                     <?php
                                     $stNorm = trim((string)($order['trang_thai_normalized'] ?? ''));
                                     $stLabel = trim((string)($order['trang_thai_hien_thi'] ?? ($order['trang_thai'] ?? 'Chờ xử lý')));
-                                    $paymentMethod = strtolower(trim((string)($order['hinh_thuc_thanh_toan'] ?? '')));
+                                    $paymentMethod = is_scalar($order['hinh_thuc_thanh_toan'] ?? null) ? strtolower(trim((string)$order['hinh_thuc_thanh_toan'])) : '';
                                     if ($paymentMethod === '') {
                                         $paymentMethod = strtolower(trim((string)($order['payment_method'] ?? 'cod')));
                                     }
@@ -312,6 +312,10 @@ $orderPageUrl = static function (int $page) use ($orderListRoute, $q, $status, $
                                     <div class="fw-bold small text-danger"><?= vnd($item['thanh_tien'] ?? 0) ?></div>
                                 </div>
                             <?php endforeach; ?>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2 px-1">
+                            <span class="small text-muted fw-bold text-uppercase">Tổng tiền</span>
+                            <span class="fw-bold text-danger"><?= vnd($orderDetail['tong_tien'] ?? 0) ?></span>
                         </div>
                     </div>
 

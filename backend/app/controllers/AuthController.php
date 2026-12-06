@@ -452,7 +452,7 @@ class AuthController {
             . '</div>';
 
         if (!$this->sendHtmlEmail($email, $subject, $html)) {
-            set_flash('error', 'Không gửi được email đặt lại mật khẩu. Vui lòng cấu hình máy chủ mail cho PHP/XAMPP để sử dụng chức năng này.');
+            set_flash('error', 'Không gửi được email đặt lại mật khẩu. Vui lòng thử lại sau.');
             header('Location: ' . BASE_URL . '/index.php?auth=forgot');
             exit;
         }
@@ -1259,7 +1259,12 @@ class AuthController {
             $payload['_profile_id'] = $targetProfileId;
         }
 
-        $ok = $this->model->luuKhaoSatKhachHang($hoTen, $email, $payload);
+        try {
+            $ok = $this->model->luuKhaoSatKhachHang($hoTen, $email, $payload);
+        } catch (Throwable $e) {
+            error_log('luuKhaoSatKhachHang failed: ' . $e->getMessage());
+            $ok = false;
+        }
         if (!$ok) {
             set_flash('error', 'Không thể lưu khảo sát. Vui lòng thử lại.');
             header("Location: " . BASE_URL . "/index.php?r=khaosat");

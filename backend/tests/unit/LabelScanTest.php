@@ -128,6 +128,25 @@ $check('presenter: lookup gọi một lần với id duy nhất', is_array($aske
 $pr2 = LabelScanPresenter::present($v, fn(array $ids) => []);
 $check('presenter: không tìm thấy -> không url, matched null', !isset($pr2['product']['url']) && $pr2['product']['matched_product_id'] === null && $pr2['conflicts'] === [] && $pr2['alternatives'] === []);
 
+// ---------- presentHistory (mở lại hội thoại đã đăng nhập) ----------
+$stored = $sample; unset($stored['evil']); $stored['usage'] = [['provider' => 'groq', 'model' => 'm', 'ok' => true]];
+$msgs = [
+    ['role' => 'user', 'content' => 'u', 'label_thumb' => true],
+    ['role' => 'assistant', 'content' => 'a', 'products' => [], 'label_scan' => $stored],
+    ['role' => 'assistant', 'content' => 'bad', 'label_scan' => ['status' => 'zzz']],
+    ['role' => 'assistant', 'content' => 'str', 'label_scan' => 'x'],
+    ['role' => 'assistant', 'content' => 'plain'],
+];
+$ph = LabelScanPresenter::presentHistory($msgs, ['SearchRecommendClient', 'validateLabelResponse'], $lookup);
+$check('history: tin có label_scan hợp lệ được present (cart_product, không usage)', isset($ph[1]['label_scan']['conflicts'][0]['cart_product']['name']) && !isset($ph[1]['label_scan']['usage']) && $ph[1]['content'] === 'a');
+$check('history: label_scan sai contract / không phải mảng -> bỏ khóa', !array_key_exists('label_scan', $ph[2]) && !array_key_exists('label_scan', $ph[3]) && $ph[2]['content'] === 'bad');
+$check('history: tin thường và label_thumb giữ nguyên', $ph[0] === $msgs[0] && $ph[4] === $msgs[4]);
+$noUsage = $stored; unset($noUsage['usage']);
+$ph2 = LabelScanPresenter::presentHistory([['label_scan' => $noUsage]], ['SearchRecommendClient', 'validateLabelResponse'], $lookup);
+$check('history: dữ liệu lưu không có usage vẫn hợp lệ', isset($ph2[0]['label_scan']['product']['url']));
+$ph3 = LabelScanPresenter::presentHistory([['label_scan' => $stored]], ['SearchRecommendClient', 'validateLabelResponse'], function () { throw new RuntimeException('db'); });
+$check('history: lookup ném lỗi -> bỏ label_scan, không ném', !array_key_exists('label_scan', $ph3[0]));
+
 // ---------- controller helpers ----------
 $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
 [$mime, $err] = LabelScanController::checkImage($png, 1024 * 1024);

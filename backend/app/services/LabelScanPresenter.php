@@ -100,6 +100,36 @@ final class LabelScanPresenter
         return $result;
     }
 
+    /**
+     * Lịch sử hội thoại: mỗi tin có label_scan (Flask lưu thô) được validate rồi present lại,
+     * nên giá/hiển thị luôn mới. Validate lỗi -> bỏ label_scan, không ném lỗi.
+     *
+     * @param array    $messages danh sách tin từ conversation.messages
+     * @param callable $validate fn(array): ?array — thường SearchRecommendClient::validateLabelResponse
+     * @param callable $lookup   như present()
+     */
+    public static function presentHistory(array $messages, callable $validate, callable $lookup): array
+    {
+        foreach ($messages as $i => $m) {
+            if (!is_array($m) || !array_key_exists('label_scan', $m)) {
+                continue;
+            }
+            $out = null;
+            try {
+                $valid = is_array($m['label_scan']) ? $validate($m['label_scan']) : null;
+                $out = is_array($valid) ? self::present($valid, $lookup) : null;
+            } catch (Throwable $e) {
+                $out = null;
+            }
+            if ($out === null) {
+                unset($messages[$i]['label_scan']);
+            } else {
+                $messages[$i]['label_scan'] = $out;
+            }
+        }
+        return $messages;
+    }
+
     /** @return array{id:string,name:string,price:int|float,image_url:string,url:string} */
     private static function card(string $id, array $row): array
     {

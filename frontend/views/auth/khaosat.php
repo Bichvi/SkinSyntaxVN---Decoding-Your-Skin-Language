@@ -767,6 +767,7 @@ $prefillHasProfile = $prefillSkinType !== '' || $prefillBase !== [];
 
     btnNext.addEventListener('click', function () {
       if (!isStepComplete(currentStep)) {
+        if (currentStep === 0) { validateCurrentStep(); return; }
         showStepError(currentStep, 'Vui lòng điền đầy đủ thông tin để qua bước mới.');
         return;
       }

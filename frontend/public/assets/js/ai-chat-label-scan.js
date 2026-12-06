@@ -208,11 +208,16 @@
     var name = String(product.name || '').trim();
     var brand = String(product.brand || '').trim();
     var shop = safeUrl(product.url);
+    var matchedId = String(product.matched_product_id || '').trim();
     if (!name && !brand && !shop) { return ''; }
+    // nút dùng chung trình xử lý [data-ai-add-cart] của widget (them_gio_hang_ajax), chỉ khi PHP đã xác nhận món có trong shop
+    var addCart = shop && matchedId
+      ? '<button type="button" class="ai-label-card__addcart" data-ai-add-cart="' + esc(matchedId) + '">🛒 Thêm vào giỏ</button>'
+      : '';
     return '<div class="ai-label-card__head">'
       + '<div class="ai-label-card__name">' + esc(name || 'Sản phẩm trong ảnh') + '</div>'
       + (brand ? '<div class="ai-label-card__brand">' + esc(brand) + '</div>' : '')
-      + (shop ? '<a class="ai-label-card__shop" href="' + esc(shop) + '">✓ Có bán tại shop</a>' : '')
+      + (shop ? '<div class="ai-label-card__shoprow"><a class="ai-label-card__shop" href="' + esc(shop) + '">✓ Có bán tại shop</a>' + addCart + '</div>' : '')
       + '</div>';
   }
 
@@ -405,7 +410,10 @@
 
   function thumbHtml(msgId) {
     var url = thumbs[String(msgId)];
-    if (!url) { return ''; }
+    if (!url) {
+      // Ảnh không bao giờ được lưu: tải lại trang/hội thoại thì chỉ còn ghi chú này
+      return '<div class="ai-label-card__thumb ai-label-card__thumb--gone" role="img" aria-label="Ảnh nhãn không được lưu">📷 Ảnh không được lưu để bảo vệ riêng tư</div>';
+    }
     return '<img class="ai-label-card__thumb" src="' + esc(url) + '" alt="Ảnh nhãn sản phẩm">';
   }
 
@@ -482,7 +490,12 @@
       var timer = setTimeout(function () { if (ctl) { ctl.abort(); } }, 30000);
       return fetch(opts.endpoint, {
         method: 'POST', body: toFormData(fields, blob), credentials: 'same-origin', signal: ctl ? ctl.signal : undefined
-      }).then(function (res) { return res.json(); })
+      }).then(function (res) {
+        return res.json().catch(function () {
+          // nginx trả 413 không phải JSON khi ảnh vượt giới hạn dung lượng
+          return res.status === 413 ? { ok: false, code: 'too_large' } : null;
+        });
+      })
         .catch(function () { return null; })
         .then(function (json) { clearTimeout(timer); return json; });
     };
@@ -549,7 +562,7 @@
         opts.addMessage({ role: 'user', content: '📷 Ảnh nhãn sản phẩm', id: userId, labelThumb: true });
         return withTyping(function () { return post(buildImagePayload(blob, opts.csrf, convId()), blob); });
       }).catch(function (err) {
-        say(err && err.code === 'too_large' ? 'Ảnh quá lớn. Bạn chụp lại hoặc chọn ảnh nhỏ hơn nhé.' : ERROR_TEXT.unavailable);
+        say(err && err.code === 'too_large' ? ERROR_TEXT.too_large : ERROR_TEXT.unavailable);
       }).then(function () { setBusy(false); });
     };
 

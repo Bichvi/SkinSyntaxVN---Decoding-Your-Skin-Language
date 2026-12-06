@@ -1194,7 +1194,7 @@ window.openSupportChat = function (evt) {
         <?php $hubAvatar = account_avatar_url(current_user() ?? []); ?>
         <img data-account-avatar <?= $hubAvatar !== '' ? 'src="' . h($hubAvatar) . '"' : 'hidden' ?> alt="">
       </span>
-      <span><small>Xin chào</small><strong><?= h($khachHang['ho_ten'] ?? $account['ho_ten'] ?? 'Bạn') ?></strong></span>
+      <span><small>Xin chào</small><strong data-account-display-name><?= h($khachHang['ho_ten'] ?? $account['ho_ten'] ?? 'Bạn') ?></strong></span>
     </a>
     <ul class="nav nav-tabs" id="accountTabs" role="tablist" aria-label="Các mục tài khoản">
       <li class="nav-item" role="presentation">
@@ -2408,6 +2408,10 @@ window.openSupportChat = function (evt) {
       msgEl.className = 'small text-success';
       const address = document.getElementById('profileSavedAddress');
       if (address) address.textContent = form.elements.dia_chi.value.trim() || 'Bạn chưa lưu địa chỉ giao hàng.';
+      const newName = form.elements.ho_ten ? form.elements.ho_ten.value.trim() : '';
+      if (newName) {
+        document.querySelectorAll('[data-account-display-name]').forEach(function (el) { el.textContent = newName; });
+      }
     } catch (err) {
       msgEl.textContent = 'Kết nối thất bại. Vui lòng thử lại.';
       msgEl.className = 'small text-danger';

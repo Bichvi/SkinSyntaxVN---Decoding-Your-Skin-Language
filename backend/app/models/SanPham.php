@@ -691,6 +691,44 @@ class SanPham {
     }
 
     /**
+     * Lấy chỉ một vài trường danh sách (vd. nhãn thẻ) của SP đang bán theo mã, projection hẹp để nhẹ payload.
+     * Trả về [ma_san_pham(string) => [field => list]]; id không tìm thấy/ẩn thì không có trong kết quả.
+     */
+    public function findTagFieldsByIds(array $ids, array $fields): array {
+        $order = [];
+        foreach ($ids as $id) {
+            $id = trim((string)$id);
+            if ($id !== '' && ctype_digit($id) && !isset($order[$id])) {
+                $order[$id] = (int)$id;
+            }
+        }
+        if (!$order || !$fields) {
+            return [];
+        }
+        $filter = ['$and' => [
+            ['ma_san_pham' => ['$in' => array_values($order)]],
+            $this->availableProductFilter(),
+        ]];
+        $projection = ['_id' => 0, 'ma_san_pham' => 1];
+        foreach ($fields as $f) {
+            $projection[(string)$f] = 1;
+        }
+        $out = [];
+        foreach ($this->db->san_pham->find($filter, ['projection' => $projection]) as $doc) {
+            $row = (array)$doc;
+            $key = (string)($row['ma_san_pham'] ?? '');
+            if ($key === '' || isset($out[$key])) {
+                continue;
+            }
+            foreach ($fields as $f) {
+                $v = $row[$f] ?? [];
+                $out[$key][$f] = is_iterable($v) ? array_values(is_array($v) ? $v : iterator_to_array($v)) : [];
+            }
+        }
+        return $out;
+    }
+
+    /**
      * Fallback cho khối sản phẩm tương tự khi AI/Neo4j chưa có dữ liệu.
      * Chỉ đọc catalog hiện tại, ưu tiên cùng thương hiệu hoặc cùng danh mục.
      */
@@ -838,7 +876,8 @@ class SanPham {
             $this->setError('Khong tim thay san pham can cap nhat.');
             return false;
         } catch (Throwable $e) {
-            $this->setError('Loi cap nhat trang thai san pham: ' . $e->getMessage());
+            error_log('updateProductVisibility failed: ' . $e->getMessage());
+            $this->setError('Không thể cập nhật trạng thái sản phẩm.');
             return false;
         }
     }
@@ -1708,6 +1747,44 @@ class SanPham {
     public function catalogFacets(string $q, string $cap1, string $cap2, array $extra): array {
         $key = 'catalogFacets:' . md5(json_encode([$q, $cap1, $cap2, $extra, 'v' => 4], JSON_UNESCAPED_UNICODE));
         return ProductQueryCache::remember($key, 120, fn() => $this->computeCatalogFacets($q, $cap1, $cap2, $extra));
+    }
+
+    /**
+     * Top hãng cho mega menu header (render ở mọi trang): [['name' => ..., 'count' => ...], ...].
+     * Cache Redis kiểu stale-while-revalidate: sau 120s vẫn trả bản cache ngay rồi làm mới sau response,
+     * hết hạn cứng 1 giờ. Key nằm dưới catalog:* nên sửa SP (deleteByPattern('catalog:*')) sẽ xóa luôn.
+     * Lỗi Mongo khi dựng ném ra (header.php bắt).
+     */
+    public function navigationTopBrands(int $limit = 9): array {
+        $limit = max(1, min(24, $limit));
+        $cacheKey = 'catalog:nav_top_brands:v1';
+        $build = fn(): array => [[
+            'brands' => array_values(array_slice((array)($this->catalogFacets('', '', '', [])['brands'] ?? []), 0, 24)),
+            '__refresh_after' => time() + 120,
+        ], 3600];
+
+        $hasCache = class_exists('CacheService');
+        if ($hasCache) {
+            $c = CacheService::getInstance()->get($cacheKey);
+            if (is_array($c) && is_array($c['brands'] ?? null)) {
+                $isSoftExpired = time() >= (int)($c['__refresh_after'] ?? 0);
+                if (!$isSoftExpired || function_exists('fastcgi_finish_request')) {
+                    if ($isSoftExpired) {
+                        require_once __DIR__ . '/../services/AfterResponse.php';
+                        AfterResponse::defer(static function () use ($cacheKey, $c, $build): void {
+                            CacheService::getInstance()->refreshIfCurrent($cacheKey, $c, $build);
+                        });
+                    }
+                    return array_slice($c['brands'], 0, $limit);
+                }
+            }
+        }
+
+        [$data, $ttl] = $build();
+        if ($hasCache) {
+            CacheService::getInstance()->set($cacheKey, $data, $ttl);
+        }
+        return array_slice($data['brands'], 0, $limit);
     }
 
     private function computeCatalogFacets(string $q, string $cap1, string $cap2, array $extra): array {
@@ -3120,7 +3197,7 @@ class SanPham {
                 return false;
             }
             if ((string)$payload['ma_danh_muc'] === '' || !$this->isLeafCategory($payload['ma_danh_muc'])) {
-                $this->setError('San pham chi duoc gan vao danh muc la (leaf category).');
+                $this->setError('Sản phẩm chỉ được gắn vào danh mục lá.');
                 return false;
             }
             $hierarchy = $this->getCanonicalCategoryHierarchy();
@@ -3136,7 +3213,8 @@ class SanPham {
             $this->emitCatalogEvent(CatalogEvents::TYPE_CREATED, (string)$payload['ma_san_pham'], ['reason' => 'admin_insert']);
             return true;
         } catch (Throwable $e) {
-            $this->setError('Loi them san pham: ' . $e->getMessage());
+            error_log('adminInsert failed: ' . $e->getMessage());
+            $this->setError('Không thể thêm sản phẩm. Vui lòng thử lại.');
             return false;
         }
     }
@@ -3151,7 +3229,7 @@ class SanPham {
             }
             $payload = $this->normalizeAdminPayload($data, $current);
             if ((string)$payload['ma_danh_muc'] === '' || !$this->isLeafCategory($payload['ma_danh_muc'])) {
-                $this->setError('San pham chi duoc gan vao danh muc la (leaf category).');
+                $this->setError('Sản phẩm chỉ được gắn vào danh mục lá.');
                 return false;
             }
             $hierarchy = $this->getCanonicalCategoryHierarchy();
@@ -3173,13 +3251,18 @@ class SanPham {
             $this->setError('Khong tim thay san pham can cap nhat.');
             return false;
         } catch (Throwable $e) {
-            $this->setError('Loi cap nhat san pham: ' . $e->getMessage());
+            error_log('adminUpdate failed: ' . $e->getMessage());
+            $this->setError('Không thể cập nhật sản phẩm.');
             return false;
         }
     }
 
     public function adminDelete(string $id): bool {
-        return $this->updateProductVisibility($id, 'inactive');
+        $ok = $this->updateProductVisibility($id, 'inactive');
+        if (!$ok && $this->getLastErrorMessage() === 'Không thể cập nhật trạng thái sản phẩm.') {
+            $this->setError('Không thể xóa sản phẩm.');
+        }
+        return $ok;
     }
 
     public function updateInventory(string $id, int $stock): bool {

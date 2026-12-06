@@ -752,7 +752,7 @@ class SanPhamController {
                 'reviews' => [],
                 'reviewPermission' => ['has_purchased' => false, 'has_reviewed' => false],
                 'activeTab' => trim((string)($_GET['tab'] ?? '')),
-                'detailUnavailableMessage' => 'Hiện chưa thể tải chi tiết sản phẩm. Vui lòng kiểm tra MongoDB hoặc thử lại sau.',
+                'detailUnavailableMessage' => 'Hiện chưa thể tải chi tiết sản phẩm. Vui lòng thử lại sau.',
                 'reviewErrorMessage' => '',
             ]);
             return;

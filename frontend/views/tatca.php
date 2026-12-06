@@ -459,7 +459,7 @@ $activeCount = count($activeChips);
   <?php if ($didYouMean !== null): ?>
     <div class="alert alert-info border-0 shadow-sm py-2 px-3 mb-3 search-did-you-mean" role="status" data-did-you-mean="<?= h($didYouMean['mode']) ?>" style="border-radius: 8px; font-size: 0.9rem;">
       <?php if ($didYouMean['mode'] === 'auto'): ?>
-        Đang hiển thị kết quả cho «<strong><?= h($didYouMean['corrected']) ?></strong>».
+        Có phải bạn muốn tìm «<strong><?= h($didYouMean['corrected']) ?></strong>»? Đang hiển thị kết quả cho từ khóa đã sửa.
         Tìm chính xác «<a href="<?= h($searchLink($didYouMean['original'], true)) ?>" class="fw-semibold" data-did-you-mean-exact><?= h($didYouMean['original']) ?></a>»
       <?php else: ?>
         Có phải bạn muốn tìm «<a href="<?= h($searchLink($didYouMean['corrected'])) ?>" class="fw-semibold" data-did-you-mean-link><?= h($didYouMean['corrected']) ?></a>»?

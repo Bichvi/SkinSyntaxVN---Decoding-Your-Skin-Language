@@ -876,6 +876,7 @@ switch ($r) {
         break;
 
     case 'admin_sp_xoa':
+    case 'admin_sp_delete': // alias: form Xóa của danhsachSP.php gọi tên này
         (new QuanTriController($pdo))->adminProductDelete();
         break;
 
@@ -1042,6 +1043,10 @@ switch ($r) {
         (new QuanTriController($pdo))->adminStaffDelete();
         break;
 
+    case 'admin_staff_hard_delete':
+        (new QuanTriController($pdo))->adminStaffHardDelete();
+        break;
+
     case 'admin_reviews':
         (new QuanTriController($pdo))->adminReviews();
         break;
@@ -1120,6 +1125,10 @@ switch ($r) {
     case 'staff_sp_xoa':
     case 'staff_product_delete':
         (new QuanTriController($pdo))->staffProductDelete();
+        break;
+
+    case 'staff_product_visibility':
+        (new QuanTriController($pdo))->staffProductVisibility();
         break;
 
     case 'staff_reviews':

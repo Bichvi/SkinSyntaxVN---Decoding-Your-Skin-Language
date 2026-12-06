@@ -810,6 +810,7 @@
     const jobId = button.dataset.approveScript;
     const editor = doc.getElementById(`script-${jobId}`);
     const text = editor ? editor.value.trim() : '';
+    if (!text) return detailMessage('Thiếu nội dung kịch bản.');
     if (text.length < MIN_SCRIPT_LENGTH) return detailMessage(`Kịch bản cần ít nhất ${MIN_SCRIPT_LENGTH} ký tự.`);
     if (approvingJobs.has(jobId)) return undefined;
     approvingJobs.add(jobId);

@@ -23,20 +23,22 @@
     }, 2600);
   }
 
-  function openLoginModal(returnFocus) {
+  function openLoginModal(returnFocus, serverMessage) {
+    var loginMessage = String(serverMessage || 'Đăng nhập để lưu sản phẩm yêu thích.');
     var trigger = document.querySelector('[data-bs-toggle="modal"][data-bs-target="#authModal"][data-auth-tab="login"]');
     if (trigger) {
       document.getElementById('authModal')?.addEventListener('hidden.bs.modal', function () {
         if (returnFocus?.getClientRects().length) returnFocus.focus({ preventScroll: true });
       }, { once: true });
       trigger.click();
-      showToast('Đăng nhập để lưu sản phẩm yêu thích nhé.');
+      showToast(loginMessage);
       return;
     }
+    showToast(loginMessage);
     var redirect = window.location.href;
     var target = String(config.loginUrl || 'index.php?r=dangnhap');
     target += (target.indexOf('?') >= 0 ? '&' : '?') + 'redirect=' + encodeURIComponent(redirect);
-    window.location.href = target;
+    window.setTimeout(function () { window.location.href = target; }, 1200);
   }
 
   function updateButtons(productId, isFavorite) {
@@ -91,7 +93,7 @@
       .then(function (result) {
         if (result.response.status === 401 || result.payload.code === 'login_required') {
           config.loggedIn = false;
-          openLoginModal(button);
+          openLoginModal(button, result.payload.message);
           return;
         }
         if (!result.response.ok || !result.payload.ok) {

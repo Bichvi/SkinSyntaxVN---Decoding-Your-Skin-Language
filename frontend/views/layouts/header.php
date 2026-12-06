@@ -100,7 +100,7 @@ $guideLinks = [];
 if (is_object($pdo)) {
   try {
     if (class_exists('SanPham')) {
-      $topBrands = array_slice((new SanPham($pdo))->catalogFacets('', '', '', [])['brands'] ?? [], 0, 9);
+      $topBrands = (new SanPham($pdo))->navigationTopBrands(9);
     }
   } catch (Throwable $e) {
     error_log('Navigation brand lookup failed: ' . get_class($e));
@@ -433,7 +433,7 @@ $socialLinks = [
             </span>
             <span class="header-account-toggle__copy">
               <?php if (is_logged_in()): ?>
-                <small>Chào, <?= h($accountDisplayName) ?></small>
+                <small>Chào, <span data-account-display-name><?= h($accountDisplayName) ?></span></small>
                 <strong><?= h($currentRole === 'admin' ? 'Quản trị' : ($currentRole === 'nhanvien' ? 'Nhân viên' : 'Tài khoản')) ?></strong>
               <?php else: ?>
                 <strong>Đăng nhập</strong>
@@ -449,7 +449,7 @@ $socialLinks = [
                 <span class="profile-photo" aria-hidden="true"><i class="fas fa-user"></i><img data-account-avatar <?= $headerAvatar !== '' ? 'src="' . h($headerAvatar) . '"' : 'hidden' ?> alt=""></span>
                 <span>
                   <small>Xin chào</small>
-                  <strong><?= h($accountDisplayName) ?></strong>
+                  <strong data-account-display-name><?= h($accountDisplayName) ?></strong>
                 </span>
               </a>
 

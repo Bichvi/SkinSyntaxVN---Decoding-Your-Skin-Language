@@ -33,3 +33,16 @@ $renderHomeProductCard = require __DIR__ . '/partials/home_product_card.php';
     </div>
   <?php endif; ?>
 </div>
+<script>
+document.addEventListener('skinsyntax:favorite-changed', function (event) {
+  var detail = event.detail || {};
+  if (detail.favorite) return;
+  var grid = document.querySelector('.favorite-page-grid');
+  if (!grid) return;
+  grid.querySelectorAll('.favorite-page-grid__item').forEach(function (item) {
+    var btn = item.querySelector('[data-favorite-product-id]');
+    if (btn && String(btn.getAttribute('data-favorite-product-id')) === String(detail.productId)) item.remove();
+  });
+  if (!grid.querySelector('.favorite-page-grid__item')) window.setTimeout(function () { window.location.reload(); }, 800);
+});
+</script>

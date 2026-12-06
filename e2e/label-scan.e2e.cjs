@@ -20,6 +20,12 @@ const TONER = 'Water, Glycolic Acid, Butylene Glycol, Salicylic Acid, Niacinamid
 
 async function openWidget(page) {
   await page.waitForSelector('[data-ai-chat-widget]');
+  // popup chao mung (welcome_popup.php) che nut chat voi khach moi vao: dong no neu dang hien
+  const welcomeClose = page.locator('[data-welcome-close]');
+  if (await welcomeClose.waitFor({ state: 'visible', timeout: 4000 }).then(() => true).catch(() => false)) {
+    await welcomeClose.click();
+    await page.locator('[data-welcome-backdrop]').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+  }
   if ((await page.getAttribute('[data-ai-chat-toggle]', 'aria-expanded')) !== 'true') await page.click('[data-ai-chat-toggle]');
   await page.waitForSelector('[data-ai-chat-input]', { state: 'visible' });
 }
@@ -160,6 +166,14 @@ const bodyText = (page) => page.locator('[data-ai-chat-widget]').innerText();
   await mp.waitForTimeout(600);
   rec('Mock XSS: rendered as text, no injected img, no dialog', (await mp.locator(`${CARD} img[src="x"]`).count()) === 0 && dialogs.length === 0 && (await mp.locator(CARD).last().innerText()).includes('<img src=x'), `dialogs=${dialogs.length}`);
   await mp.screenshot({ path: path.join(OUT, 'mock-xss.png') });
+  // Tải lại trang: ảnh không được lưu -> còn ghi chú riêng tư thay cho ảnh; thẻ quét vẫn dựng lại (nếu widget khôi phục được tin)
+  await mp.reload({ waitUntil: 'domcontentloaded' });
+  await openWidget(mp);
+  await mp.waitForTimeout(800);
+  const afterReload = await bodyText(mp);
+  rec('Mock reload: placeholder replaces the photo (not stored)', afterReload.includes('Ảnh không được lưu để bảo vệ riêng tư') && (await mp.locator('.ai-label-card__thumb--gone').count()) >= 1);
+  rec('Mock reload: scan card still rendered', (await mp.locator(CARD).count()) >= 1);
+  await mp.screenshot({ path: path.join(OUT, 'mock-reload-placeholder.png') });
   await mctx.close();
 
   rec('No page JS errors', pageErrors.length === 0, pageErrors.slice(0, 2).join(' | '));

@@ -3750,14 +3750,20 @@ def get_conversation(conv_id):
             
         messages = []
         for m in conv.get("messages", []):
-            messages.append({
+            item = {
                 "role": m.get("role"),
                 "content": m.get("content"),
                 "timestamp": m["timestamp"].isoformat() if isinstance(m.get("timestamp"), datetime) else str(m.get("timestamp")),
                 "products": m.get("products", []),
                 "conflicts": m.get("conflicts", [])
-            })
-            
+            }
+            # Kết quả quét nhãn (nếu có) để widget dựng lại thẻ
+            if isinstance(m.get("label_scan"), dict):
+                item["label_scan"] = m["label_scan"]
+            if m.get("label_thumb"):
+                item["label_thumb"] = True
+            messages.append(item)
+
         return jsonify({
             "ok": True,
             "conversation": {

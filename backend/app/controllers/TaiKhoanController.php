@@ -598,8 +598,8 @@ class TaiKhoanController {
         $account = $this->model->getAccountOverviewByEmail($email) ?: $user;
         $khachHang = $this->model->getKhachHangByEmail($email) ?? [];
         $skinProfile = $this->model->getSelectedSkinProfileByEmail($email) ?? [];
-        if (trim((string)($skinProfile['loai_da'] ?? '')) === '' && empty($skinProfile['base_profile'])) {
-            set_flash('info', 'Bạn cần tạo hồ sơ nền bằng Khảo sát đầy đủ trước khi cập nhật nhanh.');
+        if (trim((string)($skinProfile['loai_da'] ?? '')) === '' && empty(array_filter(array_diff_key((array)($skinProfile['base_profile'] ?? []), ['gioi_tinh' => 1, 'nam_sinh' => 1, 'updated_at' => 1]), static fn($v) => $v !== null && $v !== '' && $v !== []))) {
+            set_flash('error', 'Bạn cần tạo hồ sơ nền bằng Khảo sát đầy đủ trước khi cập nhật nhanh.');
             $profileId = trim((string)($skinProfile['profile_id'] ?? ''));
             $target = $profileId !== '' && empty($skinProfile['is_primary']) ? '&profile_id=' . rawurlencode($profileId) : '';
             redirect(BASE_URL . '/index.php?r=khaosat' . $target);
@@ -681,7 +681,7 @@ class TaiKhoanController {
         $selectedProfile = $this->model->getSelectedSkinProfileByEmail($email) ?? [];
         if (trim((string)($selectedProfile['loai_da'] ?? '')) === '' && empty($selectedProfile['base_profile'])) {
             $preserveDraft();
-            set_flash('info', 'Hãy hoàn thành Khảo sát đầy đủ cho hồ sơ này trước khi cập nhật nhanh.');
+            set_flash('error', 'Hãy hoàn thành Khảo sát đầy đủ cho hồ sơ này trước khi cập nhật nhanh.');
             $profileId = empty($selectedProfile['is_primary']) ? trim((string)($selectedProfile['profile_id'] ?? '')) : '';
             redirect(BASE_URL . '/index.php?r=khaosat' . ($profileId !== '' ? '&profile_id=' . rawurlencode($profileId) : ''));
         }
@@ -717,7 +717,7 @@ class TaiKhoanController {
 
         if (!$confirmedPermanent) {
             $preserveDraft();
-            set_flash('info', 'Bạn cần xác nhận rõ nếu muốn lưu thay đổi vào hồ sơ da lâu dài.');
+            set_flash('error', 'Bạn cần xác nhận rõ nếu muốn lưu thay đổi vào hồ sơ da lâu dài.');
             redirect(BASE_URL . '/index.php?r=khaosatnhanh');
         }
 
@@ -1010,10 +1010,12 @@ class TaiKhoanController {
     private function exportSurveyCsv(array $documents, array $summary, string $scope): void {
         $scope = $scope === 'summary' ? 'summary' : 'responses';
         $filename = 'skinsyntax-survey-' . $scope . '-' . date('Ymd-His') . '.csv';
-        header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
-        echo "\xEF\xBB\xBF";
-        $output = fopen('php://output', 'wb');
+        $output = null;
+        try {
+        $output = fopen('php://temp', 'w+b');
+        if ($output === false) {
+            throw new RuntimeException('Cannot open temporary CSV stream');
+        }
         if ($scope === 'summary') {
             fputcsv($output, ['template_id', 'version', 'feature', 'role', 'question_id', 'criterion', 'question_text', 'answer_count', 'average', 'satisfaction_rate', 'rating_1', 'rating_2', 'rating_3', 'rating_4', 'rating_5', 'median', 'positive_count', 'not_applicable_count']);
             foreach ($summary['criteria'] as $row) {
@@ -1030,7 +1032,25 @@ class TaiKhoanController {
                 fputcsv($output, array_map([$this, 'surveyCsvValue'], array_values($row)));
             }
         }
+        rewind($output);
+        $csv = stream_get_contents($output);
         fclose($output);
+        if ($csv === false) {
+            throw new RuntimeException('Cannot read temporary CSV stream');
+        }
+        } catch (Throwable $e) {
+            if (is_resource($output)) {
+                @fclose($output);
+            }
+            error_log('survey csv export failed: ' . $e->getMessage());
+            set_flash('error', 'Không thể xuất dữ liệu khảo sát. Vui lòng thử lại.');
+            $query = $_GET;
+            unset($query['format'], $query['scope']);
+            redirect(BASE_URL . '/index.php?' . http_build_query($query));
+        }
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        echo "\xEF\xBB\xBF" . $csv;
         exit;
     }
 

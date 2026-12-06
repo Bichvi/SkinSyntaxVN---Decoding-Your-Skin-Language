@@ -535,8 +535,9 @@ $isActiveCampaign = $isEditing && (($editing['status'] ?? '') === FlashSaleCampa
         const startInput = document.getElementById('inputStartAt');
         const endInput = document.getElementById('inputEndAt');
 
-        if (!nameInput.value.trim()) {
-            alert('Vui lòng nhập tên chiến dịch.');
+        const campaignName = nameInput.value.trim();
+        if (!campaignName || campaignName.length < 2 || campaignName.length > 150) {
+            alert(campaignName ? 'Tên chiến dịch phải từ 2 đến 150 ký tự.' : 'Tên chiến dịch Flash Sale không được để trống.');
             nameInput.focus();
             e.preventDefault();
             return;

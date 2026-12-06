@@ -29,6 +29,16 @@
   object-fit: cover;
 }
 
+.ai-label-card__thumb--gone {
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px dashed #c9d6e4;
+  background: #f6f9fc;
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .ai-label-card {
   --ls-green: var(--ai-accent, #2f6a4f);
   --ls-line: #e2ebf5;
@@ -51,6 +61,10 @@
 .ai-label-card__name { font-weight: 800; font-size: 14px; }
 .ai-label-card__brand { color: #64748b; }
 .ai-label-card__shop { display: inline-block; margin-top: 2px; color: var(--ls-green); font-weight: 700; text-decoration: none; }
+.ai-label-card__shoprow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px; }
+.ai-label-card__addcart { border: 0; border-radius: 999px; padding: 5px 12px; background: var(--ls-green); color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.ai-label-card__addcart:hover { filter: brightness(0.95); }
+.ai-label-card__addcart:disabled { opacity: 0.7; cursor: default; }
 
 .ai-label-card__block { padding-top: 8px; margin-top: 8px; border-top: 1px dashed var(--ls-line); }
 .ai-label-card > .ai-label-card__block:first-child { border-top: 0; margin-top: 0; padding-top: 0; }

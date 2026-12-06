@@ -2,6 +2,8 @@
 $supportChatEnabled = false;
 $supportChatMessages = [];
 $supportChatCustomerId = 0;
+$supportChatDraft = (string)($_SESSION['support_chat_draft'] ?? '');
+unset($_SESSION['support_chat_draft']);
 
 if (is_logged_in() && current_role() === 'khach_hang') {
   if (!class_exists('QuanTri')) {
@@ -93,7 +95,7 @@ if (is_logged_in() && current_role() === 'khach_hang') {
           <button class="support-chat-widget__icon-btn" type="button" data-support-chat-sticker-toggle aria-expanded="false" aria-controls="supportChatStickerTray" title="Chèn sticker">
             <i class="fa-regular fa-face-smile" aria-hidden="true"></i>
           </button>
-          <textarea class="form-control support-chat-widget__textarea" id="supportChatInput" name="noi_dung" rows="2" placeholder="Nhập tin nhắn…" required></textarea>
+          <textarea class="form-control support-chat-widget__textarea" id="supportChatInput" name="noi_dung" rows="2" placeholder="Nhập tin nhắn…" required><?= htmlspecialchars((string)($supportChatDraft ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
           <button type="submit" class="btn support-chat-widget__submit">Gửi</button>
         </div>
         <div class="support-chat-widget__sticker-tray" id="supportChatStickerTray" data-support-chat-sticker-tray hidden>

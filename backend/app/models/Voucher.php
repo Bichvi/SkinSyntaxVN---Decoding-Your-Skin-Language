@@ -231,7 +231,8 @@ class Voucher {
             return true;
 
         } catch (Throwable $e) {
-            $this->lastErrorMessage = 'Không thể lưu voucher: ' . $e->getMessage();
+            error_log('Voucher saveVoucher error: ' . $e->getMessage());
+            $this->lastErrorMessage = 'Không thể lưu voucher.';
             return false;
         }
     }

@@ -14,6 +14,9 @@ from .normalize import DATA_DIR, slugify
 
 ALIASES_PATH = DATA_DIR / "ingredient_aliases.yaml"
 MAX_INGREDIENTS = 30
+# Actives whose conflict rules have no rank limit (data/graph/conflict_rules.yaml): a 0.1% retinol cream lists retinol
+# far down the INCI list, so these are kept even after the first MAX_INGREDIENTS entries.
+ALWAYS_KEPT = frozenset({"retinol", "retinal", "tretinoin", "adapalene", "benzoyl_peroxide"})
 MAX_WORDS = 6        # longer fragments are descriptive sentences, not ingredient names
 MAX_CHARS = 60
 
@@ -338,11 +341,13 @@ def parse_ingredients(
     aliases: Mapping[str, AliasEntry] | None = None,
     max_items: int = MAX_INGREDIENTS,
 ) -> list[IngredientRef]:
-    """Ranked, de-duplicated refs (first occurrence wins); keeps the first ``max_items``."""
+    """Ranked, de-duplicated refs (first occurrence wins); keeps the first ``max_items`` plus any ``ALWAYS_KEPT``
+    active listed after them (with its real rank)."""
 
     table = load_aliases() if aliases is None else aliases
     refs: list[IngredientRef] = []
     seen: set[str] = set()
+    rank = 0
     fragments, from_heads = _extract(raw)
     for piece in fragments:
         slug = slugify(piece)
@@ -355,13 +360,13 @@ def parse_ingredients(
         if key in seen:
             continue
         seen.add(key)
+        rank += 1
+        if rank > max_items and key not in ALWAYS_KEPT:
+            continue
         if entry:
-            ref = IngredientRef(key, entry.inci, entry.inci, len(refs) + 1, entry.name_vi, entry.role)
+            refs.append(IngredientRef(key, entry.inci, entry.inci, rank, entry.name_vi, entry.role))
         else:
-            ref = IngredientRef(key, None, piece, len(refs) + 1)
-        refs.append(ref)
-        if len(refs) >= max_items:
-            break
+            refs.append(IngredientRef(key, None, piece, rank))
     return refs
 
 

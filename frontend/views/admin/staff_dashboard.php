@@ -146,6 +146,9 @@ $initialChar = mb_strtoupper(mb_substr(trim($staffName), 0, 1));
 </style>
 
 <div class="container-fluid px-4 py-4">
+    <?php if ($staffDashboardError !== ''): ?>
+        <div class="alert alert-danger py-2 px-3 mb-3" role="alert" id="staffDashboardTopError"><?= h($staffDashboardError) ?></div>
+    <?php endif; ?>
     <!-- GREETING HERO BANNER -->
     <div class="staff-hero-card p-3.5 mb-4">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
@@ -306,9 +309,6 @@ $initialChar = mb_strtoupper(mb_substr(trim($staffName), 0, 1));
                         <button type="submit" class="btn btn-sm text-white" style="background: #183B2B;">Lọc ngày</button>
                         <a href="index.php?r=staff_dashboard" class="btn btn-sm btn-outline-secondary">Đặt lại</a>
                     </div>
-                    <?php if ($staffDashboardError !== ''): ?>
-                        <div class="col-12"><div class="alert alert-danger py-2 px-3 mb-0 small"><?= h($staffDashboardError) ?></div></div>
-                    <?php endif; ?>
                 </form>
                 <div class="row g-2 mb-2">
                     <div class="col-6 col-md-3"><div class="rounded-3 border p-2 h-100"><div class="small text-muted">Hoạt động trong kỳ</div><div class="fw-bold text-success tabular-nums"><?= number_format($workloadActivityTotal) ?></div></div></div>

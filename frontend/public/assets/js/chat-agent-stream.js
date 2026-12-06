@@ -76,7 +76,13 @@
           throw new Error('Trợ lý đang bận, bạn thử lại sau nhé.');
         });
       }
-      if (!response.ok || !response.body) throw new Error('Agent response unavailable');
+      if (!response.ok) {
+        return response.json().catch(function () { return {}; }).then(function (payload) {
+          var msg = payload && typeof payload.error === 'string' && payload.error ? payload.error : 'Agent response unavailable';
+          throw new Error(msg);
+        });
+      }
+      if (!response.body) throw new Error('Agent response unavailable');
       request.reader = response.body.getReader();
       var decoder = new TextDecoder();
       var buffer = '';

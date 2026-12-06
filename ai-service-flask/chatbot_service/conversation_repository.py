@@ -45,7 +45,8 @@ def create_new_conversation(email: str, first_message: str) -> str:
         raise e
 
 
-def save_chat_messages(conv_id: str, email: str, user_text: str, assistant_text: str, products: list = None, conflicts: list = None):
+def save_chat_messages(conv_id: str, email: str, user_text: str, assistant_text: str, products: list = None, conflicts: list = None,
+                       label_scan: dict = None):
     try:
         db = get_mongodb_connection()
         now = datetime.utcnow()
@@ -61,6 +62,10 @@ def save_chat_messages(conv_id: str, email: str, user_text: str, assistant_text:
             "products": products or [],
             "conflicts": conflicts or []
         }
+        if label_scan:
+            # Chỉ lưu kết quả quét để dựng lại thẻ; ảnh nhãn không bao giờ được lưu
+            assistant_msg["label_scan"] = label_scan
+            user_msg["label_thumb"] = True
         
         preview = assistant_text[:100] + "..." if len(assistant_text) > 100 else assistant_text
         db.chat_conversations.update_one(

@@ -720,6 +720,10 @@ class TaiKhoan {
             'updated_at' => new \MongoDB\BSON\UTCDateTime()
         ];
         if ($hoTen !== '') $updateData['ho_ten'] = $hoTen;
+        // getSkinProfileByEmail ưu tiên skin_base_profile.loai_da nên phải đổi cùng lúc.
+        if (is_array($kh['skin_base_profile'] ?? null) || is_object($kh['skin_base_profile'] ?? null)) {
+            $updateData['skin_base_profile.loai_da'] = trim($loaiDa);
+        }
 
         try {
             $this->db->khach_hang->updateOne(['ma_kh' => $kh['ma_kh']], ['$set' => $updateData]);
@@ -953,7 +957,12 @@ class TaiKhoan {
 
         $hashMoi = password_hash($matKhauMoi, PASSWORD_BCRYPT);
         $regex = new \MongoDB\BSON\Regex('^' . preg_quote($email) . '$', 'i');
-        $result = $this->db->nguoidung->updateOne(['email' => $regex], ['$set' => ['mat_khau' => $hashMoi]]);
+        try {
+            $result = $this->db->nguoidung->updateOne(['email' => $regex], ['$set' => ['mat_khau' => $hashMoi]]);
+        } catch (Throwable $e) {
+            error_log('capNhatMatKhauTheoEmail failed: ' . $e->getMessage());
+            return ['ok' => false, 'message' => 'Không thể đổi mật khẩu.'];
+        }
         self::forgetRequestCache();
 
         return $result->getModifiedCount() > 0

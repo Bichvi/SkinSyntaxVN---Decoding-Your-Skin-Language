@@ -161,7 +161,7 @@
     let message = '';
     if (files.length > 5) message = 'Bạn có thể tải tối đa 5 ảnh.';
     else if (files.some(file => file.size > 5 * 1024 * 1024)) message = 'Mỗi ảnh phải có dung lượng tối đa 5 MB.';
-    else if (files.some(file => file.type && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))) message = 'Vui lòng chọn ảnh JPG, PNG hoặc WebP.';
+    else if (files.some(file => file.type && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))) message = 'Chỉ nhận ảnh JPG, PNG hoặc WebP hợp lệ, tối đa 5 MB và 16 triệu pixel mỗi ảnh.';
     imageError.textContent = message || (files.length ? 'Đã chọn ' + files.length + ' ảnh.' : '');
     imageError.classList.toggle('text-danger', Boolean(message));
     imageError.classList.toggle('text-muted', !message);

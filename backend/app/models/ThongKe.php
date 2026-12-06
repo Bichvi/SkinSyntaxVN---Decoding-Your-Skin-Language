@@ -93,9 +93,11 @@ class ThongKe {
         $limit = max(1, min(50, $limit));
         $options = [
             'sort' => ['ngay_tao' => -1, 'created_at' => -1, 'ma_san_pham' => -1],
-            'limit' => $limit
+            'limit' => $limit,
+            // Chỉ lấy các trường dùng bên dưới: document san_pham đầy đủ rất nặng khi tải qua Atlas.
+            'projection' => ['_id' => 0, 'ma_san_pham' => 1, 'ten_san_pham' => 1, 'link_hinh_anh' => 1, 'hinh_anh' => 1, 'trang_thai' => 1],
         ];
-        
+
         $cursor = $this->db->san_pham->find([], $options);
         $items = [];
         

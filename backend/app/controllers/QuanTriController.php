@@ -462,7 +462,7 @@ class QuanTriController {
         }
 
         $id = max(0, (int)($_POST['ma_voucher'] ?? 0));
-        $ok = $id > 0 ? $this->voucherModel->deleteVoucher($id) : false;
+        $ok = $this->voucherModel->deleteVoucher($id);
         $message = $ok
             ? 'Đã xóa voucher.'
             : ((string)($this->voucherModel->getLastErrorMessage() ?? 'Không thể xóa voucher.'));
@@ -487,7 +487,7 @@ class QuanTriController {
             CacheService::getInstance()->deleteByPattern('catalog:*');
         }
         set_flash($ok ? 'success' : 'error', $ok ? 'Đã lưu danh mục.' : $errorMessage);
-        redirect(BASE_URL . '/index.php?r=admin_categories');
+        redirect(BASE_URL . '/index.php?r=admin_categories' . (!$ok && $id > 0 ? '&edit=' . $id : ''));
     }
 
     public function adminCategoryDelete(): void {
@@ -572,12 +572,17 @@ class QuanTriController {
     }
 
     public function adminStaffDelete(): void {
-        $this->requireRole(['admin']);
+        $user = $this->requireRole(['admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             redirect(BASE_URL . '/index.php?r=admin_users');
         }
 
         $id = max(0, (int)($_POST['ma_nv'] ?? 0));
+        $currentStaffId = (int)($user['ma_nv'] ?? 0);
+        if ($currentStaffId > 0 && $currentStaffId === $id) {
+            set_flash('error', 'Không thể tự khóa chính tài khoản admin đang đăng nhập.');
+            redirect(BASE_URL . '/index.php?r=admin_users');
+        }
         $ok = $id > 0 ? $this->model->deleteStaff($id) : false;
         $errorMessage = method_exists($this->model, 'getLastErrorMessage')
             ? (($this->model->{'getLastErrorMessage'}() ?: 'Không thể cập nhật nhân viên.'))
@@ -636,7 +641,16 @@ class QuanTriController {
         }
 
         $viewDir = defined('VIEW_DIR') ? VIEW_DIR : __DIR__ . '/../views';
-        require $viewDir . '/admin/order_print.php';
+        ob_start();
+        try {
+            require $viewDir . '/admin/order_print.php';
+        } catch (Throwable $e) {
+            ob_end_clean();
+            error_log('order print failed for order ' . $orderId . ': ' . $e->getMessage());
+            set_flash('error', 'Không thể tải dữ liệu bản in của đơn hàng. Vui lòng quay lại chi tiết đơn hàng và thử lại.');
+            redirect(BASE_URL . '/index.php?r=' . $route . '&detail=' . $orderId);
+        }
+        ob_end_flush();
         exit;
     }
 
@@ -897,9 +911,17 @@ class QuanTriController {
     }
 
     private function sendXlsxReport(string $filename, array $sheets): void {
-        $tmp = tempnam(sys_get_temp_dir(), 'skinsyntax_report_');
+        $tmp = @tempnam(sys_get_temp_dir(), 'skinsyntax_report_');
         $zip = new ZipArchive();
-        $zip->open($tmp, ZipArchive::OVERWRITE);
+        if ($tmp === false || $zip->open($tmp, ZipArchive::OVERWRITE) !== true) {
+            if (is_string($tmp)) {
+                @unlink($tmp);
+            }
+            set_flash('error', 'Không thể tạo tệp báo cáo. Vui lòng thử lại.');
+            $query = $_GET;
+            unset($query['export']);
+            redirect(BASE_URL . '/index.php?' . http_build_query($query));
+        }
         $zip->addFromString('[Content_Types].xml', $this->xlsxContentTypes(count($sheets)));
         $zip->addFromString('_rels/.rels', $this->xlsxRootRels());
         $zip->addFromString('xl/workbook.xml', $this->xlsxWorkbookXml(array_keys($sheets)));
@@ -910,7 +932,13 @@ class QuanTriController {
             $zip->addFromString('xl/worksheets/sheet' . $index . '.xml', $this->xlsxSheetXml($rows));
             $index++;
         }
-        $zip->close();
+        if (!$zip->close() || !is_file($tmp) || filesize($tmp) === 0) {
+            @unlink($tmp);
+            set_flash('error', 'Không thể tạo tệp báo cáo. Vui lòng thử lại.');
+            $query = $_GET;
+            unset($query['export']);
+            redirect(BASE_URL . '/index.php?' . http_build_query($query));
+        }
 
         while (ob_get_level() > 0) {
             ob_end_clean();
@@ -1016,13 +1044,19 @@ class QuanTriController {
         try {
             $questions = $hoiDapModel->listAdminQuestions('pending', '', 6);
         } catch (Throwable $e) {}
+        $reviews = [];
+        try {
+            $reviews = $this->model->listReviews('', ['trang_thai_phan_hoi' => 'pending', 'limit' => 60]);
+        } catch (Throwable $e) {
+            error_log('staffDashboard reviews read failed: ' . $e->getMessage());
+        }
 
         $this->renderAdmin('staff_dashboard', [
             'summary' => $summary,
             'user' => $user,
             'pendingOrders' => $this->model->listOrders('', 'pending'),
             'conversations' => $this->model->listChatConversations(true, 20),
-            'reviews' => $this->model->listReviews('', ['trang_thai_phan_hoi' => 'pending', 'limit' => 60]),
+            'reviews' => $reviews,
             'questions' => $questions,
             'staffTrend' => $this->model->getStaffWorkloadTrend($dashboardFilters['start_date'], $dashboardFilters['end_date']),
             'staffDashboardStartDate' => $dashboardFilters['start_date'],
@@ -1037,9 +1071,20 @@ class QuanTriController {
         $q = trim((string)($_GET['q'] ?? ''));
         $status = trim((string)($_GET['status'] ?? ''));
         $detailId = max(0, (int)($_GET['detail'] ?? 0));
-        $orderView = $this->paginateOrderList($this->model->listOrders($q, $status));
+        $orderList = [];
+        $orderDetailData = null;
+        try {
+            $orderList = $this->model->listOrders($q, $status);
+            $orderDetailData = $detailId > 0 ? $this->model->getOrderById($detailId) : null;
+        } catch (Throwable $e) {
+            error_log('staffOrders read failed: ' . $e->getMessage());
+            $orderList = [];
+            $orderDetailData = null;
+            set_flash('error', 'Không thể tải dữ liệu đơn hàng lúc này. Vui lòng tải lại trang sau ít phút.');
+        }
+        $orderView = $this->paginateOrderList($orderList);
         $this->renderAdmin('orders', $orderView + [
-            'orderDetail' => $detailId > 0 ? $this->model->getOrderById($detailId) : null,
+            'orderDetail' => $orderDetailData,
             'statusOptions' => $this->model->getOrderStatusOptions(),
             'q' => $q,
             'status' => $status,
@@ -1515,8 +1560,8 @@ class QuanTriController {
         $reply = trim((string)($_POST['phan_hoi'] ?? ''));
         $wordCount = $this->countWords($reply);
 
-        if ($wordCount > 1000) {
-            set_flash('error', 'Nội dung phản hồi không được vượt quá 1000 từ.');
+        if ($reply === '' || $wordCount > 1000) {
+            set_flash('error', $reply === '' ? 'Vui lòng nhập nội dung phản hồi.' : 'Nội dung phản hồi không được vượt quá 1000 từ.');
             $returnQuery = trim((string)($_POST['return_query'] ?? ''));
             if ($returnQuery !== '') {
                 redirect(BASE_URL . '/index.php?r=staff_reviews&' . $returnQuery);
@@ -1613,6 +1658,10 @@ class QuanTriController {
         }
         $questionId = max(0, (int)($_POST['ma_hoi_dap'] ?? 0));
         $answer = trim((string)($_POST['tra_loi'] ?? ''));
+        if ($answer === '') {
+            set_flash('error', 'Vui lòng nhập nội dung trả lời.');
+            redirect(BASE_URL . '/index.php?r=admin_questions');
+        }
         global $db;
         try {
             $ok = (new HoiDap($db ?? $this->pdo))->answerQuestion(
@@ -1688,7 +1737,11 @@ class QuanTriController {
             redirect(BASE_URL . '/index.php?r=lichsuchat');
         }
 
-        $result = $this->model->sendCustomerChat((string)($user['email'] ?? ''), trim((string)($_POST['noi_dung'] ?? '')));
+        $draft = trim((string)($_POST['noi_dung'] ?? ''));
+        $result = $this->model->sendCustomerChat((string)($user['email'] ?? ''), $draft);
+        if (empty($result['ok'])) {
+            $_SESSION['support_chat_draft'] = mb_substr($draft, 0, 2000);
+        }
         set_flash(!empty($result['ok']) ? 'success' : 'error', (string)($result['message'] ?? 'Không thể gửi tin nhắn.'));
         redirect(BASE_URL . '/index.php?r=lichsuchat');
     }
@@ -2245,7 +2298,8 @@ class QuanTriController {
 
         $newState = $this->flashSaleModel->toggleCampaign($id);
         if ($newState === null) {
-            set_flash('error', 'Không tìm thấy chiến dịch để thay đổi trạng thái.');
+            $toggleErr = (string)($this->flashSaleModel->getLastErrorMessage() ?? '');
+            set_flash('error', $toggleErr !== '' ? $toggleErr : 'Không tìm thấy chiến dịch để thay đổi trạng thái.');
         } else {
             $msg = $newState ? 'Đã bật kích hoạt chiến dịch Flash Sale.' : 'Đã tắt chiến dịch Flash Sale thành công.';
             set_flash('success', $msg);

@@ -263,14 +263,17 @@ $productStatusData = [
                             <tr><th>Ngày</th><th class="text-end">Đơn hoàn tất</th><th class="text-end">Doanh thu</th><th class="text-end">Đơn TB</th></tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($salesTrend as $salesRow): ?>
+                        <?php $salesTrendHasData = false; foreach ($salesTrend as $salesRow) { if ((int)($salesRow['so_don'] ?? 0) > 0 || (float)($salesRow['doanh_thu'] ?? 0) > 0) { $salesTrendHasData = true; break; } } ?>
+                        <?php if (!$salesTrendHasData): ?>
+                            <tr class="dashboard-empty-row"><td colspan="4" class="text-center text-muted py-4">Không có giao dịch trong khoảng thời gian đã chọn.</td></tr>
+                        <?php else: foreach ($salesTrend as $salesRow): ?>
                             <tr>
                                 <td><?= h((string)($salesRow['nhan_day_du'] ?? '')) ?></td>
                                 <td class="text-end"><?= number_format((int)($salesRow['so_don'] ?? 0)) ?></td>
                                 <td class="text-end fw-semibold text-success"><?= vnd($salesRow['doanh_thu'] ?? 0) ?></td>
                                 <td class="text-end text-muted"><?= vnd($salesRow['gia_tri_trung_binh'] ?? 0) ?></td>
                             </tr>
-                        <?php endforeach; ?>
+                        <?php endforeach; endif; ?>
                         </tbody>
                     </table>
                 </div>
