@@ -14,7 +14,7 @@ Dưới video là lưới sản phẩm cố định (`frontend/views/live.php`, 
 
 Live người thật có deal (`phien_live.danh_sach_deal`, `LiveOffer`), nhưng `so_luong_kho_deal` đang được hiểu là giới hạn của mỗi khách chứ không phải suất chung cả phiên (`LiveController.php` dòng so `$total > $limit` theo giỏ của một khách). Thiết kế này không sửa live người thật, nhưng phần giữ suất viết để dùng lại được.
 
-Giá live được kiểm lại lúc tạo đơn: `HoaDon::taoDonHang` gọi `fetchProductPrice` gọi `LiveOffer::cartPricing` dựa trên `$_SESSION['live_cart_offers']`. Hủy đơn đi qua `CommerceAftercare::transition(..., 'cancelled', ...)`, nơi đã hoàn kho và voucher. Đơn VNPay quá 15 phút chưa trả tiền bị hủy bởi `HoaDon::cancelExpiredVnpayOrders`, cũng qua `transition`.
+Giá live được kiểm lại lúc tạo đơn: `HoaDon::taoDonHang` gọi `fetchProductPrice` gọi `LiveOffer::cartPricing` dựa trên `$_SESSION['live_cart_offers']`. Hủy đơn đi qua `CommerceAftercare::transition(..., 'cancelled', ...)`, nơi đã hoàn kho và voucher. Shop không dùng VNPay; thanh toán online là chuyển khoản QR (`hinh_thuc_thanh_toan = bank_transfer_qr`) đối soát qua SePay (webhook `admin_sepay_webhook`, đánh dấu đã trả bằng `HoaDon::markPaidByTransfer`). Đơn QR chưa trả chỉ bị hủy sau 24 giờ bởi `HoaDon::cancelExpiredQrOrders(24)`, và hàm này chỉ chạy khi khách mở trang đơn hàng (`TaiKhoanController`), cũng qua `transition`.
 
 ## Mục tiêu
 
@@ -95,11 +95,11 @@ Nguồn sự thật của giá live mascot là suất trong `ai_live_deals`, tra
 
 Khi đang giữ suất, dòng sản phẩm đó trong giỏ bị khóa ở số suất giữ: không tăng được (thông báo "giá live chỉ áp dụng cho số suất bạn đang giữ"); giảm số lượng thì giảm suất giữ tương ứng và trả phần dư; xóa dòng thì trả suất. Muốn mua thêm giá thường thì đặt đơn khác sau.
 
-Dòng giá live mascot chỉ thanh toán bằng COD hoặc VNPay. Trang thanh toán ẩn chuyển khoản QR khi giỏ thanh toán có dòng này, vì đơn QR chờ tới 24 giờ mới tự hủy và sẽ giữ suất đã bán quá lâu.
+Dòng giá live mascot thanh toán bằng COD hoặc chuyển khoản QR qua SePay (người dùng xác nhận shop dùng SePay, không dùng VNPay). Trang thanh toán ẩn lựa chọn VNPay khi giỏ thanh toán có dòng này.
 
 Khi `HoaDon::taoDonHang` tạo đơn có dòng giá live mascot: chuyển suất thành đơn bằng lệnh nguyên tử (gắn `order_id`, cộng `sold` và `sold_by[owner]`) trước khi ghi đơn; nếu suất đã hết hạn thì báo "Giá sản phẩm trong phiên live vừa thay đổi" như luồng hiện có. Nếu ghi đơn thất bại sau khi đã chuyển suất thì trả suất lại (cùng kiểu hoàn kho khi tạo đơn lỗi). Sau khi đặt đơn thì xóa `live_cart_offers` của sản phẩm như hiện nay.
 
-Đơn VNPay: suất đã gắn đơn không còn hết hạn theo 10 phút; nếu thanh toán thất bại hoặc quá hạn, đơn bị hủy qua `transition` và suất được trả ở bước 6.
+Đơn chuyển khoản SePay: suất đã gắn đơn không còn hết hạn theo 10 phút, nhưng đơn có hạn trả tiền 15 phút kể từ lúc đặt (ghi trên suất là `pay_by`, và trang thông tin chuyển khoản sau khi đặt hiện đồng hồ đếm ngược và câu "Chuyển khoản trong 15 phút để giữ giá live"). Quá hạn mà SePay chưa báo đã nhận tiền thì đơn bị hủy qua `transition` với lý do "Quá hạn thanh toán suất giá live" và suất được trả ở bước 6. Việc quét đơn quá hạn chạy lười, không cần tác vụ nền: mỗi lần gọi API trạng thái phiên mascot và API giữ suất, quét các suất đã gắn đơn QR có `pay_by` đã qua của chiến dịch đó; cộng thêm một lần quét cho mọi chiến dịch khi khách mở trang đơn hàng, cạnh `cancelExpiredQrOrders`. Đơn COD không có hạn trả tiền. Tiền SePay về sau khi đơn đã bị hủy được xử lý theo luồng hoàn tiền hiện có, ngoài phạm vi.
 
 ### 6. Hủy đơn
 
@@ -132,13 +132,13 @@ MongoDB Atlas là nơi lưu chính, không quay về Mongo cục bộ. PHP khôn
 
 ## Kiểm thử
 
-- Đơn vị: đồng hồ chương trình (trước lần giới thiệu đầu là "sắp mở", sản phẩm có nhiều đoạn lấy đoạn đầu, deal bị cắt ở `ends_at`, sản phẩm không có trong `program`, chiến dịch định dạng cũ không có `program`); kiểm tra cấu hình admin; `cartPricing` loại mascot (suất của người khác, hết hạn, vượt số lượng, giá chụp lúc giữ không đổi khi admin sửa giá); khóa số lượng dòng giỏ đang giữ suất; giới hạn 2 lần giữ; ẩn QR khi có dòng giá live mascot.
-- Tích hợp trên MongoDB cục bộ có database thử riêng: 30 yêu cầu giữ đồng thời cho deal 20 suất thì đúng 20 thành công; giới hạn mỗi khách; hết hạn trả suất; chuyển thành đơn; hủy đơn trả suất đúng một lần; VNPay quá hạn trả suất.
+- Đơn vị: đồng hồ chương trình (trước lần giới thiệu đầu là "sắp mở", sản phẩm có nhiều đoạn lấy đoạn đầu, deal bị cắt ở `ends_at`, sản phẩm không có trong `program`, chiến dịch định dạng cũ không có `program`); kiểm tra cấu hình admin; `cartPricing` loại mascot (suất của người khác, hết hạn, vượt số lượng, giá chụp lúc giữ không đổi khi admin sửa giá); khóa số lượng dòng giỏ đang giữ suất; giới hạn 2 lần giữ; ẩn VNPay khi có dòng giá live mascot.
+- Tích hợp trên MongoDB cục bộ có database thử riêng: 30 yêu cầu giữ đồng thời cho deal 20 suất thì đúng 20 thành công; giới hạn mỗi khách; hết hạn trả suất; chuyển thành đơn; hủy đơn trả suất đúng một lần; đơn chuyển khoản SePay quá 15 phút chưa trả thì bị hủy và trả suất; SePay báo đã trả trong hạn thì suất giữ nguyên là đã bán.
 - E2E trên server fixture cục bộ: admin đặt deal, khách thấy thẻ ghim và đồng hồ, giữ suất, thanh toán COD, khách thứ hai thấy số suất giảm.
 
 ## Quyết định do Claude chọn (người dùng xem khi duyệt)
 
-Deal mở từ lần giới thiệu đầu, không lặp (vì buổi diễn phát một lần). Giá chốt lúc giữ suất. Dừng khẩn vẫn tôn trọng suất đang giữ. Tối đa 2 lần giữ mỗi khách mỗi deal. Dòng giỏ đang giữ suất bị khóa số lượng; giá live tra theo suất trong database. Dòng giá live chỉ COD hoặc VNPay. Giới hạn mỗi khách mặc định 2. Sản phẩm không có đoạn giới thiệu thì không có deal.
+Deal mở từ lần giới thiệu đầu, không lặp (vì buổi diễn phát một lần). Giá chốt lúc giữ suất. Dừng khẩn vẫn tôn trọng suất đang giữ. Tối đa 2 lần giữ mỗi khách mỗi deal. Dòng giỏ đang giữ suất bị khóa số lượng; giá live tra theo suất trong database. Dòng giá live thanh toán COD hoặc chuyển khoản SePay; đơn SePay có hạn trả tiền 15 phút, quét lười. Giới hạn mỗi khách mặc định 2. Sản phẩm không có đoạn giới thiệu thì không có deal.
 
 ## Để người xây quyết
 
