@@ -204,7 +204,7 @@
             if (message.is_ai && (message.reply_to_sender_name || original?.sender_name)) {
                 const target = document.createElement('div');
                 target.className = 'ss-live-syna-target';
-                target.textContent = 'SYNA đang trả lời @' + (message.reply_to_sender_name || original.sender_name);
+                target.textContent = 'SYNA trả lời @' + (message.reply_to_sender_name || original.sender_name);
                 element.appendChild(target);
             }
         }
