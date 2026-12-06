@@ -59,8 +59,14 @@ final class LiveBuyIntent
 
     private static function quantity(string $folded): int
     {
-        if (preg_match('/(?<![\d.,])(\d{1,3})(?![\d.,%]|\s?(?:ml|g|mg|l)\b)/', $folded, $m)) {
-            return min(self::MAX_QTY, max(1, (int)$m[1]));
+        // Chỉ nhận số gắn với ý mua; số trong tên hoặc mã sản phẩm (902, SPF 50, 30 Days) không phải số lượng.
+        $patterns = [
+            '/\b(?:mua|dat|chot|lay|order)\s+(\d{1,3})(?![\d.,%])(?!\s?(?:ml|g|mg|l)\b)/',
+            '/(?<![\d.,])(\d{1,3})\s*(?:chai|hop|tuyp|cai|lo|hu|goi|cay|mieng|bo|san pham|sp)\b/',
+            '/\b(?:so luong|sl|x)\s*:?\s*(\d{1,3})\b/',
+        ];
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $folded, $m)) return min(self::MAX_QTY, max(1, (int)$m[1]));
         }
         return 1;
     }

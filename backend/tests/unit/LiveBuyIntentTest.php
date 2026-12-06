@@ -40,5 +40,25 @@ $check('none_negated', $r['status'] === 'none');
 $r = LiveBuyIntent::match('mua 50 serum klairs', $products);
 $check('qty_clamped_10', $r['status'] === 'one' && $r['quantity'] === 10);
 
+// Số nằm trong tên sản phẩm không phải số lượng.
+$numbered = $products + [
+    '904' => ['ma_san_pham' => '904', 'ten_san_pham' => 'Tinh chất Some By Mi 30 Days', 'thuong_hieu' => 'Some By Mi', 'loai_san_pham' => 'tinh chất'],
+    '905' => ['ma_san_pham' => '905', 'ten_san_pham' => 'Sản phẩm thử nghiệm 905', 'thuong_hieu' => '', 'loai_san_pham' => ''],
+];
+$r = LiveBuyIntent::match('cho mình mua sản phẩm thử nghiệm 905', $numbered);
+$check('qty_ignores_product_code', $r['status'] === 'one' && $r['product_id'] === '905' && $r['quantity'] === 1);
+
+$r = LiveBuyIntent::match('mua tinh chất some by mi 30 days', $numbered);
+$check('qty_ignores_number_in_name', $r['status'] === 'one' && $r['product_id'] === '904' && $r['quantity'] === 1);
+
+$r = LiveBuyIntent::match('mua 2 tinh chất some by mi 30 days', $numbered);
+$check('qty_after_buy_word_with_number_in_name', $r['status'] === 'one' && $r['quantity'] === 2);
+
+$r = LiveBuyIntent::match('lấy some by mi 3 chai', $numbered);
+$check('qty_before_unit_word', $r['status'] === 'one' && $r['product_id'] === '904' && $r['quantity'] === 3);
+
+$r = LiveBuyIntent::match('mua serum klairs số lượng 4', $numbered);
+$check('qty_after_so_luong', $r['status'] === 'one' && $r['product_id'] === '903' && $r['quantity'] === 4);
+
 echo PHP_EOL . "{$pass} passed, {$fail} failed" . PHP_EOL;
 exit($fail ? 1 : 0);
