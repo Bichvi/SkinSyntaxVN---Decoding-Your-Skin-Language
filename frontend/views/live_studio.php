@@ -1951,7 +1951,10 @@ $_SESSION['live_csrf'] = $csrfToken;
         const quantity = Number(item.qty);
         const maxStock = item.product.stock_known ? Number(item.product.stock) : null;
         if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(quantity) || quantity < 1 || (maxStock !== null && quantity > maxStock)) {
-          failures.push(`${item.product.name || 'Mã ' + productId}: kiểm tra lại giá ưu đãi và số lượng (tồn hiện tại ${maxStock === null ? 'chưa rõ' : maxStock}).`);
+          const overStock = Number.isInteger(quantity) && quantity >= 1 && maxStock !== null && quantity > maxStock;
+          failures.push(overStock
+            ? 'Sản phẩm không còn bán hoặc số lượng Live vượt tồn kho hiện tại.'
+            : `${item.product.name || 'Mã ' + productId}: kiểm tra lại giá ưu đãi và số lượng (tồn hiện tại ${maxStock === null ? 'chưa rõ' : maxStock}).`);
           continue;
         }
         const params = new URLSearchParams({
@@ -1972,8 +1975,8 @@ $_SESSION['live_csrf'] = $csrfToken;
       await refreshStudioProducts();
       if (added) broadcastDataChannel({type: 'products_changed'});
       updateCatalogBatchBar();
-      if (failures.length) showStudioAlert(`${added} sản phẩm đã thêm. ${failures.join(' · ')}`);
-      else if (added) showStudioNotice(`Đã thêm ${added} sản phẩm vào phiên. Nguồn video hiện tại được giữ nguyên.`);
+      if (failures.length) showStudioAlert((added ? `${added} sản phẩm đã thêm. ` : '') + failures.join(' · '));
+      else if (added) showStudioNotice(added === 1 ? 'Đã thêm sản phẩm vào phiên. Nguồn video hiện tại được giữ nguyên.' : `Đã thêm ${added} sản phẩm vào phiên. Nguồn video hiện tại được giữ nguyên.`);
       button.disabled = selectedCatalogProducts.size === 0;
     }
 
@@ -2173,6 +2176,8 @@ $_SESSION['live_csrf'] = $csrfToken;
         if (data.ok) {
           await refreshStudioProducts();
           broadcastDataChannel({type: 'products_changed'});
+        } else {
+          showStudioAlert(data.message || 'Không thể xóa deal.');
         }
       } catch (e) {
         showStudioAlert(e.message || 'Không thể gỡ sản phẩm.');
@@ -2208,7 +2213,10 @@ $_SESSION['live_csrf'] = $csrfToken;
 
     async function dropExistingVoucher() {
       const code = document.getElementById('selectExistingVoucher').value;
-      if (!code) return;
+      if (!code) {
+        showStudioAlert('Thiếu mã voucher.');
+        return;
+      }
       try {
         const res = await fetch(BASE_URL + '/index.php?r=api_live_drop_voucher', {
           method: 'POST',
@@ -2220,19 +2228,26 @@ $_SESSION['live_csrf'] = $csrfToken;
           alert(data.message);
           renderActiveVoucher(data.voucher);
           broadcastDataChannel({ type: 'voucher_dropped', voucher: data.voucher });
+        } else {
+          showStudioAlert(data.message || 'Không thể phát voucher.');
         }
-      } catch (e) {}
+      } catch (e) {
+        showStudioAlert('Lỗi kết nối phát voucher');
+      }
     }
 
     async function endVoucherDrop() {
       try {
-        await fetch(BASE_URL + '/index.php?r=api_live_end_voucher', {
+        const res = await fetch(BASE_URL + '/index.php?r=api_live_end_voucher', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: new URLSearchParams({ csrf: CSRF_TOKEN, room_id: LIVE_ID })
         });
+        let data = {};
+        try { data = await res.json(); } catch (parseErr) {}
         document.getElementById('activeVoucherBox').innerHTML = '<p class="text-muted small mb-0">Hiện chưa có voucher nào đang phát trên màn hình.</p>';
         broadcastDataChannel({ type: 'voucher_ended' });
+        if (data.message) showStudioNotice(data.message);
       } catch (e) {}
     }
 

@@ -2895,7 +2895,7 @@ class LiveController {
 
         $_SESSION['claimed_live_vouchers'] ??= [];
         if (!$isLoggedIn && isset($_SESSION['claimed_live_vouchers'][$code])) {
-            $this->liveJson(['ok' => true, 'already_claimed' => true, 'code' => $code, 'message' => 'Bạn đã nhận voucher này rồi.']);
+            $this->liveJson(['ok' => false, 'already_claimed' => true, 'code' => $code, 'message' => 'Bạn đã nhận voucher này rồi.'], 409);
             return;
         }
 
@@ -2905,7 +2905,7 @@ class LiveController {
                 'voucher_id' => (int)$voucherDoc['ma_voucher']
             ]);
             if ($existing) {
-                $this->liveJson(['ok' => true, 'already_claimed' => true, 'code' => $code, 'message' => 'Bạn đã lưu voucher này vào ví rồi! Hãy dùng khi thanh toán.']);
+                $this->liveJson(['ok' => false, 'already_claimed' => true, 'code' => $code, 'message' => 'Bạn đã nhận voucher này rồi.'], 409);
                 return;
             }
 

@@ -121,6 +121,30 @@
         badge.textContent = text;
     }
 
+    // Phòng xem: mất mạng / mất kết nối -> báo gián đoạn và cho phép tải lại phòng xem.
+    function showInterruption() {
+        if (studio) return;
+        let box = $('liveInterruptionNotice');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'liveInterruptionNotice';
+            box.setAttribute('role', 'alert');
+            box.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2000;background:#fff3cd;color:#664d03;border:1px solid #ffecb5;border-radius:10px;padding:10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;gap:12px;align-items:center;max-width:92vw';
+            const text = document.createElement('span');
+            text.textContent = 'Kết nối bị gián đoạn. Vui lòng kiểm tra mạng và tải lại phòng xem.';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-sm btn-dark';
+            btn.textContent = 'Tải lại phòng xem';
+            btn.addEventListener('click', () => window.location.reload());
+            box.append(text, btn);
+            document.body.appendChild(box);
+        }
+        box.hidden = false;
+        setConnection('Kết nối bị gián đoạn', 'warning');
+    }
+    window.addEventListener('offline', showInterruption);
+
     function button(label, handler) {
         const node = document.createElement('button');
         node.type = 'button';
@@ -401,6 +425,7 @@
                     mediaNotice.textContent = 'Một thiết bị khác đang phát phiên này.';
                 }
                 setConnection('Đã ngắt kết nối', 'warning');
+                showInterruption();
             });
             await next.connect(result.data.server_url, result.data.participant_token);
             room = next;
@@ -1064,7 +1089,7 @@
                 location.assign(result.checkout_url);
                 return;
             }
-            showCartToast('Đã thêm vào giỏ hàng');
+            showCartToast(String(result.message || 'Đã thêm vào giỏ hàng').trim());
         }
         if (activeModalProduct === product) feedback.textContent = result.ok ? 'Đã thêm vào giỏ hàng.' : (result.message || 'Chưa thể thêm sản phẩm.');
     }
@@ -1090,7 +1115,9 @@
         control.textContent = result.ok ? 'Đã thêm' : (result.message || 'Không thêm được');
         if (result.ok) {
             updateHeaderCartCount(result.cart_count);
-            showCartToast('Đã thêm vào giỏ hàng · ' + result.cart_count + ' sản phẩm');
+            showCartToast(String(result.message || 'Đã thêm vào giỏ hàng').trim() + ' (' + result.cart_count + ' sản phẩm trong giỏ)');
+        } else if (result.message) {
+            showCartToast(String(result.message).trim());
         }
         setTimeout(() => {
             cartRequests.delete(control);
