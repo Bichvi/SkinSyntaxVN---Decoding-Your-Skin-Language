@@ -9,7 +9,7 @@ final class LiveSynaScopeCatalog extends SanPham
 {
     public function __construct(private array $items) {}
 
-    public function findManyByIds(array $ids): array
+    public function findManyByIds(array $ids, array $projection = []): array
     {
         $result = [];
         foreach ($ids as $id) {

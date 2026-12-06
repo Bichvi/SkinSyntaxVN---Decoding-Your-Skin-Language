@@ -1356,28 +1356,11 @@ class LiveController {
                 $catalog = new SanPham($mongo);
                 $liveProducts = array_filter($catalog->findManyByIds($job['live_product_ids']),
                     static fn($product) => $catalog->isProductAvailable($product));
-                $intent = LiveBuyIntent::match((string)$job['ai_question'], $liveProducts);
-                if ($intent['status'] === 'one') {
-                    $productId = (string)$intent['product_id'];
-                    $deal = LiveOffer::find($current, $productId, time());
-                    if ($deal !== null) {
-                        $quantity = (int)$intent['quantity'];
-                        $price = (float)($deal['gia_uu_dai_live'] ?? 0);
-                        $name = (string)($liveProducts[$productId]['ten_san_pham'] ?? 'Sản phẩm');
-                        $buyOffer = [
-                            'owner' => (string)$job['sender_id'], 'room' => (string)$room, 'product_id' => $productId,
-                            'deal_id' => (string)($deal['deal_id'] ?? ''), 'name' => $name, 'price' => $price, 'quantity' => $quantity,
-                        ];
-                        return 'Syna đã chuẩn bị đơn cho bạn: ' . $name . ' · ' . number_format($price, 0, ',', '.') . ' đ × ' . $quantity .
-                            '. Bấm Xác nhận đặt hàng bên dưới, Syna sẽ gửi mã OTP qua email để xác nhận nhé.';
-                    }
-                } elseif ($intent['status'] === 'many') {
-                    $lines = [];
-                    foreach (array_slice($intent['product_ids'], 0, 8) as $productId) {
-                        $lines[] = '• ' . (string)($liveProducts[$productId]['ten_san_pham'] ?? 'Sản phẩm') . ' (mã ' . $productId . ')';
-                    }
-                    return "Trong phiên có vài sản phẩm khớp:\n" . implode("\n", $lines) .
-                        "\nBạn nói rõ tên sản phẩm muốn mua giúp Syna nhé.";
+                $reply = $this->liveBuyReply($catalog, $current, $liveProducts, (string)$job['ai_question'],
+                    (string)$job['sender_id'], (string)$room);
+                if ($reply !== null) {
+                    $buyOffer = $reply['offer'];
+                    return $reply['answer'];
                 }
                 return $this->liveSynaAnswer($catalog, $job);
             });
@@ -1403,6 +1386,48 @@ class LiveController {
         }
     }
 
+    private function liveBuyReply(SanPham $catalog, array $live, array $liveProducts, string $question, string $ownerId, string $room): ?array {
+        $intent = LiveBuyIntent::match($question, $liveProducts);
+        if ($intent['status'] === 'multi') {
+            $first = (string)($liveProducts[(string)($intent['product_ids'][0] ?? '')]['ten_san_pham'] ?? 'sản phẩm');
+            return ['answer' => 'Syna chuẩn bị được từng sản phẩm một. Bạn gửi lần lượt nhé, ví dụ: @syna mua 1 ' . $first . '.', 'offer' => null];
+        }
+        if ($intent['status'] === 'many') {
+            $lines = [];
+            foreach (array_slice($intent['product_ids'], 0, 8) as $productId) {
+                $lines[] = '• ' . (string)($liveProducts[$productId]['ten_san_pham'] ?? 'Sản phẩm') . ' (mã ' . $productId . ')';
+            }
+            return ['answer' => "Trong phiên có vài sản phẩm khớp:\n" . implode("\n", $lines) .
+                "\nBạn nói rõ tên sản phẩm muốn mua giúp Syna nhé.", 'offer' => null];
+        }
+        if ($intent['status'] !== 'one') return null;
+        $productId = (string)$intent['product_id'];
+        $deal = LiveOffer::find($live, $productId, time());
+        if ($deal === null) return null;
+        $name = (string)($liveProducts[$productId]['ten_san_pham'] ?? 'Sản phẩm');
+        $stock = $catalog->getProductStock($liveProducts[$productId]);
+        if ($stock !== null && $stock <= 0) {
+            return ['answer' => $name . ' hiện đã hết hàng nên Syna chưa tạo đơn được. Bạn xem các sản phẩm khác trong mục Sản phẩm nhé.', 'offer' => null];
+        }
+        $quantity = (int)$intent['quantity'];
+        $price = (float)($deal['gia_uu_dai_live'] ?? 0);
+        $cap = null;
+        if ($stock !== null) $cap = $stock;
+        $dealLimit = (int)($deal['so_luong_kho_deal'] ?? 0);
+        if ($dealLimit > 0) $cap = $cap === null ? $dealLimit : min($cap, $dealLimit);
+        $note = '';
+        if ($cap !== null && $quantity > $cap) {
+            $quantity = $cap;
+            $note = ' (shop chỉ còn ' . $cap . ' sản phẩm cho ưu đãi này)';
+        }
+        $offer = [
+            'owner' => $ownerId, 'room' => $room, 'product_id' => $productId,
+            'deal_id' => (string)($deal['deal_id'] ?? ''), 'name' => $name, 'price' => $price, 'quantity' => $quantity,
+        ];
+        return ['answer' => 'Syna đã chuẩn bị đơn cho bạn: ' . $name . ' · ' . number_format($price, 0, ',', '.') . ' đ × ' . $quantity . $note .
+            '. Bấm Xác nhận đặt hàng bên dưới, Syna sẽ gửi mã OTP qua email để xác nhận nhé.', 'offer' => $offer];
+    }
+
     private function liveSynaAnswer(SanPham $catalog, array $job): string {
         $question = $job['ai_question'];
         $folded = SupportKnowledge::fold($question);
@@ -1423,6 +1448,7 @@ class LiveController {
         foreach ($liveProductIds as $productId) {
             if (isset($liveProducts[$productId])) $orderedLiveProducts[$productId] = $liveProducts[$productId];
         }
+        $named = LiveBuyIntent::identify($question, $orderedLiveProducts);
 
         $asksForList = preg_match('/\b(?:bao nhieu|may|nhung|cac|danh sach) (?:san pham|mon|combo)\b|\b(?:san pham|mon|combo) nao\b/', $folded);
         if ($orderedLiveProducts && $asksForList && preg_match('/\b(phien|live|ghim|gioi thieu|mo ban|sale)\b/', $folded)) {
@@ -1431,7 +1457,8 @@ class LiveController {
                 $price = (float)(($job['live_offer_prices'] ?? [])[$productId] ?? 0);
                 if (count($lines) < 8) {
                     $lines[] = '• ' . (string)($product['ten_san_pham'] ?? 'Sản phẩm') . ' (mã ' . $productId . ')' .
-                        ($price > 0 ? ' · ' . number_format($price, 0, ',', '.') . ' đ' : '');
+                        ($price > 0 ? ' · ' . number_format($price, 0, ',', '.') . ' đ' : '') .
+                        ($catalog->getProductStock($product) === 0 ? ' · hết hàng' : '');
                 }
             }
             if ($lines) return 'Hiện có ' . count($orderedLiveProducts) . " sản phẩm trong phiên live:\n" . implode("\n", $lines) .
@@ -1447,7 +1474,8 @@ class LiveController {
                 $text = SupportKnowledge::fold($name . ' ' . ($product['loai_san_pham'] ?? ''));
                 if (!str_contains(' ' . $text . ' ', ' ' . $category[1] . ' ')) continue;
                 $price = (float)(($job['live_offer_prices'] ?? [])[$id] ?? 0);
-                $recommendations[$id] = '• ' . $name . ($price > 0 ? ' · ' . number_format($price, 0, ',', '.') . ' đ' : '');
+                $recommendations[$id] = '• ' . $name . ($price > 0 ? ' · ' . number_format($price, 0, ',', '.') . ' đ' : '') .
+                    ($catalog->getProductStock($product) === 0 ? ' · hết hàng' : '');
                 if (count($recommendations) === 3) break;
             }
             if ($recommendations) {
@@ -1455,7 +1483,8 @@ class LiveController {
                     "\nBạn có thể mở mục Sản phẩm để xem ưu đãi đang áp dụng.";
             }
         }
-        $catalogQuestion = preg_match('/\b(gia|sale|ton kho|con hang|co hang|het hang|thanh phan|so sanh|san pham|hang nao|xuat xu|dang ghim|cach dung|cong dung)\b/', $folded);
+        $catalogQuestion = preg_match('/\b(gia|sale|ton kho|con hang|co hang|het hang|thanh phan|so sanh|san pham|hang nao|xuat xu|dang ghim|cach dung|cong dung)\b/', $folded) ||
+            $named['status'] === 'one';
         if ($catalogQuestion || $quoted[1]) {
             $terms = $quoted[1];
             if (!$terms && !preg_match('/\b(dang ghim|duoc ghim|nay|tren live)\b/', $folded)) {
@@ -1494,10 +1523,13 @@ class LiveController {
                 }
             }
             if (!$matches && !empty($job['ai_pinned_id']) &&
-                (preg_match('/\b(san pham ghim|san pham dang ghim|san pham nay|mon nay)\b/', $folded) ||
-                    preg_match('/^(gia bao nhieu|con hang khong|co hang khong)[?!.\s]*$/', $folded))) {
+                (preg_match('/\b(san pham ghim|san pham dang ghim|san pham nay|mon nay|sp ghim|sp dang ghim|sp nay)\b/', $folded) ||
+                    preg_match('/^(gia bao nhieu|(?:con|co) hang(?: (?:khong|k|ko))?)[?!.\s]*$/', $folded))) {
                 $product = $orderedLiveProducts[(string)$job['ai_pinned_id']] ?? null;
                 if ($product) $matches[] = $product;
+            }
+            if (!$matches && $named['status'] === 'one' && isset($orderedLiveProducts[$named['product_id']])) {
+                $matches[] = $orderedLiveProducts[$named['product_id']];
             }
             if ($matches) {
                 $lines = [];
@@ -1522,7 +1554,7 @@ class LiveController {
                         $line .= "\nThành phần: " . ($ingredients !== '' ? mb_substr(strip_tags($ingredients), 0, 450) : 'chưa có dữ liệu');
                     }
                     if (str_contains($folded, 'xuat xu')) $line .= ' · xuất xứ: ' . ((string)($item['xuat_xu'] ?? '') ?: 'chưa có dữ liệu');
-                    if (preg_match('/\b(phu hop|co hop|cach dung|cong dung|huong dan)\b/', $folded)) {
+                    if (preg_match('/\b(phu hop|co hop|cach dung|cong dung|huong dan|lam sang|co tot|tri mun|duong am|tac dung)\b/', $folded)) {
                         $field = preg_match('/\b(cach dung|huong dan)\b/', $folded) ? 'hdsd' : 'mo_ta';
                         $description = trim(strip_tags(SupportKnowledge::itemText($item[$field] ?? '')));
                         $line .= "\nMô tả từ danh mục: " . ($description ? mb_substr($description, 0, 360) : 'chưa có dữ liệu đủ để đánh giá hoặc hướng dẫn.');

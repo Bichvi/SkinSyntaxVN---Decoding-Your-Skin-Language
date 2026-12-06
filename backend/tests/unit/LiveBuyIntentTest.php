@@ -60,5 +60,14 @@ $check('qty_before_unit_word', $r['status'] === 'one' && $r['product_id'] === '9
 $r = LiveBuyIntent::match('mua serum klairs số lượng 4', $numbered);
 $check('qty_after_so_luong', $r['status'] === 'one' && $r['product_id'] === '903' && $r['quantity'] === 4);
 
+$r = LiveBuyIntent::identify('thành phần serum klairs là gì', $products);
+$check('identify_brand_with_tail', $r['status'] === 'one' && $r['product_id'] === '903');
+
+$r = LiveBuyIntent::identify('serum ngoài phiên', $products);
+$check('identify_type_alone_is_none', $r['status'] === 'none');
+
+$r = LiveBuyIntent::match('mua 1 sữa rửa mặt hada labo với 1 serum klairs', $products);
+$check('multi_two_products', $r['status'] === 'multi' && ($r['product_ids'] ?? []) === ['901', '903']);
+
 echo PHP_EOL . "{$pass} passed, {$fail} failed" . PHP_EOL;
 exit($fail ? 1 : 0);

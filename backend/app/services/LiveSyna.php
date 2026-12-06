@@ -11,7 +11,7 @@ final class LiveSyna {
         $question = trim(preg_replace(self::MENTION, '', $message));
         if (!preg_match('/\p{L}/u', $question)) return '';
         $folded = trim(SupportKnowledge::fold($question), ' .,');
-        if (preg_match('/^(?:(?:oi|hi+|hello|hey|chao|xin chao|alo)(?:\s+(?:syna|ban|a|nhe|oi))*)$/', trim($folded, ' !?.'))) return '';
+        if (preg_match('/^(?:(?:oi|hi+|hello|hey|chao|xin chao|alo)(?:\s+(?:syna|ban|a|ah|nhe|oi|shop|ad|admin|moi nguoi|ca nha|nha))*)$/', trim($folded, ' !?.'))) return '';
         return $question;
     }
 
