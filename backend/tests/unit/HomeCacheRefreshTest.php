@@ -16,7 +16,7 @@ final class HomeCacheRedisFixture
     {
         if ($args[0] === 'SET') {
             [, $key, $owner, $condition, $expiry, $seconds] = $args;
-            if ([$condition, $expiry] !== ['NX', 'EX'] || !in_array($seconds, ['15', '45'], true)) {
+            if ([$condition, $expiry] !== ['NX', 'EX'] || !ctype_digit((string)$seconds) || (int)$seconds<1 || (int)$seconds>180) {
                 throw new LogicException('Refresh must use a bounded Redis lock.');
             }
             if (isset($this->entries[$key])) {
@@ -26,6 +26,11 @@ final class HomeCacheRedisFixture
             return 'OK';
         }
 
+        if ($args[2] === '1' && count($args) === 5) {
+            [, , , $key, $owner] = $args;
+            if ($this->get($key) !== $owner) return 0;
+            unset($this->entries[$key]);return 1;
+        }
         if ($args[2] === '1') {
             [, , , $key, $owner, $ttl, $value] = $args;
             if ($this->get($key) !== $owner) return 0;
@@ -77,6 +82,7 @@ $check('refresh replaces the expected entry with the supplied TTL',
     $cache->refreshIfCurrent($key, $old, $build)
     && $redis->ttl === 29
     && json_decode($redis->get($full), true)['__ss_cached_data'] === $fresh);
+$check('completed refresh releases its own lease immediately', $redis->get($lock) === null);
 
 $built = false;
 $redis->entries = [$full => $seed, $lock => 'worker-2'];
@@ -98,7 +104,7 @@ $check('a worker that loses its lease cannot replace the current entry',
     !$cache->refreshIfCurrent($key, $old, static function () use ($redis, $lock, $build): array {
         $redis->entries[$lock] = 'replacement-worker';
         return $build();
-    }) && $redis->get($full) === $seed);
+    }) && $redis->get($full) === $seed && $redis->get($lock) === 'replacement-worker');
 
 $key = 'catalog:page';
 $full = 'test:' . $key;

@@ -150,4 +150,5 @@ const server = http.createServer(async (req, res) => {
   } catch (error) { send(res, error.code === 'ENOENT' ? 404 : 422, { error: error.code === 'ENOENT' ? 'Not found' : error.message }); }
 });
 server.requestTimeout = 16 * 60 * 1000;
-server.listen(port, '127.0.0.1', () => process.stdout.write('Syna renderer listening on 127.0.0.1:7862\n'));
+const listenHost = process.env.SYNA_RENDER_HOST || '127.0.0.1';
+server.listen(port, listenHost, () => process.stdout.write(`Syna renderer listening on ${listenHost}:${port}\n`));

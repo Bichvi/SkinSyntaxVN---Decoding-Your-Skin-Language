@@ -4,16 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quản trị SkinSyntaxVN</title>
+    <meta name="ss-admin-context" content="<?= htmlspecialchars(class_exists('AdminPreviewContext') ? AdminPreviewContext::context() : '', ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="ss-admin-cacheable" content="<?= (http_response_code() ?: 200) === 200 ? '1' : '0' ?>">
     <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/images/favicon.svg">
     <link rel="alternate icon" href="<?= BASE_URL ?>/favicon.ico">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
+    <link rel="preload" href="<?= BASE_URL ?>/assets/fonts/quicksand-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="<?= BASE_URL ?>/assets/fonts/quicksand-vi-v1.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/storefront-fonts.css?v=<?= (int)@filemtime(dirname(__DIR__, 3) . '/public/assets/css/storefront-fonts.css') ?>">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/fontawesome.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/admin.css?v=<?= (int)@filemtime(dirname(__DIR__, 3) . '/public/assets/css/admin.css') ?>">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/admin-preview.css?v=3">
+    <?php if (in_array($_GET['r'] ?? 'admin_dashboard', ['admin', 'admin_dashboard', 'staff_dashboard', 'admin_reports'], true)): ?>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous" defer></script>
+    <?php endif; ?>
     <script>
         (function() {
             var theme = localStorage.getItem('skinsyntax_admin_theme') || 'light';
@@ -43,6 +48,8 @@ $notificationChats = $notificationCenter['chats'] ?? [];
 $orderNotificationRoute = user_can_access_route('admin_orders') ? 'admin_orders' : 'staff_orders';
 $canSeeAiIdolAlerts = user_can_access_route('admin_ai_idol');
 $isAdmin = $currentRole === 'admin';
+$canSeeAftercare = in_array($currentRole, ['admin', 'nhanvien'], true)
+    && (int)((current_user() ?? [])['ma_nv'] ?? 0) > 0;
 
 $formatAdminNoticeDate = static function ($value): string {
     if ($value instanceof \MongoDB\BSON\UTCDateTime) {
@@ -128,6 +135,14 @@ $menuGroups = [
                 'label' => 'Đơn hàng',
                 'meta' => 'Giám sát & xử lý đơn',
                 'active' => strpos($currentRoute, 'admin_order') === 0 || strpos($currentRoute, 'staff_order') === 0,
+            ],
+            [
+                'route' => 'admin_aftercare',
+                'icon' => 'bi bi-arrow-left-right',
+                'label' => 'Đổi trả & hoàn tiền',
+                'meta' => 'Yêu cầu đổi trả & phiếu hoàn tiền',
+                'active' => in_array($currentRoute, ['admin_aftercare', 'order_aftercare'], true),
+                'visible' => $canSeeAftercare,
             ],
             [
                 'route' => 'admin_lives',
@@ -256,14 +271,14 @@ foreach ($menuGroups as $group) {
         <?php foreach ($menuGroups as $group): ?>
             <?php
             $accessibleItems = array_filter($group['items'], static function ($item) {
-                return user_can_access_route($item['route']);
+                return ($item['visible'] ?? true) && user_can_access_route($item['route']);
             });
             if (empty($accessibleItems)) continue;
             ?>
             <div class="sidebar-section-label"><?= h($group['title']) ?></div>
             <?php foreach ($accessibleItems as $item): ?>
-                <a href="index.php?r=<?= h($item['route']) ?>" class="sidebar-menu-link <?= $item['active'] ? 'menu-active' : '' ?>" data-admin-sidebar-link="1" title="<?= h($item['label']) ?>">
-                    <i class="<?= h($item['icon']) ?>"></i>
+                <a href="index.php?r=<?= h($item['route']) ?>" class="sidebar-menu-link <?= $item['active'] ? 'menu-active' : '' ?>" data-admin-sidebar-link="1" title="<?= h($item['label']) ?>"<?= $item['active'] ? ' aria-current="' . ($currentRoute === $item['route'] ? 'page' : 'location') . '"' : '' ?>>
+                    <i class="<?= h($item['icon']) ?>" aria-hidden="true"></i>
                     <span class="menu-link-text">
                         <span><?= h($item['label']) ?></span>
                     </span>

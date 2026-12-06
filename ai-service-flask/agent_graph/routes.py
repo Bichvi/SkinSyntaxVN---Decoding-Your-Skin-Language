@@ -8,7 +8,6 @@ import logging
 import os
 import re
 import threading
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from typing import Any, Iterator
 
@@ -17,6 +16,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from . import config
 from .auth import identity_from_request
+from .checkout import conversation_checkout_turns
 from .graph import build_graph, run_turn
 from .llm import build_agent_llms, build_router_llms, with_schema, with_tools
 from .php_client import PhpClient
@@ -34,7 +34,6 @@ _graph_initialized = False
 _graph: Any | None = None
 _state_store_lock = threading.Lock()
 _redis_client: Any | None = None
-_persistence_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="agent-persist")
 _EVENT_NAMES = {"meta", "token", "ui", "cart_effect", "done", "error"}
 _TERMINAL_NAMES = {"done", "error"}
 
@@ -307,9 +306,14 @@ def register(app: Any) -> None:
     app.register_blueprint(agent_bp)
 
 
-def _persist_conversation(conversation_id: str, email: str, message: str, assistant_text: str) -> None:
+def _persist_conversation(conversation_id: str, email: str, message: str, assistant_text: str, draft_id: str | None = None) -> None:
     try:
-        _conversation_helpers()[1](conversation_id, email, message, assistant_text)
+        save = _conversation_helpers()[1]
+        if draft_id:
+            save(conversation_id, email, message, assistant_text, None, None,
+                 {"kind": "draft_card", "payload": {"draft_id": draft_id}})
+        else:
+            save(conversation_id, email, message, assistant_text)
     except Exception as exc:
         logger.warning("agent conversation persistence failed: %s", type(exc).__name__)
 
@@ -328,13 +332,28 @@ def _stream_turn(
 ) -> Iterator[str]:
     token_text: list[str] = []
     terminal_sent = False
-    completed = False
+    persisted = False
+    draft_id = None
+
+    def persist_turn(extra_text: str = "") -> None:
+        nonlocal persisted
+        if persisted or context.claims is None or not context.claims.em.strip() or not conversation_id:
+            return
+        text = "".join(token_text)
+        if extra_text and not text.rstrip().endswith(extra_text):
+            text = (text.rstrip() + "\n\n" + extra_text).strip()
+        if not text.strip():
+            text = "Chưa có phản hồi cho lượt này. Bạn có thể tiếp tục cuộc trò chuyện nhé."
+        _persist_conversation(conversation_id, context.claims.em.strip(), message, text, draft_id)
+        persisted = True
+
     try:
         graph = _get_graph()
         if graph is None:
-            yield _sse("error", {"message": "Trợ lý AI hiện chưa sẵn sàng, bạn thử lại sau nhé."})
+            error_text = "Trợ lý AI hiện chưa sẵn sàng, bạn thử lại sau nhé."
+            persist_turn(error_text)
             terminal_sent = True
-            completed = True
+            yield _sse("error", {"message": error_text})
             return
 
         with closing(run_turn(
@@ -357,34 +376,28 @@ def _stream_turn(
                     payload = {}
                 if name == "token" and isinstance(payload.get("text"), str):
                     token_text.append(payload["text"])
-                yield _sse(name, payload)
+                if name == "ui" and payload.get("kind") == "draft_card":
+                    candidate = (payload.get("payload") or {}).get("draft_id")
+                    if isinstance(candidate, str) and re.fullmatch(r"[a-f0-9]{32}", candidate):
+                        draft_id = candidate
                 if name in _TERMINAL_NAMES:
+                    persist_turn(str(payload.get("message") or "") if name == "error" else "")
                     terminal_sent = True
+                yield _sse(name, payload)
         if not terminal_sent:
-            yield _sse("done", {})
+            persist_turn()
             terminal_sent = True
-        completed = True
+            yield _sse("done", {})
     except Exception as exc:
         logger.warning("agent turn failed: %s", type(exc).__name__)
         if not terminal_sent:
-            yield _sse("error", {"message": "Mình gặp sự cố khi xử lý yêu cầu, bạn thử lại giúp mình nhé."})
+            error_text = "Mình gặp sự cố khi xử lý yêu cầu, bạn thử lại giúp mình nhé."
+            persist_turn(error_text)
+            terminal_sent = True
+            yield _sse("error", {"message": error_text})
     finally:
-        assistant_text = "".join(token_text)
-        if (
-            completed
-            and terminal_sent
-            and assistant_text.strip()
-            and context.claims is not None
-            and context.claims.em.strip()
-            and conversation_id
-        ):
-            _persistence_executor.submit(
-                _persist_conversation,
-                conversation_id,
-                context.claims.em.strip(),
-                message,
-                assistant_text,
-            )
+        if not persisted and not terminal_sent:
+            persist_turn("Phản hồi bị gián đoạn. Bạn có thể mở lại cuộc trò chuyện để tiếp tục nhé.")
 
 
 @agent_bp.post("/api/agent/chat")
@@ -419,6 +432,8 @@ def chat_agent():
     conversation: dict | None = None
     history: list[Any] = []
     recent_turns: list[dict] = []
+    if claims is None and isinstance(data.get('self_reported_turns'), list):
+        recent_turns = [{'role':'user', 'content':text[:400]} for text in data['self_reported_turns'][-3:] if isinstance(text, str)]
     if claims is not None:
         create_new_conversation, _save_chat_messages, get_conversation_by_id = _conversation_helpers()
         email = claims.em.strip()
@@ -449,6 +464,12 @@ def chat_agent():
             for item in recent_turns
         ],
     }
+    product_id = data.get("current_product_id")
+    current_product_id = (
+        product_id if isinstance(product_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", product_id) else None
+    )
+    if current_product_id:
+        legacy_payload["current_product_id"] = current_product_id
     php = PhpClient(config.PHP_INTERNAL_URL, config.INTERNAL_SECRET, raw_agent_token) if claims is not None and raw_agent_token else None
     context = ToolContext(
         claims=claims,
@@ -459,21 +480,26 @@ def chat_agent():
         graph_tools=None,
         scanned_product=_scanned_product(data.get("scanned_product")),
         message=message,
+        current_product_id=current_product_id,
+        catalog_context=data.get("catalog_context") if isinstance(data.get("catalog_context"), dict) else {},
+        verified_support=data.get("verified_support") if isinstance(data.get("verified_support"), dict) else {},
+        checkout_turns=conversation_checkout_turns(conversation),
     )
 
     def generate() -> Iterator[str]:
-        yield _sse("meta", {"conversation_id": conversation_id, "prompt_version": PROMPT_VERSION})
-        yield from _stream_turn(
-            graph=None,
-            context=context,
-            message=message,
-            history=history,
-            recent_turns=recent_turns,
-            legacy_payload=legacy_payload,
-            conversation_id=conversation_id,
-            profile=profile,
-            state_store=_get_state_store(),
-        )
+        started = False
+        try:
+            yield _sse("meta", {"conversation_id": conversation_id, "prompt_version": PROMPT_VERSION})
+            started = True
+            yield from _stream_turn(
+                graph=None, context=context, message=message, history=history,
+                recent_turns=recent_turns, legacy_payload=legacy_payload,
+                conversation_id=conversation_id, profile=profile, state_store=_get_state_store(),
+            )
+        finally:
+            if not started and claims is not None and claims.em.strip() and conversation_id:
+                _persist_conversation(conversation_id, claims.em.strip(), message,
+                                      "Phản hồi bị gián đoạn. Bạn có thể mở lại cuộc trò chuyện để tiếp tục nhé.")
 
     response = Response(stream_with_context(generate()), headers={
         "Content-Type": "text/event-stream",

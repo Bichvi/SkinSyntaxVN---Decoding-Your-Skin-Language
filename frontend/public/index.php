@@ -1,4 +1,13 @@
 <?php
+$backendRoot = is_dir(__DIR__ . '/backend/app')
+    ? realpath(__DIR__ . '/backend')
+    : (is_dir(__DIR__ . '/../../backend/app')
+        ? realpath(__DIR__ . '/../../backend')
+        : (is_dir(__DIR__ . '/../app')
+            ? realpath(__DIR__ . '/..')
+            : (is_dir('/var/www/html/app') ? '/var/www/html' : realpath(__DIR__))));
+require_once $backendRoot . '/app/services/StorefrontLoadingShell.php';
+StorefrontLoadingShell::respondIfNeeded(__DIR__);
 // frontend/public/index.php - Primary Public Web Entry Point
 ini_set('memory_limit', '256M');
 @set_time_limit(120);
@@ -15,14 +24,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
     && session_status() === PHP_SESSION_ACTIVE) {
     session_write_close();
 }
-
-$backendRoot = is_dir(__DIR__ . '/backend/app')
-    ? realpath(__DIR__ . '/backend')
-    : (is_dir(__DIR__ . '/../../backend/app')
-        ? realpath(__DIR__ . '/../../backend')
-        : (is_dir(__DIR__ . '/../app')
-            ? realpath(__DIR__ . '/..')
-            : (is_dir('/var/www/html/app') ? '/var/www/html' : realpath(__DIR__))));
 
 require_once $backendRoot . '/app/config/config.php';
 
@@ -92,6 +93,12 @@ set_exception_handler(static function (Throwable $exception): void {
     exit;
 });
 
+// Validate account status/version before routing, even when the session file persists.
+require_once $backendRoot . '/app/services/AccountAccess.php';
+AccountAccess::enforceWebRequest($pdo);
+StorefrontLoadingShell::preparePublicCache();
+StorefrontLoadingShell::releasePrefetchSession();
+
 $r = $_GET['r'] ?? 'home';
 if ($r === 'pwa_manifest' || $r === 'pwa_sw') {
     $pwaRoot = '';
@@ -132,6 +139,16 @@ if (in_array($r, [
     if (require $backendRoot . '/app/routes/ai_idol.php') {
         return;
     }
+}
+
+// Password login does not need the storefront, reporting or live controllers.
+// Keep canonical session validation above and the existing cart merge on exit.
+if (($_GET['r'] ?? '') === 'xulydangnhap' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    require_once $backendRoot . '/app/controllers/AuthController.php';
+    require_once $backendRoot . '/app/services/AccountCartBridge.php';
+    AccountCartBridge::attachLoginMerge($pdo);
+    (new AuthController($pdo))->xulydangnhap();
+    exit;
 }
 
 require_once $backendRoot . '/app/controllers/HomeController.php';

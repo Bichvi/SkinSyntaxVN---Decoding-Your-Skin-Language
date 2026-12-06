@@ -135,10 +135,10 @@ $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) =
                                 <a class="list-group-item list-group-item-action p-3 border-bottom <?= $isActive ? 'bg-light border-start border-3 border-dark' : '' ?>" href="<?= h($detailUrl) ?>">
                                     <div class="d-flex gap-2.5 gap-2 align-items-start">
                                         <img src="<?= h(resolve_image_url($review['link_hinh_anh'] ?? '')) ?>" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--admin-border);" onerror="this.style.display='none'">
-                                        <div class="flex-grow-1 min-w-0">
-                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <div class="flex-grow-1" style="min-width:0;">
+                                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
                                                 <div class="fw-semibold small" style="color: var(--admin-text);">#<?= h((string)$itemId) ?> · <span class="text-warning"><?= str_repeat('★', $starCount) ?></span></div>
-                                                <span class="status-pill <?= $hasReply ? 'status-pill-completed' : 'status-pill-pending' ?>"><?= $hasReply ? 'Đã trả lời' : 'Chờ trả lời' ?></span>
+                                                <span class="status-pill flex-shrink-0 <?= $hasReply ? 'status-pill-completed' : 'status-pill-pending' ?>"><?= $hasReply ? 'Đã trả lời' : 'Chờ trả lời' ?></span>
                                             </div>
                                             <div class="small fw-semibold text-truncate mb-0.5" style="color: var(--admin-text); font-size: 0.82rem;"><?= h((string)($review['ten_khach_hang'] ?? 'Khách hàng')) ?></div>
                                             <div class="small text-muted text-truncate" style="font-size: 0.76rem;"><?= h((string)($review['ten_san_pham'] ?? 'Sản phẩm')) ?></div>
@@ -261,6 +261,17 @@ $returnQueryString = http_build_query(array_filter($returnQuery, static fn($v) =
                                 <button type="submit" class="btn btn-primary" data-reply-submit><?= !empty($selectedReview['phan_hoi']) ? 'Lưu thay đổi' : 'Gửi phản hồi' ?></button>
                             </div>
                         </form>
+                        <?php if (current_role() === 'admin'): ?>
+                            <?php if (($selectedReview['review_source'] ?? '')==='customer_order'): ?>
+                            <form method="post" action="index.php?r=review_reward_reject" class="mt-3 border rounded p-3">
+                              <input type="hidden" name="commerce_csrf" value="<?= h(CommerceCsrf::token()) ?>">
+                              <input type="hidden" name="review_ref" value="<?= h($selectedReviewRef) ?>"><input type="hidden" name="ma_danh_gia" value="<?= (int)$selectedReviewId ?>">
+                              <label class="form-label w-100">Lý do từ chối đánh giá<textarea name="rejection_reason" class="form-control" minlength="10" maxlength="1000" required></textarea></label>
+                              <p class="small text-muted">Chỉ áp dụng khi có vi phạm được xác minh. Không từ chối vì sao thấp. Ẩn bài đơn thuần giữ nguyên thưởng; từ chối sẽ ghi bút toán thu hồi số Xu đã thực cấp.</p>
+                              <button class="btn btn-outline-danger btn-sm">Từ chối và đối chiếu Xu thưởng</button>
+                            </form>
+                            <?php endif; ?>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
             </div>

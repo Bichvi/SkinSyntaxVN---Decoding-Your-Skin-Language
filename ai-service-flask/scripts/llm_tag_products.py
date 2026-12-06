@@ -103,9 +103,7 @@ def fetch_docs(db: Any, ids: list[Any]) -> list[dict[str, Any]]:
 
 
 def ensure_indexes(db: Any) -> None:
-    coll = db[COLLECTION]
-    coll.create_index([("status", 1), ("created_at", -1)], name="status_created")
-    coll.create_index([("ma_san_pham", 1), ("status", 1)], name="product_status")
+    """Compatibility no-op; use backend/bin/provision-mongodb.php explicitly."""
 
 
 def _fmt(keys: list[str]) -> str:
@@ -198,9 +196,6 @@ def run(args: argparse.Namespace) -> int:
         ids = choose_ids(candidates, None if args.all else args.limit, args.sample, args.seed)
     docs = fetch_docs(db, ids)
     print(f"Sẽ gắn nhãn {len(docs)} sản phẩm | dry-run={args.dry_run} | rpm={args.rpm}")
-
-    if not args.dry_run:
-        ensure_indexes(db)
 
     rows: list[dict[str, Any]] = []
     totals: dict[str, int] = {}

@@ -181,15 +181,20 @@ check('A4 negative dealStock is rejected', $m->ghimSanPham(1, 'P1', 50000.0, 15,
 check('A5 rejected pins leave the doc untouched', ($db->phien_live->docs[0]['ma_san_pham_ghim'] ?? null) === '' && !isset($db->phien_live->docs[0]['so_luong_kho_deal']));
 check('A6 pin on unknown session returns false', $m->ghimSanPham(999, 'P1', 1000.0, 15, 5) === false);
 
-$before = time();
 check('A7 valid pin returns true', $m->ghimSanPham(1, ' P1 ', 50000.0, 20, 7) === true);
 $d = $db->phien_live->docs[0];
 check('A8 ma_san_pham_ghim set (trimmed)', $d['ma_san_pham_ghim'] === 'P1', (string)$d['ma_san_pham_ghim']);
 check('A9 so_luong_kho_deal set', $d['so_luong_kho_deal'] === 7);
 check('A10 gia_uu_dai_live set when > 0', ($d['gia_uu_dai_live'] ?? null) === 50000.0);
+check('A11 a prepared pin has no running timer', $d['pin_waiting_for_live'] && $d['deal_bat_dau'] === '' && $d['deal_ket_thuc'] === '');
+$before = time();
+$m->updateStreamState(1, 'live', 'camera');
+$d = $db->phien_live->docs[0];
 $dur = strtotime($d['deal_ket_thuc']) - strtotime($d['deal_bat_dau']);
-check('A11 deal window equals requested duration (20 min)', abs($dur - 1200) <= 2, (string)$dur);
-check('A12 deal_bat_dau is now', abs(strtotime($d['deal_bat_dau']) - $before) <= 3);
+check('A12 going live activates the requested 20-minute window', !$d['pin_waiting_for_live'] && $dur === 1200 && abs(strtotime($d['deal_bat_dau']) - $before) <= 3);
+$m->updateStreamState(1, 'interrupted', 'camera');
+$m->updateStreamState(1, 'live', 'camera');
+check('A12b reconnect preserves the pin deadline', $db->phien_live->docs[0]['deal_ket_thuc'] === $d['deal_ket_thuc']);
 
 $m->ghimSanPham(1, 'P1', null, 15, 7);
 check('A13 null price keeps the previous gia_uu_dai_live', ($db->phien_live->docs[0]['gia_uu_dai_live'] ?? null) === 50000.0);

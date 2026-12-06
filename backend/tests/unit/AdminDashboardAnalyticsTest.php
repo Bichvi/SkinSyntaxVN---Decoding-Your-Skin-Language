@@ -28,6 +28,27 @@ final class AdminAnalyticsFakeCollection implements IteratorAggregate
         return count($this->documents);
     }
 
+    public function aggregate(array $pipeline): Traversable
+    {
+        $rows = [];
+        $last = end($pipeline);
+        if (isset($last['$project'])) {
+            foreach ($this->documents as $document) {
+                $row = [];
+                foreach ($last['$project'] as $alias => $expression) {
+                    if (!is_string($expression)) continue;
+                    $field = substr($expression, 1);
+                    if (array_key_exists($field, $document)) $row[$alias] = $document[$field];
+                }
+                $rows[] = $row;
+            }
+        } else {
+            foreach ($this->documents as $document) $rows[] = ['_id' => $document, 'n' => 1,
+                'amounts' => [$document['tong_tien'] ?? 0]];
+        }
+        return new ArrayIterator($rows);
+    }
+
     public function findOne(array $filter = [], array $options = []): ?array
     {
         return null;

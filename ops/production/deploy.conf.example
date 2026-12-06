@@ -1,0 +1,78 @@
+# Copy to /etc/skinsyntax/deploy.conf, replace every placeholder checksum/SHA,
+# then chown root:root and chmod 0644 (or stricter). This file contains metadata,
+# paths and checksums only. Never put a GHCR token or application secret here.
+SKINSYNTAX_COMPOSE_PROJECT=skinsyntax
+SKINSYNTAX_EXPECTED_HEAD='<FULL_40_HEX_HEAD_FROM_EC2>'
+SKINSYNTAX_EXPECTED_TRACKED_CHANGES=28
+SKINSYNTAX_EXPECTED_UNTRACKED_CHANGES=20
+SKINSYNTAX_EXPECTED_COMPOSE_CONTAINERS=10
+SKINSYNTAX_SYNA_RENDERER_CONTAINER=skinsyntax-syna-renderer
+# First image cutover only: fill after all production-only source edits have
+# been preserved/backported and the exact release commit has been reviewed.
+# No default or automatic approval; changing this reviewed metadata requires
+# a new host-input checksum snapshot before enabling the first deployment.
+SKINSYNTAX_INITIAL_RELEASE_SHA='<REVIEWED_FULL_40_HEX_RELEASE>'
+
+# Preserve the exact order reported by the running containers'
+# com.docker.compose.project.config_files label. The bootstrap refuses any
+# discrepancy. Repository entries are replaced by the commit-specific release
+# bundle; external entries stay host-managed and checksum-locked.
+SKINSYNTAX_PRODUCTION_COMPOSE_FILES=(
+  /home/ubuntu/SkinSyntaxVN---Decoding-Your-Skin-Language/docker-compose.yml
+  /home/ubuntu/SkinSyntaxVN---Decoding-Your-Skin-Language/docker-compose.prod.yml
+  /home/ubuntu/.skinsyntax-web-release-490e7c7/web.override.yml
+  /home/ubuntu/.skinsyntax-auth-smtp-20261126/stage/docker-compose.auth.prod.yml
+  /home/ubuntu/.skinsyntax-voice-20261126/voice.override.yml
+  /home/ubuntu/.skinsyntax-home-cache-20261127.1pKVNl0m/cache.override.yml
+  /home/ubuntu/.skinsyntax-agent-2b-20261126/stage/docker-compose.agent.prod.yml
+  /home/ubuntu/.skinsyntax-oauth-console-20261127.n0omSlNa/google-release.JtoijhIc/oauth.override.yml
+  /home/ubuntu/.skinsyntax-oauth-console-20261127.n0omSlNa/facebook-release.WYl4Ccec/oauth.override.yml
+)
+
+SKINSYNTAX_EXTERNAL_OVERLAYS=(
+  /home/ubuntu/.skinsyntax-web-release-490e7c7/web.override.yml
+  /home/ubuntu/.skinsyntax-auth-smtp-20261126/stage/docker-compose.auth.prod.yml
+  /home/ubuntu/.skinsyntax-voice-20261126/voice.override.yml
+  /home/ubuntu/.skinsyntax-home-cache-20261127.1pKVNl0m/cache.override.yml
+  /home/ubuntu/.skinsyntax-agent-2b-20261126/stage/docker-compose.agent.prod.yml
+  /home/ubuntu/.skinsyntax-oauth-console-20261127.n0omSlNa/google-release.JtoijhIc/oauth.override.yml
+  /home/ubuntu/.skinsyntax-oauth-console-20261127.n0omSlNa/facebook-release.WYl4Ccec/oauth.override.yml
+)
+SKINSYNTAX_EXTERNAL_OVERLAY_SHA256=(
+  '<SHA256_WEB>'
+  '<SHA256_AUTH>'
+  '<SHA256_VOICE>'
+  '<SHA256_CACHE>'
+  '<SHA256_AGENT>'
+  '<SHA256_GOOGLE_OAUTH>'
+  '<SHA256_FACEBOOK_OAUTH>'
+)
+
+# Existing protected inputs from the original SMTP and Agent releases.
+# Verify runtime identity and fill checksums before enabling this configuration.
+SKINSYNTAX_INTERPOLATION_ENV_FILES=(
+  /home/ubuntu/.skinsyntax-auth-smtp-20261126/smtp.env
+  /home/ubuntu/.skinsyntax-agent-2b-20261126/agent.env
+)
+SKINSYNTAX_INTERPOLATION_ENV_SHA256=(
+  '<SHA256_SMTP_ENV>'
+  '<SHA256_AGENT_ENV>'
+)
+
+# Optional bootstrap-only exception for a newly reviewed env-only overlay.
+# Generate outside the checkout in a root:root 0700 directory, file mode 0600,
+# using preserve_runtime_environment.py only after explicit host-write approval.
+# Append its absolute path and SHA256 to the ordered Compose/external arrays
+# above. It must reproduce ALL live service hashes after env_file resolution;
+# this list never authorizes replacing a hash or accepting actual config drift.
+SKINSYNTAX_BOOTSTRAP_NEW_OVERLAYS=()
+
+# Choose after the first build-only publication and verify package visibility.
+# Public is recommended only if the owner accepts public image layers.
+SKINSYNTAX_GHCR_VISIBILITY='<public-or-private>'
+
+# Required only when visibility is private. The token itself belongs in the
+# named Standard SecureString and is piped to docker login without being logged.
+# SKINSYNTAX_GHCR_USERNAME=github-account
+# SKINSYNTAX_GHCR_TOKEN_SSM_PARAMETER=/skinsyntax/production/ghcr/read-token
+# SKINSYNTAX_AWS_REGION=ap-southeast-1

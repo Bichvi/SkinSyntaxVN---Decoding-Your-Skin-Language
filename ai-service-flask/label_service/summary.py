@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Mapping
 
 _STATUS_TEXT = {
+    "out_of_scope": "Ảnh này là nhãn sản phẩm ngoài phạm vi phân tích mỹ phẩm (ví dụ nước uống/thực phẩm). Bạn gửi nhãn mỹ phẩm có bảng Ingredients nếu muốn phân tích INCI nhé.",
     "not_label": "Ảnh này chưa phải bảng thành phần. Bạn hãy chụp rõ phần Ingredients ở mặt sau chai nhé.",
     "unreadable": "Mình chưa đọc được chữ trong ảnh. Bạn thử chụp gần, đủ sáng hoặc dán danh sách thành phần vào nhé.",
     "vision_unavailable": "Hiện chưa đọc được ảnh. Bạn thử lại sau hoặc dán danh sách thành phần vào nhé.",

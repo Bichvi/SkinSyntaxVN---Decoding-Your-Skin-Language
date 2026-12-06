@@ -89,7 +89,9 @@ def check_syna() -> dict:
         response.raise_for_status()
         renderer = response.json().get("renderer")
     except (requests.RequestException, ValueError):
-        return _result(False, "Syna chưa chạy. Chạy scripts/start-ai-idol-syna.ps1 trên máy này.")
+        detail = ("Không kết nối được dịch vụ dựng hình Syna trên máy chủ."
+                  if os.getenv("SYNA_RENDER_URL") else "Syna chưa chạy. Chạy scripts/start-ai-idol-syna.ps1 trên máy này.")
+        return _result(False, detail)
     if renderer != RENDER_VERSION:
         return _result(False, "Phiên bản Syna không khớp. Khởi động lại dịch vụ Syna.", renderer=str(renderer))
     return _result(True, renderer=renderer)

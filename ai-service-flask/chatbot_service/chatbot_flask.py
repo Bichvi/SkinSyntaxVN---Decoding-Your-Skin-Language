@@ -573,6 +573,8 @@ def contextualize_query(message: str, history_str: str, llms: list) -> str:
       - Trả về: "hướng dẫn sử dụng tinh chất retinol"
     Thử lần lượt các LLM trong danh sách nếu gặp lỗi (e.g. rate limit).
     """
+    if re.fullmatch(r'(?:(?:hi|hello|hey|alo|xin chào|xin chao|chào|chao|shop|syna|bạn|ban|ơi|oi|ạ|a|nhé|nhe|nha)[\s,.!?]*)+', message.strip().casefold()):
+        return message
     if not history_str or not llms:
         return message
         
@@ -733,7 +735,7 @@ Bạn là Trợ lý AI tư vấn thân thiện của SkinSyntaxVN.
 Nhiệm vụ của bạn là:
 1. Trả lời câu hỏi chitchat, chào hỏi hoặc câu hỏi ngoài ngành của khách hàng một cách cực kỳ lịch sự, tự nhiên, vui vẻ, mang tính kết nối cao.
 2. Nếu câu hỏi yêu cầu thông tin thực tế từ web (Ví dụ: giá vàng, thời tiết, sự kiện...), hãy dựa vào <thong_tin_web> để trả lời chính xác, ngắn gọn.
-3. Ở cuối câu trả lời, hãy khéo léo giới thiệu các sản phẩm bán chạy/nổi bật tại SkinSyntaxVN để "kéo" khách hàng quan tâm đến việc chăm sóc da hoặc mua sắm (Tuyệt đối không gượng ép).
+3. Nếu lượt hiện tại chỉ chào hỏi, chỉ đáp lời chào và hỏi khách cần hỗ trợ gì. Không kéo lại ý định cũ, không tự chèn sản phẩm hoặc thành phần. Chỉ giới thiệu sản phẩm khi khách đang yêu cầu tư vấn sản phẩm và có dữ liệu xác nhận.
 4. Nếu khách hỏi về làn da / hồ sơ da của chính họ hoặc điều gì hợp với họ, hãy trả lời dựa trên <ho_so_khach> (nêu loại da, tình trạng da, mục tiêu chăm sóc). Tuyệt đối không nói là bạn không biết da của khách khi <ho_so_khach> đã có dữ liệu; chỉ khi nó ghi "Không có thông tin hồ sơ bổ sung." thì mời khách làm khảo sát da.
 
 ### HỒ SƠ DA CỦA KHÁCH (từ tài khoản)
@@ -2142,7 +2144,7 @@ def create_new_conversation(email: str, first_message: str) -> str:
         print(f"[ERROR] create_new_conversation: {e}")
         raise e
 
-def save_chat_messages(conv_id: str, email: str, user_text: str, assistant_text: str, products: list = None, conflicts: list = None):
+def save_chat_messages(conv_id: str, email: str, user_text: str, assistant_text: str, products: list = None, conflicts: list = None, agent_ui=None):
     try:
         db = get_mongodb_connection()
         now = datetime.utcnow()
@@ -2159,6 +2161,10 @@ def save_chat_messages(conv_id: str, email: str, user_text: str, assistant_text:
             "conflicts": conflicts or []
         }
         
+        from .conversation_repository import draft_reference
+        reference = draft_reference(agent_ui)
+        if reference:
+            assistant_msg["agent_ui"] = reference
         preview = assistant_text[:100] + "..." if len(assistant_text) > 100 else assistant_text
         db.chat_conversations.update_one(
             {"_id": ObjectId(conv_id), "user_email": email},
@@ -2286,6 +2292,7 @@ def xu_ly_cau_hoi(message: str, msg_data: dict = None) -> dict:
         "skin_issues": skin_issues,
         "avoid_ingredients": avoid_ingredients,
         "goal": profile_goal,
+        "budget": profile.get("budget_max", profile.get("budget")) if msg_data else None,
     }))
         
     if current_product_id and retrieved_products_sql:
@@ -2381,7 +2388,7 @@ def xu_ly_cau_hoi(message: str, msg_data: dict = None) -> dict:
             if yc.ngan_sach is None:
                 yc.ngan_sach = extract_budget_from_text(message)
         # Override budget from customer profile context if not parsed in the query
-        profile_budget = profile.get("budget") or profile.get("ngan_sach")
+        profile_budget = normalize_profile(profile).get("budget")
         if profile_budget and yc.ngan_sach is None:
             try:
                 yc.ngan_sach = int(profile_budget)
@@ -3749,13 +3756,15 @@ def get_conversation(conv_id):
             return jsonify({"ok": False, "message": "Forbidden"}), 403
             
         messages = []
+        from .conversation_repository import draft_reference
         for m in conv.get("messages", []):
             item = {
                 "role": m.get("role"),
                 "content": m.get("content"),
                 "timestamp": m["timestamp"].isoformat() if isinstance(m.get("timestamp"), datetime) else str(m.get("timestamp")),
                 "products": m.get("products", []),
-                "conflicts": m.get("conflicts", [])
+                "conflicts": m.get("conflicts", []),
+                "agent_ui": draft_reference(m.get("agent_ui")) if m.get("role") == "assistant" else None
             }
             # Kết quả quét nhãn (nếu có) để widget dựng lại thẻ
             if isinstance(m.get("label_scan"), dict):

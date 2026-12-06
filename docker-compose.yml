@@ -149,7 +149,7 @@ services:
       MONGO_DB: ${MONGO_DB:-skinsyntax}
       MONGO_DB_NAME: ${MONGO_DB_NAME:-skinsyntax}
       REDIS_URL: redis://redis:6379/0
-      REDIS_CACHE_TTL: "604800"
+      REDIS_CACHE_TTL: "900"
       SESSION_CACHE_TTL: "3600"
       PYTHONPATH: "/app:/app/chatbot_service"
       # Neo4j is optional for Flask: no healthy dependency, search degrades if down.
@@ -261,6 +261,7 @@ services:
     volumes:
       - ./ai-service-flask:/app
       - ./database:/app/database:ro
+      - ./migrations/neo4j:/opt/skinsyntax/migrations/neo4j:ro
       # Job xuất từ điển ghi thẳng vào file PHP đọc (backend/app/data/search_dictionary.json).
       - ./backend/app/data:/export
       - ./report/search-metrics:/reports/search-metrics
@@ -377,9 +378,9 @@ services:
       AI_HYBRID_RECOMMENDATION_TIMEOUT: "30"
       AI_IDOL_ENDPOINT: http://ai-idol-service:5003
       REDIS_URL: redis://redis:6379/0
-      REDIS_CACHE_TTL: "604800"
-      CACHE_DRIVER: ${CACHE_DRIVER:-valkey}
-      VALKEY_URL: ${VALKEY_URL:-}
+      REDIS_CACHE_TTL: "900"
+      CACHE_DRIVER: ${CACHE_DRIVER:-redis}
+      VALKEY_URL: redis://redis:6379/0
       CACHE_PREFIX: ${CACHE_PREFIX:-skinsyntax:}
       CACHE_DEFAULT_TTL: ${CACHE_DEFAULT_TTL:-300}
       MAIL_DEMO_MODE: "${MAIL_DEMO_MODE:-1}"

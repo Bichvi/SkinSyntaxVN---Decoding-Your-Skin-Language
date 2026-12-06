@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../app/services/ChatAgentToken.php';
 require_once __DIR__ . '/../../app/services/ChatAgentAudit.php';
 require_once __DIR__ . '/../../app/controllers/ChatAgentInternalController.php';
+require_once __DIR__ . '/support/AccountAccessFake.php';
 
 if (!defined('BASE_URL')) define('BASE_URL', '/shop');
 
@@ -80,7 +81,8 @@ $controller = new ChatAgentInternalController(
     }),
     null,
     static fn(string $email): array => ['ma_kh' => '42'],
-    static fn(int $id, string $email): ?array => null
+    static fn(int $id, string $email): ?array => null,
+    fixtureAgentAccountAccess()
 );
 
 $invoke = static function (ChatAgentInternalController $controller, array $claims, array $post): array {
@@ -98,7 +100,7 @@ $invoke = static function (ChatAgentInternalController $controller, array $claim
 };
 
 [$status, $body] = $invoke($controller, ['sub' => 'agent-1', 'em' => '', 'scope' => ['order:read']], []);
-$check('empty email returns 404 without query', $status === 404 && $finder->calls === []);
+$check('empty email returns 401 without query', $status === 401 && $finder->calls === []);
 
 [$status, $body] = $invoke($controller, ['sub' => 'agent-1', 'em' => 'owner@example.test', 'scope' => ['order:read']], []);
 $check('latest orders returns three normalized views', $status === 200 && count($body['orders'] ?? []) === 3

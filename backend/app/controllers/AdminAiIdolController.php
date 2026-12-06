@@ -115,21 +115,10 @@ class AdminAiIdolController {
     public function index(): void {
         $this->checkAdmin();
         
-        $products = [];
-        try {
-            // Fetch latest 100 products from MongoDB to populate Selector
-            $cursor = $this->pdo->san_pham->find([], ['limit' => 100, 'sort' => ['ma_san_pham' => -1]]);
-            foreach ($cursor as $doc) {
-                $doc['id'] = (string)$doc['_id'];
-                $products[] = $doc;
-            }
-        } catch (Throwable $e) {
-            // Safe fallback
-        }
-
+        // The Studio shell searches products through its JSON APIs; it does not
+        // consume a preloaded product list (which included full image galleries).
         $catalogData = $this->getCatalogMetadata();
         $this->render('admin/ai_idol/index', [
-            'products' => $products,
             'catalogTree' => $catalogData['tree'],
             'filterCounts' => $catalogData['filterCounts'],
             'csrfToken' => self::getCsrfToken(),
@@ -144,7 +133,9 @@ class AdminAiIdolController {
         $products = [];
         try {
             // Latest 100 products seed the pickers; the page searches the rest through admin_ai_idol_search_products.
-            $cursor = $this->pdo->san_pham->find([], ['limit' => 100, 'sort' => ['ma_san_pham' => -1]]);
+            $cursor = $this->pdo->san_pham->find([], ['limit' => 100, 'sort' => ['ma_san_pham' => -1],
+                'projection' => ['ma_san_pham' => 1, 'id' => 1, 'ten_san_pham' => 1, 'gia_ban' => 1,
+                    'link_hinh_anh' => 1, 'hinh_anh' => 1]]);
             foreach ($cursor as $doc) {
                 $doc['id'] = (string)$doc['_id'];
                 $products[] = $doc;
@@ -208,6 +199,7 @@ class AdminAiIdolController {
 
     public function getJobStatus(): void {
         $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         $jobId = $_GET['job_id'] ?? '';
         header('Content-Type: application/json');
         echo $this->callFlaskAPI('GET', '/api/ai-idol/jobs/' . urlencode($jobId));
@@ -271,6 +263,7 @@ class AdminAiIdolController {
 
     public function listAgentRuns(): void {
         $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         $limit = max(1, min((int)($_GET['limit'] ?? 20), 100));
         header('Content-Type: application/json; charset=utf-8');
         echo $this->callFlaskAPI('GET', '/api/ai-idol/agent/runs?limit=' . $limit);
@@ -279,6 +272,7 @@ class AdminAiIdolController {
 
     public function getAgentRun(): void {
         $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         $runId = trim((string)($_GET['run_id'] ?? ''));
         header('Content-Type: application/json; charset=utf-8');
         echo $this->callFlaskAPI('GET', '/api/ai-idol/agent/runs/' . rawurlencode($runId));
@@ -364,6 +358,9 @@ class AdminAiIdolController {
 
     public function listCampaigns(): void {
         $this->checkAdmin();
+        // The admin bell polls this read-only endpoint on every page. Do not
+        // hold the user's session lock while waiting for the optional AI service.
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         $limit = max(1, min((int)($_GET['limit'] ?? 30), 100));
         header('Content-Type: application/json; charset=utf-8');
         echo $this->callFlaskAPI('GET', '/api/ai-idol/campaigns?limit=' . $limit);
@@ -372,6 +369,7 @@ class AdminAiIdolController {
 
     public function getCampaign(): void {
         $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         $campaignId = trim((string)($_GET['campaign_id'] ?? ''));
         header('Content-Type: application/json; charset=utf-8');
         echo $this->callFlaskAPI('GET', '/api/ai-idol/campaigns/' . rawurlencode($campaignId));
@@ -412,6 +410,7 @@ class AdminAiIdolController {
 
     public function health(): void {
         $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         header('Content-Type: application/json; charset=utf-8');
         echo $this->callFlaskAPI('GET', '/api/ai-idol/health/dependencies');
         exit;
@@ -633,17 +632,8 @@ class AdminAiIdolController {
             return function_exists('mb_strtolower') ? mb_strtolower($value, 'UTF-8') : strtolower($value);
         };
 
-        foreach ($this->pdo->hoa_don->find([], ['projection' => [
-            'ma_hoa_don' => 1,
-            'trang_thai' => 1,
-            'hinh_thuc_thanh_toan' => 1,
-            'status_thanh_toan' => 1,
-            'payment_status' => 1,
-            'ngay_hoan_thanh' => 1,
-            'thoi_gian_hoan_thanh' => 1,
-            'ngay_dat' => 1,
-            'created_at' => 1,
-        ]]) as $doc) {
+        $analytics = new QuanTri($this->pdo);
+        foreach ($analytics->getOrderAnalyticsRows($start->format('Y-m-d'), $end->format('Y-m-d')) as $doc) {
             $order = (array)$doc;
             $status = $normalize($order['trang_thai'] ?? '');
             $status = str_replace(['_', '-'], ' ', $status);
@@ -1279,6 +1269,7 @@ class AdminAiIdolController {
 
     public function listProductVideos(): void {
         $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         header('Content-Type: application/json; charset=utf-8');
         require_once __DIR__ . '/../models/ProductVideo.php';
         require_once __DIR__ . '/../models/VideoRewardCampaign.php';

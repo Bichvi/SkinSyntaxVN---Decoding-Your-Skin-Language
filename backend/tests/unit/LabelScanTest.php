@@ -275,6 +275,9 @@ $mkR = function (array $over = []) use ($mk, &$remembered) { return $mk(['rememb
 $mkR()->remember(['ok' => true, 'result' => $resOk], 5000);
 $check('remember: ok -> hook nhận snapshot', count($remembered) === 1 && $remembered[0]['scanned_at'] === 5000 && $remembered[0]['name'] === 'NIVEA PEARL WHITE');
 $remembered = [];
+$mkR()->remember(['ok'=>true,'result'=>$resOk], 5000, 'ls-a-1');
+$check('remember: binds result to the image message, not the previous conversation', ($remembered[0]['message_id'] ?? '') === 'ls-a-1');
+$remembered = [];
 $mkR()->remember(LabelScanController::error('unavailable'), 5000);
 $mkR()->remember(['ok' => true, 'result' => ['status' => 'not_label'] + $resOk], 5000);
 $check('remember: lỗi / not_label -> không ghi', $remembered === []);

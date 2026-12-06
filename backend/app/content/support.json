@@ -1,5 +1,11 @@
 {
-  "version": "2026-10-21",
+  "version": "2026-12-04-shipping-v3",
+  "commerce_policy": {
+    "version": "2026-12-02-commerce-v2",
+    "status": "development_proposal",
+    "return_days": 7,
+    "new_policy_notice": "Quy định bổ sung trong bản phát triển ngày 01/12/2026; đơn vị vận hành cần xác nhận trước khi áp dụng chính thức."
+  },
   "routing": {
     "priority": {
       "otp": 12,
@@ -63,6 +69,34 @@
     }
   },
   "articles": [
+    {
+      "slug": "hoan-tien", "group": "delivery", "title": "Theo dõi hoàn tiền", "updated": "2026-12-02",
+      "summary": "Số tiền thực trả, phương thức hoàn và chứng từ; quy định bổ sung trong bản phát triển.",
+      "answer": "SkinSyntax chưa công bố thời hạn hoàn tất hoàn tiền. Trong Tài khoản của tôi, vào Đổi trả & hoàn tiền và mở chi tiết yêu cầu để xem số tiền đã duyệt, đã hoàn và còn phải hoàn, hoặc liên hệ nhân viên để đối chiếu. COD chưa thu tiền không có khoản hoàn. Với COD đã thu và đơn QR đã được SePay xác nhận, nhân viên đối chiếu thanh toán gốc rồi chuyển khoản thủ công vào tài khoản do chủ đơn xác nhận. VNPAY được ghi nhận thủ công. Tiền hoàn dựa trên số thực trả của phần hàng liên quan sau khi phân bổ voucher và điểm. Mỗi khoản chuyển cần mã giao dịch, thời gian và chứng từ được nhân viên xác nhận.",
+      "triggers": ["hoan tien", "tien hoan", "nhan tien hoan", "refund", "bao lau nhan lai tien"],
+      "questions": ["Bao lâu tôi nhận được tiền hoàn?", "Đơn COD hoàn tiền thế nào?", "Tôi xem các khoản đã hoàn ở đâu?"],
+      "action": {"label":"Theo dõi đổi trả và hoàn tiền","url":"index.php?r=hoso&tab=aftercare#tab-aftercare"},
+      "sections": [{"title":"Quy trình và trách nhiệm","items":["Khách mở Tài khoản của tôi → Đổi trả & hoàn tiền để theo dõi phiếu, phối hợp cung cấp thông tin nhận hoàn qua kênh hỗ trợ xác thực, không gửi OTP hoặc mật khẩu.","Nhân viên tiếp nhận, kiểm tra, duyệt, nhận hàng và đối chiếu khoản hoàn. Từ chối phải nêu lý do. Không yêu cầu khách chuyển tiền trước để được nhận hoàn.","Tiền hàng hoàn một phần được phân bổ theo số thực trả; cước giao ban đầu chỉ hoàn khi trả toàn bộ hàng vì lỗi/sai/hỏng hoặc không đúng mô tả đã được xác minh. Phí gửi trả được xác nhận trước khi khách gửi hàng."]}],
+      "route_sources": ["order_aftercare", "admin_aftercare", "hoso"]
+    },
+    {
+      "slug": "hoan-voucher-xu", "group": "orders", "title": "Voucher và điểm khi hủy hoặc hoàn hàng", "updated": "2026-12-01",
+      "summary": "Hoàn quyền lợi đã dùng, thu hồi thưởng tương ứng; không tạo ví Xu khác.",
+      "answer": "Quy định bổ sung bản phát triển: khi hủy hợp lệ, điểm thành viên đã dùng được hoàn một lần và lượt voucher được phục hồi, nhưng vẫn giữ hạn dùng, trạng thái và điều kiện mã cũ. Khi trả hàng hoàn tiền một phần, hoàn điểm đã dùng và thu hồi điểm mua hàng theo tỷ lệ giá trị hàng trả; voucher chỉ phục hồi khi toàn bộ hàng được nhận trả để hoàn tiền, không đổi thành tiền. Xu đánh giá đã thực cấp của dòng hàng trả hoàn tiền hoặc đánh giá bị từ chối có bút toán thu hồi đúng số đã cấp, không trừ hai lần. Đổi cùng sản phẩm và số lượng giữ nguyên điểm mua hàng, Xu đánh giá và voucher; không hoàn quyền lợi như trả hàng hoàn tiền. Nếu không đổi được, chỉ chuyển sang hoàn tiền sau khi nhân viên ghi thỏa thuận và xác nhận chủ đơn đồng ý. Ẩn đánh giá đơn thuần không tự động thu hồi thưởng. Số dư dùng chung với lịch sử Xu và điểm hiện có.",
+      "triggers": ["hoan xu", "hoan diem", "huy don co hoan xu", "hoan voucher", "khoi phuc voucher", "thu hoi xu"],
+      "questions": ["Hủy đơn có được hoàn Xu không?", "Hủy đơn có được hoàn voucher không?", "Hoàn một phần đơn xử lý điểm ra sao?"],
+      "sections": [{"title":"Giới hạn sử dụng lại","items":["Khôi phục lượt dùng không gia hạn voucher đã hết hạn, không kích hoạt mã bị tắt và không làm mất giới hạn của tài khoản.","Xu thưởng được quy đổi theo 100 Xu = 1 điểm thành viên; giảm giá sử dụng điểm thành viên, không trực tiếp chi tiêu số Xu thô. Số dư khả dụng không âm; thu hồi vẫn ghi đủ trong sổ và ảnh hưởng phần thưởng chưa sử dụng hoặc sẽ tích lũy.","Đổi cùng sản phẩm và số lượng giữ nguyên giao dịch mua: không hoàn điểm đã dùng, không thu hồi điểm mua hàng/Xu đánh giá và không phục hồi voucher. Quy tắc hoàn quyền lợi ở trên áp dụng cho trả hàng hoàn tiền."]}],
+      "route_sources": ["order_aftercare", "phan_thuong", "hoso"]
+    },
+    {
+      "slug": "thuong-danh-gia", "group": "orders", "title": "Xu thưởng đánh giá hợp lệ", "updated": "2026-12-01",
+      "summary": "100 Xu cơ bản, tối đa 200 Xu theo nội dung và ảnh; không phụ thuộc số sao.",
+      "answer": "Khi chương trình thưởng đánh giá được bật, một đánh giá hợp lệ cho dòng hàng thuộc đơn đã hoàn tất nhận 100 Xu; thêm 50 Xu khi nội dung đủ 100 ký tự không tính khoảng trắng và thêm 50 Xu khi có ảnh hợp lệ, tối đa 200 Xu. Không phụ thuộc 1 hay 5 sao. Trần thưởng chung hiện là 300 Xu/ngày, nên số thực cấp có thể thấp hơn hoặc bằng 0. Mỗi dòng mua chỉ thưởng một lần; lịch sử Xu ghi số thực cấp. Bản phát triển bổ sung thu hồi đúng số Xu đã cấp nếu dòng hàng được nhận trả để hoàn tiền hoặc đánh giá bị từ chối có lý do; không tự thu hồi chỉ vì điểm thấp hay ẩn bài. Đổi cùng sản phẩm giữ nguyên Xu đánh giá của giao dịch. Chương trình chưa bật thì không cam kết cộng Xu.",
+      "triggers": ["danh gia nhan xu", "danh gia duoc bao nhieu xu", "xu danh gia", "thuong danh gia", "review xu", "review thuong"],
+      "questions": ["Đánh giá sản phẩm được cộng bao nhiêu Xu?", "Đánh giá 1 sao có nhận Xu không?", "Tại sao đánh giá không được cộng đủ Xu?"],
+      "sections": [{"title":"Điều kiện","items":["Đăng nhập tài khoản sở hữu đơn, chọn đúng dòng hàng đã hoàn tất và chưa đánh giá; viết nhận xét hợp lệ. Không có yêu cầu chấm 5 sao.","Xem số Xu và điều kiện ngay trên biểu mẫu; xem sổ giao dịch ở Phần thưởng. Dữ liệu cũ không được tự động tạo đánh giá hoặc cấp thưởng hàng loạt."]}],
+      "route_sources": ["chitiet", "review_pending", "phan_thuong"]
+    },
     {
       "slug": "dieu-khoan",
       "group": "legal",
@@ -646,7 +680,7 @@
       "group": "orders",
       "title": "Hủy đơn & sửa thông tin đơn",
       "summary": "Kiểm tra thao tác được phép của từng đơn; liên hệ khi cần chỉnh sửa.",
-      "answer": "Bạn vào Hồ sơ → đơn hàng, chọn đúng đơn và kiểm tra nút Hủy đơn nếu trạng thái cho phép. Để sửa địa chỉ, số lượng hoặc sản phẩm của đơn đã đặt, liên hệ hỗ trợ kèm mã đơn. Đơn đang giao cần được kiểm tra trước khi thay đổi. Với đơn đã trả tiền online, việc hoàn tiền được xử lý theo chính sách đổi trả.",
+      "answer": "Bạn vào Hồ sơ → đơn hàng, chọn Hủy đơn khi đơn Chờ xử lý hoặc Đã xác nhận, chọn lý do; Lý do khác cần mô tả cụ thể. Đơn đang giao, hoàn tất hoặc đã hủy không cho khách hủy. Hủy hợp lệ hoàn kho và điểm đã dùng một lần; phục hồi lượt voucher nhưng giữ hạn và điều kiện cũ, không đổi voucher thành tiền. Đơn đã trả tiền được lập khoản chờ hoàn, chưa phải đã chuyển tiền. Muốn sửa đơn đã đặt, liên hệ hỗ trợ kèm mã đơn.",
       "triggers": [
         "huy don",
         "sua don",
@@ -666,14 +700,15 @@
           "title": "Hủy đơn",
           "items": [
             "Đăng nhập, mở Hồ sơ và danh sách đơn hàng, chọn đúng đơn. Nếu giao diện cho phép Hủy đơn, thực hiện theo yêu cầu xác nhận/lý do tại đó.",
-            "Nếu không có nút hủy hoặc hàng đang giao, liên hệ hỗ trợ để kiểm tra khả năng xử lý. Không mặc định mọi đơn “Đang xử lý” đều hủy được."
+            "Đơn đang giao không cho khách tự hủy. Nhân viên ghi nhận giao thất bại, giao lại hoặc tiếp nhận hàng hoàn; không giả lập tracking từ đơn vị vận chuyển.",
+            "Quy định bổ sung bản phát triển: hoàn điểm đã dùng và lượt voucher một lần khi hủy toàn đơn; voucher hết hạn hoặc bị tắt không tự trở thành mã dùng được. Khoản hoàn tiền có trạng thái và chứng từ riêng."
           ]
         },
         {
           "title": "Sửa thông tin",
           "items": [
             "Liên hệ hỗ trợ kèm mã đơn và nội dung cần sửa. Việc sửa hồ sơ cá nhân không tự cập nhật đơn đã đặt.",
-            "Đơn thanh toán online đã hủy cần được xác minh trước khi xử lý hoàn tiền. Chatbot không tự hủy, sửa hoặc xác nhận hoàn tiền bằng một câu trả lời."
+            "Đơn thanh toán online đã hủy cần được xác minh trước khi xử lý hoàn tiền. Nếu hệ thống đối soát khoản thanh toán đến sau khi hủy, đơn vẫn đã hủy và tạo khoản chờ nhân viên hoàn tiền; không mở lại đơn hoặc trừ kho lần nữa. Chatbot không tự hủy, sửa hoặc xác nhận hoàn tiền bằng một câu trả lời."
           ]
         }
       ],
@@ -687,7 +722,7 @@
       "group": "orders",
       "title": "Theo dõi trạng thái đơn hàng",
       "summary": "Tra cứu trong tài khoản và dùng mã đơn khi cần hỗ trợ.",
-      "answer": "Bạn đăng nhập, mở Hồ sơ → đơn hàng để xem trạng thái của đơn mình. Thường có các bước chờ xác nhận, xử lý, giao hàng, hoàn tất hoặc đã hủy. Mình chưa tra cứu trực tiếp đơn riêng trong cuộc chat này nên không thể khẳng định đơn của bạn đang ở đâu. Nếu trạng thái chậm cập nhật, liên hệ hỗ trợ kèm mã đơn.",
+      "answer": "Bạn đăng nhập, mở Hồ sơ → Lịch sử đơn hàng → Lịch sử & hậu mãi của đúng đơn. Các trạng thái gồm Chờ xử lý, Đã xác nhận, Đang giao, Hoàn thành và Đã hủy. Lịch sử ghi người cập nhật, thời gian, ghi chú; giao thất bại cần nhân viên xác nhận giao lại hoặc tiếp nhận hàng hoàn. Đơn cũ có thể chưa có lịch sử chi tiết. SYNA chỉ đọc trạng thái đơn sau khi bạn đăng nhập đúng tài khoản và cung cấp mã đơn; không truy cập đơn của người khác, không theo dõi vị trí shipper trực tuyến.",
       "triggers": [
         "theo doi don",
         "trang thai don",
@@ -724,7 +759,7 @@
       "group": "delivery",
       "title": "Chính sách vận chuyển",
       "summary": "Kiểm tra phí tại thanh toán và xác nhận thời gian giao theo địa chỉ.",
-      "answer": "Phí giao hàng hiện là 30.000 đ/đơn. Để biết thời gian dự kiến và cửa hàng có giao đến địa chỉ của bạn không, bạn liên hệ 0398606281 hoặc cskh@skinsyntax.com. Thông tin theo từng khu vực đang được cập nhật; hãy kiểm tra phí và tổng tiền ở trang thanh toán trước khi xác nhận.",
+      "answer": "Miễn phí giao hàng khi tiền sản phẩm được chọn từ 700.000 đ, tính trước voucher và điểm tích lũy. Dưới ngưỡng này, phí giao hàng là 30.000 đ/đơn. Để biết thời gian dự kiến và cửa hàng có giao đến địa chỉ của bạn không, bạn liên hệ 0398606281 hoặc cskh@skinsyntax.com. Hãy kiểm tra phí và tổng tiền ở trang thanh toán trước khi xác nhận.",
       "triggers": [
         "van chuyen",
         "phi ship",
@@ -749,7 +784,7 @@
         {
           "title": "Phí và khu vực",
           "items": [
-            "Trang thanh toán hiện áp dụng phí vận chuyển 30.000 đ/đơn. Kiểm tra số tiền hiển thị trước khi xác nhận; không mặc định có freeship theo một ngưỡng chi tiêu.",
+            "Miễn phí giao hàng từ 700.000 đ tiền sản phẩm được chọn, trước voucher và điểm tích lũy; dưới ngưỡng thu 30.000 đ/đơn. Giỏ hàng, thanh toán và đơn tạo qua Syna dùng cùng quy tắc. Kiểm tra số tiền hiển thị trước khi xác nhận.",
             "Khu vực phục vụ, danh sách đối tác vận chuyển và thời gian dự kiến theo địa chỉ cần được bộ phận hỗ trợ xác nhận. Chưa công bố cam kết thời gian giao cho từng tỉnh/thành."
           ]
         },
@@ -766,8 +801,9 @@
       "slug": "doi-tra",
       "group": "delivery",
       "title": "Chính sách đổi trả & hoàn tiền",
-      "summary": "Tiếp nhận trong 7 ngày với hàng lỗi, hỏng do vận chuyển hoặc giao sai.",
-      "answer": "SkinSyntax tiếp nhận đổi trả trong 7 ngày từ khi nhận hàng đối với sản phẩm lỗi, hỏng do vận chuyển hoặc giao sai. Bạn giữ bao bì, nhãn và mã đơn, gửi mô tả cùng ảnh nếu có qua kênh hỗ trợ. Hàng đã dùng thường không áp dụng, trừ lỗi nhà sản xuất hoặc trường hợp theo pháp luật. Sau khi kiểm tra, bộ phận hỗ trợ sẽ xác nhận phương án xử lý, thời gian hoàn tiền và phí gửi trả với bạn.",
+      "summary": "Giữ chính sách tiếp nhận {{RETURN_DAYS}} ngày cho lỗi, hỏng, sai hàng; bổ sung quy trình hậu mãi trong bản phát triển.",
+      "answer": "SkinSyntax tiếp nhận trong {{RETURN_DAYS}} ngày kể từ khi nhận hàng với hàng lỗi, hư hỏng, giao sai, thiếu hàng hoặc không đúng mô tả. Nhân viên xác minh riêng khiếu nại lỗi với hàng đã mở seal hoặc gửi ngoài thời hạn thông thường. Theo đề xuất của bản phát triển, đổi ý áp dụng cho hàng nguyên seal trong {{RETURN_DAYS}} ngày. Vào Lịch sử và hậu mãi của đơn để chọn sản phẩm, số lượng, lý do và mô tả. Bạn có thể thêm ảnh hoặc video mở hộp nếu có, sau đó xem lại và gửi yêu cầu. Chờ nhân viên xác nhận phương án, địa chỉ nhận và bên chịu phí trước khi gửi hàng trả.",
+      "action": {"label":"Chọn đơn để gửi yêu cầu","url":"index.php?r=hoso&tab=orders#tab-orders"},
       "triggers": [
         "doi tra",
         "hoan tien",
@@ -776,6 +812,9 @@
         "refund",
         "return policy",
         "da mo nap",
+        "mo seal",
+        "khui seal",
+        "tra mot san pham",
         "da su dung co doi",
         "qua 7 ngay",
         "tra lai hang"
@@ -783,24 +822,27 @@
       "questions": [
         "Điều kiện đổi trả là gì?",
         "Hoàn tiền mất bao lâu?",
-        "Hàng đã mở nắp có được xử lý không?"
+        "Hàng đã mở nắp có được xử lý không?",
+        "Mỹ phẩm mở seal có được đổi trả không?",
+        "Tôi muốn trả một sản phẩm trong đơn hàng thì làm thế nào?"
+        ,"Tôi mua hàng rồi có được trả không?"
       ],
       "sections": [
         {
           "title": "Phạm vi tiếp nhận",
           "items": [
-            "Trong 7 ngày kể từ ngày nhận hàng, tiếp nhận yêu cầu đối với hàng lỗi, hư hỏng do vận chuyển hoặc giao sai sản phẩm. Giữ xác nhận đơn/mã đơn để đối chiếu.",
+            "Trong {{RETURN_DAYS}} ngày kể từ ngày nhận hàng, tiếp nhận yêu cầu đối với hàng lỗi, hư hỏng do vận chuyển hoặc giao sai sản phẩm. Giữ xác nhận đơn/mã đơn để đối chiếu.",
             "Trường hợp thiếu phụ kiện hoặc có dấu hiệu bất thường khi mở hộp cũng có thể gửi để xác minh theo quy trình dưới đây. Sản phẩm có chính sách bảo hành riêng từ nhà phân phối, hoặc cần xác minh tem, mã lô, hóa đơn mua hàng, được tiếp nhận để đối chiếu.",
-            "Thông thường sản phẩm cần còn tem, nhãn, bao bì, chưa qua sử dụng; ngoại lệ lỗi nhà sản xuất hoặc quyền theo quy định pháp luật được xem xét theo tình trạng thực tế.",
-            "Yêu cầu quá 7 ngày, hư hỏng do bảo quản/sử dụng hoặc hàng đã dùng không thuộc chính sách đổi trả thông thường; không dùng giới hạn này để loại trừ trách nhiệm pháp luật hay từ chối tiếp nhận mọi phản ánh."
+            "Đổi ý là quy định mới của bản phát triển: chỉ áp dụng hàng nguyên seal trong {{RETURN_DAYS}} ngày, khách chịu phí gửi trả. Hàng mở seal không nhận vì đổi ý nhưng vẫn tiếp nhận khiếu nại lỗi, sai hàng, hư hỏng hoặc không đúng mô tả để kiểm tra.",
+            "Yêu cầu quá {{RETURN_DAYS}} ngày, hư hỏng do bảo quản/sử dụng hoặc hàng đã dùng không thuộc chính sách đổi trả thông thường; không dùng giới hạn này để loại trừ trách nhiệm pháp luật hay từ chối tiếp nhận mọi phản ánh."
           ]
         },
         {
           "title": "Quy trình",
           "items": [
-            "Liên hệ hỗ trợ, nêu mã đơn, vấn đề và thời điểm nhận. Cung cấp ảnh/video nếu có; không yêu cầu bắt buộc phải có video mở hộp mới tiếp nhận.",
+            "Mở Hồ sơ → Lịch sử đơn hàng → Lịch sử và hậu mãi. Chọn sản phẩm, số lượng, lý do, phương án, tình trạng seal và mô tả. Có thể đính kèm ảnh và video mở hộp. Xem lại biểu mẫu trước khi gửi.",
             "Chờ xác minh và thống nhất phương án đổi/hoàn, địa chỉ gửi trả và bên chịu phí trước khi tự gửi hàng. Không gửi về địa chỉ chưa được xác nhận.",
-            "Sau khi kiểm tra đủ điều kiện, bộ phận hỗ trợ xác nhận thời gian xử lý và hình thức hoàn. Online ưu tiên phương thức gốc nếu hỗ trợ; COD có thể hoàn chuyển khoản sau khi xác minh. Thời hạn cụ thể và phí gửi trả chưa được công bố cố định.",
+            "Khoản hoàn được ghi nhận sau khi nhân viên xác nhận giao dịch thực tế và chứng từ. Theo dõi tiến độ tại Tài khoản của tôi → Đổi trả & hoàn tiền. Liên hệ nhân viên nếu cần kiểm tra thêm về thời gian nhận tiền.",
             "Tùy từng trường hợp, phương án phản hồi có thể là đổi sản phẩm, hoàn tiền, bổ sung thông tin hoặc liên hệ nhà cung cấp."
           ]
         }
@@ -811,7 +853,7 @@
       "group": "delivery",
       "title": "Nhận hàng lỗi, hỏng hoặc giao sai",
       "summary": "Ghi nhận tình trạng và liên hệ sớm để được xác minh.",
-      "answer": "Bạn giữ sản phẩm, bao bì và mã đơn; chụp ảnh tình trạng lỗi/hỏng hoặc giao sai nếu có thể. Liên hệ 0398606281 hoặc cskh@skinsyntax.com trong 7 ngày từ khi nhận để yêu cầu xử lý. Mục tiêu phản hồi ban đầu là 24 giờ làm việc. Ảnh/video giúp xác minh nhưng không có video mở hộp không đồng nghĩa mất quyền khiếu nại. Mình chưa tự tạo phiếu hoặc duyệt đổi hàng trong chat.",
+      "answer": "Bạn giữ sản phẩm, bao bì và mã đơn; chụp ảnh tình trạng lỗi/hỏng hoặc giao sai nếu có thể. Đăng nhập rồi mở Lịch sử & hậu mãi của đơn đã Hoàn thành để gửi yêu cầu trong {{RETURN_DAYS}} ngày từ khi nhận; cũng có thể liên hệ 0398606281 hoặc cskh@skinsyntax.com. Khiếu nại ngoài hạn thông thường vẫn được nhân viên tiếp nhận và xác minh riêng. Mục tiêu phản hồi ban đầu là 24 giờ làm việc. Ảnh/video giúp xác minh nhưng không có video mở hộp không đồng nghĩa mất quyền khiếu nại. Mình chưa tự tạo phiếu hoặc duyệt đổi hàng trong chat.",
       "triggers": [
         "hang loi",
         "san pham loi",
@@ -835,7 +877,7 @@
           "title": "Việc cần làm",
           "items": [
             "Ghi nhận tình trạng sản phẩm và bao bì ngay khi phát hiện, giữ lại nhãn/mã đơn. Ngừng sử dụng sản phẩm có dấu hiệu hỏng hoặc bất thường.",
-            "Gửi mô tả, mã đơn và ảnh/video nếu có tới hỗ trợ trong 7 ngày từ khi nhận hàng. Mục tiêu phản hồi ban đầu: 24 giờ làm việc; đây chưa phải cam kết giải quyết xong.",
+            "Gửi mô tả, mã đơn và ảnh/video nếu có tới hỗ trợ trong {{RETURN_DAYS}} ngày từ khi nhận hàng. Mục tiêu phản hồi ban đầu: 24 giờ làm việc; đây chưa phải cam kết giải quyết xong.",
             "Thông tin nên chuẩn bị: mã đơn hoặc số điện thoại dùng khi mua, tên sản phẩm, số lượng gặp vấn đề và mô tả tình trạng thực tế.",
             "Đợi hướng dẫn xác minh, gửi trả hoặc đổi/hoàn phù hợp. Không có video mở hộp không tự động làm mất quyền được tiếp nhận yêu cầu."
           ]

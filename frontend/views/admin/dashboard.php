@@ -211,6 +211,8 @@ $productStatusData = [
         </div>
     </div>
 
+    <?php require __DIR__ . '/partials/aftercare-work-queue.php'; ?>
+
     <!-- DASHBOARD CHARTS ROW (REAL DATA + DATE RANGE) -->
     <div class="row g-4 mb-4">
         <div class="col-12 col-xl-8">

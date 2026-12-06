@@ -3,6 +3,7 @@
 
 require_once __DIR__ . '/../services/SkincareProductClassifier.php';
 require_once __DIR__ . '/../services/ProductQueryCache.php';
+require_once __DIR__ . '/../services/CatalogReplicaRead.php';
 
 class GoiYContentBased {
     // Kết nối MongoDB dùng để đọc các collection san_pham, thuong_hieu, xuat_xu, danh_muc.
@@ -75,9 +76,11 @@ class GoiYContentBased {
         $isRoutine = filter_var($post['is_routine'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         // Lấy danh sách sản phẩm mẫu từ MongoDB
+        $profileStarted=microtime(true);
         $products = $isRoutine
             ? $this->fetchRoutineCandidateProducts($limit, $budgetMin, $budgetMax)
             : $this->fetchCandidateProducts($limit * $fetchMultiplier, $budgetMin, $budgetMax);
+        if(class_exists('StorefrontTiming',false))StorefrontTiming::finish('routine.candidates',$profileStarted);
         if (!$products) {
             return [];
         }
@@ -88,7 +91,7 @@ class GoiYContentBased {
         )));
 
         // Mảng $scored chứa sản phẩm đã qua lọc và đã được tính điểm phù hợp.
-        $scored = [];
+        $profileStarted=microtime(true);$scored = [];
         foreach ($products as $product) {
             // Bỏ sản phẩm hết hàng, bị ẩn, ngừng bán hoặc không còn khả dụng.
             if (!$this->isProductSellable($product)) {
@@ -132,6 +135,7 @@ class GoiYContentBased {
             $scored[] = $scoredItem;
         }
 
+        if(class_exists('StorefrontTiming',false))StorefrontTiming::finish('routine.score',$profileStarted);
         usort($scored, function (array $a, array $b) {
             // Điểm bằng nhau thì ưu tiên sản phẩm bán chạy, đánh giá cao; tên chỉ là
             // tie-break cuối để thứ tự ổn định (trước đây chọn theo ABC).
@@ -330,15 +334,15 @@ class GoiYContentBased {
             $projection['link_hinh_anh'] = ['$trim' => ['input' => ['$arrayElemAt' => [
                 ['$split' => [['$toString' => ['$ifNull' => ['$link_hinh_anh', '']]], '|']], 0,
             ]]]];
-            $cursor = $this->db->san_pham->aggregate([
+            $cursor = CatalogReplicaRead::aggregate($this->db, 'san_pham', [
                 ['$match' => $filter],
                 ['$sort' => $options['sort']],
                 ['$limit' => $options['limit']],
                 ['$project' => $projection],
             ], [
                 'typeMap' => ['root' => 'array', 'document' => 'array', 'array' => 'array'],
-                // Batch nhỏ để mỗi lần đọc từ Atlas không quá lớn (batch ~4MB từng bị timeout).
-                'batchSize' => 200,
+                // Fewer round-trips, still below the former ~4 MB batch size.
+                'batchSize' => 500,
             ]);
         } else {
             $cursor = $this->db->san_pham->find($filter, $options);
@@ -377,7 +381,7 @@ class GoiYContentBased {
         if (!isset($this->lookupCache[$cacheKey])) {
             $this->lookupCache[$cacheKey] = ProductQueryCache::remember('goiy:lookup:v1:' . $cacheKey, 600, function () use ($collection, $keyField, $valueField): array {
                 $map = [];
-                foreach ($this->db->{$collection}->find([], ['projection' => [$keyField => 1, $valueField => 1]]) as $doc) {
+                foreach ($this->db->{$collection}->find([], ['projection' => [$keyField => 1, $valueField => 1], 'batchSize' => 500]) as $doc) {
                     if (isset($doc[$keyField])) {
                         $map[(string)$doc[$keyField]] = (string)($doc[$valueField] ?? '');
                     }
@@ -430,7 +434,7 @@ class GoiYContentBased {
         try {
             $cursor = $this->db->danh_muc->find([
                 'trang_thai' => ['$nin' => ['inactive', 'hidden', 'disabled', 'off', '0']]
-            ]);
+            ], ['projection' => ['_id' => 0, 'ma_danh_muc' => 1, 'ten_danh_muc' => 1, 'slug' => 1, 'parent_id' => 1], 'batchSize' => 500]);
 
             $byId = [];
             $children = [];

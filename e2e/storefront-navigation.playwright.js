@@ -23,6 +23,9 @@ async function go(page, url) {
   const response = await page.goto(base + url, { waitUntil: 'domcontentloaded' });
   assert.equal(response.status(), 200, url);
   await page.locator('.site-header').waitFor();
+  // The first DOMContentLoaded can belong to the loading shell. Wait for
+  // the real storefront's deferred menu handlers before sending keyboard input.
+  await page.waitForLoadState('domcontentloaded');
 }
 
 async function checkNavigation(page, width) {

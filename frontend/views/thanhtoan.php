@@ -1,8 +1,11 @@
 <?php
+require_once (is_file(dirname(__DIR__,2).'/backend/app/services/CommerceCsrf.php') ? dirname(__DIR__,2).'/backend/app/services/CommerceCsrf.php' : '/var/www/html/app/services/CommerceCsrf.php');
+require_once (is_file(dirname(__DIR__,2).'/backend/app/services/ShippingPolicy.php') ? dirname(__DIR__,2).'/backend/app/services/ShippingPolicy.php' : '/var/www/html/app/services/ShippingPolicy.php');
+$_SESSION['commerce_checkout_key'] ??= bin2hex(random_bytes(16));
 $items = $items ?? [];
 $receiver = $receiver ?? [];
 $subtotal = (int)($subtotal ?? 0);
-$shippingFee = (int)($shippingFee ?? 30000);
+$shippingFee = (int)($shippingFee ?? ShippingPolicy::fee($subtotal));
 $discountAmount = (int)($discountAmount ?? 0);
 $grandTotal = (int)($grandTotal ?? ($subtotal + $shippingFee));
 $appliedVoucher = $appliedVoucher ?? null;
@@ -64,6 +67,8 @@ $hasDefaultReceiver = !empty($hasDefaultReceiver);
       </div>
 
       <form method="post" action="<?= BASE_URL ?>/index.php?r=xulydathang" id="checkoutForm" class="row g-3 mt-1">
+        <input type="hidden" name="commerce_csrf" value="<?= h(CommerceCsrf::token()) ?>">
+        <input type="hidden" name="checkout_key" value="<?= h($_SESSION['commerce_checkout_key']) ?>">
         <div class="col-12">
           <div class="address-selector-grid">
             <label for="addressChoiceDefault" class="address-option-card <?= $addressChoice === 'default' ? 'is-active' : '' ?> <?= $hasDefaultReceiver ? '' : 'is-disabled' ?>" data-address-choice-card="default">
@@ -293,7 +298,7 @@ $hasDefaultReceiver = !empty($hasDefaultReceiver);
             <div class="checkout-note-list">
               <div><i class="fa-solid fa-box-open"></i><span>Kiểm tra kỹ tên người nhận, số điện thoại và địa chỉ để tránh giao sai.</span></div>
               <div><i class="fa-solid fa-shield-heart"></i><span>Nếu cần tư vấn sản phẩm hoặc routine, mở chat hỗ trợ ngay trên trang này.</span></div>
-              <div><i class="fa-solid fa-truck"></i><span>Phí vận chuyển được cộng cố định vào đơn trước khi xác nhận.</span></div>
+              <div><i class="fa-solid fa-truck"></i><span>Miễn phí giao hàng từ <?= vnd(ShippingPolicy::FREE_SHIPPING_THRESHOLD) ?> tiền sản phẩm; dưới ngưỡng, phí <?= vnd(ShippingPolicy::STANDARD_FEE) ?>/đơn.</span></div>
             </div>
           </div>
         </div>
@@ -351,7 +356,7 @@ $hasDefaultReceiver = !empty($hasDefaultReceiver);
             <?php if ($pointsDiscountAmount > 0): ?>
               <div class="summary-row summary-row--discount"><span>Giảm bằng điểm</span><strong>-<?= vnd($pointsDiscountAmount) ?></strong></div>
             <?php endif; ?>
-            <div class="summary-row"><span>Phí vận chuyển</span><strong><?= vnd($shippingFee) ?></strong></div>
+            <div class="summary-row"><span>Phí vận chuyển</span><strong><?= $shippingFee > 0 ? vnd($shippingFee) : 'Miễn phí' ?></strong></div>
             <div class="summary-divider"></div>
             <div class="summary-row total"><span>Tổng thanh toán</span><strong><?= vnd($grandTotal) ?></strong></div>
             <button class="btn btn-order w-100 mt-2" type="submit">ĐẶT HÀNG</button>

@@ -1,0 +1,19 @@
+[Unit]
+Description=Verify and consume SkinSyntax production release requests
+After=network-online.target docker.service
+Wants=network-online.target
+ConditionPathExists=/etc/skinsyntax/pull-agent-enabled
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/skinsyntax-release-tools/pull_release.py poll --execute
+ExecStopPost=/bin/bash /opt/skinsyntax-release-tools/deploy.sh --recover-only
+TimeoutStartSec=1800
+TimeoutStopSec=360
+KillMode=control-group
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=read-only
+ProtectSystem=full

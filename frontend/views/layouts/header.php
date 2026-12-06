@@ -69,9 +69,6 @@ global $pdo, $backendRoot;
 $canonicalEntry = isset($backendRoot) ? realpath($backendRoot . '/public/index.php') : false;
 $isCanonicalStorefront = $canonicalEntry && $canonicalEntry === realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
 $showHeaderNotifications = $isCanonicalStorefront && is_logged_in() && $currentRole === 'khach_hang';
-$notificationAccountId = (string)($currentUser['id'] ?? '');
-$notificationKey = $showHeaderNotifications && $notificationAccountId !== '' && class_exists('RewardRules')
-  ? hash('sha256', $notificationAccountId . ':' . RewardRules::dateVn(time())) : '';
 $offerLinks = [
   ['Flash Sale', 'flash_sale', [], '', 'Xem chương trình và thời gian áp dụng'],
   ['Sản phẩm giảm giá', 'product_collection', ['type' => 'discount'], '', 'Duyệt sản phẩm đang có giá ưu đãi'],
@@ -148,13 +145,38 @@ $signupOld = $_SESSION['signup_old'] ?? [];
 // A background registration submit follows the same redirects as a normal form post.
 $signupBackgroundRequest = ($_SERVER['HTTP_X_SKINSYNTAX_SIGNUP'] ?? '') === '1';
 $signupSurveyRedirect = $signupBackgroundRequest && ($_GET['r'] ?? '') === 'khaosat';
-$flashSuccessMessage = $signupSurveyRedirect ? null : get_flash('success');
-$flashErrorMessage = get_flash('error');
-$signupCaptchaSeed = (string)($_SESSION['signup_captcha'] ?? '');
-if (!$signupBackgroundRequest || $authModalMode !== 'register' || $signupCaptchaSeed === ''
-    || str_starts_with((string)$flashErrorMessage, 'Captcha')) {
-  $signupCaptchaSeed = substr(bin2hex(random_bytes(4)), 0, 4);
-  $_SESSION['signup_captcha'] = $signupCaptchaSeed;
+$layoutPrefetch = stripos((string)($_SERVER['HTTP_SEC_PURPOSE'] ?? ''), 'prefetch') !== false
+  || strtolower(trim((string)($_SERVER['HTTP_PURPOSE'] ?? ''))) === 'prefetch'
+  || ($_SERVER['HTTP_X_SS_REVALIDATE'] ?? '') === '1';
+$flashSuccessMessage = $signupSurveyRedirect || $layoutPrefetch ? null : get_flash('success');
+$flashErrorMessage = $layoutPrefetch ? null : get_flash('error');
+$publicCacheRoute = (string)($_GET['r'] ?? 'home');
+$publicCacheAllowed = ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
+  && in_array($publicCacheRoute, ['home','tatca','danhmuc','danhsach','product_collection','chitiet'], true)
+  && empty($_SESSION['user']) && empty($_SESSION['gio_hang'])
+  && empty($_SESSION['syna_guest_profile']) && empty($_SESSION['guest_skin_type'])
+  && empty($flashSuccessMessage) && empty($flashErrorMessage)
+  && !isset($_GET['auth']) && !isset($_GET['q']) && !isset($_GET['keyword'])
+  && ($publicCacheRoute !== 'chitiet' || !empty($p));
+if ($publicCacheAllowed && !headers_sent()) {
+  header('X-SS-Public-Page: 1');
+  header('Cache-Control: private, no-store');
+  $publicRevision = is_callable(['StorefrontLoadingShell','documentRevision']) ? StorefrontLoadingShell::documentRevision() : null;
+  if ($publicRevision !== null) header('X-SS-Catalog-Revision: ' . $publicRevision);
+}
+// Private storefront HTML may only live briefly in the requesting tab's RAM.
+// Administrative pages and actions never use this customer layout/allowlist.
+$tabCacheAllowed = ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
+  && in_array($publicCacheRoute, ['home','tatca','danhmuc','danhsach','product_collection','chitiet'], true)
+  && !isset($_GET['auth']) && !isset($_GET['q']) && !isset($_GET['keyword'])
+  && !isset($_GET['tab']) && !isset($_GET['review_order']) && !isset($_GET['review_fragment'])
+  && empty($flashSuccessMessage) && empty($flashErrorMessage)
+  && ($publicCacheRoute !== 'chitiet' || !empty($p));
+if ($tabCacheAllowed && !headers_sent() && is_callable(['StorefrontLoadingShell','sessionCacheScope'])) {
+  header('Cache-Control: private, no-store');
+  header('X-SS-Tab-Page: ' . StorefrontLoadingShell::sessionCacheScope());
+  $tabRevision = StorefrontLoadingShell::documentRevision();
+  if ($tabRevision !== null) header('X-SS-Catalog-Revision: ' . $tabRevision);
 }
 $signupDayOptions = range(1, 31);
 $signupMonthOptions = range(1, 12);
@@ -174,10 +196,17 @@ $socialLinks = [
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f3d2e">
   <meta name="ss-auth-tag" content="<?= h(function_exists('ss_auth_tag') ? ss_auth_tag() : 'guest') ?>">
+  <meta name="ss-site-context" content="<?= h(class_exists('SitePreviewContext') ? SitePreviewContext::context() : '') ?>">
+  <meta name="ss-site-cacheable" content="<?= ($sitePreviewCacheable ?? true) && (http_response_code() ?: 200) === 200 && !isset($_GET['auth']) && !isset($_GET['review_order']) ? '1' : '0' ?>">
+  <?php if (!empty($p['ma_san_pham'])): ?><meta name="ss-product-id" content="<?= h((string)$p['ma_san_pham']) ?>"><?php endif; ?>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="<?= h(BASE_URL . '/index.php?r=pwa_manifest') ?>">
   <title><?= h((string)($pageTitle ?? 'SkinSyntax | DECODING YOUR SKIN LANGUAGE')) ?></title>
+  <?php $loadingAssets = is_callable(['StorefrontLoadingShell', 'assetBase']) ? StorefrontLoadingShell::assetBase() : BASE_URL . '/assets'; ?>
+  <link rel="stylesheet" href="<?= h($loadingAssets . '/css/loading-ui.css?v=7') ?>">
+  <link rel="stylesheet" href="<?= h($loadingAssets . '/css/admin-preview.css?v=3') ?>">
+  <script src="<?= h($loadingAssets . '/js/loading-ui.js?v=9') ?>" data-ss-assets="<?= h($loadingAssets) ?>" defer></script>
   <?php if (!empty($seoDescription)): ?><meta name="description" content="<?= h((string)$seoDescription) ?>"><?php endif; ?>
   <?php if (!empty($seoOgTitle)): ?><meta property="og:type" content="article"><meta property="og:title" content="<?= h((string)$seoOgTitle) ?>"><meta property="og:description" content="<?= h((string)($seoOgDescription ?? '')) ?>"><meta property="og:url" content="<?= h((string)($seoOgUrl ?? '')) ?>"><?php if (!empty($seoOgImage)): ?><meta property="og:image" content="<?= h((string)$seoOgImage) ?>"><?php endif; ?><?php endif; ?>
   <?php if (!empty($seoJsonLd) && is_array($seoJsonLd)): ?><script type="application/ld+json"><?= json_encode($seoJsonLd, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP) ?></script><?php endif; ?>
@@ -206,10 +235,8 @@ $socialLinks = [
   <link rel="alternate icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/images/favicon.svg">
   <link rel="alternate icon" href="<?= BASE_URL ?>/favicon.ico">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Quicksand:wght@300;400;500;600;700;800&display=swap">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Quicksand:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <link rel="preload" as="font" type="font/woff2" href="<?= BASE_URL ?>/assets/fonts/quicksand-latin-v1.woff2" crossorigin>
+  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/storefront-fonts.css?v=1">
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap.min.css">
   <style>.header-cart-badge[hidden] { display: none !important; }</style>
   <script>
@@ -230,6 +257,7 @@ $socialLinks = [
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap-icons.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap-icons.min.css"></noscript>
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/fontawesome.min.css">
+  <link rel="stylesheet" href="<?= h(BASE_URL . '/assets/css/storefront-icons.css?v=' . filemtime(dirname(__DIR__, 2) . '/public/assets/css/storefront-icons.css')) ?>">
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=<?= h((string)$styleAssetVersion) ?>">
   <link rel="stylesheet" href="<?= h(BASE_URL . '/assets/css/storefront-purchase.css?v=' . (@filemtime(dirname(__DIR__, 2) . '/public/assets/css/storefront-purchase.css') ?: '1')) ?>">
   <script src="<?= h(BASE_URL . '/assets/js/storefront-navigation.js?v=' . (@filemtime(dirname(__DIR__, 2) . '/public/assets/js/storefront-navigation.js') ?: '1')) ?>" defer></script>
@@ -240,10 +268,22 @@ $socialLinks = [
   <?php endif; ?>
   <?php if (!is_logged_in()): ?>
     <link rel="stylesheet" href="<?= h(BASE_URL . '/assets/css/signup-form.css?v=' . (filemtime(dirname(__DIR__, 2) . '/public/assets/css/signup-form.css') ?: '1')) ?>">
+    <link rel="stylesheet" href="<?= h(BASE_URL . '/assets/css/last-used-login.css?v=' . (filemtime(dirname(__DIR__, 2) . '/public/assets/css/last-used-login.css') ?: '1')) ?>">
     <script src="<?= h(BASE_URL . '/assets/js/signup-form.js?v=' . (filemtime(dirname(__DIR__, 2) . '/public/assets/js/signup-form.js') ?: '1')) ?>" defer></script>
   <?php endif; ?>
 </head>
 <body class="site-body">
+<?php
+$loadingAssetDirectory = dirname(__DIR__, 2) . '/public/assets/loading';
+echo strtr((string)file_get_contents($loadingAssetDirectory . '/syna.html'), [
+  '__SS_ASSETS__' => h($loadingAssets), '__SS_MODE__' => 'ss-loading--global',
+  '__SS_HIDDEN__' => 'hidden', '__SS_STATE__' => 'loading',
+  '__SS_TITLE__' => 'SYNA đang chuẩn bị trải nghiệm cho bạn...',
+  '__SS_SUBTITLE__' => 'Đang tải nội dung, vui lòng chờ một chút',
+  '__SS_RETRY__' => h(BASE_URL . '/index.php'),
+]);
+?>
+<template data-ss-skeleton-template><?php readfile($loadingAssetDirectory . '/skeleton.html'); ?></template>
 
 <!-- TIER 1: UTILITY BAR -->
   <nav class="utility-strip" aria-label="Điều hướng nhanh" data-storefront-nav>
@@ -490,25 +530,30 @@ $socialLinks = [
               <div class="header-account-menu__guest-title">Đăng nhập với</div>
               <div class="header-account-menu__socials">
                 <a
-                  class="header-account-social header-account-social--google<?= $googleEnabled ? '' : ' is-disabled' ?>"
+                  class="header-account-social header-account-social--google last-used-login-option<?= $googleEnabled ? '' : ' is-disabled' ?>"
+                  data-login-method="google"
                   href="<?= $googleEnabled ? h(BASE_URL . '/index.php?r=auth_social&provider=google') : '#' ?>"
                   <?= $googleEnabled ? '' : 'aria-disabled="true" tabindex="-1"' ?>
                 >
                   <i class="fa-brands fa-google" aria-hidden="true"></i><span>Đăng nhập bằng Google</span>
+                  <span class="last-used-login-badge" data-last-used-badge hidden>Dùng gần đây</span>
                 </a>
                 <a
-                  class="header-account-social header-account-social--facebook<?= $facebookEnabled ? '' : ' is-disabled' ?>"
+                  class="header-account-social header-account-social--facebook last-used-login-option<?= $facebookEnabled ? '' : ' is-disabled' ?>"
+                  data-login-method="facebook"
                   href="<?= $facebookEnabled ? h(BASE_URL . '/index.php?r=auth_social&provider=facebook') : '#' ?>"
                   <?= $facebookEnabled ? '' : 'aria-disabled="true" tabindex="-1"' ?>
                 >
                   <i class="fa-brands fa-facebook-f" aria-hidden="true"></i><span>Facebook</span>
+                  <span class="last-used-login-badge" data-last-used-badge hidden>Dùng gần đây</span>
                 </a>
               </div>
 
               <div class="header-account-menu__divider" role="separator"></div>
               <p class="header-account-menu__guest-copy">Hoặc đăng nhập với tài khoản SkinSyntax</p>
-              <button class="header-account-menu__primary" type="button" data-bs-toggle="modal" data-bs-target="#authModal" data-auth-tab="login">
+              <button class="header-account-menu__primary last-used-login-option" type="button" data-bs-toggle="modal" data-bs-target="#authModal" data-auth-tab="login" data-login-method="email">
                 Đăng nhập
+                <span class="last-used-login-badge" data-last-used-badge hidden>Dùng gần đây</span>
               </button>
               <p class="header-account-menu__register-copy">
                 Bạn chưa có tài khoản?
@@ -875,17 +920,19 @@ $socialLinks = [
                   <?php endif; ?>
 
                   <div class="row g-2 mb-3 auth-social-row">
-                    <div class="col-12 col-sm-6">
+                    <div class="col-12 col-sm-6 last-used-login-option" data-login-method="google">
                       <a class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2 py-2.5 <?= $googleEnabled ? '' : 'disabled' ?>" href="<?= $googleEnabled ? (BASE_URL . '/index.php?r=auth_social&provider=google') : '#' ?>" style="border-radius: 999px; font-weight: 700; border-color: #E2EADF; color: #1A2F1A; background: #FFF;">
                         <i class="fa-brands fa-google text-danger"></i>
                         <span>Google</span>
                       </a>
+                      <span class="last-used-login-badge" data-last-used-badge hidden>Dùng gần đây</span>
                     </div>
-                    <div class="col-12 col-sm-6">
+                    <div class="col-12 col-sm-6 last-used-login-option" data-login-method="facebook">
                       <a class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 py-2.5 <?= $facebookEnabled ? '' : 'disabled' ?>" href="<?= $facebookEnabled ? (BASE_URL . '/index.php?r=auth_social&provider=facebook') : '#' ?>" style="border-radius: 999px; font-weight: 700; background: #3b5998; border: none; color: #fff;">
                         <i class="fa-brands fa-facebook-f"></i>
                         <span>Facebook</span>
                       </a>
+                      <span class="last-used-login-badge" data-last-used-badge hidden>Dùng gần đây</span>
                     </div>
                   </div>
 
@@ -894,7 +941,7 @@ $socialLinks = [
                     <span class="position-absolute top-50 start-50 translate-middle bg-white px-2 text-uppercase fw-bold text-muted" style="font-size: 0.72rem; letter-spacing: 0.05em;">HOẶC ĐĂNG NHẬP VỚI SKINSYNTAX</span>
                   </div>
 
-                  <form method="post" action="<?= BASE_URL ?>/index.php?r=xulydangnhap">
+                  <form method="post" action="<?= BASE_URL ?>/index.php?r=xulydangnhap" data-auth-login>
                     <?php if ($pendingOAuthLogin !== null): ?>
                       <input type="hidden" name="oauth_link_token" value="<?= h($pendingOAuthLogin['form_token']) ?>">
                     <?php endif; ?>
@@ -925,7 +972,10 @@ $socialLinks = [
                       <a href="#" class="small fw-bold" data-auth-switch="forgot" style="color: #215427; text-decoration: none;">Quên mật khẩu</a>
                     </div>
 
-                    <button class="btn w-100 py-3 fw-bold" type="submit" style="background: #215427; color: #fff; border-radius: 999px; font-size: 1rem; border: none;">Đăng nhập</button>
+                    <div class="last-used-login-option" data-login-method="email">
+                      <button class="btn w-100 py-3 fw-bold" type="submit" style="background: #215427; color: #fff; border-radius: 999px; font-size: 1rem; border: none;">Đăng nhập</button>
+                      <span class="last-used-login-badge" data-last-used-badge hidden>Dùng gần đây</span>
+                    </div>
                   </form>
                 </div>
 

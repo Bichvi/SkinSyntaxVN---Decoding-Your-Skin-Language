@@ -7,6 +7,9 @@
  */
 class CacheService
 {
+    // A cold Atlas routine frame takes ~48 s. Its producer must still own the
+    // lease when committing; expired ownership correctly refuses stale writes.
+    private const PRODUCER_LEASE_SECONDS = 120;
     private static ?CacheService $instance = null;
 
     private string $driver;
@@ -354,7 +357,7 @@ class CacheService
                 return false;
             }
             $owner = bin2hex(random_bytes(16));
-            $locked = $this->client->executeRaw(['SET', $lockKey, $owner, 'NX', 'EX', '45']);
+            $locked = $this->client->executeRaw(['SET', $lockKey, $owner, 'NX', 'EX', (string)self::PRODUCER_LEASE_SECONDS]);
             if ((string)$locked !== 'OK' || $this->client->get($fullKey) !== $raw) {
                 return false;
             }
@@ -377,6 +380,19 @@ LUA;
         } catch (Throwable $e) {
             $this->lastError = 'Background cache refresh failed: ' . $e->getMessage();
             return false;
+        } finally {
+            if (isset($owner, $locked) && (string)$locked === 'OK') {
+                // A safety lease must not delay the next 15/30 s refresh
+                // after this owner has finished. Never release a newer owner.
+                $release = <<<'LUA'
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+    return redis.call('DEL', KEYS[1])
+end
+return 0
+LUA;
+                try { $this->client->executeRaw(['EVAL', $release, '1', $lockKey, $owner]); }
+                catch (Throwable $ignored) { /* The bounded lease still expires. */ }
+            }
         }
     }
 
@@ -458,10 +474,10 @@ LUA;
     }
 
     /**
-     * Protect a public catalog cache miss with a short lease in the value key.
+     * Protect a public catalog cache miss with a bounded lease in the value key.
      * The existing catalog invalidation removes the value or the lease alike.
      */
-    public function rememberCatalogPage(string $key, int $ttl, callable $load): array
+    public function rememberCatalogPage(string $key, int $ttl, callable $load, int $waitMs = 150): array
     {
         $hit = $this->get($key);
         if (is_array($hit) && isset($hit['items'])) return $hit;
@@ -475,7 +491,7 @@ LUA;
         $fullKey = $this->formatKey($key);
         $lease = 'catalog-loading:' . bin2hex(random_bytes(16));
         try {
-            $owner = (string)$this->client->executeRaw(['SET', $fullKey, $lease, 'NX', 'EX', '15']) === 'OK';
+            $owner = (string)$this->client->executeRaw(['SET', $fullKey, $lease, 'NX', 'EX', (string)self::PRODUCER_LEASE_SECONDS]) === 'OK';
         } catch (Throwable $error) {
             $this->lastError = 'Catalog cache lease unavailable: ' . get_class($error);
             return $load();
@@ -483,7 +499,7 @@ LUA;
         if (!$owner) {
             // Give the producer a bounded head start before falling back to MongoDB.
             unset($this->l1MemoryCache[$fullKey]);
-            for ($attempt = 0; $attempt < 3; $attempt++) {
+            for ($attempt = 0; $attempt < (int)ceil(max(150, min(10000, $waitMs)) / 50); $attempt++) {
                 usleep(50000);
                 $hit = $this->get($key);
                 if (is_array($hit) && isset($hit['items'])) return $hit;
@@ -518,6 +534,31 @@ LUA;
                 $this->lastError = 'Catalog cache commit unavailable: ' . get_class($error);
             }
         }
+    }
+
+    /**
+     * Public catalog data only. Soft expiry serves stale data before refreshing
+     * after the response. CAS prevents an admin invalidation being undone.
+     */
+    public function rememberPublicData(string $key, int $freshSeconds, int $staleSeconds, callable $load): array
+    {
+        if (!str_starts_with($key, 'catalog:')) {
+            throw new InvalidArgumentException('Public data keys must use catalog: for invalidation.');
+        }
+        $freshSeconds = max(1, min(600, $freshSeconds));
+        $hardTtl = $freshSeconds + max(0, min(600, $staleSeconds));
+        $build = static fn(): array => [
+            'items' => $load(),
+            '__fresh_until' => time() + $freshSeconds,
+        ];
+        $entry = $this->rememberCatalogPage($key, $hardTtl, $build, 10000);
+        if (($entry['__fresh_until'] ?? 0) <= time()) {
+            require_once __DIR__ . '/AfterResponse.php';
+            AfterResponse::defer(function () use ($key, $entry, $build, $hardTtl): void {
+                $this->refreshIfCurrent($key, $entry, static fn(): array => [$build(), $hardTtl]);
+            });
+        }
+        return $entry['items'];
     }
 
     /**

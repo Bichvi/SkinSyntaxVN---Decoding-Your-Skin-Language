@@ -8,12 +8,15 @@ require_once __DIR__ . '/../services/ChatOrderConfirmService.php';
 require_once __DIR__ . '/../services/ChatOrderOtp.php';
 require_once __DIR__ . '/../services/Mailer.php';
 require_once __DIR__ . '/../services/ChatAgentToken.php';
+require_once __DIR__ . '/../services/AccountAccess.php';
 require_once __DIR__ . '/../services/ChatAgentIdentity.php';
 require_once __DIR__ . '/../services/ChatCartEffect.php';
 require_once __DIR__ . '/../services/ChatSseRelay.php';
 require_once __DIR__ . '/../services/RateLimiter.php';
 require_once __DIR__ . '/ShopAssistantController.php';
 require_once __DIR__ . '/LabelScanController.php';
+require_once __DIR__ . '/../services/ChatCatalogContext.php';
+require_once __DIR__ . '/../services/ChatOrderReceipts.php';
 
 final class ChatAgentController
 {
@@ -32,8 +35,51 @@ final class ChatAgentController
         private ?string $internalSecret = null,
         private $profileResolver = null,
         private ?ChatOrderOtp $otp = null,
-        private $mailer = null
+        private $mailer = null,
+        private ?ChatOrderReceipts $orderReceipts = null
     ) {
+    }
+
+    public function draftCard(): void
+    {
+        $this->jsonHeaders();
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+            $this->respond(['error' => 'Method not allowed'], 405);
+            return;
+        }
+        $user = $this->user();
+        $sub = ChatAgentIdentity::subFor($user);
+        if (!$this->loggedIn() || $sub === '') {
+            $this->respond(['error' => 'Authentication required'], 401);
+            return;
+        }
+        $gate = $this->gate ??= self::defaultGate();
+        if (!$gate->agentEnabled() || !$gate->purchaseEnabled() || $this->isStaff($user)) {
+            $this->respond(['error' => 'Not found'], 404);
+            return;
+        }
+        $batch = isset($_GET['draft_ids']);
+        $raw = $batch ? ($_GET['draft_ids'] ?? '') : ($_GET['draft_id'] ?? '');
+        $ids = is_string($raw) ? array_values(array_unique(explode(',', $raw))) : [];
+        if (!$ids || count($ids)>50 || array_filter($ids, static fn($id)=>!preg_match('/^[a-f0-9]{32}$/D', $id))) {
+            $this->respond(['error' => 'Not found'], 404);
+            return;
+        }
+        try {
+            $completed = ($this->orderReceipts ?? new ChatOrderReceipts($this->db))->forDrafts($ids, $user);
+            $results = [];
+            foreach ($ids as $id) {
+                if (isset($completed[$id])) $results[$id]=['ok'=>true,'status'=>'created','receipt'=>$completed[$id]];
+                elseif ($id===end($ids)) {
+                    $card=$this->service()->draftCard($id,$sub);
+                    $results[$id]=$card===null?['error'=>'Not found']:['ok'=>true,'status'=>'pending','card'=>$card];
+                } else $results[$id]=['error'=>'Not found'];
+            }
+            $result=$results[$ids[0]];
+            $this->respond($batch?['ok'=>true,'results'=>$results]:$result, $batch || !empty($result['ok']) ? 200 : 404);
+        } catch (Throwable $e) {
+            $this->respond(['error' => 'Chưa tải được đơn nháp. Bạn thử lại sau nhé.'], 503);
+        }
     }
 
     public function stream(): void
@@ -124,6 +170,7 @@ final class ChatAgentController
                     'em' => $email,
                     'sid' => $conversationId,
                     'scope' => $scopes,
+                    'auth_context' => $_SESSION['auth_context'] ?? null,
                 ], $tokenSecret);
             } catch (Throwable $e) {
                 $agentToken = null;
@@ -309,10 +356,18 @@ final class ChatAgentController
             $otp = $this->otp();
             $otpInput = is_string($body['otp'] ?? null) ? (string)preg_replace('/\s+/', '', $body['otp']) : '';
             $otp->verify($sub, $draftId, $otpInput);
+            $cartContext = null;
+            if ($this->db !== null) {
+                require_once __DIR__.'/../services/AccountCartBridge.php';
+                $cartContext = AccountCartBridge::begin($this->db, false);
+                if ($cartContext === null) throw new DomainException('Chưa đồng bộ được giỏ hàng. Bạn thử lại nhé.',503);
+            }
             $result = $this->service()->confirm($draftId, $user, $_SESSION);
             $auditParams['payment_method'] = (string)($result['payment_method'] ?? ($result['card']['payment_method'] ?? $auditParams['payment_method']));
             $outcome = (string)($result['status'] ?? 'created');
             if ($outcome === 'created') {
+                if ($cartContext !== null) AccountCartBridge::finish($this->db, $cartContext);
+                $result['cart_count']=array_sum(array_map('intval',(array)($_SESSION['gio_hang'] ?? [])));
                 $auditParams['order_id'] = (int)($result['order_id'] ?? 0);
                 $otp->consume($sub);
             } elseif ($outcome === 'changed') {
@@ -504,6 +559,17 @@ final class ChatAgentController
         if ($conversationId !== '') {
             $outboundBody['conversation_id'] = $conversationId;
         }
+        // Self-reports belong to the guest's current widget conversation, never account/catalog facts.
+        if (!$loggedIn && is_array($body['recent_user_messages'] ?? null)) {
+            $outboundBody['self_reported_turns'] = array_values(array_map(
+                static fn($text) => mb_substr($text, 0, 400, 'UTF-8'),
+                array_slice(array_filter($body['recent_user_messages'], 'is_string'), -3)
+            ));
+        }
+        $productId = $body['current_product_id'] ?? null;
+        if (is_string($productId) && preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', $productId) === 1) {
+            $outboundBody['current_product_id'] = $productId;
+        }
         $email = trim((string)($user['email'] ?? ''));
         if ($loggedIn && $email !== '') {
             $profile = $this->resolveProfile($email);
@@ -513,10 +579,30 @@ final class ChatAgentController
         }
         $scanned = self::scannedProductFromSession(
             isset($_SESSION) && is_array($_SESSION) ? $_SESSION : [],
-            (int)(is_callable($this->clock) ? ($this->clock)() : time())
+            (int)(is_callable($this->clock) ? ($this->clock)() : time()),
+            is_string($body['scan_message_id'] ?? null) ? $body['scan_message_id'] : ''
         );
         if ($scanned !== null) {
             $outboundBody['scanned_product'] = $scanned;
+        }
+        $catalog = ChatCatalogContext::load($this->db, $message, $outboundBody['current_product_id'] ?? null, $outboundBody['cart_snapshot']);
+        if ($catalog !== []) $outboundBody['catalog_context'] = $catalog;
+        // Authored policy is a server fact, never accepted from the browser/model.
+        $support = new SupportKnowledge();
+        $policy = $support->answer($message, defined('BASE_URL') ? BASE_URL : '');
+        if ($policy !== null && preg_match('/\b(doi tra|hoan tien|voucher|ma giam|phi ship|van chuyen|chinh sach)\b/', SupportKnowledge::fold($message))) {
+            $article = $support->article($policy['support_topic']);
+            $parts = [$policy['answer']];
+            foreach ($article['sections'] ?? [] as $section) {
+                $lines = [];
+                foreach ($section['items'] ?? [] as $item) {
+                    $text = SupportKnowledge::itemText($item);
+                    if ($text !== '') $lines[] = $text;
+                    foreach (SupportKnowledge::itemDetails($item) as $detail) $lines[] = $detail;
+                }
+                if ($lines) $parts[] = $section['title']."\n- ".implode("\n- ", $lines);
+            }
+            $outboundBody['verified_support'] = ['answer'=>implode("\n\n", $parts), 'sources'=>$policy['sources']];
         }
         return $outboundBody;
     }
@@ -524,12 +610,15 @@ final class ChatAgentController
     /**
      * Bản tóm tắt lần chụp nhãn gần nhất (do LabelScanController ghi vào SESSION), còn hạn và đúng dạng; nếu không thì null.
      */
-    public static function scannedProductFromSession(array $session, int $now): ?array
+    public static function scannedProductFromSession(array $session, int $now, string $messageId = ''): ?array
     {
         $snap = $session[LabelScanController::SESSION_KEY] ?? null;
         if (!is_array($snap)) {
             return null;
         }
+        if (isset($snap['message_id']) && !hash_equals((string)$snap['message_id'], $messageId)) return null;
+        $owner = hash('sha256', strtolower(trim((string)($session['user']['email'] ?? 'guest'))));
+        if (isset($snap['owner']) && !hash_equals($owner, (string)$snap['owner'])) return null;
         $hasName = is_string($snap['name'] ?? null) && trim($snap['name']) !== '';
         $hasIng = is_array($snap['ingredients'] ?? null) && $snap['ingredients'] !== [];
         if (!$hasName && !$hasIng) {

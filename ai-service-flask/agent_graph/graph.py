@@ -396,6 +396,7 @@ def _agent_messages(state: GraphState) -> list[BaseMessage]:
         customer_display_name="bạn",
         is_logged_in=bool(ctx.claims),
         skin_profile=json.dumps(skin_profile, ensure_ascii=False, separators=(",", ":")),
+        current_product_id=json.dumps(ctx.current_product_id, ensure_ascii=False) if ctx.current_product_id else "none",
         cart_summary=json.dumps(_safe_cart_snapshot(ctx.cart_snapshot), ensure_ascii=False, separators=(",", ":")),
         open_draft_summary=json.dumps(open_draft, ensure_ascii=False, separators=(",", ":")),
         intent_queue=json.dumps(state.get("intent_queue", []), ensure_ascii=False, separators=(",", ":")),
@@ -730,11 +731,33 @@ def build_graph(router_llm, agent_llm_factory, legacy: Callable[[str, dict], dic
         if _cancelled(state) or _timed_out(state):
             _emit_timeout(state)
             return {"halted": True, "intent_queue": []}
+        from .checkout import try_checkout
+        handled, checkout_handled = _bounded(state, lambda: try_checkout(ctx, state["message"], state["history"]))
+        if not handled:
+            _emit_timeout(state)
+            return {"halted": True, "intent_queue": []}
+        if checkout_handled:
+            ctx.state.intent_queue = []
+            _snapshot_state(state)
+            return {"halted": True, "intent_queue": []}
+        from .grounding import reply as grounded_reply
+        grounded = grounded_reply(ctx, state["message"], state.get("recent_turns") or [])
+        if grounded is not None:
+            cards = grounded.get("cards") or []
+            if cards:
+                _emit(state, "ui", {"kind": "product_list", "payload": {"products": cards, "count": len(cards)}})
+                _remember_legacy_products(ctx, cards)
+            _emit(state, "token", {"text": grounded["text"]})
+            ctx.state.intent_queue = []
+            _snapshot_state(state)
+            return {"halted": True, "intent_queue": []}
         completed, routed = _bounded(
             state,
             lambda: classify(
                 state["message"], ctx.state, state["recent_turns"], router_llm,
                 scanned_product_name=(getattr(ctx, "scanned_product", None) or {}).get("name") or None,
+                skin_profile=ctx.skin_profile,
+                current_product_id=ctx.current_product_id,
             ),
         )
         if not completed:
@@ -744,6 +767,9 @@ def build_graph(router_llm, agent_llm_factory, legacy: Callable[[str, dict], dic
         if ctx.state.pending == "checkout_collecting" and not any(label in ("BUY", "CART") for label in queue):
             ctx.state.pending = "none"
         clarification = routed.needs_clarification
+        if ctx.current_product_id and queue and set(queue) <= {"ADVISE", "PRODUCT_INFO"}:
+            # The product is explicit. Let the advisor use the profile and ask only for missing facts.
+            clarification = None
         payment_question = is_unsupported_payment_question(state["message"])
         if payment_question:
             # The store only supports COD / VNPay / QR transfer: the legacy bot must not improvise.

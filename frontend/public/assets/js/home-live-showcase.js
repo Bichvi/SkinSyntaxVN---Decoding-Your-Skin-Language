@@ -1,8 +1,9 @@
 (() => {
   'use strict';
-
+  function initHomeLiveShowcase() {
   const viewport = document.querySelector('[data-home-live-products]');
-  if (!viewport) return;
+  if (!viewport || viewport.dataset.ssLiveBound) return;
+  viewport.dataset.ssLiveBound='1';
 
   const cards = Array.from(viewport.querySelectorAll('.home-live-product-card'));
   const previous = document.querySelector('[data-home-live-prev]');
@@ -54,4 +55,7 @@
     updateFrame = requestAnimationFrame(update);
   }, {passive: true});
   update();
+  }
+  initHomeLiveShowcase();
+  document.addEventListener('home-secondary:ready',initHomeLiveShowcase);
 })();

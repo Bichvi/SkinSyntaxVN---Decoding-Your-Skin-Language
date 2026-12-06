@@ -176,6 +176,30 @@ def test_completed_advice_turn_is_eligible_for_survey():
     assert events[-1] == ("done", {"survey_eligible": True})
 
 
+def test_product_fit_uses_profile_and_fetches_exact_product_even_if_router_asks_again():
+    router = ScriptedRouter(RouterOutput(
+        intents=[Intent(label="PRODUCT_INFO", confidence=1)],
+        needs_clarification="Bạn có thể cho biết loại da của bạn?",
+    ))
+    model = ScriptedChatModel(responses=[
+        scripted_tool_call("get_product", {"product_id": "191"}, "fit-product"),
+        AIMessage(content="Serum Klairs chứa vitamin C; với da dầu của bạn, cần thử trên vùng nhỏ trước."),
+    ])
+    ctx = context()
+    ctx.current_product_id = "191"
+    ctx.graph_tools = FakeGraphTools({"products": [{"id": "191", "name": "Serum Klairs Vitamin C", "price": 296000}]})
+    graph = build_graph(router, lambda tools: model.bind_tools(tools), lambda *_args: {"answer": "unused"})
+    events = list(run_turn(graph, message="Sản phẩm này có hợp da tôi không?", ctx=ctx, history=[],
+                           recent_turns=[], legacy_payload={}, skin_profile={"skin_type": "Da dầu", "concerns": ["Thâm"]}))
+    assert '"skin_type":"Da dầu"' in router.calls[0][0].content
+    assert '"191"' in router.calls[0][0].content
+    assert '"skin_type":"Da dầu"' in model.calls[0][0].content
+    assert '"191"' in model.calls[0][0].content
+    assert ctx.graph_tools.calls == [("explain_product", {"product_id": "191"})]
+    assert not any(kind == "ui" and data.get("kind") == "clarify" for kind, data in events)
+    assert any(kind == "token" and "Klairs" in data.get("text", "") for kind, data in events)
+
+
 def test_store_support_goes_to_legacy():
     router = ScriptedRouter(output("STORE_SUPPORT"))
     model = ScriptedChatModel(responses=[AIMessage(content="should not run")])
@@ -976,7 +1000,9 @@ def test_g5_sentence_is_fine_with_draft_and_flagged_without():
     assert claims_false_commitment(G5_SENTENCE, has_open_draft=False) == "draft"
 
 
-def _buy_run(responses, *, state=None, message="đặt cả giỏ, giao về địa chỉ cũ, COD"):
+def _buy_run(responses, *, state=None, message="mình muốn đặt sản phẩm này"):
+    # Keep these tests on the model's purchase-claim guard. Explicit whole-cart
+    # collection has its own model-independent tests in test_checkout_recovery.
     router = ScriptedRouter(output("BUY"))
     model = ScriptedChatModel(responses=responses)
     graph = build_graph(router, lambda tools: model.bind_tools(tools), lambda *_args: {"answer": "legacy"})
@@ -1026,7 +1052,7 @@ def test_draft_claim_after_draft_card_emitted_this_turn_is_fine():
     ])
     graph = build_graph(router, lambda tools: model.bind_tools(tools), lambda *_args: {"answer": "legacy"})
     events = list(run_turn(
-        graph, message="đặt cả giỏ", ctx=context(scopes=("draft:create",), php=php),
+        graph, message="mình muốn đặt sản phẩm này", ctx=context(scopes=("draft:create",), php=php),
         history=[], recent_turns=[], legacy_payload={},
     ))
     assert ("token", {"text": G5_SENTENCE}) in events
@@ -1065,7 +1091,7 @@ def test_false_claim_in_step_cap_summary_is_replaced_by_fallback(monkeypatch):
     ])
     graph = build_graph(router, lambda tools: model.bind_tools(tools), lambda *_args: {"answer": "legacy"})
     events = list(run_turn(
-        graph, message="đặt cả giỏ", ctx=context(scopes=("draft:create",)),
+        graph, message="mình muốn đặt sản phẩm này", ctx=context(scopes=("draft:create",)),
         history=[], recent_turns=[], legacy_payload={},
     ))
     texts = [payload["text"] for kind, payload in events if kind == "token"]

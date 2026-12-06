@@ -15,7 +15,7 @@ final class LabelScanMetrics
     public const SHOWN_TTL = 86400;   // giây: add_to_cart trong 24h sau lần chụp mới được gán về tính năng này
     public const SHOWN_CAP = 30;
     public const MAX_ALTERNATIVES = 3;
-    public const OUTCOMES = ['ok', 'not_label', 'unreadable', 'vision_unavailable', 'unavailable'];
+    public const OUTCOMES = ['ok', 'not_label', 'unreadable', 'vision_unavailable', 'unavailable', 'out_of_scope'];
     public const VERDICTS = ['good', 'caution', 'avoid', 'neutral', 'unknown'];
     public const PRODUCT_ID_PATTERN = '/^[A-Za-z0-9_-]{1,40}$/';
 

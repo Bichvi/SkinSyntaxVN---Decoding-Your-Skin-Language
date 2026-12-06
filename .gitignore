@@ -40,6 +40,7 @@ vendor/
 ai-service-flask/.cache/
 backend/storage/cache/
 .runtime/
+.deploy/
 
 # Large AI indices & vector stores
 database/recommendation_index/
@@ -97,3 +98,9 @@ neo4j/logs/
 /research/**/results/
 /research/**/submission/
 /research/**/annotation/*.xlsx
+
+# Private production source review and generated CI/CD review bundles.
+/ops/artifacts/
+/backend/public/uploads/
+/ops/artifacts/production-source-review-20261204/
+/ops/artifacts/free-plan-autodeploy-20261204/

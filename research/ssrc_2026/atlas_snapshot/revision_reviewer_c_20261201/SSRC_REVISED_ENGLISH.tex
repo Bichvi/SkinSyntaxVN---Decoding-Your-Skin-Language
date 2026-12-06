@@ -1,0 +1,201 @@
+% English revision reconstructed from the supplied four-page PDF, not recovered TeX.
+% Source PDF SHA256: e37e6d0432d881e743c4e927d78c44ecb617490ec82461732ec8001716ae5c3b.
+% Original filename has (1), not (1)(1); byte identity to named submission is unconfirmed.
+% Verbatim Reviewer C email is not available.
+% Compile with Tectonic or XeLaTeX twice. No original artifact is overwritten.
+\documentclass[10pt,journal,letterpaper]{IEEEtran}
+\usepackage[letterpaper,left=0.65in,right=0.65in,top=0.70in,bottom=0.70in]{geometry}
+\setlength{\columnsep}{0.20in}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,cite}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Evaluating the Trade-off Between Retrieval Quality and Latency in Vietnamese Skincare Product Search},pdfauthor={Lâm Nguyễn Mỹ Ngọc, Vũ Bích Vi}}
+\graphicspath{{figures/}}
+\markboth{Student Scientific Research Communication, Volume II, 2026}{Ngọc and Vi: Vietnamese Skincare Product Search}
+\begin{document}
+\title{Evaluating the Trade-off Between Retrieval Quality and Latency in Vietnamese Skincare Product Search}
+\author{Lâm Nguyễn Mỹ Ngọc$^{*}$ and Vũ Bích Vi$^{*}$\\
+\normalsize Faculty of Information Technology, Industrial University of Ho Chi Minh City (IUH)\\
+\normalsize Ho Chi Minh City, Vietnam\\
+\small $^{*}$Corresponding authors: Lâm Nguyễn Mỹ Ngọc (lamngoc562004@gmail.com);\\
+\small Vũ Bích Vi (vubi8266@gmail.com)}
+\maketitle
+\begin{center}
+\footnotesize\textit{Revision for author review. Human relevance assessment remains pending.}
+\end{center}
+\begin{abstract}
+Vietnamese skincare queries combine product identity with size, skin type, and ingredient requirements. We audit three retrieval configurations on the frozen SkinSyntaxVN Atlas snapshot of 2,853 SKU: dense retrieval (E1), dense--lexical rank fusion (E2), and cross-encoder reranking (E3). The original 450-observation benchmark is preserved. A new same-session comparison executes 50 queries three times per configuration, with a single 20-pair inference call for optimized E3. Median full-retrieval latencies are 2.12, 31.54, and 2,203.21 ms for E1, E2, and E3-once. Query-block bootstrap intervals preserve repeated-measure structure. Historical catalog-derived quality values remain exploratory: both independent assessment sheets for the 728-pair pool are unscored. The new session introduces six additional pooled pairs requiring assessment. Exclusion experiments separately examine test-marked and missing-INCI products. The evidence characterizes offline computational cost and ranking sensitivity; it does not establish human-validated quality superiority or production capacity.
+\end{abstract}
+\begin{IEEEkeywords}
+Vietnamese information retrieval, product search, rank fusion, cross-encoder, latency, incomplete judgments.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+A product may share an ingredient with a query yet concern the wrong size, formulation, or skin type. Comparison queries further require the retrieved set to support every requested product or attribute. These distinctions matter in skincare catalogs, where related products share descriptions and ingredient lists.
+
+Retrieved context supports retrieval-augmented generation \cite{lewis2020}, but this study evaluates retrieval rather than generated advice or dermatological safety. We examine three configurations in SkinSyntaxVN: dense search (E1), dense--lexical fusion (E2), and cross-encoder reranking of fused candidates (E3). The contribution is a reproducible implementation audit and a bounded comparison on a fixed catalog. We separate verified historical timing, exploratory candidate-label results, and the human assessment required to establish retrieval quality.
+
+\section{Related Work}\label{sec:related}
+BM25 is grounded in the probabilistic relevance framework \cite{robertson2009}. Our scorer differs from BM25's term-frequency saturation, as stated below. Reciprocal Rank Fusion combines rankings without requiring comparable raw scores \cite{cormack2009}. Cross-encoder reranking jointly encodes a query and candidate text \cite{nogueira2019}.
+
+Vietnamese Context Search covers Vietnamese retrieval and reranking \cite{vcs2024}; Nguyen and Quan compare retrieval paradigms across multiple Vietnamese domains \cite{vire2026}. Mr. TyDi supplies multilingual retrieval tasks \cite{zhang2021}, while mMARCO provides translated passage-ranking data \cite{bonifacio2021}. Our small skincare catalog adds SKU-specific evidence rather than a substitute for those benchmarks. In product search, ESCI distinguishes exact matches, substitutes, complements, and irrelevant products \cite{reddy2022}, illustrating why shared keywords alone cannot establish relevance. Our three-level rubric is task-specific, not an ESCI annotation.
+
+Production evaluation also requires load and tail-latency measurements: Dean and Barroso describe how utilization and distributed execution affect response times \cite{dean2013}. Offline retrieval latency does not establish such capacity. Pooling can favor participating systems and omit relevant documents \cite{buckley2007}; the assessment scope must therefore accompany quality metrics.
+
+\section{Methodology}\label{sec:methods}
+\subsection{Frozen Corpus and Queries}\label{sec:data}
+The primary dataset contains 2,853 Atlas SKU, one document per SKU. The revision audit matches SHA-256 hashes for the source export, normalized catalog, queries, configuration, source code, and original raw outputs. No production database is accessed. The historical 6,377-row CSV is excluded.
+
+Documents contain available product names, categories, volume, skin type, description, and ingredient fields. The lexical index also appends metadata, duplicating some field content. Missing brand-origin or manufacturing-location names are not inferred from lookup identifiers. There are 380 test-marked SKU and 157 SKU without full INCI, with an overlap of 23; 517 skin-type and 58 volume fields are missing or placeholders. Test-marked and unflagged products occupy disjoint sets of 20 and 21 leaf categories. Missing full INCI does not imply that every ingredient field is absent.
+
+The frozen query set includes 26 single-product lookups, ten condition-based queries, six comparisons, three explicit multi-document queries, and five out-of-scope requests (Q046--Q050). Queries are catalog-informed rather than randomly sampled from customer traffic. The legacy quality subset comprises 26 queries with retained candidate labels, not necessarily Q001--Q026.
+
+\subsection{Configurations and Implemented Scorer}\label{sec:lexical}
+E1 retrieves 20 dense neighbors with normalized embeddings and Chroma L2 distance, then retains ten outputs. The embedding model is \nolinkurl{static-similarity-mrl-multilingual-v1}. E2 adds 20 lexical candidates and applies weighted rank fusion:
+\begin{equation}
+s_{\mathrm{RRF}}(d)=
+\frac{0.6\,I_D(d)}{60+r_D(d)}
++\frac{0.4\,I_L(d)}{60+r_L(d)}.
+\end{equation}
+An indicator is one only when the document occurs in that list. Fusion retains 20 candidates, using document ID to break score ties.
+
+We call the repository lexical component a \emph{BM25-inspired length-normalized term-frequency scorer}. Its actual formula is
+\begin{equation}\label{eq:lexical}
+\begin{aligned}
+s_L(q,d)&=\sum_{t\in q}
+\log\!\left(1+\frac{N-\mathrm{df}_t+0.5}{\mathrm{df}_t+0.5}\right)
+\\[-1pt]&\qquad\times\frac{f_{t,d}(k_1+1)}
+{1+k_1(1-b+b|d|/\overline{|d|})},
+\end{aligned}
+\end{equation}
+with $k_1=1.5$ and $b=0.75$. The denominator starts with one rather than $f_{t,d}$, so the implemented score lacks BM25's term-frequency saturation. Repeated query tokens contribute repeatedly. Tokenization lowercases, removes punctuation while retaining Vietnamese letters, splits on whitespace, and removes one-character tokens; it is not Vietnamese word segmentation. The baseline implementation is preserved.
+
+E3 reranks the same 20 fused candidates with \nolinkurl{mmarco-mMiniLMv2-L12-H384-v1}. The historical compressor scores 20 pairs, then scores the selected ten again to populate logs. The separate E3-once adapter keeps first-pass scores and makes one 20-pair call. Model revision hashes and all retrieval parameters remain fixed.
+Inputs use the pinned model's 512-token pair limit, without document chunking. Preprocessing checks on 1,000 first-repeat candidate pairs match the model preprocessor exactly: all exceed the limit. For all 963 pairs with full INCI available, that field starts beyond the retained document span. Ingredient tokens may still occur in descriptions or key-ingredient fields; the finding does not establish their complete absence from model inputs.
+
+\subsection{Human Assessment and Metric Scope}\label{sec:judgments}
+The union of E1/E2/E3 top-ten results contains 728 distinct query--SKU pairs. Ngọc and Vi receive the same pool in different orders, without method names, ranks, retrieval scores, or candidate labels. Full-evidence workbooks retain product identity, relevant fields, and internal evidence links. Absent fields are marked “Thiếu dữ liệu nguồn” (missing source data).
+
+The rubric uses 0 for an incorrect or irrelevant SKU, 1 for partial support, and 2 for direct support of a requested product or requirement. Wrong sizes or versions do not become direct matches through shared ingredients. For comparisons, a document may fully support one required side; set completeness is assessed separately. When missing source fields prevent a decision, the grade remains unresolved.
+
+Agreement must precede adjudication. We specify linear weighted Cohen's kappa \cite{cohen1968}, with $w_{ij}=1-|i-j|/2$, on actual paired independent grades. Missing grades are excluded with the denominator reported. No paired grades, or degenerate expected agreement, yields an undefined statistic. Both full-evidence sheets currently have 728 blank grades; kappa is unavailable.
+
+Final metrics require complete assessment of the included query's pooled pairs, an adjudicated positive, and both authors' confirmation of answerability and scope. Q046--Q050 remain separate abstention tasks. Queries without an assessed positive do not receive artificial zero Recall/nDCG values.
+
+Pooled Recall@5 divides retrieved positive documents by the positives in the judged pool. Graded nDCG@5 uses gains $2^g-1$ and the ideal ranking from that same scope. These are not exhaustive catalog-wide metrics. Unjudged documents are not human-confirmed negatives; new configurations retrieving outside the pool require supplemental blind assessment.
+
+For multi-document questions, we propose
+\begin{equation}
+\mathrm{Coverage@}K(q)=
+\frac{|\{r\in R_q:\exists d\in\mathrm{top}K,\ d\text{ supports }r\}|}{|R_q|},
+\end{equation}
+where authors define the required facets $R_q$ and verify document--facet support. Complete coverage requires every facet. This outcome has not been measured.
+
+\subsection{Timing and Statistical Unit}\label{sec:timing}
+The historical Linux/Docker run used CPU inference, four PyTorch threads, seed 20261115, three warm-ups per configuration, and three shuffled repetitions of every query--method combination. Its manifest records Python 3.11.16, PyTorch 2.13.0+cpu, and Chroma 1.5.9. The hardware audit records an Intel Core i7-12700H, 15.71 GiB host RAM, and 7.61 GiB exposed to Docker. These are capacities, not dedicated allocations. The new Windows session uses Python 3.12.7, PyTorch 2.12.0, sentence-transformers 5.5.1, and Chroma 1.4.1, with four CPU threads and seed 20261201. Model revisions and retrieval hyperparameters are unchanged. Session differences prevent attributing the entire historical-to-new timing change to one-pass scoring.
+
+Timers cover offline retrieval from query embedding through returned rankings. HTTP, answer generation, database-network access, and model/index initialization are excluded. Recorded loading/build times are not controlled cold starts. The revision computes 95\% percentile bootstrap intervals from 5,000 resamples with seed 20261201. Each draw resamples 50 query blocks, preserving their three repetitions and paired methods. Intervals describe these fixed topics within one session, not deployment-environment uncertainty.
+
+\section{Results}\label{sec:results}
+\subsection{Same-Session Timing and Historical Controls}\label{sec:latency}
+The original audit confirms 450 error-free observations and 4,500 ranking entries. The new primary session independently records 450 error-free measured calls, excluding nine warm-ups. All 150 query--method top-ten orders are stable across repetitions; all 150 E2/E3-once candidate lists match. Each E3-once call logs exactly one scoring call on 20 pairs.
+
+\begin{table}[t]
+\centering\caption{New same-session full retrieval (ms): 50 queries, 150 calls per method. E3-once excludes redundant rescoring.}\label{tab:latency}
+\small
+\input{new_latency_table.tex}
+\end{table}
+Table~\ref{tab:latency} and Fig.~\ref{fig:latency} report the new session. Paired mean increases are 28.70 ms for E2 over E1 (95\% interval 25.62--31.14) and 2,196.03 ms for E3-once over E2 (2,177.35--2,216.31). Original medians remain 5.04, 50.42, and 4,935.98 ms. Original E3 includes a second scoring pass and is excluded from the new primary comparison.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{same_session_latency.pdf}
+\caption{New same-session full-retrieval latency, 150 calls per configuration from 50 topics. E3-once scores 20 pairs once. HTTP and answer generation are excluded.}\label{fig:latency}
+\end{figure}
+
+The earlier fixed-candidate replay preserves all 150 original E3 orders, with maximum shared-score difference $4.77\times10^{-7}$. Its median 3,127.77 ms is rerank-only, from a separate session, and is excluded from the primary comparison. In contrast, the new full pipeline matches historical top-ten orders on 47/50 E1, 46/50 E2, and 46/50 E3 queries. Six distinct pairs fall outside the original pool. These differences require supplemental judgments and cannot be attributed solely to reranking optimization.
+
+\subsection{Candidate Exploration and Pooling}\label{sec:pool}
+Table~\ref{tab:quality} reproduces legacy candidate-label values. Thirty catalog-derived positive pairs cover 26 selected queries; 27 occur in the top-ten pool, leaving 701 pooled pairs without a candidate grade. The legacy scorer defaults missing candidate grades to zero. On the 260 top-ten slots per method for this subset, 240 E1, 235 E2, and 233 E3 slots are unjudged by that file. These values are not human-validated effectiveness.
+
+\begin{table}[t]
+\centering\caption{Unvalidated catalog-candidate exploration, 26 selected queries. Human-validated quality remains unavailable.}\label{tab:quality}
+\small
+\begin{tabular}{lrrrr}\toprule
+Method & P@5 & Candidate R@5 & MRR@10 & nDCG@5\\\midrule
+E1 & .1308 & .5962 & .4322 & .4511\\
+E2 & .1692 & .7692 & .5615 & .6009\\
+E3 & .2000 & .8654 & .5526 & .6344\\\bottomrule
+\end{tabular}
+\end{table}
+
+Depth-one, depth-five, and depth-ten pools contain 105, 443, and 728 pairs. At depth ten, omitting E1, E2, or E3 removes 50, 25, or 146 unique pairs, respectively (Fig.~\ref{fig:pool}). These are pool-composition counts, not evidence of relevance. Leave-one-system-out quality analysis awaits judgments.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{pool_coverage.pdf}
+\caption{Pool size by depth and unique depth-ten contributions. Counts describe assessment coverage, not effectiveness.}\label{fig:pool}
+\end{figure}
+
+\subsection{Exclusion Sensitivity}\label{sec:sensitivity}
+We rebuilt the full dense/lexical indexes and reran each method once per query under three exclusions (Table~\ref{tab:sensitivity}). These are actual retrieval runs, not deletions from old lists. Ranking changes do not establish relevance changes; new outputs require supplemental judging. Removing test records also removes whole leaf categories.
+
+\begin{table}[t]
+\centering\caption{Full-pipeline sensitivity: queries with changed top-ten order relative to the new full-corpus session, out of 50. One pass per arm and method; no human quality scores.}\label{tab:sensitivity}
+\small
+\begin{tabular}{lrrrr}\toprule
+Corpus & SKU & E1 & E2 & E3-once\\\midrule
+Exclude test-marked & 2473 & 6 & 10 & 11\\
+Require full INCI & 2696 & 13 & 16 & 14\\
+Both exclusions & 2339 & 13 & 20 & 14\\\bottomrule
+\end{tabular}
+\end{table}
+
+Separately, the lexical-only full-corpus rebuild reproduces 499 logged scores exactly. Lexical top-ten orders change on 14/50, 7/50, and 22/50 queries for the three exclusions. These component counts differ from full-pipeline changes. Filtering original top-five lists without replacement retrieval removes 4/4/3 E1/E2/E3 slots for test-marked exclusions and 13/10/2 for missing-INCI exclusions, out of 250 slots per method; that exposure diagnostic is not a rerun.
+
+\subsection{Finite-Batch Load and Process Startup}\label{sec:load}
+We executed one closed batch of 50 requests for each method at one, two, and four workers, sharing the models/index. Batch blocks were shuffled with a fixed seed. Table~\ref{tab:load} reports successful completions divided by batch wall time; all 450 load requests succeeded. E3-once median service time rises from 2.26 s at one worker to 5.70 s at four. Queue-inclusive response times are separate from service latency; the batch injects all requests without a controlled arrival process. These are finite-batch observations, not production capacity guarantees.
+\begin{table}[t]
+\centering\caption{Finite-batch throughput (requests/s). One batch of 50 requests per cell; no repeated-batch confidence intervals.}\label{tab:load}
+\small
+\begin{tabular}{lrrr}\toprule
+Method & 1 worker & 2 workers & 4 workers\\\midrule
+E1 & 650.33 & 1069.28 & 1404.90\\
+E2 & 33.08 & 33.12 & 34.72\\
+E3-once & .441 & .459 & .693\\\bottomrule
+\end{tabular}
+\end{table}
+Fresh-process trials execute Q001 once per method. Process-to-first-result times are 27.05 s (E1), 26.31 s (E2), and 28.24 s (E3-once), including loading and index construction. The common harness loads both models even for E1/E2, so these are not minimal per-configuration startups. OS caches remain intact; unreplicated trials do not establish disk-cold latency. No HTTP, Atlas-network, or generated-answer benchmark is reported.
+
+\section{Discussion and Limitations}\label{sec:discussion}
+The candidate exploration motivates human assessment: E3 has the largest candidate nDCG@5, whereas E2 has slightly higher candidate MRR@10. Neither establishes a reliable quality advantage. Catalog-derived labels, selection by label availability, and repeated product identities restrict interpretation.
+
+Even complete assessment of this pool would leave relevant SKU outside its denominators. Pooled Recall@5 can overstate catalog-wide recall, while additional relevant documents can change ideal gains and nDCG@5. Participating methods have their top-ten outputs represented; a new configuration may not. Supplemental judging is necessary before extending the comparison.
+
+The catalog contains test records, missing fields, and shared text across distinct SKU. Exclusion changes document frequencies, category composition and ANN construction, and can remove queried targets. Full-pipeline changes establish ranking sensitivity, not improved relevance. Each filtered arm has one index build/pass, so construction variability is not isolated. The 512-token truncation omits the final INCI field in the audited inputs; no experiment isolates its quality effect, and no context-length parameter was tuned on these queries.
+
+The new primary timings are bounded by one CPU environment; the historical duplicate-scoring implementation is a separate control. Three repetitions do not create 150 independent queries. Query-block intervals preserve repetition structure but do not remove related-topic dependence. The replay establishes order preservation only for frozen candidates. A single finite batch per load condition and unreplicated process startups cannot establish production capacity. HTTP/LLM timing and controlled sustained-load tests remain necessary.
+
+\section{Conclusion}\label{sec:conclusion}
+This revision preserves the 2,853-SKU baseline and adds a same-session one-pass retrieval comparison, query-block intervals, full-pipeline exclusion runs, and bounded load/startup observations. E3-once has a median full-retrieval time of 2.20 s in the new CPU session. Human-validated quality, agreement and production capacity remain unresolved. The evidence characterizes computational cost and motivates further quality assessment; it does not justify a deployment recommendation.
+
+\section*{Acknowledgment}
+The authors thank the Faculty of Information Technology, Industrial University of Ho Chi Minh City, for its support of undergraduate research.
+% Acknowledgment and corresponding-author details preserved from the supplied PDF.
+% No funding, contributions, or AI-policy compliance are inferred.
+% Public SSRC pages checked 2026-12-01 did not establish a specific AI policy.
+\begin{thebibliography}{12}
+\bibitem{lewis2020} P. Lewis et al., “Retrieval-augmented generation for knowledge-intensive NLP tasks,” in \emph{Advances in Neural Information Processing Systems}, vol. 33, 2020.
+\bibitem{robertson2009} S. Robertson and H. Zaragoza, “The probabilistic relevance framework: BM25 and beyond,” \emph{Foundations and Trends in Information Retrieval}, vol. 4, nos. 1--2, pp. 1--174, 2009, doi: 10.1561/1500000019.
+\bibitem{cormack2009} G. V. Cormack, C. L. A. Clarke, and S. B\"uttcher, “Reciprocal rank fusion outperforms Condorcet and individual rank learning methods,” in \emph{Proc. SIGIR}, 2009, pp. 758--759, doi: 10.1145/1571941.1572114.
+\bibitem{nogueira2019} R. Nogueira and K. Cho, “Passage re-ranking with BERT,” arXiv:1901.04085, 2019.
+\bibitem{vcs2024} P.-V. Nguyen, M.-N. Tran, L. Nguyen, and D. Dinh, “Advancing Vietnamese information retrieval with learning objective and benchmark,” in \emph{Proc. PACLIC}, 2024, pp. 46--56. [Online]. Available: \url{https://aclanthology.org/2024.paclic-1.5/}
+\bibitem{vire2026} L. S. T. Nguyen and T. T. Quan, “Which works best for Vietnamese? A practical study of information retrieval methods across domains,” in \emph{Findings of EACL}, 2026, pp. 2098--2119, doi: 10.18653/v1/2026.findings-eacl.110.
+\bibitem{zhang2021} X. Zhang, X. Ma, P. Shi, and J. Lin, “Mr. TyDi: A multi-lingual benchmark for dense retrieval,” in \emph{Proc. Workshop on Multilingual Representation Learning}, 2021, pp. 127--137, doi: 10.18653/v1/2021.mrl-1.12.
+\bibitem{bonifacio2021} L. Bonifacio et al., “mMARCO: A multilingual version of the MS MARCO passage ranking dataset,” arXiv:2108.13897, 2021.
+\bibitem{reddy2022} C. K. Reddy et al., “Shopping queries dataset: A large-scale ESCI benchmark for improving product search,” arXiv:2206.06588, 2022.
+\bibitem{dean2013} J. Dean and L. A. Barroso, “The tail at scale,” \emph{Communications of the ACM}, vol. 56, no. 2, pp. 74--80, 2013, doi: 10.1145/2408776.2408794.
+\bibitem{buckley2007} C. Buckley, D. Dimmick, I. Soboroff, and E. M. Voorhees, “Bias and the limits of pooling for large collections,” \emph{Information Retrieval}, vol. 10, no. 6, pp. 491--508, 2007, doi: 10.1007/s10791-007-9032-x.
+\bibitem{cohen1968} J. Cohen, “Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit,” \emph{Psychological Bulletin}, vol. 70, no. 4, pp. 213--220, 1968, doi: 10.1037/h0026256.
+\end{thebibliography}
+\end{document}
+

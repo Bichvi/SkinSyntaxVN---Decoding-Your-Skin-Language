@@ -39,6 +39,24 @@ final class ProductQueryCache
      */
     public static function remember(string $key, int $ttlSeconds, callable $producer)
     {
+        if (self::$directory === null && class_exists('CacheService')
+            && CacheService::getInstance()->isAvailable()) {
+            $data = CacheService::getInstance()->rememberPublicData(
+                'catalog:query:v2:' . hash('sha256', $key),
+                min(300, $ttlSeconds), 120,
+                static fn(): array => ['serialized' => base64_encode(serialize($producer()))]
+            );
+            // Preserve Mongo BSON value types used by the existing file cache.
+            if (is_string($data['serialized'] ?? null)) {
+                $raw = base64_decode($data['serialized'], true);
+                if ($raw !== false) {
+                    $value = @unserialize($raw, ['allowed_classes' => self::ALLOWED_CLASSES]);
+                    if ($value !== false || $raw === serialize(false)) return $value;
+                }
+            }
+            CacheService::getInstance()->delete('catalog:query:v2:' . hash('sha256', $key));
+            return $producer();
+        }
         $hit = self::read($key, $ttlSeconds);
         if ($hit !== null) {
             return $hit['v'];
@@ -83,6 +101,9 @@ final class ProductQueryCache
     /** Xóa toàn bộ file cache (gọi khi admin sửa sản phẩm/danh mục để dữ liệu hiện ngay). */
     public static function flush(): void
     {
+        if (self::$directory === null && class_exists('CacheService')) {
+            CacheService::getInstance()->deleteByPattern('catalog:query:*');
+        }
         try {
             $files = @glob(self::directory() . '/*.cache');
             if (!is_array($files)) {

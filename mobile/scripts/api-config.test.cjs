@@ -37,6 +37,14 @@ test('developer URL preserves the base path and cannot override route mapping', 
   assert.equal(url.searchParams.get('q'), 'sữa & da');
 });
 
+test('registration destination stays on the shared SkinSyntax backend', () => {
+  const production = config(true, 'http://localhost', 'production');
+  const url = new URL(production.buildApiUrl(production.routes.register));
+  assert.equal(url.origin, 'https://skinsyntaxvn.app');
+  assert.equal(url.pathname, '/index.php');
+  assert.equal(url.searchParams.get('r'), 'dangky');
+});
+
 test('incomplete and credential-bearing development URLs fail without production fallback', () => {
   for (const bad of ['', 'http://user:password@localhost', 'file:///temp']) {
     const dev = config(true, bad);

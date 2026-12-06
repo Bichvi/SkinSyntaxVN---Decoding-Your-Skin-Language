@@ -106,7 +106,13 @@
       credentials: 'same-origin',
       signal: request.controller.signal,
       headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-      body: JSON.stringify({ message: String(options.message || ''), conversation_id: options.conversationId || undefined })
+      body: JSON.stringify({
+        message: String(options.message || ''),
+        conversation_id: options.conversationId || undefined,
+        current_product_id: options.currentProductId || undefined,
+        recent_user_messages: options.recentUserMessages || undefined,
+        scan_message_id: options.scanMessageId || undefined
+      })
     }).then(readResponse).catch(function (error) {
       if (request.aborted || isAbortError(error)) return { aborted: true };
       if (activeRequest === request) activeRequest = null;
@@ -270,6 +276,9 @@
       container.setAttribute('aria-label', 'Đơn nháp');
     }
 
+    if (payload.status === 'created' && Number.isSafeInteger(Number(payload.order_id)) && Number(payload.order_id)>0) {
+      state.status='created';state.orderId=Number(payload.order_id);state.payload=payload;clearDraftTimer(state);
+    }
     if (state.status === 'created') {
       container.className = cardClass + ' is-created';
       var doneBox = document.createElement('div');
@@ -289,7 +298,7 @@
         doneBox.appendChild(doneRow);
       }
       var orderLink = addText(doneBox, 'a', 'Xem đơn hàng của tôi', 'ai-chat-agent-draft-card__link');
-      orderLink.href = 'index.php?r=hoso';
+      orderLink.href = 'index.php?r=hoso#tab-orders';
       container.appendChild(doneBox);
       if (state.redirectMessage) addText(container, 'p', state.redirectMessage, 'ai-chat-agent-draft-card__note');
       return container;
@@ -516,9 +525,18 @@
         state.otpValue = '';
         state.otpDraftId = '';
         clearDraftTimer(state);
+        var receipt = result.receipt || {status:'created',draft_id:currentPayload.draft_id,order_id:result.order_id,total:currentPayload.total};
+        if (Number.isSafeInteger(result.cart_count) && result.cart_count>=0 && typeof window.updateSkinSyntaxCartCount==='function') {
+          window.updateSkinSyntaxCartCount(result.cart_count);
+        }
+        document.dispatchEvent(new CustomEvent('skinsyntax:chat-order-created',{detail:receipt}));
         if (state.node) renderDraftCard(currentPayload, state.node, { stateKey: key });
         var next = result.next || {};
-        if ((next.type === 'vnpay' || next.type === 'qr') && next.url) {
+        if (next.type === 'view_order') {
+          // Force fresh account HTML even when checkout started on the profile
+          // page. The preview client cleans this marker after navigation.
+          window.setTimeout(function () { window.location.href='index.php?r=hoso&__ss_site_fresh=1#tab-orders'; },700);
+        } else if ((next.type === 'vnpay' || next.type === 'qr') && next.url) {
           if (isAllowedRedirect(next.url, window.location.origin || window.location.href, config.vnpayHost)) {
             window.location.href = next.url;
           } else {
@@ -679,11 +697,13 @@
 
   var renderUi = function (payload, container, actions) {
     payload = payload || {};
-    if (payload.kind === 'draft_card') return renderDraftCard(payload.payload || {}, container, { messageId: payload.messageId || payload.message_id });
+    if (payload.kind === 'draft_card' || payload.kind === 'order_created') return renderDraftCard(payload.payload || {}, container, { messageId: payload.messageId || payload.message_id });
     var data = payload.payload || {};
     container.textContent = '';
     if (payload.kind === 'clarify') {
-      addText(container, 'p', data.question || 'Bạn muốn chọn phương án nào?');
+      if (!actions || !actions.questionHandled) {
+        addText(container, 'p', data.question || 'Bạn muốn chọn phương án nào?');
+      }
       (Array.isArray(data.options) ? data.options : []).forEach(function (option) {
         var button = document.createElement('button'); button.type = 'button'; button.textContent = String(option);
         button.addEventListener('click', function () { if (actions && actions.onSend) actions.onSend(String(option)); });

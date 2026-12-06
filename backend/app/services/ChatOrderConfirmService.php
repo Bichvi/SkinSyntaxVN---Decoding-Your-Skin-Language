@@ -6,6 +6,7 @@ require_once __DIR__ . '/ChatAgentIdentity.php';
 require_once __DIR__ . '/CheckoutCore.php';
 require_once __DIR__ . '/ProductEventTracker.php';
 require_once __DIR__ . '/VnpayService.php';
+require_once __DIR__ . '/ChatOrderReceipts.php';
 
 final class ChatOrderConfirmService
 {
@@ -73,6 +74,7 @@ final class ChatOrderConfirmService
             && $currentItems === $checkoutItems
             && $voucherValid
             && (int)($draft['subtotal'] ?? 0) === (int)($preview['subtotal'] ?? 0)
+            && (int)($draft['shipping'] ?? -1) === ShippingPolicy::fee((int)($preview['subtotal'] ?? 0))
             && (int)($draft['discount'] ?? 0) === $discount;
         if (!$same) {
             return $this->replaceChangedDraft($draft, $user, $checkoutItems, $voucherCode, $now);
@@ -85,6 +87,7 @@ final class ChatOrderConfirmService
         $receiver = $this->normalizeValue($draft['receiver'] ?? []);
         $receiver = is_array($receiver) ? $receiver : [];
         $payload = [
+            'checkout_key' => ChatOrderReceipts::checkoutKey($draftId),
             'analytics_sid' => ProductEventTracker::sessionHash(),
             'email' => $draftEmail,
             'ho_ten_mac_dinh' => (string)($user['ho_ten'] ?? ''),
@@ -92,7 +95,7 @@ final class ChatOrderConfirmService
             'sdt_nguoi_nhan' => (string)($receiver['sdt_nguoi_nhan'] ?? ''),
             'dia_chi_giao_hang' => (string)($receiver['dia_chi_giao_hang'] ?? ''),
             'hinh_thuc_thanh_toan' => (string)($draft['payment_method'] ?? 'cod'),
-            'phi_van_chuyen' => 30000,
+            'phi_van_chuyen' => ShippingPolicy::fee((int)($preview['subtotal'] ?? 0)),
             'tam_tinh' => (int)($preview['subtotal'] ?? 0),
             'so_tien_giam' => $discount,
             'diem_su_dung' => 0,
@@ -118,12 +121,17 @@ final class ChatOrderConfirmService
                 $session['gio_hang'][$productId] = $left;
             } else {
                 unset($session['gio_hang'][$productId]);
+                unset($session['live_cart_offers'][$productId]);
             }
         }
 
         return [
             'status' => 'created',
             'order_id' => $orderId,
+            'receipt' => ChatOrderReceipts::receipt($draftId, ['ma_hoa_don'=>$orderId,
+                'tong_tien'=>max(0,(int)$payload['tam_tinh']-$discount)+(int)$payload['phi_van_chuyen'],
+                'hinh_thuc_thanh_toan'=>(string)($draft['payment_method'] ?? 'cod')]),
+            'cart_count' => array_sum(array_map('intval', (array)($session['gio_hang'] ?? []))),
             'payment_method' => (string)($draft['payment_method'] ?? 'cod'),
             'next' => $this->nextStep((string)($draft['payment_method'] ?? 'cod'), $orderId, $payload),
         ];
@@ -143,6 +151,13 @@ final class ChatOrderConfirmService
     public function enrichCard(array $card, string $sub): array
     {
         return $this->drafts->withFullReceiver($card, $sub);
+    }
+
+    /** Rebuild an owned, unused, unexpired card; never confirms or sends OTP. */
+    public function draftCard(string $draftId, string $sub): ?array
+    {
+        $card = $this->drafts->get($draftId, $sub);
+        return $card === null ? null : $this->drafts->withFullReceiver($card, $sub);
     }
 
     public function paymentMethod(string $draftId): string
@@ -221,7 +236,9 @@ final class ChatOrderConfirmService
 
     private function nextStep(string $paymentMethod, int $orderId, array $payload): array
     {
-        $viewUrl = (defined('BASE_URL') ? BASE_URL : '.') . '/index.php?r=camon&ma_hoa_don=' . urlencode((string)$orderId);
+        $viewUrl = $paymentMethod === 'bank_transfer_qr'
+            ? (defined('BASE_URL') ? BASE_URL : '.') . '/index.php?r=camon&ma_hoa_don=' . urlencode((string)$orderId)
+            : ChatOrderReceipts::trackingUrl();
         if ($paymentMethod !== 'vnpay') {
             return ['type' => $paymentMethod === 'bank_transfer_qr' ? 'qr' : 'view_order', 'url' => $viewUrl];
         }

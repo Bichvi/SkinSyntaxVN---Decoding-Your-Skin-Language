@@ -381,13 +381,14 @@ def describe_intent(q: str) -> dict:
 
     from .corrections import find_corrections
     from .dictionary import get_default_dictionary
-    from .intent_parser import clean, parse
+    from .intent_parser import clean, extract_price, normalize, parse
 
     global _intent_cache
     if _intent_cache is None:
         _intent_cache = RedisJsonCache(ttl=config.INTENT_CACHE_TTL)
     raw = clean(q)
-    key = keys.SEARCH_INTENT_PREFIX + hashlib.sha1(raw.encode("utf-8")).hexdigest()
+    # Suffix riêng để response cũ trong Redis (chưa có catalog_q) không che contract cộng thêm.
+    key = keys.SEARCH_INTENT_PREFIX + "catalog-v1:" + hashlib.sha1(raw.encode("utf-8")).hexdigest()
     cached = _intent_cache.get(key)
     if cached:
         return cached
@@ -396,6 +397,10 @@ def describe_intent(q: str) -> dict:
     intent = parse(raw, snap, trace=trace)
     body = {"intent": _intent_dict(intent, snap)}
     body.update(find_corrections(raw, snap, intent=intent, trace=trace))
+    # Câu dùng cho catalog bỏ riêng biểu thức giá bằng đúng parser đã tạo intent.
+    # Chỉ là trường cộng thêm; corrected_q/corrections và intent giữ nguyên contract cũ.
+    _, catalog_q, _ = extract_price(normalize(raw))
+    body["catalog_q"] = " ".join(catalog_q.split())[: config.MAX_QUERY_LEN]
     _intent_cache.set(key, body)
     return body
 

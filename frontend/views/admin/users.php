@@ -175,6 +175,7 @@ foreach ($customers as $customerItem) {
         <div>
             <h1 class="h4 fw-bold mb-0" style="color: var(--admin-text);">Khách hàng & nhân viên</h1>
         </div>
+        <a class="btn btn-outline-secondary" href="#staff-list"><i class="bi bi-people me-1" aria-hidden="true"></i>Xem danh sách nhân viên</a>
     </div>
 
     <div class="admin-card mb-3 p-3" style="border-radius: 8px !important;">
@@ -327,12 +328,17 @@ foreach ($customers as $customerItem) {
                             <?php else: ?>
                                 <?php foreach ($customers as $item): ?>
                                     <?php
-                                    $loaiKh = trim((string)($item['loaikh'] ?? 'Thuong'));
+                                    $customerTier = mb_strtolower(trim((string)($item['loaikh'] ?? 'Thuong')), 'UTF-8');
+                                    $customerTierLabel = 'Thường';
                                     $loyaltyClass = 'loyalty-chip--regular';
-                                    if (strcasecmp($loaiKh, 'Kim Cuong') === 0) {
+                                    if (in_array($customerTier, ['kim cuong', 'kim cương'], true)) {
+                                        $customerTierLabel = 'Kim Cương';
                                         $loyaltyClass = 'loyalty-chip--diamond';
-                                    } elseif (strcasecmp($loaiKh, 'VIP') === 0) {
+                                    } elseif ($customerTier === 'vip') {
+                                        $customerTierLabel = 'VIP';
                                         $loyaltyClass = 'loyalty-chip--vip';
+                                    } elseif (!in_array($customerTier, ['', 'thuong', 'thường'], true)) {
+                                        $customerTierLabel = trim((string)$item['loaikh']);
                                     }
                                     ?>
                                     <tr>
@@ -351,7 +357,7 @@ foreach ($customers as $customerItem) {
                                             <div class="small text-muted" style="font-size: 0.76rem;"><?= h($item['so_dien_thoai'] ?? 'Chưa có SĐT') ?></div>
                                         </td>
                                         <td>
-                                            <span class="loyalty-chip <?= $loyaltyClass ?>"><?= h($loaiKh) ?></span>
+                                            <span class="loyalty-chip <?= $loyaltyClass ?>"><?= h($customerTierLabel) ?></span>
                                             <div class="loyalty-points"><?= number_format((int)($item['diemtl'] ?? 0), 0, ',', '.') ?> pts</div>
                                         </td>
                                         <td>
@@ -377,10 +383,10 @@ foreach ($customers as $customerItem) {
         </div>
 
         <!-- Staff List Table -->
-        <div class="col-12">
+        <div class="col-12" id="staff-list" tabindex="-1" style="scroll-margin-top: 96px;">
             <div class="admin-card p-0 overflow-hidden mb-0 staff-panel" style="border-radius: 8px !important;">
                 <div class="p-3 border-bottom background-subtle">
-                    <h6 class="fw-bold mb-0" style="color: var(--admin-text);">Nhân viên</h6>
+                    <h6 class="fw-bold mb-0" style="color: var(--admin-text);">Danh sách nhân viên</h6>
                 </div>
                 <div class="table-responsive">
                     <table class="table admin-table align-middle mb-0 staff-table">

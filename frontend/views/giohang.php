@@ -8,7 +8,10 @@ if (!function_exists('format_vnd')) {
 }
 
 $items = $items ?? [];
-$shippingThreshold = 700000;
+require_once (is_file(dirname(__DIR__, 2) . '/backend/app/services/ShippingPolicy.php')
+  ? dirname(__DIR__, 2) . '/backend/app/services/ShippingPolicy.php'
+  : '/var/www/html/app/services/ShippingPolicy.php');
+$shippingThreshold = ShippingPolicy::FREE_SHIPPING_THRESHOLD;
 $total = 0;
 
 foreach ($items as $item) {
@@ -32,10 +35,12 @@ foreach ($items as $item) {
 
 $remainingToFreeShip = max(0, $shippingThreshold - $total);
 $freeShipPercent = $shippingThreshold > 0 ? min(100, (int)round(($total / $shippingThreshold) * 100)) : 100;
+$shippingFee = ShippingPolicy::fee((int)round($total));
 ?>
 <div class="container py-4 py-lg-5 cart-page" id="cartPage"
      data-base-url="<?= BASE_URL ?>"
-     data-shipping-threshold="<?= (int)$shippingThreshold ?>">
+     data-shipping-threshold="<?= (int)$shippingThreshold ?>"
+     data-shipping-fee="<?= ShippingPolicy::STANDARD_FEE ?>">
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
     <h1 class="cart-title mb-0">Giỏ hàng của bạn</h1>
     <span class="cart-count-pill" id="cartCountPill"><?= count($items) ?> sản phẩm</span>
@@ -173,7 +178,7 @@ $freeShipPercent = $shippingThreshold > 0 ? min(100, (int)round(($total / $shipp
           <link rel="stylesheet" href="<?= h($cinAsset('css/search-fallback.css')) ?>">
           <link rel="stylesheet" href="<?= h($cinAsset('css/similar-products.css')) ?>">
           <link rel="stylesheet" href="<?= h($cinAsset('css/cart-insights.css')) ?>">
-          <div class="cin-wrap" data-cart-insights hidden aria-live="polite" aria-busy="true"
+          <div class="cin-wrap" data-cart-insights aria-live="polite" aria-busy="true"
                data-url="<?= h(BASE_URL . '/index.php?r=cart_analyze') ?>"></div>
           <script src="<?= h($cinAsset('js/search-fallback.js')) ?>" defer></script>
           <script src="<?= h($cinAsset('js/cart-insights.js')) ?>" defer></script>
@@ -188,12 +193,12 @@ $freeShipPercent = $shippingThreshold > 0 ? min(100, (int)round(($total / $shipp
           <div class="free-ship-box" id="freeShipBox" data-threshold="<?= (int)$shippingThreshold ?>">
             <div class="free-ship-text" id="freeShipText">
               <?php if ($remainingToFreeShip > 0): ?>
-                Mua thêm <strong><?= format_vnd($remainingToFreeShip) ?></strong> để được Miễn phí giao hàng
+                Mua thêm <strong><?= format_vnd($remainingToFreeShip) ?></strong> để được miễn phí giao hàng.
               <?php else: ?>
-                Bạn đã được miễn phí giao hàng
+                Bạn đã được miễn phí giao hàng.
               <?php endif; ?>
             </div>
-            <div class="progress free-ship-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $freeShipPercent ?>">
+            <div class="progress free-ship-progress" role="progressbar" aria-label="Tiến độ miễn phí giao hàng" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $freeShipPercent ?>">
               <div class="progress-bar" id="freeShipProgressBar" style="width: <?= $freeShipPercent ?>%"></div>
             </div>
           </div>
@@ -204,12 +209,12 @@ $freeShipPercent = $shippingThreshold > 0 ? min(100, (int)round(($total / $shipp
           </div>
           <div class="summary-row">
             <span>Phí vận chuyển</span>
-            <strong id="shippingValue"><?= $remainingToFreeShip > 0 ? format_vnd(30000) : 'Miễn phí' ?></strong>
+            <strong id="shippingValue"><?= $shippingFee > 0 ? format_vnd($shippingFee) : 'Miễn phí' ?></strong>
           </div>
           <div class="summary-divider"></div>
           <div class="summary-row summary-total">
             <span>Tổng cộng</span>
-            <strong id="totalValue"><?= format_vnd($remainingToFreeShip > 0 ? $total + 30000 : $total) ?></strong>
+            <strong id="totalValue"><?= format_vnd($total + $shippingFee) ?></strong>
           </div>
 
           <button type="button" class="btn btn-checkout-gradient w-100" id="checkoutButton">Thanh toán</button>
@@ -588,6 +593,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const baseUrl = cartPage.dataset.baseUrl || '';
   const shippingThreshold = Number(cartPage.dataset.shippingThreshold || 0);
+  const standardShippingFee = Number(cartPage.dataset.shippingFee || 0);
 
   const subtotalValue = document.getElementById('subtotalValue');
   const shippingValue = document.getElementById('shippingValue');
@@ -642,7 +648,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     const freeShipRemaining = Math.max(0, shippingThreshold - subtotal);
-    const shippingFee = freeShipRemaining > 0 ? 30000 : 0;
+    const shippingFee = selectedCount > 0 && subtotal > 0 && subtotal < shippingThreshold ? standardShippingFee : 0;
     const total = subtotal + shippingFee;
     const progressPercent = shippingThreshold > 0 ? Math.min(100, Math.round((subtotal / shippingThreshold) * 100)) : 100;
 
@@ -665,11 +671,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (totalValue) totalValue.textContent = formatVnd(totals.total);
 
     if (freeShipText) {
-      if (totals.freeShipRemaining > 0) {
-        freeShipText.innerHTML = 'Mua thêm <strong>' + formatVnd(totals.freeShipRemaining) + '</strong> để được Miễn phí giao hàng';
-      } else {
-        freeShipText.textContent = 'Bạn đã được miễn phí giao hàng';
-      }
+      freeShipText.textContent = totals.selectedCount === 0
+        ? 'Chọn sản phẩm để tính phí giao hàng.'
+        : totals.freeShipRemaining > 0
+          ? 'Mua thêm ' + formatVnd(totals.freeShipRemaining) + ' để được miễn phí giao hàng.'
+          : 'Bạn đã được miễn phí giao hàng.';
     }
 
     if (freeShipProgressBar) {
@@ -915,6 +921,7 @@ document.addEventListener('DOMContentLoaded', function () {
       setLineTotal(row);
     });
     renderSummary();
+    syncHeaderCart();
   });
 });
 </script>

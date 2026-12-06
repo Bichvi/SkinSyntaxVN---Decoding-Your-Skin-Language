@@ -24,7 +24,7 @@ $reviewInvitationCsrf = $reviewInvitationCsrf ?? '';
   <?php if ($reviewPending === null): ?>
     <p class="mb-0" role="status">Chưa tải được sản phẩm chờ đánh giá. Vui lòng thử lại.</p>
   <?php elseif ($reviewPending['items'] === []): ?>
-    <p class="text-muted mb-0">Bạn hiện không có sản phẩm nào chờ đánh giá.</p>
+    <?php $renderAccountEmpty('Chưa có sản phẩm chờ đánh giá', 'Sản phẩm đủ điều kiện đánh giá sẽ xuất hiện tại đây sau khi đơn hàng hoàn tất.', 'Xem đơn hàng', $accountOrdersUrl); ?>
   <?php else: ?>
     <ul class="list-unstyled mb-0">
       <?php foreach ($reviewPending['items'] as $item): ?>

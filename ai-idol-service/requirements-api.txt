@@ -1,0 +1,9 @@
+# HTTP/control API only. Media/Celery workers use requirements.txt and Dockerfile.ai-idol.
+Flask>=3.0,<4
+gunicorn>=22,<24
+python-dotenv>=1.0,<2
+pymongo>=4.8,<5
+redis>=5.0,<6
+celery[redis]>=5.4,<6
+kombu==5.6.2
+requests>=2.32,<3

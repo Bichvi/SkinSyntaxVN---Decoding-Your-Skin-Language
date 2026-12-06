@@ -37,10 +37,20 @@ final class SupportKnowledge
     {
         $path = $path ?? __DIR__ . '/../content/support.json';
         $this->path = $path;
-        if (!isset(self::$cache[$path])) {
-            self::$cache[$path] = json_decode((string)@file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+        $raw = (string)file_get_contents($path);
+        $fingerprint = hash('sha256', $raw);
+        if ((self::$cache[$path]['fingerprint'] ?? '') !== $fingerprint) {
+            $data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+            $rules = $data['commerce_policy'] ?? [];
+            $raw = strtr($raw, [
+                '{{RETURN_DAYS}}'=>(string)($rules['return_days'] ?? 7),
+                '{{REFUND_MIN_DAYS}}'=>(string)($rules['refund_min_business_days'] ?? 3),
+                '{{REFUND_MAX_DAYS}}'=>(string)($rules['refund_max_business_days'] ?? 7),
+            ]);
+            self::$cache[$path] = ['fingerprint'=>$fingerprint,'data'=>json_decode($raw,true,512,JSON_THROW_ON_ERROR)];
+            unset(self::$tokenIndex[$path]);
         }
-        $this->data = self::$cache[$path];
+        $this->data = self::$cache[$path]['data'];
     }
 
     /** Text of a section item: a plain string or {"text": string, "details": string[]}. */

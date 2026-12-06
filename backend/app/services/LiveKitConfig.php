@@ -25,14 +25,16 @@ final class LiveKitConfig {
         $secret = self::env('LIVEKIT_API_SECRET');
         return preg_match('~^wss?://~i', $url) && self::validHttp(self::httpUrl($url)) &&
             self::validHttp($internal) && $host !== 'your-livekit-domain.livekit.cloud' &&
-            $key !== '' && $secret !== '' &&
+            preg_match('/^[A-Za-z0-9_-]+$/D', $key) &&
+            preg_match('/^[A-Za-z0-9_+\/=.-]+$/D', $secret) &&
             !in_array(strtolower($key), ['your_key', 'devkey'], true) &&
             !in_array(strtolower($secret), ['your_secret', 'secret'], true);
     }
 
     private static function validHttp(string $url): bool {
         $parts = parse_url($url);
-        return is_array($parts) && in_array($parts['scheme'] ?? '', ['http', 'https'], true) &&
+        return filter_var($url, FILTER_VALIDATE_URL) !== false && is_array($parts) &&
+            in_array($parts['scheme'] ?? '', ['http', 'https'], true) &&
             !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass']) &&
             !isset($parts['query']) && !isset($parts['fragment']) &&
             empty(trim($parts['path'] ?? '', '/'));

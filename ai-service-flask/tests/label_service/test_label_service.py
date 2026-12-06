@@ -225,7 +225,7 @@ def test_k09_matched_product_in_cart_has_no_self_conflict():
                  lt=label(T1, "other"))
     out = s.analyze(req(product_ids=("10",)))
     assert out["conflicts"] == [] and out["schedule"] == []
-    assert out["ingredients"]["source"] == "catalog" and out["ingredients"]["raw_text"] == ""
+    assert out["ingredients"]["source"] == "photo" and out["ingredients"]["raw_text"] == T1
     assert out["product"]["matched_product_id"] == "10" and out["product"]["match_score"] == 1.0
     assert out["product"]["product_type"] == "toner"           # inferred from the catalog categories
     assert out["ingredients"]["items"][2]["key"] == "glycolic_acid" and out["ingredients"]["items"][2]["rank"] == 3
@@ -237,6 +237,19 @@ def test_k10_low_recognition_blocks_strong_good():
     out = s.analyze(req(skin_profile={"skin_type": "da dầu"}))
     assert "low_recognition" in out["warnings"] and out["skin_fit"]["verdict"] != "good"
     assert out["status"] == "ok"
+
+
+def test_user_edit_is_not_overwritten_by_matched_catalog_formula():
+    catalog = FakeCatalog([{'id':'10', 'ten_san_pham':'AHA BHA Toner', 'thuong_hieu':'Some By Mi'}])
+    corrected = T1.replace('Fragrance', 'Alcohol Denat.')
+    s, _ = make(catalog=catalog, loader=lambda ids:{'10':{'full':T1, 'sach':''}})
+    out = s.analyze(req(image=None, image_mime=None, ingredients_text=corrected,
+                        product_name='AHA BHA Toner', brand='Some By Mi'))
+    assert out['product']['matched_product_id'] == '10'
+    assert out['ingredients']['source'] == 'user_edit'
+    assert out['ingredients']['raw_text'] == corrected
+    assert any(i['key'] == 'alcohol_denat' for i in out['ingredients']['items'])
+    assert not any(i['key'] == 'fragrance' for i in out['ingredients']['items'])
 
 
 def test_k11_not_label():

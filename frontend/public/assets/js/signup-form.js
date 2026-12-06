@@ -5,24 +5,95 @@
   const fields = form.elements;
   const otpButton = form.querySelector('#authRegisterOtpButton');
   const otpStatus = form.querySelector('#authRegisterOtpHint');
-  const captchaCode = form.querySelector('#authRegisterCaptchaCode');
-  const captchaRefresh = form.querySelector('#authRegisterCaptchaRefresh');
+  const security = form.querySelector('#authRegisterTurnstile');
+  const securityStatus = form.querySelector('#authRegisterSecurityStatus');
+  const securityRetry = form.querySelector('#authRegisterSecurityRetry');
   const submitButton = form.querySelector('[type="submit"]');
   const errors = new Map(Array.from(form.querySelectorAll('[data-signup-error]'), node => [node.dataset.signupError, node]));
   const birthFields = [fields.ngay_sinh, fields.thang_sinh, fields.nam_sinh];
-  const requiredBeforeOtp = ['email', 'mat_khau', 'mat_khau2', 'ho_ten', 'ngay_sinh', 'captcha'];
+  const requiredBeforeOtp = ['email', 'mat_khau', 'mat_khau2', 'ho_ten', 'ngay_sinh'];
   const requiredForSignup = [...requiredBeforeOtp, 'otp', 'terms_agree', 'privacy_consent'];
   const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9])[^\n]+$/;
   const encoder = new TextEncoder();
   const draftKey = 'skinsyntaxRegisterDraft';
   const draftNames = ['email', 'ho_ten', 'gioi_tinh', 'ngay_sinh', 'thang_sinh', 'nam_sinh', 'terms_agree', 'privacy_consent', 'email_opt_in'];
   let busy = '';
-  let sentTo = '';
+  let sentTo = form.dataset.otpEmail || '';
   let cooldownUntil = 0;
   let cooldownTimer;
+  let widgetId;
+  let securityToken = '';
+  let securityLoading = false;
+
+  function securityMessage(message, retry = false) {
+    securityStatus.textContent = message;
+    securityRetry.hidden = !retry;
+  }
+
+  function resetSecurity() {
+    securityToken = '';
+    securityMessage('Đang xác minh…');
+    if (widgetId !== undefined && window.turnstile) window.turnstile.reset(widgetId);
+    else loadSecurity();
+  }
+
+  function renderSecurity() {
+    if (widgetId !== undefined || !security.getClientRects().length || !window.turnstile?.render) return;
+    widgetId = window.turnstile.render(security, {
+      sitekey: security.dataset.sitekey, action: 'signup_otp', language: 'vi',
+      size: matchMedia('(max-width: 370px)').matches ? 'compact' : 'flexible', theme: 'light',
+      callback(token) {
+        securityToken = token;
+        setError('captcha', '');
+        securityMessage('Đã xác minh. Bạn có thể gửi mã OTP.');
+      },
+      'expired-callback'() {
+        securityToken = '';
+        securityMessage('Xác minh đã hết hạn. Vui lòng xác minh lại.', true);
+      },
+      'error-callback'() {
+        securityToken = '';
+        securityMessage('Không thể xác minh lúc này. Kiểm tra kết nối rồi thử lại.', true);
+      },
+      'timeout-callback'() {
+        securityToken = '';
+        securityMessage('Xác minh quá thời gian. Vui lòng thử lại.', true);
+      },
+    });
+  }
+
+  function loadSecurity() {
+    if (!security.dataset.sitekey || !security.getClientRects().length) return;
+    if (window.turnstile?.render) { renderSecurity(); return; }
+    if (securityLoading) return;
+    securityLoading = true;
+    securityMessage('Đang chuẩn bị xác minh…');
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    const timeout = window.setTimeout(() => {
+      securityLoading = false;
+      script.onload = script.onerror = null;
+      script.remove();
+      securityMessage('Tải xác minh quá lâu. Kiểm tra kết nối rồi thử lại.', true);
+    }, 15000);
+    script.onload = () => {
+      window.clearTimeout(timeout);
+      securityLoading = false;
+      renderSecurity();
+    };
+    script.onerror = () => {
+      window.clearTimeout(timeout);
+      securityLoading = false;
+      script.remove();
+      securityMessage('Không tải được xác minh. Kiểm tra kết nối rồi thử lại.', true);
+    };
+    document.head.append(script);
+  }
 
   function setError(name, message) {
-    errors.get(name).textContent = message;
+    const error = errors.get(name) || errors.get('');
+    error.textContent = message;
     const controls = name === 'ngay_sinh' ? birthFields : [fields[name]];
     controls.filter(Boolean).forEach(control => {
       if (message) control.setAttribute('aria-invalid', 'true');
@@ -58,9 +129,8 @@
         return field.value.trim() ? '' : 'Nhập họ tên của bạn.';
       case 'ngay_sinh':
         return birthError();
-      case 'captcha':
-        return field.value.trim() ? '' : 'Nhập mã captcha đang hiển thị.';
       case 'otp':
+        if (fields.email.value.trim().toLowerCase() !== sentTo.toLowerCase()) return 'Hãy gửi mã OTP cho email này trước khi đăng ký.';
         if (!field.value.trim()) return 'Nhập mã được gửi đến email của bạn.';
         return /^[0-9]{6}$/.test(field.value.trim()) ? '' : 'Mã OTP phải gồm đúng 6 chữ số.';
       case 'terms_agree':
@@ -117,9 +187,9 @@
   function updateButtons() {
     const remaining = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
     const label = sentTo ? 'Gửi lại mã OTP' : 'Gửi mã OTP';
-    otpButton.disabled = Boolean(busy || remaining);
+    otpButton.disabled = Boolean(busy || remaining || !security.dataset.sitekey);
     otpButton.textContent = busy === 'otp' ? 'Đang gửi…' : remaining ? `${label} (${remaining}s)` : label;
-    captchaRefresh.disabled = Boolean(busy);
+    securityRetry.disabled = Boolean(busy);
     submitButton.disabled = Boolean(busy);
     submitButton.textContent = busy === 'submit' ? 'Đang đăng ký…' : 'Đăng ký';
     if (!remaining) window.clearInterval(cooldownTimer);
@@ -131,29 +201,16 @@
     cooldownTimer = window.setInterval(updateButtons, 250);
   }
 
-  async function requestCaptcha() {
-    if (busy) return;
-    busy = 'captcha';
-    updateButtons();
-    try {
-      const response = await fetch(form.dataset.captchaUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok || !payload.captcha) throw new Error('Captcha unavailable');
-      captchaCode.textContent = payload.captcha;
-      setError('captcha', fields.captcha.value ? 'Captcha đã đổi. Nhập mã mới đang hiển thị.' : '');
-    } catch {
-      setError('captcha', 'Không thể làm mới captcha. Vui lòng thử lại.');
-    } finally {
-      busy = '';
-      updateButtons();
-      fields.captcha.focus();
-    }
-  }
-
   async function sendOtp() {
     if (busy || otpButton.disabled || !validate(requiredBeforeOtp)) return;
+    if (!securityToken) {
+      setError('captcha', 'Vui lòng hoàn tất xác minh bảo mật trước khi nhận mã OTP.');
+      security.focus();
+      loadSecurity();
+      return;
+    }
     const email = fields.email.value.trim();
-    const captcha = fields.captcha.value.trim();
+    const token = securityToken;
     busy = 'otp';
     setOtpStatus('');
     setError('', '');
@@ -163,21 +220,21 @@
       const response = await fetch(form.dataset.otpUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ email, captcha }),
+        body: JSON.stringify({ email, signup_token: fields.signup_token.value, 'cf-turnstile-response': token }),
       });
       const payload = await response.json();
       if (response.ok && payload.ok) {
         sentTo = email;
+        fields.otp.value = '';
         startCooldown(60);
         if (fields.email.value.trim() === email) {
           setOtpStatus(payload.message || 'Mã OTP đã được gửi đến email của bạn.', 'success');
           setError('otp', '');
           fields.otp.focus();
         }
-      } else if (payload.captcha) {
-        captchaCode.textContent = payload.captcha;
-        setError('captcha', 'Captcha chưa đúng. Nhập mã mới đang hiển thị rồi gửi lại.');
-        fields.captcha.focus();
+      } else if (Object.hasOwn(payload, 'field')) {
+        setError(payload.field, payload.message || 'Vui lòng thử lại.');
+        if (payload.field === 'captcha') security.focus();
       } else if ([409, 422].includes(response.status) && fields.email.value.trim() === email) {
         setError('email', payload.message || 'Kiểm tra lại email của bạn.');
         fields.email.focus();
@@ -189,6 +246,7 @@
       setOtpStatus('Không thể gửi mã OTP lúc này. Vui lòng thử lại.', 'error');
     } finally {
       busy = '';
+      resetSecurity();
       updateButtons();
     }
   }
@@ -197,13 +255,9 @@
     const result = document.createElement('template');
     result.innerHTML = html;
     const returnedForm = result.content.querySelector('#authRegisterForm');
-    const newCaptcha = returnedForm?.querySelector('#authRegisterCaptchaCode')?.textContent.trim();
-    if (!newCaptcha) throw new Error('Registration response unavailable');
-
-    if (captchaCode.textContent.trim() !== newCaptcha) {
-      captchaCode.textContent = newCaptcha;
-      setError('captcha', 'Captcha đã đổi. Nhập mã mới đang hiển thị.');
-    }
+    if (!returnedForm) throw new Error('Registration response unavailable');
+    fields.signup_token.value = returnedForm.elements.signup_token.value;
+    sentTo = returnedForm.dataset.otpEmail || '';
 
     const messages = Array.from(returnedForm.querySelectorAll('[data-signup-error]'))
       .filter(node => node.textContent.trim());
@@ -266,7 +320,10 @@
       setError(name, checkLive && event.target.value ? validationMessage(name) : '');
     }
     if (name === 'mat_khau' && fields.mat_khau2.value) setError('mat_khau2', validationMessage('mat_khau2'));
-    if (name === 'email') setOtpStatus('');
+    if (name === 'email') {
+      setOtpStatus('');
+      if (event.target.value.trim().toLowerCase() !== sentTo.toLowerCase()) fields.otp.value = '';
+    }
   });
   fields.mat_khau.addEventListener('blur', () => {
     if (fields.mat_khau.value) setError('mat_khau', validationMessage('mat_khau'));
@@ -282,7 +339,13 @@
       toggle.querySelector('i').classList.toggle('fa-eye-slash', visible);
     });
   });
-  captchaRefresh.addEventListener('click', requestCaptcha);
+  securityRetry.addEventListener('click', resetSecurity);
   otpButton.addEventListener('click', sendOtp);
   form.addEventListener('submit', submitRegistration);
+  if (form.dataset.otpCooldown) startCooldown(Number(form.dataset.otpCooldown));
+  updateButtons();
+  // The registration form also lives inside a hidden modal on ordinary pages.
+  const visibility = new ResizeObserver(loadSecurity);
+  visibility.observe(security);
+  loadSecurity();
 })();

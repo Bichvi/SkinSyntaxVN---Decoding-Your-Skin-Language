@@ -1,22 +1,29 @@
 const CACHE_PREFIX = 'skinsyntax-static-';
-const CACHE_NAME = CACHE_PREFIX + 'v2';
-const ASSET_ROOT = new URL('assets/', self.registration.scope).pathname;
+const CACHE_NAME = CACHE_PREFIX + 'v26';
+const ASSET_ROOT = new URL(self.skinSyntaxAssetPath || 'assets/', self.registration.scope).pathname;
 importScripts(
-  new URL('assets/js/storefront-swr-contract.js?v=2', self.registration.scope).href,
-  new URL('assets/js/home-preview-worker.js?v=2', self.registration.scope).href
+  ASSET_ROOT + 'js/product-prefetch-worker.js?v=6',
+  ASSET_ROOT + 'js/loading-shell-worker.js?v=9',
+  ASSET_ROOT + 'js/storefront-swr-contract.js?v=3',
+  ASSET_ROOT + 'js/home-preview-worker.js?v=10',
+  ASSET_ROOT + 'js/admin-preview-contract.js?v=1',
+  ASSET_ROOT + 'js/admin-preview-worker.js?v=7',
+  ASSET_ROOT + 'js/site-preview-contract.js?v=1'
 );
+self.skinSyntaxSitePreview=self.skinSyntaxCreateSavedPreview('site');
 const PAGE_CACHE = 'skinsyntax-pages-v1';
 const PAGE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const PAGE_VIEW_ROUTES = 'home|tatca|danhmuc|danhsach|product_collection|flash_sale|goiy|yeu_thich';
 
 self.addEventListener('install', (event) => {
+  event.waitUntil(Promise.allSettled([self.skinSyntaxLoadingShell.precache(CACHE_NAME),self.skinSyntaxAdminPreview.precache(),self.skinSyntaxSitePreview.precache()]));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+      keys.filter((key) => key === 'skinsyntax-pages-v1' || (key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME))
         .map((key) => caches.delete(key))
     )).then(() => self.clients.claim())
   );
@@ -115,7 +122,14 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
+  if (self.skinSyntaxSitePreview.handleImage(event,url)) return;
   if (url.origin !== self.location.origin) return;
+  self.skinSyntaxAdminPreview.beforeFetch(event,url);
+  if (self.skinSyntaxAdminPreview.handleNavigation(event,url)) return;
+  self.skinSyntaxSitePreview.beforeFetch(event,url);
+  // Consume prepared product HTML before the general saved-page handler.
+  if (self.skinSyntaxProductPrefetch.handle(event, url)) return;
+  if (self.skinSyntaxSitePreview.handleNavigation(event,url)) return;
 
   if (request.mode === 'navigate' && url.pathname === new URL('index.php', self.registration.scope).pathname
     && url.searchParams.get('r') === 'dangxuat') {
@@ -124,17 +138,7 @@ self.addEventListener('fetch', (event) => {
   }
   if (request.method !== 'GET' || request.headers.has('Range')) return;
 
-  if (isCacheablePageUrl(url)) {
-    if (request.headers.get('X-SS-Revalidate') === '1') {
-      event.respondWith(revalidatePage(event));
-      return;
-    }
-    if (request.mode === 'navigate') {
-      event.respondWith(servePageFromCache(event));
-      return;
-    }
-  }
-
+  // Public browse navigations must reach the bounded fresh request before HTML cache handling.
   if (self.skinSyntaxHomePreview.handleNavigation(event, url)) return;
 
   // Do not cache navigations or API/form responses: profile, consultation,

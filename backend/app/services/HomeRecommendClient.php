@@ -87,6 +87,7 @@ final class HomeRecommendClient
             ? ($this->transport)($this->baseUrl, $body, $headers, $this->timeoutMs, $this->connectTimeoutMs)
             : $this->curlPost($body, $headers);
         $tookMs = (int)round((microtime(true) - $started) * 1000);
+        if(class_exists('StorefrontTiming',false))StorefrontTiming::finish('flask.http',$started);
 
         $status = (int)($res['status'] ?? 0);
         $data = null;

@@ -17,6 +17,8 @@ require_once __DIR__ . '/../services/ProductReviewCsrf.php';
 require_once __DIR__ . '/../services/ProductReviewInvitations.php';
 require_once __DIR__ . '/../services/AuthThrottle.php';
 require_once __DIR__ . '/../services/PhoneVerificationService.php';
+require_once __DIR__ . '/../models/CustomerAftercare.php';
+require_once __DIR__ . '/../services/StaffAccount.php';
 
 class TaiKhoanController {
     private  $pdo;
@@ -314,8 +316,27 @@ class TaiKhoanController {
 
     public function hoso(): void {
         $user = $this->requireLogin();
+        if (in_array(current_role(), ['admin', 'nhanvien'], true)) {
+            header('Cache-Control: private, no-store');
+            header('X-SS-No-Store-Page: 1');
+            $staffAccount = (new StaffAccount($this->pdo))->current($user);
+            if (!$staffAccount) {
+                http_response_code(403);
+                echo 'Tài khoản không khả dụng. Vui lòng liên hệ quản lý.';
+                return;
+            }
+            $_SESSION['staff_password_csrf'] ??= bin2hex(random_bytes(24));
+            $this->render('staff_account', ['staffAccount' => $staffAccount, 'sitePreviewCacheable' => false]);
+            return;
+        }
         $pendingReviewTab = ($_GET['tab'] ?? '') === 'review-pending';
-        if (!$pendingReviewTab) {
+        $showCustomerAftercare = current_role() === 'khach_hang';
+        $aftercareTab = $showCustomerAftercare && ($_GET['tab'] ?? '') === 'aftercare';
+        if ($aftercareTab) {
+            header('Cache-Control: private, no-store');
+            header('X-SS-No-Store-Page: 1');
+        }
+        if (!$pendingReviewTab && !$aftercareTab) {
             $this->hoaDonModel->cancelExpiredQrOrders(24);
             $this->hoaDonModel->cancelExpiredVnpayOrders(15);
         }
@@ -514,6 +535,21 @@ class TaiKhoanController {
 
         // Live search chỉ cập nhật vùng đơn hàng; hồ sơ da/giỏ hàng không hiển thị lại nên không cần tải.
         $liveOnlyOrders = $this->isLiveFilterRequest();
+        $aftercareCount = null;
+        $aftercarePage = null;
+        $orderAftercare = [];
+        $aftercareCustomer = (int)($khachHang['ma_kh'] ?? 0);
+        if ($showCustomerAftercare && $aftercareCustomer > 0) {
+            $customerAftercare = new CustomerAftercare($this->pdo);
+            try {
+                $orderIds = array_map(static fn($order) => (int)$order['ma_hoa_don'], $orders);
+                $orderAftercare = $customerAftercare->latestForOrders($aftercareCustomer, $orderIds);
+                if (!$liveOnlyOrders) $aftercareCount = $customerAftercare->activeCount($aftercareCustomer);
+                if ($aftercareTab) $aftercarePage = $customerAftercare->page($aftercareCustomer, $_GET);
+            } catch (Throwable $error) {
+                error_log('Customer aftercare unavailable: ' . get_class($error));
+            }
+        }
         // Khu vực tài khoản chỉ quản lý hồ sơ chính của chính khách hàng.
         $skinProfiles = [];
         $skinProfile = $liveOnlyOrders ? null : $this->model->getSkinProfileByEmail((string)$account['email']);
@@ -538,6 +574,11 @@ class TaiKhoanController {
             'orderPage' => $orderPage,
             'reviewSentCount' => $reviewSentCount,
             'pendingReviewTab' => $pendingReviewTab,
+            'showCustomerAftercare' => $showCustomerAftercare,
+            'aftercareTab' => $aftercareTab,
+            'aftercareCount' => $aftercareCount,
+            'aftercarePage' => $aftercarePage,
+            'orderAftercare' => $orderAftercare,
             'reviewPending' => $reviewPending,
             'noticeCount' => $noticeCount,
             'invitePreference' => $invitePreference, 'reviewHistory' => $reviewHistory, 'customerReviews' => $customerReviews,
@@ -935,26 +976,37 @@ class TaiKhoanController {
         }
         try {
             header('Cache-Control: no-store');
-            $filters = $this->surveyFilters($_GET);
+            $format = strtolower(trim((string)($_GET['format'] ?? '')));
+            $filterInput = $_GET;
+            // Old bookmarked dashboard URLs open the current report. Explicit historical exports remain readable.
+            if (!in_array($format, ['csv', 'json'], true) && in_array($filterInput['version'] ?? '', ['all', '1'], true)) {
+                $filterInput['version'] = '4';
+            }
+            $filters = $this->surveyFilters($filterInput);
             $cursor = $this->pdo->feature_feedback->find($filters['query'], [
                 'projection' => [
                     '_id' => 1, 'schema_version' => 1, 'template_id' => 1, 'template_version' => 1,
                     'question_version' => 1, 'participant' => 1, 'role' => 1, 'feature' => 1,
                     'answers' => 1, 'rating' => 1, 'comment' => 1, 'submitted_at' => 1,
                 ],
-                'sort' => ['submitted_at' => -1],
+                'sort' => ['submitted_at' => -1, '_id' => -1],
             ]);
             $documents = iterator_to_array($cursor, false);
             $summary = SurveyService::summarize($documents);
-            $format = strtolower(trim((string)($_GET['format'] ?? '')));
+            $scope = is_string($_GET['scope'] ?? null) ? $_GET['scope'] : 'responses';
+            $reportSummary = $filters['values']['version'] === '4'
+                && (!in_array($format, ['csv', 'json'], true) || $scope === 'report')
+                ? SurveyService::summarize(SurveyService::firstResponsesForReport($documents))
+                : null;
             if ($format === 'json') {
                 $this->json(['ok' => true, 'filters' => $filters['values'], 'summary' => $summary]);
             }
             if ($format === 'csv') {
-                $this->exportSurveyCsv($documents, $summary, (string)($_GET['scope'] ?? 'responses'));
+                $this->exportSurveyCsv($documents, $scope === 'report' ? ($reportSummary ?? $summary) : $summary, $scope);
             }
             $this->renderAdmin('feature_feedback', [
                 'summary' => $summary,
+                'reportSummary' => $reportSummary,
                 'surveyFilters' => $filters['values'],
                 'surveyTemplates' => SurveyService::templates(),
             ]);
@@ -971,9 +1023,9 @@ class TaiKhoanController {
             'to' => trim((string)($input['to'] ?? '')),
             'feature' => trim((string)($input['feature'] ?? '')),
             'role' => trim((string)($input['role'] ?? '')),
-            'version' => is_string($input['version'] ?? null) ? trim($input['version']) : 'all',
+            'version' => is_string($input['version'] ?? null) ? trim($input['version']) : '4',
         ];
-        if (!in_array($values['version'], ['1', '2', '3', 'all'], true)) $values['version'] = 'all';
+        if (!in_array($values['version'], ['1', '2', '3', '4', 'all'], true)) $values['version'] = '4';
         $allowedFeatures = array_values(array_unique(array_column(SurveyService::templates(), 'feature')));
         if (in_array($values['feature'], $allowedFeatures, true)) {
             $query['feature'] = $values['feature'];
@@ -1008,7 +1060,7 @@ class TaiKhoanController {
     }
 
     private function exportSurveyCsv(array $documents, array $summary, string $scope): void {
-        $scope = $scope === 'summary' ? 'summary' : 'responses';
+        $scope = in_array($scope, ['summary', 'report'], true) ? $scope : 'responses';
         $filename = 'skinsyntax-survey-' . $scope . '-' . date('Ymd-His') . '.csv';
         $output = null;
         try {
@@ -1016,7 +1068,7 @@ class TaiKhoanController {
         if ($output === false) {
             throw new RuntimeException('Cannot open temporary CSV stream');
         }
-        if ($scope === 'summary') {
+        if ($scope !== 'responses') {
             fputcsv($output, ['template_id', 'version', 'feature', 'role', 'question_id', 'criterion', 'question_text', 'answer_count', 'average', 'satisfaction_rate', 'rating_1', 'rating_2', 'rating_3', 'rating_4', 'rating_5', 'median', 'positive_count', 'not_applicable_count']);
             foreach ($summary['criteria'] as $row) {
                 fputcsv($output, array_map([$this, 'surveyCsvValue'], [
@@ -1109,23 +1161,33 @@ class TaiKhoanController {
         $currentCustomer = $this->model->getKhachHangByEmail($email) ?? [];
         $soDienThoai = trim((string)($currentCustomer['so_dien_thoai'] ?? ''));
         $diaChi = trim((string)($_POST['dia_chi'] ?? ''));
-        $namSinhRaw = trim((string)($_POST['nam_sinh'] ?? ''));
+        $birthFields = [];
+        if (array_key_exists('ngay_sinh', $_POST)) {
+            if (!$this->validAccountSecurityPost()) {
+                $this->json(['ok' => false, 'message' => 'Phiên bảo mật đã hết hạn. Vui lòng tải lại trang.'], 403);
+            }
+            try {
+                $birthFields['ngay_sinh'] = AccountBirthday::parse($_POST['ngay_sinh']);
+            } catch (InvalidArgumentException $error) {
+                $this->json(['ok' => false, 'message' => $error->getMessage()], 422);
+            }
+        }
 
         if ($hoTen === '') {
             $this->json(['ok' => false, 'message' => 'Họ tên không được để trống.'], 422);
         }
 
-        $namSinh = null;
-        if ($namSinhRaw !== '') {
-            if (!ctype_digit($namSinhRaw)) {
-                $this->json(['ok' => false, 'message' => 'Năm sinh không hợp lệ.'], 422);
+        if (!$birthFields && array_key_exists('nam_sinh', $_POST)) {
+            $raw = $_POST['nam_sinh'];
+            $namSinhRaw = is_string($raw) ? trim($raw) : null;
+            $birthFields['nam_sinh'] = null;
+            if ($namSinhRaw !== '') {
+                $year = (int)$namSinhRaw;
+                if ($namSinhRaw === null || !ctype_digit($namSinhRaw) || $year < 1900 || $year > (int)AccountBirthday::today()) {
+                    $this->json(['ok' => false, 'message' => 'Năm sinh không hợp lệ.'], 422);
+                }
+                $birthFields['nam_sinh'] = $year;
             }
-            $year = (int)$namSinhRaw;
-            $currentYear = (int)date('Y');
-            if ($year < 1900 || $year > $currentYear) {
-                $this->json(['ok' => false, 'message' => 'Năm sinh không hợp lệ.'], 422);
-            }
-            $namSinh = $year;
         }
 
         $ok = $this->model->saveThongTinKhachHang($email, [
@@ -1133,8 +1195,7 @@ class TaiKhoanController {
             'gioi_tinh' => $gioiTinh,
             'so_dien_thoai' => $soDienThoai,
             'dia_chi' => $diaChi,
-            'nam_sinh' => $namSinh,
-        ]);
+        ] + $birthFields);
 
         if (!$ok) {
             $this->json(['ok' => false, 'message' => 'Không thể cập nhật thông tin tài khoản.'], 500);
@@ -1142,7 +1203,8 @@ class TaiKhoanController {
 
         $_SESSION['user']['ho_ten'] = $hoTen;
 
-        $this->json(['ok' => true, 'message' => 'Đã cập nhật thông tin tài khoản.']);
+        $updated = $this->model->getKhachHangByEmail($email) ?? [];
+        $this->json(['ok' => true, 'message' => 'Đã cập nhật thông tin tài khoản.', 'profile' => AccountBirthday::fields($updated)]);
     }
 
     public function guiOtpDienThoai(): void {
@@ -1264,6 +1326,22 @@ class TaiKhoanController {
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['ok' => false, 'message' => 'Method not allowed'], 405);
+        }
+
+        if (in_array(current_role(), ['admin', 'nhanvien'], true)) {
+            $csrf = $_SESSION['staff_password_csrf'] ?? '';
+            if (!is_string($_POST['csrf'] ?? null) || $csrf === '' || !hash_equals($csrf, $_POST['csrf'])) {
+                $this->json(['ok' => false, 'message' => 'Hãy mở lại trang tài khoản rồi thử lại.'], 403);
+            }
+            $throttle = AuthThrottle::check('login', 'staff-password:' . (string)($user['ma_nv'] ?? ''));
+            if (!$throttle['allowed']) $this->json(['ok' => false, 'message' => AuthThrottle::message($throttle['retry_after'])], 429);
+            $next = (string)($_POST['mat_khau_moi'] ?? '');
+            if ($next !== (string)($_POST['xac_nhan_mat_khau'] ?? '')) {
+                $this->json(['ok' => false, 'message' => 'Xác nhận mật khẩu không khớp.'], 422);
+            }
+            $result = (new StaffAccount($this->pdo))->changePassword($user, (string)($_POST['mat_khau_hien_tai'] ?? ''), $next);
+            if ($result['ok']) unset($_SESSION['user'], $_SESSION['auth_context'], $_SESSION['staff_password_csrf']);
+            $this->json($result, $result['ok'] ? 200 : 422);
         }
 
         $matKhauHienTai = (string)($_POST['mat_khau_hien_tai'] ?? '');

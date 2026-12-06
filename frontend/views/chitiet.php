@@ -2583,7 +2583,7 @@ $renderDetailFavorite = static function (string $position) use ($productIdForFor
                   data-ai-product-fit
                   data-product-id="<?= h($productIdForForms) ?>"
                   data-product-name="<?= h((string)($p['ten_san_pham'] ?? 'sản phẩm này')) ?>"
-                  aria-label="Hỏi Syna sản phẩm này có phù hợp với da của bạn không">
+                  aria-label="Hỏi Syna sản phẩm này có phù hợp với bạn không">
             ✦ Hỏi AI độ phù hợp →
           </button>
         </div>
@@ -5001,7 +5001,8 @@ $renderDetailFavorite = static function (string $position) use ($productIdForFor
 (function () {
   try {
     var nav = performance.getEntriesByType('navigation')[0];
-    if (!nav || nav.deliveryType !== 'navigational-prefetch') return;
+    var wasPrefetched = !!document.querySelector('meta[name="ss-swr-cache"]') || <?= json_encode(strtolower(trim((string)($_SERVER['HTTP_PURPOSE'] ?? ''))) === 'prefetch') ?>;
+    if (!nav || (nav.deliveryType !== 'navigational-prefetch' && !wasPrefetched)) return;
     var meta = document.getElementById('productViewMeta');
     if (!meta || !meta.dataset.productViewId) return;
     var key = 'pva:' + Math.round(nav.startTime + (performance.timeOrigin || 0)) + ':' + location.href;

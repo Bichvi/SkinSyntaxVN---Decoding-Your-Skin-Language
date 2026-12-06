@@ -27,7 +27,6 @@ class VideoRewardCampaign {
     public const TIMEZONE = 'Asia/Ho_Chi_Minh';
 
     private ?string $lastErrorMessage = null;
-    private static bool $indexesEnsured = false;
 
     public function __construct($db) {
         if (is_object($db) && method_exists($db, 'raw')) {
@@ -37,7 +36,6 @@ class VideoRewardCampaign {
         } else {
             $this->db = $db;
         }
-        $this->ensureIndexes();
     }
 
     public function getLastErrorMessage(): ?string {
@@ -46,23 +44,6 @@ class VideoRewardCampaign {
 
     private function setLastErrorMessage(?string $message): void {
         $this->lastErrorMessage = $message;
-    }
-
-    private function ensureIndexes(): void {
-        if (self::$indexesEnsured) {
-            return;
-        }
-        try {
-            $col = $this->db->{self::COLLECTION};
-            $col->createIndex(['campaign_id' => 1], ['unique' => true]);
-            $col->createIndex(['video_id' => 1]);
-            $col->createIndex(['publication_id' => 1]);
-            $col->createIndex(['video_id' => 1, 'is_active' => 1]);
-            $col->createIndex(['is_active' => 1, 'start_date' => 1, 'end_date' => 1]);
-            self::$indexesEnsured = true;
-        } catch (Throwable $e) {
-            // Index creation failure should not halt runtime if already exists
-        }
     }
 
     private function toObjectId(string $id): ?\MongoDB\BSON\ObjectId {

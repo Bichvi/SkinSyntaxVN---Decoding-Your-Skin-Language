@@ -105,6 +105,29 @@ function loadAgent(fetchImpl = () => Promise.reject(new Error('unused'))) {
   return { agent: window.SkinSyntaxAgent, window, document: context.document, fetchState, activeTimers, clock };
 }
 
+test('sends the current product context with each agent turn', async () => {
+  let body;
+  const { agent } = loadAgent((_url, options) => {
+    body = JSON.parse(options.body);
+    return Promise.resolve({ ok: true, body: new ReadableStream({ start(c) { c.close(); } }) });
+  });
+  await agent.send({ message: 'Có hợp da tôi không?', currentProductId: '191', recentUserMessages:['Da tôi dầu'], scanMessageId:'ls-a-1' });
+  assert.equal(body.current_product_id, '191');
+  assert.deepEqual(body.recent_user_messages, ['Da tôi dầu']);
+  assert.equal(body.scan_message_id, 'ls-a-1');
+});
+
+test('clarification keeps options without repeating a question already in the bubble', () => {
+  const { agent, document } = loadAgent();
+  const target = document.createElement('div');
+  let sent;
+  agent.renderUi({ kind: 'clarify', payload: { question: 'Da bạn thuộc loại nào?', options: ['Da dầu'] } }, target,
+    { questionHandled: true, onSend: (text) => { sent = text; } });
+  assert.equal(target.findAll('p').length, 0);
+  target.findAll('button')[0].click();
+  assert.equal(sent, 'Da dầu');
+});
+
 test('parses SSE CRLF, bare CR, and multi-line data', () => {
   const { agent } = loadAgent();
   const crlf = agent.parseSseBlock('event: token\r\ndata: {"text":"Xin "}\r\ndata: {"text":"chào"}');

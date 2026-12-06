@@ -97,10 +97,108 @@ $aiLabelScanOn = function_exists('ss_env')
   && in_array(strtolower(trim((string)ss_env('LABEL_SCAN_ENABLED', '0'))), ['1', 'true', 'on', 'yes'], true);
 ?>
 <?php if ($pdo !== null): ?>
+  <!-- Style the launcher before its HTML can paint in a streamed response. -->
+  <style data-ai-chat-launcher-style>
+    .ai-chat-widget {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 1084;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      transition: bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ai-chat-widget__trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: 200px;
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #183B2B;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(24, 59, 43, 0.22);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      position: relative;
+    }
+
+    .ai-chat-widget__trigger:hover {
+      background: #122B1F;
+      box-shadow: 0 10px 24px rgba(24, 59, 43, 0.32);
+      transform: translateY(-2px);
+    }
+
+    .ai-chat-widget__trigger:hover .ai-chat-widget__trigger-avatar img {
+      transform: scale(1.08) translateY(-1px);
+    }
+
+    .ai-chat-widget.is-open .ai-chat-widget__trigger {
+      display: none;
+    }
+
+    .ai-chat-widget__trigger-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #2D6A4F;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: grid;
+      place-items: center;
+    }
+
+    .ai-chat-widget__trigger-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.2s ease;
+    }
+
+    .ai-chat-widget__trigger-text {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .ai-chat-widget__trigger-text strong {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .ai-chat-widget__trigger-text small {
+      color: rgba(248, 251, 255, 0.8);
+      font-size: 11px;
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 767.98px) {
+      .ai-chat-widget__trigger {
+        justify-content: center;
+        max-width: none;
+      }
+
+      .ai-chat-widget__trigger-avatar {
+        width: 36px;
+        height: 36px;
+      }
+    }
+  </style>
   <div class="ai-chat-widget" data-ai-chat-widget data-agent-v2="<?= $aiChatAgentV2 ?>" data-chat-csrf="<?= htmlspecialchars($aiChatPurchaseCsrf, ENT_QUOTES, 'UTF-8') ?>" data-vnpay-host="<?= htmlspecialchars($aiChatVnpayHost, ENT_QUOTES, 'UTF-8') ?>">
     <button class="ai-chat-widget__trigger" type="button" data-ai-chat-toggle aria-expanded="false" aria-controls="aiChatPanel" aria-label="Chat với Syna" title="Chat với Syna (AI Advisor)">
       <span class="ai-chat-widget__trigger-avatar" aria-hidden="true">
-        <img src="<?= BASE_URL ?>/assets/images/syna-chat-144.png" alt="SYNA Mascot">
+        <img src="<?= BASE_URL ?>/assets/images/syna-chat-144.png" width="34" height="34" alt="SYNA Mascot">
       </span>
       <span class="ai-chat-widget__trigger-text">
         <strong>Chat với Syna</strong>
@@ -263,90 +361,6 @@ $aiLabelScanOn = function_exists('ss_env')
   </div>
 
   <style>
-    .ai-chat-widget {
-      position: fixed;
-      right: 24px;
-      bottom: 24px;
-      z-index: 1084;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 12px;
-      transition: bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .ai-chat-widget__trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      width: 200px;
-      padding: 8px 14px;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: #183B2B;
-      color: #ffffff;
-      box-shadow: 0 8px 20px rgba(24, 59, 43, 0.22);
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-      position: relative;
-    }
-
-    .ai-chat-widget__trigger:hover {
-      background: #122B1F;
-      box-shadow: 0 10px 24px rgba(24, 59, 43, 0.32);
-      transform: translateY(-2px);
-    }
-
-    .ai-chat-widget__trigger:hover .ai-chat-widget__trigger-avatar img {
-      transform: scale(1.08) translateY(-1px);
-    }
-
-    .ai-chat-widget.is-open .ai-chat-widget__trigger {
-      display: none;
-    }
-
-    .ai-chat-widget__trigger-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
-      background: #2D6A4F;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      display: grid;
-      place-items: center;
-    }
-
-    .ai-chat-widget__trigger-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.2s ease;
-    }
-
-    .ai-chat-widget__trigger-text {
-      display: flex;
-      flex-direction: column;
-      text-align: left;
-      line-height: 1.25;
-      min-width: 0;
-    }
-
-    .ai-chat-widget__trigger-text strong {
-      font-size: 13px;
-      font-weight: 600;
-      color: #ffffff;
-    }
-
-    .ai-chat-widget__trigger-text small {
-      color: rgba(248, 251, 255, 0.8);
-      font-size: 11px;
-      font-weight: 400;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .ai-chat-widget__panel {
       width: min(360px, calc(100vw - 24px));
       max-height: min(68vh, 520px);
@@ -923,6 +937,7 @@ $aiLabelScanOn = function_exists('ss_env')
 
     .ai-chat-widget__bubble-wrap {
       display: flex;
+      min-width: 0;
       align-items: flex-end;
       gap: 10px;
       max-width: 92%;
@@ -942,6 +957,8 @@ $aiLabelScanOn = function_exists('ss_env')
 
     .ai-chat-widget__bubble {
       max-width: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
       border-radius: 18px;
       padding: 12px 14px;
       box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
@@ -1380,16 +1397,6 @@ $aiLabelScanOn = function_exists('ss_env')
     }
 
     @media (max-width: 767.98px) {
-      .ai-chat-widget__trigger {
-        justify-content: center;
-        max-width: none;
-      }
-
-      .ai-chat-widget__trigger-avatar {
-        width: 36px;
-        height: 36px;
-      }
-
       .ai-chat-widget.is-expanded .ai-chat-widget__sidebar {
         width: 100%;
         max-height: min(30%, 180px);
@@ -1905,13 +1912,18 @@ $aiLabelScanOn = function_exists('ss_env')
       var input = widget.querySelector('[data-ai-chat-input]');
       var submit = widget.querySelector('[data-ai-chat-submit]');
       var synaSurvey = widget.querySelector('[data-syna-survey]');
+      var synaSurveyHint = widget.querySelector('[data-syna-survey-hint]');
+      var setSynaSurveyVisible = function (visible) {
+        if (synaSurvey) synaSurvey.hidden = !visible;
+        if (synaSurveyHint) synaSurveyHint.hidden = visible;
+      };
       var surveyConversation = 0;
       var resetSynaSurvey = function () {
         surveyConversation++;
-        if (synaSurvey) synaSurvey.hidden = true;
+        setSynaSurveyVisible(false);
       };
       var showSynaSurvey = function (conversation) {
-        if (synaSurvey && conversation === surveyConversation) synaSurvey.hidden = false;
+        if (conversation === surveyConversation) setSynaSurveyVisible(true);
       };
       var status = widget.querySelector('[data-ai-chat-status]');
       var quickPrompts = widget.querySelectorAll('[data-ai-chat-prompt]');
@@ -1949,6 +1961,7 @@ $aiLabelScanOn = function_exists('ss_env')
       }
 
       var activeConversationId = null;
+      var conversationLoadGeneration = 0;
       var sidebar = widget.querySelector('[data-ai-chat-sidebar]');
       var historyList = widget.querySelector('[data-ai-history-list]');
       var newChatBtn = widget.querySelector('[data-ai-new-chat]');
@@ -2051,6 +2064,11 @@ $aiLabelScanOn = function_exists('ss_env')
 
       var selectConversation = function (convId) {
         resetSynaSurvey();
+        var loadGeneration = ++conversationLoadGeneration;
+        agentSendGeneration += 1;
+        if (window.SkinSyntaxAgent && typeof window.SkinSyntaxAgent.abort === 'function') window.SkinSyntaxAgent.abort();
+        if (loadingInterval) { clearInterval(loadingInterval); loadingInterval = null; }
+        setLoading(false);
         activeConversationId = convId;
         try {
           window.sessionStorage.setItem('aiChatActiveConversationIdV4:' + storageScope, convId);
@@ -2068,16 +2086,19 @@ $aiLabelScanOn = function_exists('ss_env')
         stream.innerHTML = '<div style="text-align:center; padding:20px; color:#757575;">Đang tải cuộc trò chuyện...</div>';
         if (welcome) welcome.hidden = true;
         
-        fetch('index.php?r=ai_chat_get_messages&conversation_id=' + encodeURIComponent(convId))
+        fetch('index.php?r=ai_chat_get_messages&conversation_id=' + encodeURIComponent(convId), { cache: 'no-store' })
           .then(function(res) { return res.json(); })
           .then(function(data) {
+            if (loadGeneration !== conversationLoadGeneration || activeConversationId !== convId) return;
             if (data.ok && data.conversation) {
               messages = data.conversation.messages.map(function(m, idx) {
                 var item = {
                   role: m.role,
                   content: m.content,
                   products: m.products,
-                  conflicts: m.conflicts
+                  conflicts: m.conflicts,
+                  draftRef: m.agent_ui && m.agent_ui.kind === 'draft_card' && m.agent_ui.payload
+                    && /^[a-f0-9]{32}$/.test(m.agent_ui.payload.draft_id || '') ? m.agent_ui.payload.draft_id : null
                 };
                 // Tin quét nhãn: dựng lại thẻ từ kết quả đã lưu; ảnh không lưu nên chỉ hiện ghi chú
                 if (m.label_scan && typeof m.label_scan === 'object') {
@@ -2090,13 +2111,42 @@ $aiLabelScanOn = function_exists('ss_env')
                 }
                 return item;
               });
+              saveMessages();
               renderMessages();
               scrollToBottom();
+              // Committed orders outlive the temporary draft. Restore all recent
+              // confirmations in one owner-checked batch; only the latest open
+              // draft can offer another confirmation action.
+              var references=Array.from(new Set(messages.filter(function(m){return m.role==='assistant' && m.draftRef;}).map(function(m){return m.draftRef;}))).slice(-50);
+              var latestRef=references[references.length-1];
+              if (references.length) {
+                fetch('index.php?r=chat_order_draft&'+(references.length===1?'draft_id=':'draft_ids=') + encodeURIComponent(references.join(',')), { cache: 'no-store' })
+                  .then(function (res) { return res.json().then(function(body){body.http_status=res.status;return body;}); })
+                  .then(function (result) {
+                    if (loadGeneration !== conversationLoadGeneration || activeConversationId !== convId) return;
+                    var statuses=result.results || {};
+                    if(references.length===1)statuses[latestRef]=result;
+                    messages.forEach(function(message){
+                      var status=statuses[message.draftRef];if(!status)return;
+                      if(status.ok && status.status==='created' && status.receipt && status.receipt.draft_id===message.draftRef){
+                        message.content='Đã tạo thành công đơn hàng #'+status.receipt.order_id+'. Bạn có thể theo dõi đơn hàng bên dưới.';
+                        message.agentUi={kind:'order_created',payload:status.receipt,messageId:'history-draft:'+message.draftRef};
+                      }else if(message.draftRef===latestRef){
+                        if(status.ok && status.card && status.card.draft_id===latestRef)message.agentUi={kind:'draft_card',payload:status.card,messageId:'history-draft:'+latestRef};
+                        else if(result.http_status===404 || result.http_status===410 || (result.results && status.error==='Not found'))message.content+='\nĐơn nháp này không còn khả dụng. Bạn có thể nhờ Syna chuẩn bị lại.';
+                      }
+                    });
+                    saveMessages();
+                    renderMessages();
+                  })
+                  .catch(function () {});
+              }
             } else {
               stream.innerHTML = '<div style="text-align:center; padding:20px; color:#f43f5e;">Lỗi tải cuộc trò chuyện</div>';
             }
           })
           .catch(function() {
+            if (loadGeneration !== conversationLoadGeneration || activeConversationId !== convId) return;
             stream.innerHTML = '<div style="text-align:center; padding:20px; color:#f43f5e;">Lỗi kết nối tải cuộc trò chuyện</div>';
           });
       };
@@ -2189,16 +2239,21 @@ $aiLabelScanOn = function_exists('ss_env')
         safe = safe.replace(/^[\*\-]\s+(.+)$/gm, '<li>$1</li>');
         // numbered list items
         safe = safe.replace(/^\d+\.\s+(.+)$/gm, '<li>$1</li>');
-        // wrap consecutive <li> in <ul>
-        safe = safe.replace(/((?:<li>.*?<\/li>\n?)+)/g, '<ul>$1</ul>');
-        // paragraphs: split by double newlines
-        safe = safe.split(/\n{2,}/).map(function (block) {
-          block = block.trim();
-          if (!block) return '';
-          if (/^<(h[1-4]|ul|ol|hr|li)/.test(block)) return block;
-          return '<p>' + block.replace(/\n/g, '<br>') + '</p>';
-        }).join('');
-        return safe;
+        // Block markup must stay outside paragraphs. Turning its source
+        // newlines into <br> created blank rows between every list item.
+        var blocks=[],paragraph=[],list=[];
+        var flushParagraph=function(){if(paragraph.length){blocks.push('<p>'+paragraph.join('<br>')+'</p>');paragraph=[];}};
+        var flushList=function(){if(list.length){blocks.push('<ul>'+list.join('')+'</ul>');list=[];}};
+        safe.split(/\r?\n/).forEach(function(line){
+          line=line.trim();
+          if(/^<li>.*<\/li>$/.test(line)){flushParagraph();list.push(line);return;}
+          if(!line){flushParagraph();return;}
+          flushList();
+          if(/^<(?:h[1-4]|hr)(?:>|\s)/.test(line)){flushParagraph();blocks.push(line);}
+          else paragraph.push(line);
+        });
+        flushParagraph();flushList();
+        return blocks.join('');
       };
 
       var scrollToBottom = function () {
@@ -2314,7 +2369,7 @@ $aiLabelScanOn = function_exists('ss_env')
             : '';
             
           var askMoreAction = product.name
-            ? '<button type="button" class="ai-chat-widget__meta-card-btn ai-chat-widget__meta-card-btn--ask" data-ai-ask-more="' + escapeHtml(product.name) + '">'
+            ? '<button type="button" class="ai-chat-widget__meta-card-btn ai-chat-widget__meta-card-btn--ask" data-ai-ask-more="' + escapeHtml(product.name) + '" data-ai-ask-more-id="' + escapeHtml(product.id || '') + '">'
               + '<i class="fa-solid fa-comment-dots"></i> Hỏi kỹ hơn'
               + '</button>'
             : '';
@@ -2361,9 +2416,15 @@ $aiLabelScanOn = function_exists('ss_env')
 
         var html = '';
         if (messages.length === 0) {
+          stream.innerHTML = welcome ? welcome.outerHTML : '';
+          if (window.SkinSyntaxAgent && typeof window.SkinSyntaxAgent.cleanupDraftCards === 'function') {
+            window.SkinSyntaxAgent.cleanupDraftCards(stream);
+          }
+          welcome = stream.querySelector('[data-ai-chat-welcome]');
           if (welcome) {
             welcome.hidden = false;
           }
+          updateStatus();
           scrollToBottom();
           return;
         }
@@ -2371,6 +2432,20 @@ $aiLabelScanOn = function_exists('ss_env')
         if (welcome) {
           welcome.hidden = true;
         }
+
+        // Older saved turns stored the clarification as a second assistant message.
+        messages = messages.reduce(function (items, message) {
+          var previous = items[items.length - 1];
+          var question = message.agentUi && message.agentUi.kind === 'clarify'
+            ? String((message.agentUi.payload || {}).question || '').trim() : '';
+          if (question && !String(message.content || '').trim() && previous &&
+              previous.role === 'assistant' && String(previous.content || '').trim() === question) {
+            previous.agentUi = message.agentUi;
+          } else {
+            items.push(message);
+          }
+          return items;
+        }, []);
 
         html = messages.map(function (message) {
           if (message.typing) {
@@ -2412,6 +2487,10 @@ $aiLabelScanOn = function_exists('ss_env')
             contentPrefix += window.SkinSyntaxLabelScan.thumbHtml(message.id);
           }
 
+          if (!isUser && !String(message.content || '').trim() && !contentPrefix && !contentSuffix && !meta && !agentUiHtml) {
+            return '';
+          }
+
           var supportContent = message.content;
           if (!isUser && message.intent_mode === 'STORE_SUPPORT') {
             var chipHtml = '';
@@ -2443,12 +2522,12 @@ $aiLabelScanOn = function_exists('ss_env')
             + '<div class="ai-chat-widget__bubble-author">' + (isUser ? 'Bạn' : 'SYNA | AI Skincare Advisor') + '</div>'
             + contentPrefix
             + '<div class="ai-chat-widget__bubble-text">' + formattedContent + '</div>'
+            + agentUiHtml
             + contentSuffix
             + meta
             + '</div>'
             + '</div>'
-            + '</div>'
-            + agentUiHtml;
+            + '</div>';
         }).join('');
 
         stream.innerHTML = (welcome ? welcome.outerHTML : '') + html;
@@ -2463,7 +2542,12 @@ $aiLabelScanOn = function_exists('ss_env')
           var agentUiMessages = messages.filter(function (item) { return item.role !== 'user' && item.agentUi; });
           stream.querySelectorAll('[data-ai-agent-ui]').forEach(function (target, index) {
             var item = agentUiMessages[index];
-            if (item) window.SkinSyntaxAgent.renderUi(item.agentUi, target, { onSend: sendMessage });
+            if (item) window.SkinSyntaxAgent.renderUi(item.agentUi, target, {
+              onSend: sendMessage,
+              questionHandled: item.agentUi.kind === 'clarify' &&
+                String((item.agentUi.payload || {}).question || '').trim() !== '' &&
+                String(item.content || '').trim() === String((item.agentUi.payload || {}).question || '').trim()
+            });
           });
         }
         updateStatus();
@@ -2483,8 +2567,8 @@ $aiLabelScanOn = function_exists('ss_env')
           var persistable = messages.slice(-12).filter(function (item) {
             return !item || item.typing !== true;
           }).map(function (item) {
-            if (item && item.agentUi && item.agentUi.kind === 'draft_card') {
-              return { role: 'assistant', content: 'Đơn nháp (đã hết phiên)' };
+            if (item && item.agentUi && (item.agentUi.kind === 'draft_card' || item.agentUi.kind === 'order_created')) {
+              return { role: 'assistant', content: item.content || 'Đơn nháp', draftRef: item.agentUi.payload && item.agentUi.payload.draft_id };
             }
             return item;
           });
@@ -2618,8 +2702,12 @@ $aiLabelScanOn = function_exists('ss_env')
         if (content === '') {
           return;
         }
+        conversationLoadGeneration += 1;
 
         messages = messages.filter(function (item) { return !item || item.typing !== true; });
+
+        var sendGeneration = ++agentSendGeneration;
+        var isCurrentSend = function () { return sendGeneration === agentSendGeneration; };
 
         openWidget();
         addMessage({ role: 'user', content: content });
@@ -2646,8 +2734,16 @@ $aiLabelScanOn = function_exists('ss_env')
         }, 4000);
 
         var surveyConversationAtSend = surveyConversation;
+        var currentProductId = null;
+        try {
+          var urlParams = new URLSearchParams(window.location.search);
+          if (urlParams.get('r') === 'chitiet') {
+            currentProductId = urlParams.get('id');
+          }
+        } catch (e) {
+        }
         if (!skipAgent && widget.dataset.agentV2 === '1' && window.SkinSyntaxAgent) {
-          var agentSendId = ++agentSendGeneration;
+          var agentSendId = sendGeneration;
           var handedOffToLegacy = false;
           var isCurrentAgentSend = function () { return agentSendId === agentSendGeneration; };
           var agentMessage = messages[messages.length - 1];
@@ -2661,11 +2757,16 @@ $aiLabelScanOn = function_exists('ss_env')
               agentMessage.typing = false;
               agentMessage.content = agentText;
             }
+            saveMessages();
             renderMessages();
           };
           window.SkinSyntaxAgent.send({
             message: content,
             conversationId: activeConversationId,
+            currentProductId: currentProductId,
+            scanMessageId: (messages.filter(function (item) { return item.labelScan && item.id; }).slice(-1)[0] || {}).id,
+            recentUserMessages: !userLoggedIn ? messages.filter(function (item) { return item.role === 'user'; })
+              .slice(0, -1).slice(-3).map(function (item) { return String(item.content || '').slice(0, 400); }) : undefined,
             onMeta: function (payload) {
               if (!isCurrentAgentSend()) return;
               if (payload.conversation_id && activeConversationId !== payload.conversation_id) {
@@ -2691,7 +2792,8 @@ $aiLabelScanOn = function_exists('ss_env')
                 }
               } else {
                 agentNonAdviceUi = true;
-                addMessage({ role: 'assistant', content: '', agentUi: Object.assign({}, payload || {}, { messageId: typingId }) });
+                agentMessage.agentUi = Object.assign({}, payload || {}, { messageId: typingId });
+                renderMessages();
               }
             },
             onCartUpdated: function (payload) {
@@ -2730,21 +2832,12 @@ $aiLabelScanOn = function_exists('ss_env')
             if (!isCurrentAgentSend() || handedOffToLegacy) return;
             if (loadingInterval) { clearInterval(loadingInterval); loadingInterval = null; }
             setLoading(false);
-            // Server lưu tin nhắn bất đồng bộ sau khi stream xong, nên chờ chút rồi làm mới ngầm.
+            // Refresh titles/previews after the server has acknowledged the saved turn.
             if (userLoggedIn) {
               window.setTimeout(loadConversations, 1200);
             }
           });
           return;
-        }
-
-        var currentProductId = null;
-        try {
-          var urlParams = new URLSearchParams(window.location.search);
-          if (urlParams.get('r') === 'chitiet') {
-            currentProductId = urlParams.get('id');
-          }
-        } catch (e) {
         }
 
         var chatApiUrl = '<?= (defined('BASE_URL') && trim(BASE_URL) !== '') ? rtrim(BASE_URL, '/') . '/index.php?r=ai_chat_assistant' : 'index.php?r=ai_chat_assistant' ?>';
@@ -2773,6 +2866,7 @@ $aiLabelScanOn = function_exists('ss_env')
             });
           })
           .then(function (payload) {
+            if (!isCurrentSend()) return;
             messages = messages.filter(function (item) {
               return item.id !== typingId;
             });
@@ -2825,6 +2919,7 @@ $aiLabelScanOn = function_exists('ss_env')
             }
           })
           .catch(function () {
+            if (!isCurrentSend()) return;
             messages = messages.filter(function (item) {
               return item.id !== typingId;
             });
@@ -2844,6 +2939,7 @@ $aiLabelScanOn = function_exists('ss_env')
             });
           })
           .finally(function () {
+            if (!isCurrentSend()) return;
             if (loadingInterval) {
               clearInterval(loadingInterval);
               loadingInterval = null;
@@ -2879,13 +2975,19 @@ $aiLabelScanOn = function_exists('ss_env')
 
       var startNewChat = function () {
         resetSynaSurvey();
+        conversationLoadGeneration += 1;
+        agentSendGeneration += 1;
+        if (window.SkinSyntaxAgent && typeof window.SkinSyntaxAgent.abort === 'function') window.SkinSyntaxAgent.abort();
+        if (loadingInterval) { clearInterval(loadingInterval); loadingInterval = null; }
+        setLoading(false);
         activeConversationId = null;
         try {
           window.sessionStorage.removeItem('aiChatActiveConversationIdV4:' + storageScope);
         } catch (e) {}
         messages = [];
+        saveMessages();
         renderMessages();
-        injectGreeting();
+        injectGreeting(true);
         
         if (historyList) {
           var items = historyList.querySelectorAll('.ai-chat-widget__history-item');
@@ -2893,7 +2995,25 @@ $aiLabelScanOn = function_exists('ss_env')
             item.classList.remove('is-active');
           });
         }
+        if (input) {
+          input.value = '';
+          input.style.height = 'auto';
+          input.focus();
+        }
       };
+
+      document.addEventListener('skinsyntax:chat-order-created',function(event){
+        var receipt=event.detail||{};
+        if(!/^[a-f0-9]{32}$/.test(receipt.draft_id||'') || !Number.isSafeInteger(Number(receipt.order_id)) || Number(receipt.order_id)<=0)return;
+        messages.forEach(function(message){
+          var ref=message.draftRef || (message.agentUi && message.agentUi.payload && message.agentUi.payload.draft_id);
+          if(ref!==receipt.draft_id)return;
+          message.draftRef=ref;
+          message.content='Đã tạo thành công đơn hàng #'+receipt.order_id+'. Bạn có thể theo dõi đơn hàng bên dưới.';
+          message.agentUi={kind:'order_created',payload:receipt};
+        });
+        saveMessages();renderMessages();
+      });
 
       if (newChatBtn) {
         newChatBtn.addEventListener('click', startNewChat);
@@ -3061,7 +3181,7 @@ $aiLabelScanOn = function_exists('ss_env')
           var fitProductName = (productFitTrigger.getAttribute('data-product-name') || 'sản phẩm này').trim();
           var fitProductId = (productFitTrigger.getAttribute('data-product-id') || '').trim();
           var fitProductLabel = fitProductId !== '' ? fitProductName + ' (mã ' + fitProductId + ')' : fitProductName;
-          sendMessage('Sản phẩm ' + fitProductLabel + ' có phù hợp với da của tôi không? Nếu chưa đủ thông tin về da của tôi, hãy hỏi thêm trước khi kết luận.');
+          sendMessage('Sản phẩm ' + fitProductLabel + ' có phù hợp với tôi không? Hãy tư vấn theo đúng loại sản phẩm và mục đích sử dụng, chỉ dùng thông tin cá nhân có liên quan. Nếu thiếu thông tin cần thiết, hãy hỏi thêm trước khi kết luận.');
           return;
         }
 
@@ -3088,8 +3208,9 @@ $aiLabelScanOn = function_exists('ss_env')
         var askMore = event.target.closest('[data-ai-ask-more]');
         if (askMore) {
           var productName = askMore.getAttribute('data-ai-ask-more') || '';
+          var askProductId = askMore.getAttribute('data-ai-ask-more-id') || '';
           if (productName !== '') {
-            sendMessage('Hãy tư vấn chi tiết hơn về thành phần và cách dùng của sản phẩm: ' + productName);
+            sendMessage('Hãy tư vấn chi tiết hơn về thành phần và cách dùng của sản phẩm: ' + productName + (askProductId ? ' (mã ' + askProductId + ')' : ''));
           }
           return;
         }
@@ -3235,10 +3356,10 @@ $aiLabelScanOn = function_exists('ss_env')
         return lines.join('\n');
       };
 
-      var injectGreeting = function () {
+      var injectGreeting = function (force) {
         if (!greetingKey) return;
         try {
-          if (window.sessionStorage.getItem(greetingKey) === '1') return; // already shown
+          if (!force && window.sessionStorage.getItem(greetingKey) === '1') return;
           window.sessionStorage.setItem(greetingKey, '1');
         } catch (e) {}
 

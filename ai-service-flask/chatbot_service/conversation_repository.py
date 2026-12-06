@@ -1,6 +1,7 @@
 """Mongo conversation persistence, isolated from HTTP and model code."""
 from datetime import datetime
 import os
+import re
 from bson.objectid import ObjectId
 from .profile_service import get_mongodb_connection
 
@@ -45,7 +46,18 @@ def create_new_conversation(email: str, first_message: str) -> str:
         raise e
 
 
-def save_chat_messages(conv_id: str, email: str, user_text: str, assistant_text: str, products: list = None, conflicts: list = None,
+def draft_reference(value):
+    """Store only an opaque reference; receiver details and confirmation tokens stay out of metadata."""
+    if not isinstance(value, dict) or value.get("kind") != "draft_card":
+        return None
+    payload = value.get("payload")
+    draft_id = payload.get("draft_id") if isinstance(payload, dict) else None
+    if isinstance(draft_id, str) and re.fullmatch(r"[a-f0-9]{32}", draft_id):
+        return {"kind": "draft_card", "payload": {"draft_id": draft_id}}
+    return None
+
+
+def save_chat_messages(conv_id: str, email: str, user_text: str, assistant_text: str, products: list = None, conflicts: list = None, agent_ui=None,
                        label_scan: dict = None):
     try:
         db = get_mongodb_connection()
@@ -67,6 +79,9 @@ def save_chat_messages(conv_id: str, email: str, user_text: str, assistant_text:
             assistant_msg["label_scan"] = label_scan
             user_msg["label_thumb"] = True
         
+        reference = draft_reference(agent_ui)
+        if reference:
+            assistant_msg["agent_ui"] = reference
         preview = assistant_text[:100] + "..." if len(assistant_text) > 100 else assistant_text
         db.chat_conversations.update_one(
             {"_id": ObjectId(conv_id), "user_email": email},

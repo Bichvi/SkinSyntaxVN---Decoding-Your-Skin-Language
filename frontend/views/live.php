@@ -89,10 +89,16 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
   .ss-live-controls{display:flex;align-items:center;gap:7px;pointer-events:auto;margin-left:auto}.ss-live-control{width:38px;height:38px;border:1px solid rgba(255,255,255,.28);border-radius:50%;display:grid;place-items:center;background:rgba(7,18,12,.72);color:#fff;cursor:pointer;transition:background .18s ease,transform .18s ease}.ss-live-control:hover{background:rgba(23,107,69,.92);transform:translateY(-1px)}.ss-live-control:focus-visible{outline:3px solid #9be5b7;outline-offset:2px}.ss-live-control--deals{width:auto;border-radius:999px;padding:0 12px;grid-auto-flow:column;gap:7px;font-weight:800}.ss-live-control__count{min-width:19px;height:19px;border-radius:999px;display:grid;place-items:center;background:#f5c542;color:#17231d;font-size:11px}.ss-live-settings{position:absolute;right:16px;bottom:72px;z-index:20;width:min(260px,calc(100% - 32px));padding:12px;border-radius:12px;background:rgba(7,18,12,.96);border:1px solid rgba(255,255,255,.18);color:#fff;box-shadow:0 14px 36px rgba(0,0,0,.38)}.ss-live-settings strong{display:block;font-size:13px;margin-bottom:5px}.ss-live-settings small{display:block;color:#cfe0d5;line-height:1.45}.ss-live-deals-drawer{position:absolute;z-index:19;right:12px;top:70px;bottom:70px;width:min(380px,calc(100% - 24px));display:flex;flex-direction:column;background:#fff;color:var(--ss-ink);border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.4);overflow:hidden}.ss-live-deals-drawer__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--ss-line)}.ss-live-deals-drawer__head h2{font-size:15px;margin:0}.ss-live-deals-drawer__close{width:34px;height:34px;border:0;border-radius:50%;background:#edf3ef;color:var(--ss-ink);cursor:pointer}.ss-live-deals-drawer .ss-product-list{display:flex;flex-direction:column;overflow:auto;margin:0;padding:12px}.ss-cart-toast{position:fixed;z-index:1080;right:22px;bottom:22px;max-width:min(360px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:13px;background:#123d2c;color:#fff;box-shadow:0 14px 38px rgba(13,63,44,.28);font-size:13px;font-weight:700}.ss-cart-toast i{color:#9be5b7}.header-cart-badge.is-updated{animation:ss-cart-pop .45s ease-out}.ss-message{animation:ss-chat-in .22s cubic-bezier(.2,.8,.2,1) both}@keyframes ss-chat-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes ss-cart-pop{50%{transform:scale(1.35)}}
   .ss-product{padding:18px;margin-top:14px}.ss-product__head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.ss-kicker{color:#c3344d;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.ss-product__body{display:flex;gap:14px;align-items:center}.ss-product__image{width:78px;height:78px;object-fit:cover;border:1px solid var(--ss-line);border-radius:12px;background:#f5f7f5}.ss-product__image--empty{display:grid;place-items:center;color:#8a988e;font-size:24px}.ss-product__info{min-width:0;flex:1}.ss-product__brand{color:var(--ss-green);font-size:12px;font-weight:750}.ss-product__name{font-weight:750;margin:3px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ss-price{color:var(--ss-green);font-size:20px;font-weight:850}.ss-old-price{color:#8c968e;text-decoration:line-through;font-size:12px;margin-left:8px}.ss-product__cta{display:flex;gap:8px;align-items:center}.ss-btn{border:0;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}.ss-btn--primary{background:var(--ss-green-dark);color:#fff}.ss-btn--primary:hover{background:#176b45;color:#fff}.ss-btn--ghost{background:#edf5ef;color:var(--ss-green)}.ss-btn[disabled]{opacity:.55;cursor:not-allowed}.ss-empty-product{padding:20px;text-align:center;color:var(--ss-muted);border:1px dashed var(--ss-line);border-radius:12px}
   .ss-live-product-modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:18px;background:rgba(9,28,18,.58)}.ss-live-product-modal[hidden]{display:none}.ss-live-product-modal__card{width:min(520px,100%);background:#fff;border:1px solid var(--ss-line);border-radius:18px;box-shadow:0 24px 70px rgba(9,28,18,.28);padding:20px}.ss-live-product-modal__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.ss-live-product-modal__close{width:34px;height:34px;border:0;border-radius:50%;background:#edf5ef;color:var(--ss-ink);cursor:pointer}.ss-live-product-modal__body{display:flex;gap:16px;align-items:center;margin-top:16px}.ss-live-product-modal__image{width:120px;height:120px;object-fit:cover;border-radius:14px;background:#f5f7f5}.ss-live-product-modal__name{font-size:18px;font-weight:800;line-height:1.35}.ss-live-product-modal__meta{color:var(--ss-muted);font-size:12px;margin-top:5px}
-  dialog.ss-live-product-modal{display:none;inset:0;margin:auto;border:0;border-radius:18px;padding:0;width:min(640px,calc(100% - 28px));max-height:calc(100% - 28px);background:#fff;color:var(--ss-ink);box-shadow:0 24px 70px #091c1847}
+  dialog.ss-live-product-modal{display:none;inset:clamp(64px,11vh,110px) 16px 16px auto;margin:0;border:1px solid #d9e5dc;border-radius:18px;padding:0;width:min(450px,calc(100% - 32px));max-height:none;background:#fff;color:var(--ss-ink);box-shadow:0 16px 44px #091c1833;overflow:auto;z-index:1080}
   dialog.ss-live-product-modal[open]{display:block}
-  dialog.ss-live-product-modal::backdrop{background:#091c1894}
   dialog .ss-live-product-modal__card{width:100%;border:0;box-shadow:none}
+  .ss-live-product-modal__actions{position:sticky;bottom:-20px;background:#fff;border-top:1px solid #e6eae7;padding:12px 0}
+  #liveProductModalPrice,.ss-deal .ss-deal__price{color:#bc233d;font-weight:850;font-size:1.15rem}
+  .ss-deal .ss-deal__time,#liveProductModalTimer{color:#9d2639;font-weight:750}
+  .ss-deal .ss-deal__favorite,#liveProductFavorite{color:#9d2639;background:#fff0f2}
+  .ss-deal__favorite.is-favorite,#liveProductFavorite.is-favorite{color:#fff;background:#b92a43}
+  .ss-deal{background:#fff;border-color:#ede0e2}
+  @media(max-width:620px){dialog.ss-live-product-modal{right:8px;bottom:8px;width:calc(100% - 16px);top:auto;max-height:78dvh}}
   #liveProductDetails section{margin-top:14px;padding-top:12px;border-top:1px solid var(--ss-line)}
   #liveProductDetails h3{font-size:15px;font-weight:750;margin:0 0 6px}
   #liveProductDetails p{white-space:pre-line;overflow-wrap:anywhere;font-size:14px;margin:0}
@@ -273,6 +279,7 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
 </style>
 
 <main class="ss-live-page" id="ssLivePage" data-live-id="<?= h($live['id'] ?? '') ?>" data-live-status="<?= h($liveStatus) ?>" data-signed-in="<?= is_logged_in() ? '1' : '0' ?>" data-is-studio="<?= $canPublish ? '1' : '0' ?>" data-moderate="<?= $canModerate ? '1' : '0' ?>" data-ai-enabled="<?= !empty($live['bat_ai_cohost']) ? '1' : '0' ?>" data-csrf="<?= h($_SESSION['live_csrf'] ?? '') ?>" data-base-url="<?= h(BASE_URL) ?>">
+  <span id="liveFavoriteState" data-ids="<?= h(json_encode(array_map('strval', $liveFavoriteIds ?? []))) ?>" hidden></span>
   <?php if (!$isStudio): ?>
   <?php $liveHeroImage = (string)($live['thumbnail'] ?? ''); ?>
   <section class="ss-live-hero ss-live-hero--discovery">
@@ -628,7 +635,12 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
               <div class="ss-live-product-modal__body"><img class="ss-live-product-modal__image" id="liveProductModalImage" alt=""><div><div class="ss-product__brand" id="liveProductModalBrand"></div><div class="ss-price mt-2" id="liveProductModalPrice"></div><div class="ss-live-product-modal__meta" id="liveProductModalMeta"></div></div></div>
               <div id="liveProductDetails" aria-live="polite"></div>
               <div id="liveProductPurchaseStatus" role="status" class="small mt-2"></div>
-              <div class="d-flex flex-wrap gap-2 justify-content-end mt-3"><button type="button" class="ss-btn ss-btn--ghost" id="btnModalAddToCart">Thêm vào giỏ</button><button type="button" class="ss-btn ss-btn--primary" id="btnModalBuyNow">Mua nhanh</button></div>
+              <div class="ss-live-product-modal__actions d-flex flex-wrap gap-2 mt-3 align-items-center">
+                <small class="me-auto" id="liveProductModalTimer"></small>
+                <button type="button" class="ss-btn ss-btn--ghost" id="liveProductFavorite" aria-pressed="false"><i class="far fa-heart" aria-hidden="true"></i><span class="visually-hidden">Lưu sản phẩm yêu thích</span></button>
+                <button type="button" class="ss-btn ss-btn--ghost" id="btnModalAddToCart">Thêm vào giỏ</button>
+                <button type="button" class="ss-btn ss-btn--primary" id="btnModalBuyNow">Mua nhanh</button>
+              </div>
             </div>
           </dialog>
 
@@ -651,7 +663,7 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
               <button type="button" id="liveAskSyna" class="btn btn-link btn-sm">Hỏi SYNA</button>
               <p id="liveChatNotice" class="mb-1" role="status"></p>
               <p id="liveSynaNotice" class="mb-1" role="status"></p>
-              <div class="ss-chat__helper">Tối đa 5 tin trong 20 giây. Không chia sẻ thông tin nhạy cảm.</div>
+              <div class="ss-chat__helper">Chat công khai. Chỉ nhập địa chỉ và số điện thoại ở bước thanh toán.</div>
             </div>
             <div id="liveChatLocked" class="ss-chat__locked" <?= $canChat ? 'hidden' : '' ?>>
               <i class="fa-solid fa-lock me-1"></i>

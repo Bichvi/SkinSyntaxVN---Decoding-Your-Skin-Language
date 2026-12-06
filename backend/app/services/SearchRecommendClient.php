@@ -49,6 +49,15 @@ final class SearchRecommendClient
     /** Trang vận hành vẫn phải kiểm tra được dịch vụ khi tính năng tìm kiếm đang tạm tắt. */
     public static function forOpsFromEnv(): ?self
     {
+        return self::forIndependentFeatureFromEnv();
+    }
+
+    /**
+     * Client cho endpoint có cờ riêng (ví dụ SIMILAR_PRODUCTS_ENABLED). Không để cờ
+     * SEARCH_FALLBACK_ENABLED vô tình tắt các tính năng RCM độc lập.
+     */
+    public static function forIndependentFeatureFromEnv(): ?self
+    {
         return self::buildFromEnv(false);
     }
 
@@ -359,7 +368,7 @@ final class SearchRecommendClient
         return $data;
     }
 
-    public const LABEL_STATUSES = ['ok', 'not_label', 'unreadable', 'vision_unavailable'];
+    public const LABEL_STATUSES = ['ok', 'not_label', 'unreadable', 'vision_unavailable', 'out_of_scope'];
     public const LABEL_PRODUCT_TYPES = ['cleanser', 'toner', 'serum', 'moisturizer', 'sunscreen', 'mask', 'other'];
     public const LABEL_WARNINGS = ['low_recognition', 'graph_degraded', 'profile_missing', 'cart_empty', 'internal_error'];
     public const LABEL_OVERLAP_GROUPS = ['retinoids', 'exfoliating_acids', 'benzoyl_peroxide', 'vitamin_c'];
@@ -774,7 +783,13 @@ final class SearchRecommendClient
         return ($replaced !== null && $replaced !== $this->baseUrl) ? $replaced : rtrim($this->baseUrl, '/') . '/intent';
     }
 
-    /** @return array{corrected_q:string, corrections:list<array{from:string,to:string,type:string}>}|null */
+    /**
+     * @return array{
+     *   corrected_q:string,
+     *   corrections:list<array{from:string,to:string,type:string}>,
+     *   intent:?array
+     * }|null
+     */
     public static function validateIntentResponse(array $data): ?array
     {
         if (!isset($data['corrected_q']) || !is_string($data['corrected_q']) || !isset($data['corrections']) || !is_array($data['corrections']) || !array_is_list($data['corrections'])) {
@@ -791,7 +806,97 @@ final class SearchRecommendClient
                 'type' => $c['type'],
             ];
         }
-        return ['corrected_q' => mb_substr(trim($data['corrected_q']), 0, 200, 'UTF-8'), 'corrections' => $corrections];
+
+        $intent = null;
+        if (isset($data['intent']) && is_array($data['intent'])) {
+            $stringList = static function ($value): array {
+                if (!is_array($value) || !array_is_list($value)) {
+                    return [];
+                }
+                $out = [];
+                foreach (array_slice($value, 0, 20) as $item) {
+                    if (!is_string($item)) {
+                        continue;
+                    }
+                    $item = mb_substr(trim($item), 0, 80, 'UTF-8');
+                    if ($item !== '' && !in_array($item, $out, true)) {
+                        $out[] = $item;
+                    }
+                }
+                return $out;
+            };
+            $intent = [];
+            foreach (['brands', 'categories', 'ingredients', 'skin_types', 'concerns', 'benefits', 'residual_terms', 'exclude_ingredients', 'avoid_conflict_with'] as $key) {
+                $intent[$key] = $stringList($data['intent'][$key] ?? []);
+            }
+            $price = is_array($data['intent']['price'] ?? null) ? $data['intent']['price'] : null;
+            if ($price !== null) {
+                $min = $price['min_vnd'] ?? null;
+                $max = $price['max_vnd'] ?? null;
+                $min = is_int($min) && $min > 0 && $min <= 1000000000 ? $min : null;
+                $max = is_int($max) && $max > 0 && $max <= 1000000000 ? $max : null;
+                $intent['price'] = ($min !== null || $max !== null) ? ['min_vnd' => $min, 'max_vnd' => $max] : null;
+            } else {
+                $intent['price'] = null;
+            }
+            $intent['confidence'] = is_numeric($data['intent']['confidence'] ?? null)
+                ? max(0.0, min(1.0, (float)$data['intent']['confidence']))
+                : 0.0;
+        }
+
+        return [
+            'corrected_q' => mb_substr(trim($data['corrected_q']), 0, 200, 'UTF-8'),
+            'corrections' => $corrections,
+            'intent' => $intent,
+            'catalog_q' => is_string($data['catalog_q'] ?? null)
+                ? mb_substr(trim($data['catalog_q']), 0, 200, 'UTF-8')
+                : null,
+        ];
+    }
+
+    /** Chỉ dùng catalog_q khi parser thực sự nhận diện giá; response cũ vẫn dùng nguyên q. */
+    public static function catalogQueryFromIntent(?array $analysis, string $fallback): string
+    {
+        $intent = is_array($analysis['intent'] ?? null) ? $analysis['intent'] : null;
+        if ($intent === null || !is_array($intent['price'] ?? null) || !is_string($analysis['catalog_q'] ?? null)) {
+            return $fallback;
+        }
+        return trim($analysis['catalog_q']);
+    }
+
+    /**
+     * Chuyển phần intent có thể áp an toàn lên catalog hiện tại. Chỉ dùng các chiều đã có
+     * bộ lọc thật trong Mongo; dữ liệu lạ bị bỏ để không tạo điều kiện tìm kiếm bịa đặt.
+     * @return array{price_min:string,price_max:string,skins:list<string>}
+     */
+    public static function catalogConstraintsFromIntent(?array $analysis): array
+    {
+        $out = ['price_min' => '', 'price_max' => '', 'skins' => []];
+        $intent = is_array($analysis['intent'] ?? null) ? $analysis['intent'] : null;
+        if ($intent === null) {
+            return $out;
+        }
+
+        $price = is_array($intent['price'] ?? null) ? $intent['price'] : [];
+        if (is_int($price['min_vnd'] ?? null) && $price['min_vnd'] > 0) {
+            $out['price_min'] = (string)$price['min_vnd'];
+        }
+        if (is_int($price['max_vnd'] ?? null) && $price['max_vnd'] > 0) {
+            $out['price_max'] = (string)$price['max_vnd'];
+        }
+
+        $skinMap = [
+            'da_dau' => 'dau',
+            'da_kho' => 'kho',
+            'da_nhay_cam' => 'nhay_cam',
+            'da_mun' => 'mun',
+        ];
+        foreach ((array)($intent['skin_types'] ?? []) as $skinType) {
+            if (is_string($skinType) && isset($skinMap[$skinType]) && !in_array($skinMap[$skinType], $out['skins'], true)) {
+                $out['skins'][] = $skinMap[$skinType];
+            }
+        }
+        return $out;
     }
 
     /**

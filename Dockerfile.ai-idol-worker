@@ -1,0 +1,17 @@
+# Reuse the verified CPU Python/embedding runtime; configure this arg to an immutable local image.
+ARG AI_IDOL_WORKER_BASE_IMAGE=skinsyntax-ai-idol-api:local
+FROM ${AI_IDOL_WORKER_BASE_IMAGE}
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg curl libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY ai-idol-service/requirements.txt /tmp/ai-idol-worker-requirements.txt
+# The reusable AI base may include the full Chroma distribution. Both packages
+# own the same import directory; remove it before installing the HTTP-only client.
+RUN pip uninstall -y chromadb chromadb-client \
+    && pip install --no-cache-dir -r /tmp/ai-idol-worker-requirements.txt
+RUN mkdir -p /opt/piper \
+    && curl -fL --retry 3 'https://huggingface.co/rhasspy/piper-voices/resolve/main/vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx?download=true' -o /opt/piper/vi_VN-vais1000-medium.onnx \
+    && curl -fL --retry 3 'https://huggingface.co/rhasspy/piper-voices/resolve/main/vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json?download=true' -o /opt/piper/vi_VN-vais1000-medium.onnx.json
+WORKDIR /opt/skinsyntax-ai-idol
+COPY ai-idol-service/ ./
+CMD ["celery", "-A", "celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=1", "--queues=control,agent,media,celery,broadcast", "--pool=solo"]

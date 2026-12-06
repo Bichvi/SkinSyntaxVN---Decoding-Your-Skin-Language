@@ -6,7 +6,7 @@ reads: ``as_of`` is an ISO date *string*, ``window_days`` an int, and a field is
 into 0: zero is only emitted when the source is proven complete (the order
 ledger, or continuous session tracking over the whole window).
 
-Indexes are created only by the explicit ``ensure-indexes`` CLI command.
+Indexes are provisioned by backend/bin/provision-mongodb.php with dry-run and confirmation.
 """
 from __future__ import annotations
 
@@ -403,18 +403,7 @@ def run_due_snapshots(*, db=None, now=None) -> dict:
 
 
 def ensure_metrics_indexes(db=None) -> list[str]:
-    db = db if db is not None else get_db()
-    names = [
-        db.product_metrics_snapshots.create_index(
-            [("product_id", ASCENDING), ("window_days", ASCENDING), ("as_of", ASCENDING)], unique=True, name="pms_identity"),
-        db.product_metrics_snapshots.create_index([("as_of", ASCENDING), ("window_days", ASCENDING)], name="pms_lookup"),
-        db.product_metrics_runs.create_index([("as_of", ASCENDING)], unique=True, name="pmr_as_of"),
-        db.product_events.create_index([("event_id", ASCENDING)], unique=True, name="pe_event_id"),
-        db.product_events.create_index([("type", ASCENDING), ("event_time", ASCENDING)], name="pe_type_time"),
-        db.product_events.create_index([("event_time", ASCENDING)], name="pe_ttl",
-                                       expireAfterSeconds=PRODUCT_EVENTS_RETENTION_DAYS * 86400),
-    ]
-    return names
+    raise RuntimeError("Use backend/bin/provision-mongodb.php --dry-run; --apply requires local environment and confirmation")
 
 
 def main(argv=None) -> int:

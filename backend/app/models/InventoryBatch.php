@@ -30,33 +30,7 @@ class InventoryBatch
 
     public function ensureIndexes(): void
     {
-        // Chỉ chạy tối đa 1 lần/10 phút (createIndex = 4 round trip Atlas); lỗi trả null để thử lại ở request sau
-        ProductQueryCache::remember('inventoryIndexes:v1', 600, function () {
-        try {
-            $this->db->inventory_batches->createIndex(
-                ['product_id' => 1, 'warehouse_id' => 1, 'batch_code' => 1],
-                ['unique' => true, 'name' => 'inventory_batch_identity']
-            );
-            $this->db->inventory_batches->createIndex(
-                ['status' => 1, 'expires_on' => 1, 'available_quantity' => 1],
-                ['name' => 'inventory_expiry_stock']
-            );
-            $this->db->inventory_batches->createIndex(
-                ['warehouse_id' => 1, 'status' => 1, 'expires_on' => 1],
-                ['name' => 'inventory_warehouse_expiry']
-            );
-            $this->db->inventory_movements->createIndex(
-                ['batch_id' => 1, 'occurred_at' => -1],
-                ['name' => 'inventory_movement_history']
-            );
-            return true;
-        } catch (Throwable $e) {
-            // Index creation must not take down the Admin page. The error is
-            // logged so deployment can repair duplicate legacy rows explicitly.
-            error_log('inventory indexes: ' . $e->getMessage());
-            return null;
-        }
-        });
+        // Compatibility no-op. Schema is managed by bin/provision-mongodb.php.
     }
 
     public function listProductOptions(string $keyword = ''): array

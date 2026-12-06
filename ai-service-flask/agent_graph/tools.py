@@ -50,6 +50,12 @@ class ToolContext:
     turn_shown_ids: set[str] = field(default_factory=set)
     # The customer's message of this turn (used to keep the open draft's receiver when it is not mentioned).
     message: str = ""
+    current_product_id: str | None = None
+    catalog_context: dict[str, Any] = field(default_factory=dict)
+    verified_support: dict[str, Any] = field(default_factory=dict)
+    # Authenticated conversation context for checkout only; never client supplied,
+    # forwarded to the model, or persisted in Redis.
+    checkout_turns: list[tuple[str, str]] = field(default_factory=list)
 
 
 class _Args(BaseModel):

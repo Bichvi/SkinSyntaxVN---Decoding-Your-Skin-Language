@@ -1,5 +1,20 @@
 </div>
 
+<?php
+$successfulLoginMethod = null;
+$successfulLoginMethodCandidate = is_logged_in() ? ($_SESSION['successful_login_method'] ?? null) : null;
+if (is_string($successfulLoginMethodCandidate)
+    && in_array($successfulLoginMethodCandidate, ['google', 'facebook', 'email'], true)) {
+    $successfulLoginMethod = $successfulLoginMethodCandidate;
+    unset($_SESSION['successful_login_method']);
+}
+?>
+<script>
+window.SkinSyntaxLastUsedLogin = {
+    successfulMethod: <?= json_encode($successfulLoginMethod, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
+};
+</script>
+<script src="<?= BASE_URL ?>/assets/js/last-used-login.js?v=<?= @filemtime(dirname(__DIR__, 3) . '/public/assets/js/last-used-login.js') ?: '1' ?>" defer></script>
 <script src="<?= BASE_URL ?>/assets/js/bootstrap.bundle.min.js"></script>
 <script src="<?= BASE_URL ?>/assets/js/live-filter.js?v=<?= @filemtime(dirname(__DIR__, 3) . '/public/assets/js/live-filter.js') ?: '1' ?>"></script>
 <script>
@@ -176,5 +191,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
+<script src="<?= BASE_URL ?>/assets/js/admin-preview-contract.js?v=1" defer></script>
+<script src="<?= BASE_URL ?>/assets/js/admin-preview.js?v=7" data-admin-preview-client data-base="<?= htmlspecialchars(BASE_URL . '/', ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </body>
 </html>

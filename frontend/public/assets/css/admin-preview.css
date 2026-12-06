@@ -1,0 +1,23 @@
+.admin-preview-notice {position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;z-index:1100;display:flex;align-items:center;gap:12px;max-width:min(430px,calc(100vw - 88px));padding:10px 12px;background:#edf5ef;color:#183b2b;border:1px solid #9ebbaa;border-radius:10px;font:500 .8125rem/1.4 Quicksand,sans-serif}
+.admin-preview-notice[hidden] {display:none}
+.admin-preview-info {flex:1;min-width:0}
+.admin-preview-notice p {margin:0}
+.admin-preview-notice time {display:block;font-size:.75rem;padding:6px}
+.admin-preview-notice button,.admin-preview-notice summary {font:inherit;color:inherit;cursor:pointer}
+.admin-preview-notice button {padding:.35rem .7rem;border:1px solid #9ebbaa;border-radius:6px;background:#fff}
+.admin-preview-notice details {position:static;flex:none}
+.admin-preview-notice summary {white-space:nowrap;padding:4px}
+.admin-preview-notice nav {position:absolute;left:0;bottom:calc(100% + 8px);width:min(320px,calc(100vw - 32px));max-height:60vh;overflow:auto;background:#fff;border:1px solid #9ebbaa;border-radius:8px;padding:.5rem;z-index:1}
+.admin-preview-notice nav button {display:block;width:100%;text-align:left;margin-bottom:6px}
+.admin-preview-notice a {display:block;padding:.4rem .65rem;color:#183b2b}
+.admin-preview-notice a:focus-visible,.admin-preview-notice button:focus-visible,.admin-preview-notice summary:focus-visible {outline:2px solid #183b2b;outline-offset:3px}
+html[data-theme="dark"] .admin-preview-notice {background:#183b2b;color:#edf5ef}
+html[data-theme="dark"] .admin-preview-notice nav {background:#183b2b;color:#edf5ef}
+html[data-theme="dark"] .admin-preview-notice nav a {color:#edf5ef}
+html[data-theme="dark"] .admin-preview-notice button {background:#254d3a;border-color:#668c75}
+.admin-preview-empty {max-width:600px;margin:15vh auto;padding:1.5rem;font:1rem/1.6 Quicksand,sans-serif;color:#183b2b}
+.site-saved-view .admin-preview-notice {z-index:10050}
+.site-saved-view .saved-field-value {display:block;overflow-wrap:anywhere;padding:.35rem 0}
+.site-saved-view a:not([href]) {cursor:default}
+.site-saved-view .page-shell {pointer-events:auto}
+@media(max-width:600px){.admin-preview-notice{left:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px 10px;gap:8px;font-size:.75rem}}

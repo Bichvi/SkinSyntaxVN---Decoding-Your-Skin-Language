@@ -58,5 +58,5 @@ globalThis.skinSyntaxStorefront = (() => {
     return [...result.values()];
   }
 
-  return { page, entries, freshParam };
+  return { page, entries, freshParam, navigationTimeoutMs:45000 };
 })();

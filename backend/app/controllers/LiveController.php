@@ -215,6 +215,7 @@ class LiveController {
 
         $liveSessions = [];
         foreach ($rawLives as $idx => $live) {
+            $roomId = (string)($live['ma_phong'] ?? $live['id'] ?? ($idx + 1));
             $p = null;
             if (!empty($live['ma_san_pham_ghim'])) {
                 $p = $productsById[(string)$live['ma_san_pham_ghim']] ?? null;
@@ -222,7 +223,6 @@ class LiveController {
             $cover = trim((string)($live['thumbnail'] ?? ''));
             $thumbImg = $cover !== '' ? live_cover_url($roomId, $cover) : (!empty($p['link_hinh_anh']) ? resolve_image_url((string)$p['link_hinh_anh']) : '');
 
-            $roomId = (string)($live['ma_phong'] ?? $live['id'] ?? ($idx + 1));
             $st = (string)($live['status'] ?? 'scheduled');
 
             $recordingAvailable = false;
@@ -368,6 +368,15 @@ class LiveController {
         }
 
         $viewDir = defined('VIEW_DIR') ? VIEW_DIR : __DIR__ . '/../views';
+        $liveFavoriteIds = [];
+        if ($currentLive && is_logged_in()) {
+            require_once __DIR__ . '/../models/ProductFavorite.php';
+            try {
+                $liveFavoriteIds = (new ProductFavorite($mongoDb))->idsForAccount(ProductFavorite::accountKey(current_user() ?? []));
+            } catch (Throwable $error) {
+                error_log('Live favorites unavailable: ' . get_class($error));
+            }
+        }
         require_once $viewDir . '/live.php';
     }
 
@@ -1398,6 +1407,9 @@ class LiveController {
         $question = $job['ai_question'];
         $folded = SupportKnowledge::fold($question);
         $redirect = 'Syna hỗ trợ các sản phẩm trong phiên live này. Nếu bạn đang tìm món khác, mời bạn mở Chat với Syna để được tư vấn thêm nhé!';
+        if (preg_match('/\b(chot don|dat hang|mua ngay|thanh toan|dia chi giao hang)\b/', $folded)) {
+            return 'Bạn chọn món trong giỏ sản phẩm Live rồi bấm Mua nhanh để xác nhận địa chỉ và thanh toán riêng. Đừng gửi địa chỉ hoặc số điện thoại trong chat công khai nhé.';
+        }
 
         $offers = $job['live_offers'] ?? [];
         $liveProductIds = array_values(array_unique(array_filter(array_map(
@@ -1456,7 +1468,7 @@ class LiveController {
                 $candidates = [];
                 foreach ($orderedLiveProducts as $item) {
                     $name = SupportKnowledge::fold((string)($item['ten_san_pham'] ?? ''));
-                    $searchable = SupportKnowledge::fold($name . ' ' . ($item['thuong_hieu'] ?? '') . ' ' . ($item['loai_san_pham'] ?? ''));
+                    $searchable = SupportKnowledge::fold($name . ' ' . ($item['thuong_hieu'] ?? '') . ' ' . ($item['loai_san_pham'] ?? '') . ' ' . ($item['ma_san_pham'] ?? ''));
                     $target = SupportKnowledge::fold($term);
                     if ($name === $target) {
                         $candidates = [$item];
@@ -1467,7 +1479,17 @@ class LiveController {
                 if (count($candidates) === 1) {
                     $matches[] = $candidates[0];
                 }
-                elseif ($quoted[1] || count($terms) > 1 || count($candidates) > 1) {
+                elseif (count($candidates) > 1 && count($terms) === 1) {
+                    $lines = [];
+                    foreach (array_slice($candidates, 0, 5) as $candidate) {
+                        $sku = (string)$candidate['ma_san_pham'];
+                        $price = (float)($job['live_offer_prices'][$sku] ?? $candidate['gia_ban'] ?? 0);
+                        $lines[] = '• ' . $candidate['ten_san_pham'] . ' (mã ' . $sku . ')' .
+                            ($price > 0 ? ' · ' . number_format($price, 0, ',', '.') . ' đ' : '');
+                    }
+                    return "Có vài sản phẩm khớp trong phiên:\n" . implode("\n", $lines) . "\nBạn muốn xem mã nào?";
+                }
+                elseif ($quoted[1] || count($terms) > 1) {
                     return $redirect;
                 }
             }
@@ -1543,7 +1565,7 @@ class LiveController {
         $access = $this->liveAudience($live);
         $ok = false;
         try {
-            if ($action === 'syna' && current_role() === 'admin') {
+            if ($action === 'syna' && $access['publish']) {
                 $ok = $model->capNhatPhienLive($live['id'], [
                     'bat_ai_cohost' => ($_POST['enabled'] ?? '') === '1', 'syna_revision' => bin2hex(random_bytes(12)),
                 ]);
@@ -1608,6 +1630,7 @@ class LiveController {
                     'deal_bat_dau' => '',
                     'deal_ket_thuc' => '',
                     'pin_duration_minutes' => 0,
+                    'pin_waiting_for_live' => false,
                 ]);
             } elseif ($access['moderate'] && in_array($action, ['pin', 'unpin', 'hide', 'mute'], true)) {
                 $ok = $model->moderateChat($live['id'], (string)($_POST['message_id'] ?? ''), $action);
@@ -1983,8 +2006,9 @@ class LiveController {
 
         $pinStartedAt = strtotime((string)($live['deal_bat_dau'] ?? '')) ?: 0;
         $pinEndsAt = strtotime((string)($live['deal_ket_thuc'] ?? '')) ?: 0;
-        $pinUnlimited = !empty($live['ma_san_pham_ghim']) && $pinEndsAt === 0;
-        $pinActive = !empty($live['ma_san_pham_ghim']) && ($pinUnlimited || $pinEndsAt > $now);
+        $pinWaiting = !empty($live['pin_waiting_for_live']);
+        $pinUnlimited = !empty($live['ma_san_pham_ghim']) && !$pinWaiting && $pinEndsAt === 0;
+        $pinActive = !empty($live['ma_san_pham_ghim']) && ($pinWaiting || $pinUnlimited || $pinEndsAt > $now);
         $countdownSeconds = $pinActive && $pinEndsAt > 0 ? max(0, $pinEndsAt - $now) : 0;
 
         $livePrice = (float)($live['gia_uu_dai_live'] ?? ($pinnedProduct['gia_ban'] ?? 0));
@@ -2025,6 +2049,7 @@ class LiveController {
                 'pin_started_at' => $pinStartedAt,
                 'pin_ends_at' => $pinEndsAt,
                 'pin_duration_minutes' => (int)($live['pin_duration_minutes'] ?? 0),
+                'pin_waiting_for_live' => $pinWaiting,
                 'pin_unlimited' => $pinUnlimited,
                 'pin_active' => $pinActive,
                 'gia_uu_dai_live' => $livePrice,
@@ -2111,23 +2136,28 @@ class LiveController {
         }
 
         $ok = $phienLiveModel->ghimSanPham($liveId, $productId, $livePrice, $durationMinutes, $dealStock);
+        $pin = $ok ? $phienLiveModel->findById($liveId) : null;
+        $pinWaiting = !empty($pin['pin_waiting_for_live']);
+        $pinMessage = $pinWaiting ? 'Đã ghim sản phẩm. Thời gian ưu đãi bắt đầu khi lên sóng.'
+            : ($durationMinutes > 0 ? "Đã ghim sản phẩm #{$productId} trong {$durationMinutes} phút." : "Đã ghim sản phẩm #{$productId} không giới hạn thời gian.");
 
         if ($isAjax) {
             header('Content-Type: application/json; charset=utf-8');
             echo json_encode([
                 'ok' => $ok,
-                'message' => $ok ? ($durationMinutes > 0 ? "Đã ghim sản phẩm #{$productId} trong {$durationMinutes} phút." : "Đã ghim sản phẩm #{$productId} không giới hạn thời gian.") : 'Không thể chọn sản phẩm',
+                'message' => $ok ? $pinMessage : 'Không thể chọn sản phẩm',
                 'live_id' => $liveId,
                 'pinned_product_id' => $productId,
                 'gia_uu_dai_live' => $livePrice,
                 'pin_duration_minutes' => $durationMinutes,
-                'pin_started_at' => time(),
-                'pin_ends_at' => $durationMinutes > 0 ? time() + ($durationMinutes * 60) : 0,
+                'pin_waiting_for_live' => $pinWaiting,
+                'pin_started_at' => strtotime((string)($pin['deal_bat_dau'] ?? '')) ?: 0,
+                'pin_ends_at' => strtotime((string)($pin['deal_ket_thuc'] ?? '')) ?: 0,
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             exit;
         }
 
-        set_flash($ok ? 'success' : 'error', $ok ? ($durationMinutes > 0 ? "Đã ghim sản phẩm #{$productId} trong {$durationMinutes} phút." : "Đã ghim sản phẩm #{$productId} không giới hạn thời gian.") : 'Không thể chọn sản phẩm');
+        set_flash($ok ? 'success' : 'error', $ok ? $pinMessage : 'Không thể chọn sản phẩm');
         header('Location: ' . $targetUrl);
         exit;
     }

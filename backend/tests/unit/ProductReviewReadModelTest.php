@@ -14,18 +14,21 @@ $check = static function (string $name, bool $ok) use (&$pass, &$fail): void {
 
 final class ReviewReadModelFakeCollection
 {
+    public int $readCount = 0;
     public function __construct(private array $documents)
     {
     }
 
     public function find(array $filter = [], array $options = []): Traversable
     {
+        $this->readCount++;
         $items = array_values(array_filter($this->documents, static fn(array $doc): bool => self::matches($doc, $filter)));
         return new ArrayIterator($items);
     }
 
     public function findOne(array $filter = [], array $options = []): ?array
     {
+        $this->readCount++;
         foreach ($this->documents as $doc) {
             if (self::matches($doc, $filter)) {
                 return $doc;
@@ -195,6 +198,10 @@ $hasReviewPage = method_exists($model, 'getReviewPage');
 $check('review read model exposes a real paginated result', $hasReviewPage);
 $pageOne = $hasReviewPage ? $model->getReviewPage('6375', [], 1, 1) : [];
 $pageTwo = $hasReviewPage ? $model->getReviewPage('6375', [], 2, 1) : [];
+$readsBeforeStats = $db->danh_gia_san_pham->readCount + $db->danh_gia->readCount;
+$model->getReviewStats('6375');
+$check('page and star stats reuse review queries in the same request',
+    $readsBeforeStats === $db->danh_gia_san_pham->readCount + $db->danh_gia->readCount);
 $check('pagination counts new plus non-duplicate numeric legacy reviews',
     ($pageOne['total'] ?? -1) === 2
     && ($pageOne['total_pages'] ?? -1) === 2
@@ -363,5 +370,24 @@ if ($fail === 0 && in_array('--render-reward-fixture', $argv, true)) {
     echo '<!--REVIEW_FIXTURE_START-->' . $rewardHtml . '<!--REVIEW_FIXTURE_END-->';
 }
 
+$evidenceDb = new ReviewReadModelFakeDb([
+    'danh_gia_san_pham'=>array_map(static fn($i)=>['ma_san_pham'=>'batch','ma_danh_gia'=>$i,'ma_khach_hang'=>9,
+        'ma_hoa_don'=>100,'ma_chi_tiet_hoa_don'=>$i,'trang_thai'=>'active','so_sao'=>5],range(1,8)),
+    'hoa_don'=>[['ma_hoa_don'=>100,'ma_kh'=>9,'trang_thai'=>'completed']],
+    'chi_tiet_hoa_don'=>array_map(static fn($i)=>['ma_hoa_don'=>100,'id'=>$i,'ma_san_pham'=>'batch'],range(1,8)),
+]);
+$evidenceModel=new DanhGia($evidenceDb);$batchPage=$evidenceModel->getReviewPage('batch',[],1,8);
+$check('eight verified review badges require two evidence reads',count(array_filter($batchPage['items'],static fn($review)=>$review['da_mua_hang']))===8
+    && $evidenceDb->hoa_don->readCount===1 && $evidenceDb->chi_tiet_hoa_don->readCount===1);
+$reference=new ReflectionMethod(DanhGia::class,'isVerifiedPurchaseReview');
+foreach($batchPage['items'] as $review){
+    if($reference->invoke($evidenceModel,$review,'batch')!==$review['da_mua_hang']){ $fail++; echo 'FAIL batch badge differs from exact purchase verification'.PHP_EOL; break; }
+}
+$legacyBatchDb=new ReviewReadModelFakeDb([
+    'danh_gia'=>array_map(static fn($i)=>['ma_san_pham'=>'legacy-batch','ma_danh_gia'=>$i,'so_sao'=>5],range(1,8)),
+    'danh_gia_san_pham'=>array_map(static fn($i)=>['ma_san_pham'=>'other','legacy_ma_danh_gia'=>$i,'trang_thai'=>'hidden'],range(1,8)),
+]);
+$legacyBatch=(new DanhGia($legacyBatchDb))->getReviewPage('legacy-batch');
+$check('eight migrated legacy reviews use one duplicate lookup and remain hidden', $legacyBatch['items']===[] && $legacyBatchDb->danh_gia_san_pham->readCount===2);
 echo PHP_EOL . "PASS: {$pass}, FAIL: {$fail}" . PHP_EOL;
 exit($fail > 0 ? 1 : 0);

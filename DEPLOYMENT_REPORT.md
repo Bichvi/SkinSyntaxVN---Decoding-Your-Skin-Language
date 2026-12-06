@@ -1,5 +1,11 @@
 # Báo cáo sẵn sàng triển khai SkinSyntaxVN
 
+> **Cập nhật CI/CD 2026-11-30:** tài liệu này phản ánh audit cũ ngày
+> 2026-11-19 và không còn là runbook triển khai chuẩn. Quy trình image/GHCR/SSM,
+> giới hạn ổ EC2 30 GB và rollback hiện hành nằm tại
+> `docs/ops/production-cicd.md`. Không dùng hướng dẫn build trực tiếp trên VPS
+> bên dưới cho production mới.
+
 > Ngày kiểm tra: 2026-11-19 (Asia/Bangkok)
 >
 > Phạm vi: toàn bộ working tree của repository `SkinSyntaxVN---Decoding-Your-Skin-Language-1`; không đọc giá trị từ `.env`, không kết nối database và không triển khai.

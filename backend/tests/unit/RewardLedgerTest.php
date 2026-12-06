@@ -19,7 +19,10 @@ $ledger = new RewardLedger($db);
 $daily = new VideoWatchDaily($db);
 $e = fn($key, $xu, $src = 'video') => ['customer_id' => 'u1', 'ma_kh' => 7, 'source' => $src, 'source_key' => $key, 'amount_xu' => $xu, 'date_vn' => '2026-11-15', 'meta' => []];
 
-$check('constructor mặc định vẫn tạo index unique source_key', in_array(['keys' => ['source_key' => 1], 'unique' => true], $db->reward_xu_ledger->indexes, true));
+$check('constructor không thực hiện DDL', $db->reward_xu_ledger->indexes === []);
+require_once __DIR__.'/../../app/services/MongoSchemaPlan.php';
+$schema = array_filter(MongoSchemaPlan::definitions(), static fn($s) => $s['collection']==='reward_xu_ledger' && $s['keys']===['source_key'=>1] && !empty($s['options']['unique']));
+$check('CLI manifest giữ unique source_key', count($schema) === 1);
 $r = $ledger->award($e('video:u1:c1', 20));
 $check('award OK cộng đủ 20', $r === ['ok' => true, 'code' => 'OK', 'xu_awarded' => 20]);
 $check('award trùng source_key -> DUPLICATE, không thêm bản ghi', $ledger->award($e('video:u1:c1', 20))['code'] === 'DUPLICATE' && count($db->reward_xu_ledger->docs) === 1);

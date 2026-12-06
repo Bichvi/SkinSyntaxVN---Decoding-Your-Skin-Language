@@ -26,8 +26,12 @@ function assertTest(bool $condition, string $message): void {
 $cache = CacheService::getInstance();
 $status = $cache->getSafeStatus();
 
-assertTest($status['driver'] === 'valkey', "Driver is 'valkey'");
-assertTest($status['tls_enabled'] === true, "TLS is enabled (scheme: " . $status['scheme'] . ")");
+$expectedDriver = defined('CACHE_DRIVER') ? CACHE_DRIVER : ss_env('CACHE_DRIVER', 'valkey');
+$expectedUrl = (defined('VALKEY_URL') ? VALKEY_URL : ss_env('VALKEY_URL', ''))
+    ?: (defined('REDIS_URL') ? REDIS_URL : ss_env('REDIS_URL', ''));
+$expectedTls = in_array(parse_url((string)$expectedUrl, PHP_URL_SCHEME), ['rediss','tls'], true);
+assertTest($status['driver'] === $expectedDriver, 'Driver matches the configured Redis/Valkey backend');
+assertTest($status['tls_enabled'] === $expectedTls, 'TLS matches the configured transport');
 assertTest(!empty($status['host']) && $status['host'] !== 'none', "Host is configured: " . $status['host']);
 assertTest(!isset($status['password']), "Password is NOT exposed in safe status");
 
@@ -94,7 +98,7 @@ assertTest($cache->get($patPrefix . '_1') === null, "Batch key 1 verified delete
 // 7. FALLBACK RESILIENCE TEST
 echo "\n--- TESTING FALLBACK RESILIENCE (Simulating Valkey down) ---\n";
 // Create CacheService instance with broken/unreachable URL
-$brokenCache = new CacheService('valkey', 'rediss://default:badpass@127.0.0.1:29999', 'skinsyntax_test:', 300);
+$brokenCache = new CacheService('valkey', 'rediss://default:badpass@127.0.0.1:29999', 'ssperf-p1-failure:' . bin2hex(random_bytes(6)) . ':', 300);
 
 // Should report not available without throwing uncaught fatal error
 assertTest($brokenCache->isAvailable() === false, "Broken CacheService reports isAvailable() === false gracefully");
@@ -111,6 +115,7 @@ $fallbackResult = $brokenCache->remember('any_key', 300, function() use (&$dbFal
     return ['authoritative_mongo' => true, 'timestamp' => time()];
 });
 assertTest($dbFallbackCalled === true && ($fallbackResult['authoritative_mongo'] ?? false) === true, "Broken CacheService remember() gracefully falls back to authoritative callback");
+$brokenCache->delete('any_key'); // Remove this run's file fallback as well as L1.
 
 // 8. METRICS
 $metrics = $cache->getMetrics();

@@ -4,6 +4,8 @@ python-dotenv>=1.0,<2
 pymongo>=4.8,<5
 redis>=5.0,<6
 celery[redis]>=5.4,<6
+# Kombu 5.7 requires redis-py >=6.1; this service retains the tested redis-py 5 API.
+kombu==5.6.2
 requests>=2.32,<3
 edge-tts>=6.1,<8
 gTTS>=2.5,<3

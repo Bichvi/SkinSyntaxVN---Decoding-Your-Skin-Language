@@ -72,7 +72,9 @@ $initialChatState = [
                                 <?php $isStaff = !empty($message['ma_nv']); ?>
                                 <div class="d-flex <?= $isStaff ? 'justify-content-end' : 'justify-content-start' ?> mb-3">
                                     <div class="p-3 rounded-3 <?= $isStaff ? 'text-white' : 'bg-light text-dark border' ?>" style="<?= $isStaff ? 'background: #183B2B;' : '' ?> max-width: 78%; border-radius: 8px !important;">
-                                        <div class="small fw-bold mb-1" style="font-size: 0.78rem;"><?= h($isStaff ? ($message['ten_nhan_vien'] ?? 'Nhân viên tư vấn') : ($message['ten_khach_hang'] ?? 'Khách hàng')) ?></div>
+                                        <div class="small fw-bold mb-1" style="font-size: 0.78rem;">
+                                            <?php if ($isStaff && !empty($message['staff_avatar_url'])): ?><img src="<?= h($message['staff_avatar_url']) ?>" alt="" width="28" height="28" class="rounded-circle me-1" style="object-fit:cover"><?php endif; ?>
+                                            <?= h($isStaff ? ($message['ten_nhan_vien'] ?? 'Nhân viên tư vấn') : ($message['ten_khach_hang'] ?? 'Khách hàng')) ?></div>
                                         <div style="font-size: 0.86rem;"><?= nl2br_safe($message['noi_dung'] ?? '') ?></div>
                                         <div class="small mt-1.5 tabular-nums <?= $isStaff ? 'text-white-50' : 'text-muted' ?>" style="font-size: 0.72rem;"><?= h(!empty($message['thoi_gian']) ? date('d/m/Y H:i', strtotime((string)$message['thoi_gian'])) : '') ?></div>
                                     </div>
@@ -197,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return '' +
                 '<div class="d-flex ' + (isStaff ? 'justify-content-end' : 'justify-content-start') + ' mb-3">' +
                     '<div class="p-3 rounded-3 ' + (isStaff ? 'text-white' : 'bg-light text-dark border') + '" style="' + (isStaff ? 'background: #183B2B;' : '') + ' max-width: 78%; border-radius: 8px !important;">' +
-                        '<div class="small fw-bold mb-1" style="font-size: 0.78rem;">' + escapeHtml(isStaff ? (message.ten_nhan_vien || 'Nhân viên tư vấn') : (message.ten_khach_hang || 'Khách hàng')) + '</div>' +
+                        '<div class="small fw-bold mb-1" style="font-size: 0.78rem;">' + (isStaff && message.staff_avatar_url ? '<img src="' + escapeHtml(message.staff_avatar_url) + '" alt="" width="28" height="28" class="rounded-circle me-1" style="object-fit:cover">' : '') + escapeHtml(isStaff ? (message.ten_nhan_vien || 'Nhân viên tư vấn') : (message.ten_khach_hang || 'Khách hàng')) + '</div>' +
                         '<div style="font-size: 0.86rem;">' + nl2br(message.noi_dung || '') + '</div>' +
                         '<div class="small mt-1.5 tabular-nums ' + (isStaff ? 'text-white-50' : 'text-muted') + '" style="font-size: 0.72rem;">' + escapeHtml(formatDateTime(message.thoi_gian || '')) + '</div>' +
                     '</div>' +

@@ -12,10 +12,16 @@ class RecColl {
     public function __construct(private string $name) {}
     public function countDocuments($filter = [], $opts = []) { self::$log[] = [$this->name, 'count', $filter]; return 7; }
     public function find($filter = [], $opts = []) { self::$log[] = [$this->name, 'find', $filter]; return new ArrayIterator([]); }
-    public function findOne($filter = [], $opts = []) { return null; }
+    public function findOne($filter = [], $opts = []) {
+        return $this->name === 'nhan_vien' && ($filter['ma_nv'] ?? null) === 40
+            ? ['_id' => 'fixture-staff-40', 'ma_nv' => 40, 'email' => 'demo@SkinSyntax.test'] : null;
+    }
     public function insertOne($doc) { self::$log[] = [$this->name, 'insert', $doc]; }
-    public function updateOne($filter, $update) { self::$log[] = [$this->name, 'update', $update]; }
-    public function aggregate($p, $o = []) { return new class { public function toArray() { return []; } public function getIterator(): Iterator { return new ArrayIterator([]); } }; }
+    public function updateOne($filter, $update) {
+        self::$log[] = [$this->name, 'update', $update];
+        return new class { public function getMatchedCount(): int { return 1; } };
+    }
+    public function aggregate($p, $o = []) { self::$log[] = [$this->name, 'aggregate', $p]; return new class { public function toArray() { return []; } public function getIterator(): Iterator { return new ArrayIterator([]); } }; }
 }
 $db = new class { public function __get($n) { return new RecColl($n); } };
 
@@ -28,8 +34,16 @@ $entry = function (string $coll, string $op): ?array {
 };
 
 (new QuanTri($db))->getDashboardSummary();
-$check('dashboard: tong_khach_hang lọc is_test_account != true', $isTestExcluded($entry('khach_hang', 'count') ?? []));
-$nv = $entry('nhan_vien', 'count') ?? [];
+$dashboardPipeline = $entry('san_pham', 'aggregate') ?? [];
+$countFilter = static function (string $collection) use ($dashboardPipeline): array {
+    foreach ($dashboardPipeline as $stage) {
+        $union = $stage['$unionWith'] ?? [];
+        if (($union['coll'] ?? '') === $collection) return $union['pipeline'][0]['$match'] ?? [];
+    }
+    return [];
+};
+$check('dashboard: tong_khach_hang lọc is_test_account != true', $isTestExcluded($countFilter('khach_hang')));
+$nv = $countFilter('nhan_vien');
 $check('dashboard: tong_nhan_vien lọc is_test_account != true, giữ điều kiện deleted_at', $isTestExcluded($nv) && isset($nv['$or']));
 
 RecColl::$log = [];
@@ -54,7 +68,8 @@ $check('thêm Staff thường giữ hành vi cũ', $created && !array_key_exists
 RecColl::$log = [];
 $saved = $admin->saveStaff($staff, 40);
 $check('sửa Staff hiện có không thay cờ thống kê', $saved
-    && !array_key_exists('is_test_account', ($entry('nhan_vien', 'update') ?? [])['$set'] ?? []));
+    && !array_key_exists('is_test_account', ($entry('nhan_vien', 'update') ?? [])['$set'] ?? [])
+    && (($entry('nhan_vien', 'update') ?? [])['$set']['auth_version'] ?? null) === 1);
 
 echo PHP_EOL . "PASS: $pass, FAIL: $fail" . PHP_EOL;
 exit($fail ? 1 : 0);

@@ -43,6 +43,7 @@
 .survey-dialog::backdrop { background: rgba(10, 24, 17, .56); }
 .survey-invitation[hidden] { display: none; }
 .survey-invitation[data-syna-survey] { margin: .35rem .75rem; }
+.survey-chat-hint { margin: .4rem .9rem; color: #52645b; font-size: .78rem; line-height: 1.4; }
 .survey-invitation[data-syna-survey] .survey-invitation__trigger { width: auto; box-shadow: none; }
 .survey-dialog[open] { animation: survey-enter .24s cubic-bezier(.16, 1, .3, 1); }
 .survey-form { padding: clamp(1rem, 3vw, 1.75rem); }

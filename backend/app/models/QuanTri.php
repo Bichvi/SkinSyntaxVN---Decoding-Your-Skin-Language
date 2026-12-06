@@ -3,58 +3,140 @@ require_once __DIR__ . '/HoaDon.php';
 require_once __DIR__ . '/DanhGia.php';
 require_once __DIR__ . '/SanPham.php';
 require_once __DIR__ . '/../services/ProductReviewInvitations.php';
+require_once __DIR__ . '/../services/CommerceCsrf.php';
+require_once __DIR__ . '/../services/AccountAccess.php';
+require_once __DIR__ . '/../services/StaffIdentity.php';
 
 class QuanTri {
     private $db;
     private ?string $lastErrorMessage = null;
     /** @var array<int,array>|null Bộ nhớ đệm theo request cho toàn bộ hoa_don (chỉ đọc, không dùng Redis). */
     private ?array $allOrdersMemo = null;
+    private array $filteredOrdersMemo = [];
+    private ?array $orderGroupsMemo = null;
+    /** Chat snapshots are local to this model/read request, never shared between users. */
+    private array $chatRowsMemo = [];
 
     /**
      * Nạp toàn bộ hoa_don một lần mỗi request và trả về dạng mảng. Chỉ dùng cho đường đọc/báo cáo;
      * người gọi nhận bản sao theo giá trị nên không làm thay đổi bộ nhớ đệm.
      */
-    private function allOrders(): array {
-        if ($this->allOrdersMemo !== null) {
-            return $this->allOrdersMemo;
-        }
-        // Tải cả hoa_don (~2 MB) qua Atlas mất ~20 s, nên giữ bản serialize (giữ nguyên kiểu BSON) trong Redis
-        // theo kiểu stale-while-revalidate: sau 60 s vẫn trả bản cache ngay rồi làm mới sau response.
-        $cacheKey = 'admin:all_orders:v1';
-        $build = function (): array {
+    private function allOrders(array $match = []): array {
+        $key = serialize($match);
+        if ($match && isset($this->filteredOrdersMemo[$key])) return $this->filteredOrdersMemo[$key];
+        if ($match || $this->allOrdersMemo === null) {
+            $fields = ['ma_hoa_don', 'trang_thai', 'tong_tien', 'hinh_thuc_thanh_toan',
+                'payment_method', 'status_thanh_toan', 'payment_status', 'transaction_id',
+                'ghi_chu_thanh_toan', 'ngay_hoan_thanh', 'thoi_gian_hoan_thanh', 'ngay_dat', 'created_at'];
+            $projection = ['_id' => 0];
+            foreach ($fields as $index => $field) $projection['v' . $index] = '$' . $field;
             $orders = [];
-            foreach ($this->db->hoa_don->find([]) as $doc) {
-                $orders[] = (array)$doc;
-            }
-            return [['blob' => base64_encode(serialize($orders)), '__refresh_after' => time() + 60], 86400];
-        };
-        $hasCache = class_exists('CacheService');
-        if ($hasCache) {
-            $c = CacheService::getInstance()->get($cacheKey);
-            $orders = is_array($c) && is_string($c['blob'] ?? null)
-                ? @unserialize((string)base64_decode($c['blob']), ['allowed_classes' => [
-                    'MongoDB\\Model\\BSONDocument', 'MongoDB\\Model\\BSONArray', 'MongoDB\\BSON\\UTCDateTime',
-                    'MongoDB\\BSON\\ObjectId', 'MongoDB\\BSON\\Decimal128', 'MongoDB\\BSON\\Int64',
-                ]])
-                : null;
-            if (is_array($orders)) {
-                $isSoftExpired = time() >= (int)($c['__refresh_after'] ?? 0);
-                if (!$isSoftExpired || function_exists('fastcgi_finish_request')) {
-                    if ($isSoftExpired) {
-                        require_once __DIR__ . '/../services/AfterResponse.php';
-                        AfterResponse::defer(static function () use ($cacheKey, $c, $build): void {
-                            CacheService::getInstance()->refreshIfCurrent($cacheKey, $c, $build);
-                        });
-                    }
-                    return $this->allOrdersMemo = $orders;
+            // Short wire keys avoid retransmitting long Vietnamese field names per order.
+            // Values/types and missing fields are restored before existing business rules run.
+            $pipeline = $match ? [['$match' => $match]] : [];
+            $pipeline[] = ['$project' => $projection];
+            foreach ($this->db->hoa_don->aggregate($pipeline) as $doc) {
+                $row = (array)$doc;
+                $order = [];
+                foreach ($fields as $index => $field) {
+                    if (array_key_exists('v' . $index, $row)) $order[$field] = $row['v' . $index];
                 }
+                $orders[] = $order;
+            }
+            if ($match) return $this->filteredOrdersMemo[$key] = $orders;
+            $this->allOrdersMemo = $orders;
+        }
+        return $this->allOrdersMemo;
+    }
+
+    /** Conservative prefilter: ambiguous legacy date values still reach the PHP parser. */
+    private function ordersInRange(string $startDate, string $endDate, array $additionalMatch = []): array {
+        $zone = new DateTimeZone('Asia/Ho_Chi_Minh');
+        $start = DateTimeImmutable::createFromFormat('!Y-m-d', $startDate, $zone);
+        $end = DateTimeImmutable::createFromFormat('!Y-m-d', $endDate, $zone);
+        if (!$start || !$end || $start->format('Y-m-d') !== $startDate || $end->format('Y-m-d') !== $endDate || $start > $end) {
+            return $this->allOrders($additionalMatch);
+        }
+        $next = $end->modify('+1 day');
+        if (strlen($next->format('Y-m-d')) !== 10) return $this->allOrders($additionalMatch);
+        $utc = new DateTimeZone('UTC');
+        $bounds = static fn(DateTimeImmutable $d): array => ['$dateFromString' => [
+            'dateString' => $d->setTimezone($utc)->format('Y-m-d\TH:i:s\Z'),
+        ]];
+        $date = ['$ifNull' => ['$ngay_hoan_thanh', ['$ifNull' => ['$thoi_gian_hoan_thanh',
+            ['$ifNull' => ['$ngay_dat', '$created_at']]]]]];
+        // Days 29-31 and nonstandard formats pass through, including PHP's date-overflow behavior.
+        $regular = '^[1-9][0-9]{3}-(?:0[1-9]|1[0-2])-(?:0[1-9]|1[0-9]|2[0-8])(?: (?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9])?$';
+        $match = ['$expr' => ['$let' => ['vars' => ['d' => $date], 'in' => ['$switch' => [
+            'branches' => [
+                ['case' => ['$eq' => [['$type' => '$$d'], 'date']], 'then' => ['$and' => [
+                    ['$gte' => ['$$d', $bounds($start)]], ['$lt' => ['$$d', $bounds($next)]],
+                ]]],
+                ['case' => ['$eq' => [['$type' => '$$d'], 'string']], 'then' => ['$cond' => [
+                    ['$regexMatch' => ['input' => '$$d', 'regex' => $regular]],
+                    ['$and' => [['$gte' => ['$$d', $startDate]], ['$lt' => ['$$d', $next->format('Y-m-d')]]]], true,
+                ]]],
+            ], 'default' => true,
+        ]]]]];
+        return $this->allOrders($additionalMatch ? ['$and' => [$match, $additionalMatch]] : $match);
+    }
+
+    /** Internal analytics rows for admin consumers; preserves legacy BSON/date values. */
+    public function getOrderAnalyticsRows(string $startDate, string $endDate): array {
+        return $this->ordersInRange($startDate, $endDate);
+    }
+
+    /** Group raw states; PHP retains all status/payment and integer-casting rules. */
+    private function orderAnalyticsGroups(): array {
+        if ($this->orderGroupsMemo === null) {
+            $state = [];
+            foreach (['trang_thai', 'hinh_thuc_thanh_toan', 'payment_method', 'status_thanh_toan',
+                'payment_status', 'transaction_id', 'ghi_chu_thanh_toan'] as $field) $state[$field] = '$' . $field;
+            $this->orderGroupsMemo = [];
+            foreach ($this->db->hoa_don->aggregate([['$group' => ['_id' => $state,
+                'n' => ['$sum' => 1], 'amounts' => ['$push' => ['$ifNull' => ['$tong_tien', 0]]],
+            ]]]) as $group) $this->orderGroupsMemo[] = (array)$group;
+        }
+        return $this->orderGroupsMemo;
+    }
+
+    /** Use observed raw states, retaining the PHP status/payment/date rules. */
+    private function revenueOrdersInRange(string $startDate, string $endDate): array {
+        if ($startDate === '' && $endDate === '' && $this->allOrdersMemo !== null) return $this->allOrdersMemo;
+        $states = [];
+        foreach ($this->orderAnalyticsGroups() as $group) {
+            $state = ((array)$group['_id'])['trang_thai'] ?? null;
+            if ($this->normalizeOrderStatus($state) === 'completed') $states[] = $state;
+        }
+        if (!$states) return [];
+        return $this->ordersInRange($startDate, $endDate, [
+            'trang_thai' => ['$in' => array_values(array_unique($states, SORT_REGULAR))],
+        ]);
+    }
+
+    private function operationOrders(): iterable {
+        $pending = [];
+        foreach ($this->orderAnalyticsGroups() as $group) {
+            $order = (array)$group['_id'];
+            if ($this->normalizeOrderStatus($order['trang_thai'] ?? '') === 'pending') {
+                $pending[] = $order['trang_thai'];
+            } else {
+                $order['__weight'] = (int)$group['n'];
+                yield $order;
             }
         }
-        [$data, $ttl] = $build();
-        if ($hasCache) {
-            CacheService::getInstance()->set($cacheKey, $data, $ttl);
+        if (!$pending) return;
+        // Only pending orders need individual dates for the overdue calculation.
+        $fields = ['trang_thai', 'hinh_thuc_thanh_toan', 'payment_method', 'status_thanh_toan',
+            'payment_status', 'transaction_id', 'ghi_chu_thanh_toan', 'ngay_dat', 'created_at'];
+        foreach ($this->db->hoa_don->find(['trang_thai' => ['$in' => array_values(array_unique($pending))]],
+            ['projection' => array_fill_keys($fields, 1)]) as $doc) {
+            $order = (array)$doc;
+            // Mongo array membership is broader than PHP's scalar status normalization.
+            if ($this->normalizeOrderStatus($order['trang_thai'] ?? '') !== 'pending') continue;
+            $order['__weight'] = 1;
+            yield $order;
         }
-        return $this->allOrdersMemo = unserialize(base64_decode($data['blob']), ['allowed_classes' => true]);
     }
     private const VIP_THRESHOLD = 500;
     private const DIAMOND_THRESHOLD = 1500;
@@ -295,10 +377,18 @@ class QuanTri {
         $orFilters[] = ['trang_thai_kho' => 'het_hang'];
 
         $filter = ['$or' => $orFilters];
+        $projection = array_intersect_key(SanPham::CARD_PROJECTION, array_flip([
+            'ma_san_pham', 'id', 'ten_san_pham', 'thuong_hieu', 'gia_ban',
+            'link_hinh_anh', 'hinh_anh', 'loai_san_pham', 'danh_muc_day_du',
+            'so_luong_ton_kho', 'so_luong_ton', 'ton_kho', 'stock', 'quantity',
+        ]));
+        $inventoryProjection = array_intersect_key($projection, array_flip([
+            'ma_san_pham', 'id', 'so_luong_ton_kho', 'so_luong_ton', 'ton_kho', 'stock', 'quantity',
+        ]));
         $options = [
             'sort' => ['updated_at' => -1, 'ngay_tao' => -1, 'ma_san_pham' => -1],
             'limit' => 50,
-            'projection' => SanPham::CARD_PROJECTION,
+            'projection' => $inventoryProjection,
         ];
 
         $items = [];
@@ -309,19 +399,7 @@ class QuanTri {
             $stock = $sanPhamModel->getProductStock($p);
             if ($stock !== null && $stock <= $threshold) {
                 $pId = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
-                $items[] = [
-                    'id' => $pId,
-                    'ma_san_pham' => $pId,
-                    'ten_san_pham' => (string)($p['ten_san_pham'] ?? ''),
-                    'thuong_hieu' => (string)($p['thuong_hieu'] ?? ''),
-                    'gia_ban' => (int)($p['gia_ban'] ?? 0),
-                    'link_hinh_anh' => (string)($p['link_hinh_anh'] ?? $p['hinh_anh'] ?? ''),
-                    'loai_san_pham' => (string)($p['loai_san_pham'] ?? ''),
-                    'danh_muc_day_du' => (string)($p['danh_muc_day_du'] ?? ''),
-                    'so_luong_ton_kho' => $stock,
-                    'trang_thai_kho' => $stock > 0 ? 'con_hang' : 'het_hang',
-                    'ton_kho' => $stock,
-                ];
+                $items[] = [$p, $stock];
                 $existIds[] = $pId;
             }
             if (count($items) >= $limit) {
@@ -333,7 +411,7 @@ class QuanTri {
             $allCursor = $this->db->san_pham->find([], [
                 'sort' => ['so_luong_ton_kho' => 1, 'ton_kho' => 1, 'ma_san_pham' => -1],
                 'limit' => 60,
-                'projection' => SanPham::CARD_PROJECTION,
+                'projection' => $inventoryProjection,
             ]);
             foreach ($allCursor as $doc) {
                 $p = (array)$doc;
@@ -341,26 +419,31 @@ class QuanTri {
                 if ($stock !== null && $stock <= $threshold) {
                     $pId = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
                     if (in_array($pId, $existIds, true)) continue;
-                    $items[] = [
-                        'id' => $pId,
-                        'ma_san_pham' => $pId,
-                        'ten_san_pham' => (string)($p['ten_san_pham'] ?? ''),
-                        'thuong_hieu' => (string)($p['thuong_hieu'] ?? ''),
-                        'gia_ban' => (int)($p['gia_ban'] ?? 0),
-                        'link_hinh_anh' => (string)($p['link_hinh_anh'] ?? $p['hinh_anh'] ?? ''),
-                        'loai_san_pham' => (string)($p['loai_san_pham'] ?? ''),
-                        'danh_muc_day_du' => (string)($p['danh_muc_day_du'] ?? ''),
-                        'so_luong_ton_kho' => $stock,
-                        'trang_thai_kho' => $stock > 0 ? 'con_hang' : 'het_hang',
-                        'ton_kho' => $stock,
-                    ];
+                    $items[] = [$p, $stock];
                     $existIds[] = $pId;
                 }
                 if (count($items) >= $limit) break;
             }
         }
 
-        return $items;
+        if (!$items) return [];
+        $details = [];
+        foreach ($this->db->san_pham->find(['_id' => ['$in' => array_map(static fn($item) => $item[0]['_id'], $items)]],
+            ['projection' => $projection]) as $doc) $details[$this->mongoLookupKey($doc['_id'])] = (array)$doc;
+        $result = [];
+        foreach ($items as [$inventory, $stock]) {
+            $p = $details[$this->mongoLookupKey($inventory['_id'])] ?? $inventory;
+            $pId = (string)($p['ma_san_pham'] ?? $p['id'] ?? '');
+            $result[] = [
+                'id' => $pId, 'ma_san_pham' => $pId, 'ten_san_pham' => (string)($p['ten_san_pham'] ?? ''),
+                'thuong_hieu' => (string)($p['thuong_hieu'] ?? ''), 'gia_ban' => (int)($p['gia_ban'] ?? 0),
+                'link_hinh_anh' => (string)($p['link_hinh_anh'] ?? $p['hinh_anh'] ?? ''),
+                'loai_san_pham' => (string)($p['loai_san_pham'] ?? ''),
+                'danh_muc_day_du' => (string)($p['danh_muc_day_du'] ?? ''),
+                'so_luong_ton_kho' => $stock, 'trang_thai_kho' => $stock > 0 ? 'con_hang' : 'het_hang', 'ton_kho' => $stock,
+            ];
+        }
+        return $result;
     }
 
     private function resolveKhachHangByEmail(string $email, string $defaultName = 'Khach hang'): ?array {
@@ -447,88 +530,68 @@ class QuanTri {
         }
     }
 
+    /** Seven independent counts in one database round trip; filters stay collection-specific. */
+    private function dashboardCounts(): array {
+        $sources = [
+            'tong_san_pham' => ['san_pham', []],
+            'tong_danh_muc' => ['danh_muc', []],
+            'tong_khach_hang' => ['khach_hang', ['is_test_account' => ['$ne' => true]]],
+            'tong_nhan_vien' => ['nhan_vien', [
+                'is_test_account' => ['$ne' => true],
+                '$or' => [['deleted_at' => null], ['deleted_at' => ['$exists' => false]]],
+            ]],
+            'tong_don_hang' => ['hoa_don', []],
+            'danh_gia_cho_phan_hoi' => ['danh_gia_san_pham', [
+                'trang_thai' => ['$ne' => 'xoa'],
+                '$or' => [['phan_hoi_shop' => null], ['phan_hoi_shop.noi_dung' => ''],
+                    ['phan_hoi_shop.noi_dung' => ['$exists' => false]]],
+            ]],
+            'hoi_dap_cho_tra_loi' => ['hoi_dap_san_pham', [
+                '$or' => [['tra_loi' => null], ['tra_loi.noi_dung' => ''],
+                    ['tra_loi.noi_dung' => ['$exists' => false]]],
+            ]],
+        ];
+        $pipeline = [];
+        foreach ($sources as $key => [$collection, $filter]) {
+            $stages = $filter ? [['$match' => $filter]] : [];
+            $stages[] = ['$count' => 'n'];
+            $stages[] = ['$project' => ['_id' => 0, 'key' => ['$literal' => $key], 'n' => 1]];
+            if (!$pipeline) $pipeline = $stages;
+            else $pipeline[] = ['$unionWith' => ['coll' => $collection, 'pipeline' => $stages]];
+        }
+        $counts = array_fill_keys(array_keys($sources), 0);
+        foreach ($this->db->san_pham->aggregate($pipeline)->toArray() as $row) {
+            $key = (string)$row['key'];
+            if (array_key_exists($key, $counts)) $counts[$key] = (int)$row['n'];
+        }
+        return $counts;
+    }
+
     public function getDashboardSummary(): array {
-        $safeCount = function (string $collection, array $filter = []): int {
-            try {
-                return (int)$this->db->{$collection}->countDocuments($filter);
-            } catch (Throwable $e) {
-                error_log('getDashboardSummary count ' . $collection . ' failed: ' . $e->getMessage());
-                return 0;
-            }
-        };
+        $counts = $this->dashboardCounts();
         $summary = [
-            'tong_san_pham' => $safeCount('san_pham'),
-            'tong_danh_muc' => $safeCount('danh_muc'),
-            // U13: tài khoản E2E (is_test_account:true) không tính vào thống kê.
-            'tong_khach_hang' => $safeCount('khach_hang', ['is_test_account' => ['$ne' => true]]),
-            'tong_nhan_vien' => $safeCount('nhan_vien', ['is_test_account' => ['$ne' => true],
-                '$or' => [
-                    ['deleted_at' => null],
-                    ['deleted_at' => ['$exists' => false]]
-                ]
-            ]),
-            'tong_don_hang' => $safeCount('hoa_don'),
+            'tong_san_pham' => $counts['tong_san_pham'],
+            'tong_danh_muc' => $counts['tong_danh_muc'],
+            'tong_khach_hang' => $counts['tong_khach_hang'],
+            'tong_nhan_vien' => $counts['tong_nhan_vien'],
+            'tong_don_hang' => $counts['tong_don_hang'],
             'don_cho_xu_ly' => 0,
             'tong_doanh_thu' => 0,
             'chat_cho_tra_loi' => 0,
-            'danh_gia_cho_phan_hoi' => 0,
-            'hoi_dap_cho_tra_loi' => 0,
+            'danh_gia_cho_phan_hoi' => $counts['danh_gia_cho_phan_hoi'],
+            'hoi_dap_cho_tra_loi' => $counts['hoi_dap_cho_tra_loi'],
         ];
-        try {
-            foreach ($this->allOrders() as $orderDoc) {
-                $order = (array)$orderDoc;
-                if ($this->normalizeOrderStatus($order['trang_thai'] ?? '') === 'pending') {
-                    $summary['don_cho_xu_ly']++;
-                }
-                if ($this->isRevenueOrder($order)) {
-                    $summary['tong_doanh_thu'] += (int)($order['tong_tien'] ?? 0);
-                }
+        foreach ($this->orderAnalyticsGroups() as $group) {
+            $order = (array)$group['_id'];
+            if ($this->normalizeOrderStatus($order['trang_thai'] ?? '') === 'pending') {
+                $summary['don_cho_xu_ly'] += (int)$group['n'];
             }
-        } catch (Throwable $e) {
-            error_log('getDashboardSummary orders failed: ' . $e->getMessage());
+            if ($this->isRevenueOrder($order)) {
+                foreach ($group['amounts'] as $amount) $summary['tong_doanh_thu'] += (int)$amount;
+            }
         }
 
-        // Đếm tin nhắn chat chờ trả lời
-        try {
-            $pipelineChat = [
-                ['$sort' => ['thoi_gian' => -1]],
-                ['$group' => [
-                    '_id' => '$ma_kh',
-                    'last_msg' => ['$first' => '$$ROOT']
-                ]],
-                ['$match' => ['last_msg.ma_nv' => null]]
-            ];
-            $chats = $this->db->lich_su_chat->aggregate($pipelineChat)->toArray();
-            $summary['chat_cho_tra_loi'] = count($chats);
-        } catch (Throwable $e) {
-            error_log('getDashboardSummary chat failed: ' . $e->getMessage());
-        }
-
-        // Đếm đánh giá chờ phản hồi trong collection chính.
-        try {
-            $summary['danh_gia_cho_phan_hoi'] = $this->db->danh_gia_san_pham->countDocuments([
-                'trang_thai' => ['$ne' => 'xoa'],
-                '$or' => [
-                    ['phan_hoi_shop' => null],
-                    ['phan_hoi_shop.noi_dung' => ''],
-                    ['phan_hoi_shop.noi_dung' => ['$exists' => false]]
-                ]
-            ]);
-        } catch (Throwable $e) {
-            error_log('getDashboardSummary reviews failed: ' . $e->getMessage());
-        }
-
-        try {
-            $summary['hoi_dap_cho_tra_loi'] = $this->db->hoi_dap_san_pham->countDocuments([
-                '$or' => [
-                    ['tra_loi' => null],
-                    ['tra_loi.noi_dung' => ''],
-                    ['tra_loi.noi_dung' => ['$exists' => false]],
-                ],
-            ]);
-        } catch (Throwable $e) {
-            error_log('getDashboardSummary questions failed: ' . $e->getMessage());
-        }
+        $summary['chat_cho_tra_loi'] = count($this->chatConversationRows(true));
 
         return $summary;
     }
@@ -550,8 +613,9 @@ class QuanTri {
             'overdue_hours' => $overdueHours,
         ];
 
-        foreach ($this->allOrders() as $orderDoc) {
+        foreach ($this->operationOrders() as $orderDoc) {
             $order = (array)$orderDoc;
+            $number = (int)$order['__weight'];
             $status = $this->normalizeOrderStatus($order['trang_thai'] ?? '');
             if ($status === 'cancelled') {
                 continue;
@@ -563,32 +627,70 @@ class QuanTri {
             $isPaid = $this->normalizePaymentStatus($paymentRaw) === 'paid';
 
             if ($isOnline && !$isPaid) {
-                $result['waiting_payment']++;
+                $result['waiting_payment'] += $number;
                 $paymentKey = function_exists('mb_strtolower') ? mb_strtolower($paymentRaw, 'UTF-8') : strtolower($paymentRaw);
                 $hasEvidence = trim((string)($order['transaction_id'] ?? $order['ghi_chu_thanh_toan'] ?? '')) !== '';
                 if ($hasEvidence || str_contains($paymentKey, 'xác minh') || str_contains($paymentKey, 'xac minh') || str_contains($paymentKey, 'processing')) {
-                    $result['payment_reconciliation']++;
+                    $result['payment_reconciliation'] += $number;
                 }
             }
 
             if ($status === 'shipping') {
-                $result['shipping']++;
+                $result['shipping'] += $number;
             }
 
             $readyForConfirmation = $status === 'pending' && (!$isOnline || $isPaid);
             if (!$readyForConfirmation) {
                 continue;
             }
-            $result['pending_confirmation']++;
+            $result['pending_confirmation'] += $number;
 
             $dateText = $this->formatMongoDateForStorage($order['ngay_dat'] ?? $order['created_at'] ?? null);
             $timestamp = $dateText !== '' ? strtotime($dateText) : false;
             if ($timestamp !== false && $timestamp <= $cutoff) {
-                $result['overdue_confirmation']++;
+                $result['overdue_confirmation'] += $number;
             }
         }
 
         return $result;
+    }
+
+    /** Keep each notice query indexable and bounded, but send them in one command. */
+    private function notificationDocuments(int $orderLimit): array {
+        $sources = [
+            'orders' => [['ma_hoa_don' => ['$exists' => true]], $orderLimit],
+            'reviews' => [['loai' => 'review'], 5],
+            'questions' => [['loai' => ['$in' => ['hoi_dap_moi', 'question']]], 5],
+        ];
+        $pipeline = [];
+        foreach ($sources as $kind => [$filter, $limit]) {
+            $stages = [
+                ['$match' => $filter],
+                ['$sort' => ['created_at' => -1, 'ma_thong_bao' => -1]],
+                ['$limit' => $limit],
+                ['$project' => ['_id' => 0, 'kind' => ['$literal' => $kind], 'document' => '$$ROOT']],
+            ];
+            if (!$pipeline) $pipeline = $stages;
+            else $pipeline[] = ['$unionWith' => ['coll' => 'thong_bao', 'pipeline' => $stages]];
+        }
+        $pipeline[] = ['$unionWith' => ['coll' => 'thong_bao', 'pipeline' => [
+            ['$match' => ['$and' => [
+                ['$or' => [['ma_hoa_don' => ['$exists' => true]], ['loai' => 'review'],
+                    ['loai' => ['$in' => ['hoi_dap_moi', 'question']]]]],
+                ['$or' => [['da_doc' => false], ['da_doc' => ['$exists' => false]]]],
+            ]]],
+            ['$count' => 'n'],
+            ['$project' => ['_id' => 0, 'kind' => ['$literal' => 'unread'], 'n' => 1]],
+        ]]];
+        // $unionWith does not guarantee output ordering; preserve each menu's original order.
+        $pipeline[] = ['$sort' => ['document.created_at' => -1, 'document.ma_thong_bao' => -1]];
+        $documents = ['orders' => [], 'reviews' => [], 'questions' => [], 'unread_count' => 0];
+        foreach ($this->db->thong_bao->aggregate($pipeline) as $row) {
+            $kind = (string)$row['kind'];
+            if ($kind === 'unread') $documents['unread_count'] = (int)$row['n'];
+            elseif (isset($sources[$kind])) $documents[$kind][] = $row['document'];
+        }
+        return $documents;
     }
 
     public function getNotificationCenterData(int $orderLimit = 5, int $chatLimit = 5): array {
@@ -597,40 +699,20 @@ class QuanTri {
 
         // Đếm đơn chờ xử lý bằng một aggregate theo trạng thái thay vì quét toàn bộ hoa_don.
         $pendingOrdersCount = 0;
-        try {
-            foreach ($this->db->hoa_don->aggregate([
-                ['$group' => ['_id' => '$trang_thai', 'n' => ['$sum' => 1]]],
-            ]) as $statusGroup) {
-                $statusGroup = (array)$statusGroup;
-                if ($this->normalizeOrderStatus($statusGroup['_id'] ?? '') === 'pending') {
-                    $pendingOrdersCount += (int)($statusGroup['n'] ?? 0);
-                }
+        foreach ($this->db->hoa_don->aggregate([
+            ['$group' => ['_id' => '$trang_thai', 'n' => ['$sum' => 1]]],
+        ]) as $statusGroup) {
+            $statusGroup = (array)$statusGroup;
+            if ($this->normalizeOrderStatus($statusGroup['_id'] ?? '') === 'pending') {
+                $pendingOrdersCount += (int)($statusGroup['n'] ?? 0);
             }
-        } catch (Throwable $e) {
-            error_log('getNotificationCenterData pending orders failed: ' . $e->getMessage());
         }
 
-        $pendingChatsCount = 0;
-        try {
-            $pipelineChat = [
-                ['$sort' => ['thoi_gian' => -1]],
-                ['$group' => [
-                    '_id' => '$ma_kh',
-                    'last_msg' => ['$first' => '$$ROOT']
-                ]],
-                ['$match' => ['last_msg.ma_nv' => null]]
-            ];
-            $chats = $this->db->lich_su_chat->aggregate($pipelineChat)->toArray();
-            $pendingChatsCount = count($chats);
-        } catch (Throwable $e) {
-            error_log('getNotificationCenterData chat count failed: ' . $e->getMessage());
-        }
+        $pendingChatsCount = count($this->chatConversationRows(true));
 
         $orders = [];
-        $notificationDocs = $this->db->thong_bao->find(
-            ['ma_hoa_don' => ['$exists' => true]],
-            ['sort' => ['created_at' => -1, 'ma_thong_bao' => -1], 'limit' => $orderLimit]
-        );
+        $notifications = $this->notificationDocuments($orderLimit);
+        $notificationDocs = $notifications['orders'];
 
         // Gom thông báo, nạp đơn hàng và khách hàng bằng truy vấn $in thay vì findOne từng dòng.
         $notices = [];
@@ -679,64 +761,27 @@ class QuanTri {
         }
 
         $reviewNotices = [];
-        try {
-            foreach ($this->db->thong_bao->find(
-                ['loai' => 'review'],
-                ['sort' => ['created_at' => -1, 'ma_thong_bao' => -1], 'limit' => 5]
-            ) as $doc) {
-                $notice = (array)$doc;
-                $notice['thoi_gian'] = $this->formatMongoDateForStorage($notice['created_at'] ?? null);
-                $reviewNotices[] = $notice;
-            }
-        } catch (Throwable $e) {
-            error_log('getNotificationCenterData review notices failed: ' . $e->getMessage());
-            $reviewNotices = [];
+        foreach ($notifications['reviews'] as $doc) {
+            $notice = (array)$doc;
+            $notice['thoi_gian'] = $this->formatMongoDateForStorage($notice['created_at'] ?? null);
+            $reviewNotices[] = $notice;
         }
 
         $questionNotices = [];
-        try {
-            foreach ($this->db->thong_bao->find(
-                ['loai' => ['$in' => ['hoi_dap_moi', 'question']]],
-                ['sort' => ['created_at' => -1, 'ma_thong_bao' => -1], 'limit' => 5]
-            ) as $doc) {
-                $notice = (array)$doc;
-                $notice['thoi_gian'] = $this->formatMongoDateForStorage($notice['created_at'] ?? $notice['ngay_tao'] ?? null);
-                $questionNotices[] = $notice;
-            }
-        } catch (Throwable $e) {
-            error_log('getNotificationCenterData question notices failed: ' . $e->getMessage());
-            $questionNotices = [];
+        foreach ($notifications['questions'] as $doc) {
+            $notice = (array)$doc;
+            $notice['thoi_gian'] = $this->formatMongoDateForStorage($notice['created_at'] ?? $notice['ngay_tao'] ?? null);
+            $questionNotices[] = $notice;
         }
 
-        try {
-            $conversations = $this->listChatConversations(true, $chatLimit);
-        } catch (Throwable $e) {
-            error_log('getNotificationCenterData conversations failed: ' . $e->getMessage());
-            $conversations = [];
-        }
+        $conversations = $this->listChatConversations(true, $chatLimit);
         $latestOrder = $orders[0] ?? [];
         $latestChat = $conversations[0] ?? [];
-
-        $unreadNotificationsCount = 0;
-        try {
-            $unreadNotificationsCount = $this->db->thong_bao->countDocuments([
-                '$and' => [
-                    ['$or' => [
-                        ['ma_hoa_don' => ['$exists' => true]],
-                        ['loai' => 'review'],
-                        ['loai' => ['$in' => ['hoi_dap_moi', 'question']]],
-                    ]],
-                    ['$or' => [['da_doc' => false], ['da_doc' => ['$exists' => false]]]],
-                ],
-            ]);
-        } catch (Throwable $e) {
-            error_log('getNotificationCenterData unread count failed: ' . $e->getMessage());
-        }
 
         return [
             'pending_orders_count' => $pendingOrdersCount,
             'pending_chats_count' => $pendingChatsCount,
-            'unread_order_notifications_count' => $unreadNotificationsCount,
+            'unread_order_notifications_count' => $notifications['unread_count'],
             'orders' => $orders,
             'reviews' => $reviewNotices,
             'questions' => $questionNotices,
@@ -818,7 +863,7 @@ class QuanTri {
             ];
         }
 
-        foreach ($this->allOrders() as $orderDoc) {
+        foreach ($this->ordersInRange($start->format('Y-m-d'), $end->format('Y-m-d')) as $orderDoc) {
             $order = (array)$orderDoc;
             if (!$this->isRevenueOrder($order)) {
                 continue;
@@ -906,7 +951,7 @@ class QuanTri {
             $rows[$key]['tong_hoat_dong']++;
         };
 
-        foreach ($this->allOrders() as $orderDoc) {
+        foreach ($this->ordersInRange($start->format('Y-m-d'), $end->format('Y-m-d')) as $orderDoc) {
             $order = (array)$orderDoc;
             if ($this->normalizeOrderStatus($order['trang_thai'] ?? '') !== 'completed') {
                 continue;
@@ -935,23 +980,19 @@ class QuanTri {
         }
 
         $linkedLegacyReviewIds = [];
-        try {
-            foreach ($this->db->danh_gia_san_pham->find([], ['projection' => ['phan_hoi_shop' => 1, 'legacy_ma_danh_gia' => 1]]) as $reviewDoc) {
-                $review = (array)$reviewDoc;
-                if (isset($review['legacy_ma_danh_gia']) && $review['legacy_ma_danh_gia'] !== '') {
-                    $linkedLegacyReviewIds[(string)$review['legacy_ma_danh_gia']] = true;
-                }
-                $reply = $review['phan_hoi_shop'] ?? null;
-                if (is_object($reply)) {
-                    $reply = (array)$reply;
-                }
-                if (!is_array($reply) || trim((string)($reply['noi_dung'] ?? '')) === '') {
-                    continue;
-                }
-                $increment($rows, $reply['ngay_phan_hoi'] ?? null, 'so_phan_hoi_danh_gia');
+        foreach ($this->db->danh_gia_san_pham->find([], ['projection' => ['phan_hoi_shop' => 1, 'legacy_ma_danh_gia' => 1]]) as $reviewDoc) {
+            $review = (array)$reviewDoc;
+            if (isset($review['legacy_ma_danh_gia']) && $review['legacy_ma_danh_gia'] !== '') {
+                $linkedLegacyReviewIds[(string)$review['legacy_ma_danh_gia']] = true;
             }
-        } catch (Throwable $e) {
-            error_log('getStaffWorkloadTrend reviews read failed: ' . $e->getMessage());
+            $reply = $review['phan_hoi_shop'] ?? null;
+            if (is_object($reply)) {
+                $reply = (array)$reply;
+            }
+            if (!is_array($reply) || trim((string)($reply['noi_dung'] ?? '')) === '') {
+                continue;
+            }
+            $increment($rows, $reply['ngay_phan_hoi'] ?? null, 'so_phan_hoi_danh_gia');
         }
 
         foreach ($this->db->danh_gia->find([], ['projection' => ['ma_danh_gia' => 1, 'phan_hoi' => 1, 'ngay_phan_hoi' => 1]]) as $legacyDoc) {
@@ -972,37 +1013,7 @@ class QuanTri {
      * Phân loại sản phẩm theo trạng thái hiển thị và tồn kho hiện tại.
      * Mỗi sản phẩm chỉ thuộc một nhóm để biểu đồ luôn phản ánh đúng tổng kho.
      */
-    /**
-     * Đếm SP theo trạng thái cho dashboard. Phép đếm phải quét cả san_pham qua Atlas (~4 s), nên cache Redis
-     * kiểu stale-while-revalidate: sau 60 s vẫn trả bản cache ngay rồi làm mới sau response.
-     */
     public function getProductStatusSummary(): array {
-        $cacheKey = 'admin:product_status_summary:v1';
-        $build = fn(): array => [['counts' => $this->computeProductStatusSummary(), '__refresh_after' => time() + 60], 86400];
-        $hasCache = class_exists('CacheService');
-        if ($hasCache) {
-            $c = CacheService::getInstance()->get($cacheKey);
-            if (is_array($c) && is_array($c['counts'] ?? null)) {
-                $isSoftExpired = time() >= (int)($c['__refresh_after'] ?? 0);
-                if (!$isSoftExpired || function_exists('fastcgi_finish_request')) {
-                    if ($isSoftExpired) {
-                        require_once __DIR__ . '/../services/AfterResponse.php';
-                        AfterResponse::defer(static function () use ($cacheKey, $c, $build): void {
-                            CacheService::getInstance()->refreshIfCurrent($cacheKey, $c, $build);
-                        });
-                    }
-                    return $c['counts'];
-                }
-            }
-        }
-        [$data, $ttl] = $build();
-        if ($hasCache) {
-            CacheService::getInstance()->set($cacheKey, $data, $ttl);
-        }
-        return $data['counts'];
-    }
-
-    private function computeProductStatusSummary(): array {
         $counts = [
             'dang_ban' => 0,
             'sap_het_hang' => 0,
@@ -1012,22 +1023,20 @@ class QuanTri {
         $stockFields = ['so_luong_ton_kho', 'so_luong_ton', 'so_luong_kho', 'so_luong', 'ton_kho', 'stock', 'quantity'];
         $hiddenStatuses = ['inactive', 'hidden', 'tam_an', 'taman', 'disabled', 'off', '0'];
 
-        foreach ($this->db->san_pham->find([], ['projection' => [
-            'trang_thai' => 1,
-            'status' => 1,
-            'trang_thai_kho' => 1,
-            'so_luong_ton_kho' => 1,
-            'so_luong_ton' => 1,
-            'so_luong_kho' => 1,
-            'so_luong' => 1,
-            'ton_kho' => 1,
-            'stock' => 1,
-            'quantity' => 1,
-        ]]) as $productDoc) {
-            $product = (array)$productDoc;
+        $state = [];
+        foreach (array_merge(['trang_thai', 'status', 'trang_thai_kho'], $stockFields) as $field) {
+            $state[$field] = '$' . $field;
+        }
+        // Collapse identical raw states on MongoDB; PHP keeps its existing legacy
+        // status/stock conversion rules, including null, strings and field priority.
+        foreach ($this->db->san_pham->aggregate([
+            ['$group' => ['_id' => $state, 'n' => ['$sum' => 1]]],
+        ]) as $group) {
+            $product = (array)$group['_id'];
+            $number = (int)$group['n'];
             $visibility = strtolower(trim((string)($product['trang_thai'] ?? $product['status'] ?? 'active')));
             if (in_array($visibility, $hiddenStatuses, true)) {
-                $counts['dang_an']++;
+                $counts['dang_an'] += $number;
                 continue;
             }
 
@@ -1040,11 +1049,11 @@ class QuanTri {
             }
 
             if (strtolower(trim((string)($product['trang_thai_kho'] ?? ''))) === 'het_hang' || ($stock !== null && $stock <= 0)) {
-                $counts['het_hang']++;
+                $counts['het_hang'] += $number;
             } elseif ($stock !== null && $stock <= 5) {
-                $counts['sap_het_hang']++;
+                $counts['sap_het_hang'] += $number;
             } else {
-                $counts['dang_ban']++;
+                $counts['dang_ban'] += $number;
             }
         }
 
@@ -1056,7 +1065,7 @@ class QuanTri {
         $limit = max(1, min(120, $limit));
         $months = [];
 
-        foreach ($this->allOrders() as $doc) {
+        foreach ($this->revenueOrdersInRange($startDate, $endDate) as $doc) {
             $order = (array)$doc;
             if (!$this->isRevenueOrder($order) || !$this->isOrderInReportRange($order, $startDate, $endDate)) {
                 continue;
@@ -1086,7 +1095,7 @@ class QuanTri {
     public function getTopProductsByRevenue(int $limit = 8, string $startDate = '', string $endDate = ''): array {
         $limit = max(1, min(30, $limit));
         $completedOrderIds = [];
-        foreach ($this->allOrders() as $doc) {
+        foreach ($this->revenueOrdersInRange($startDate, $endDate) as $doc) {
             $order = (array)$doc;
             if ($this->isRevenueOrder($order) && $this->isOrderInReportRange($order, $startDate, $endDate)) {
                 $completedOrderIds[] = $order['ma_hoa_don'];
@@ -1099,27 +1108,25 @@ class QuanTri {
 
         $items = [];
         $lineRows = [];
-        $productIds = [];
-        $cursor = $this->db->chi_tiet_hoa_don->find(['ma_hoa_don' => ['$in' => $completedOrderIds]]);
+        $cursor = $this->db->chi_tiet_hoa_don->aggregate([
+            ['$match' => ['ma_hoa_don' => ['$in' => $completedOrderIds]]],
+            ['$project' => ['_id' => 0, 'p' => '$ma_san_pham', 'q' => '$so_luong', 'a' => '$don_gia']],
+        ]);
         foreach ($cursor as $doc) {
-            $row = (array)$doc;
+            $wire = (array)$doc;
+            $row = ['ma_san_pham' => $wire['p'] ?? '', 'so_luong' => $wire['q'] ?? null, 'don_gia' => $wire['a'] ?? null];
             $productId = (string)($row['ma_san_pham'] ?? '');
             if ($productId === '') {
                 continue;
             }
             $lineRows[] = [$productId, $row];
-            $productIds[$productId] = true;
         }
-
-        // Tra cứu tên sản phẩm bằng một truy vấn $or thay vì findOne cho từng dòng; giữ nguyên các dạng
-        // string/int của ma_san_pham và id như truy vấn cũ.
-        $productNames = $this->lookupProductNamesByIds(array_keys($productIds));
 
         foreach ($lineRows as [$productId, $row]) {
             if (!isset($items[$productId])) {
                 $items[$productId] = [
                     'ma_san_pham' => $productId,
-                    'ten_san_pham' => $productNames[$productId] ?? $productId,
+                    'ten_san_pham' => $productId,
                     'so_don_vi' => 0,
                     'doanh_thu' => 0,
                 ];
@@ -1130,7 +1137,13 @@ class QuanTri {
         }
 
         usort($items, static fn($a, $b) => (int)$b['doanh_thu'] <=> (int)$a['doanh_thu']);
-        return array_slice(array_values($items), 0, $limit);
+        $items = array_slice(array_values($items), 0, $limit);
+        // Names do not participate in revenue, ties or pagination. Fetch only
+        // the selected rows; exports retain their requested (up to 30) names.
+        $productNames = $this->lookupProductNamesByIds(array_column($items, 'ma_san_pham'));
+        foreach ($items as &$item) $item['ten_san_pham'] = $productNames[$item['ma_san_pham']] ?? $item['ma_san_pham'];
+        unset($item);
+        return $items;
     }
 
     /**
@@ -1316,24 +1329,21 @@ class QuanTri {
             $cat['recursive_product_count'] = $recursiveCounts[$id] ?? 0;
             $cat['so_san_pham'] = $isLeaf ? $cat['direct_product_count'] : $cat['recursive_product_count'];
 
-            if ($keyword !== '') {
-                $haystack = implode(' ', [
-                    '#' . $id,
-                    (string)$id,
-                    $cat['ten_danh_muc'],
-                    $cat['parent_name'],
-                    (string)($cat['full_path'] ?? $cat['danh_muc_day_du'] ?? ''),
-                    (string)($cat['mo_ta'] ?? ''),
-                ]);
-                if (mb_stripos($haystack, $keyword, 0, 'UTF-8') === false) {
-                    continue;
-                }
-            }
-
             $items[] = $cat;
         }
 
-        return $items;
+        return $this->filterCategories($items, $keyword);
+    }
+
+    public function filterCategories(array $items, string $keyword = ''): array {
+        $keyword = trim($keyword);
+        if ($keyword === '') return $items;
+        return array_values(array_filter($items, static function (array $cat) use ($keyword): bool {
+            $id = (int)$cat['ma_danh_muc'];
+            $haystack = implode(' ', ['#' . $id, (string)$id, $cat['ten_danh_muc'], $cat['parent_name'],
+                (string)($cat['full_path'] ?? $cat['danh_muc_day_du'] ?? ''), (string)($cat['mo_ta'] ?? '')]);
+            return mb_stripos($haystack, $keyword, 0, 'UTF-8') !== false;
+        }));
     }
 
     public function getCategoryById(int $id): ?array {
@@ -1362,8 +1372,6 @@ class QuanTri {
     public function saveCategory(array $data, ?int $id = null): bool {
         $this->lastErrorMessage = null;
         $name = trim((string)($data['ten_danh_muc'] ?? ''));
-        $desc = trim((string)($data['mo_ta'] ?? ''));
-        $status = trim((string)($data['status'] ?? $data['trang_thai'] ?? 'active'));
 
         if ($name === '') {
             $this->lastErrorMessage = 'Vui lòng nhập tên danh mục.';
@@ -1381,55 +1389,57 @@ class QuanTri {
             return false;
         }
 
-        $existing = ($id !== null && $id > 0) ? $this->getCategoryById($id) : null;
-        $rawParentId = $data['parent_id'] ?? ($existing['parent_id'] ?? 1001);
-        $parentId = ($rawParentId !== null && $rawParentId !== '' && is_numeric($rawParentId) && (int)$rawParentId > 0)
-            ? (int)$rawParentId
-            : null;
+        $byId = [];
+        foreach ($this->listCategories() as $category) $byId[(int)$category['ma_danh_muc']] = $category;
+        $existing = $id !== null ? ($byId[$id] ?? null) : null;
+        if ($id !== null && !$existing) {
+            $this->lastErrorMessage = 'Danh mục cần cập nhật không còn tồn tại.';
+            return false;
+        }
+        $rawParentId = array_key_exists('parent_id', $data) ? $data['parent_id'] : ($existing['parent_id'] ?? null);
+        $parentId = null;
+        if ($rawParentId !== null && $rawParentId !== '') {
+            if (!is_scalar($rawParentId) || !is_numeric($rawParentId) || (int)$rawParentId <= 0
+                || (float)(int)$rawParentId !== (float)$rawParentId) {
+                $this->lastErrorMessage = 'Danh mục cha không hợp lệ. Chọn một danh mục trong danh sách.';
+                return false;
+            }
+            $parentId = (int)$rawParentId;
+        }
 
         if ($id !== null && $id > 0 && $parentId === $id) {
             $this->lastErrorMessage = 'Danh mục không thể chọn chính nó làm danh mục cha.';
             return false;
         }
 
-        $level = 1;
-        $fullPath = 'Sức Khỏe - Làm Đẹp -> ' . $name;
-        if ($parentId !== null) {
-            $parentDoc = $this->getCategoryById($parentId);
-            if (!$parentDoc) {
-                $this->lastErrorMessage = 'Danh mục cha không hợp lệ.';
+        $ancestors = [];
+        $visited = [];
+        $cursor = $parentId;
+        while ($cursor !== null) {
+            if ($cursor === $id || isset($visited[$cursor]) || !isset($byId[$cursor])) {
+                $this->lastErrorMessage = 'Danh mục cha không hợp lệ hoặc tạo vòng lặp phân cấp.';
                 return false;
             }
-            // Prevent cycle if updating existing category
-            if ($id !== null && $id > 0) {
-                $curPid = $parentId;
-                $guard = 0;
-                while ($curPid !== null && $guard < 10) {
-                    if ($curPid === $id) {
-                        $this->lastErrorMessage = 'Không thể chọn danh mục con làm danh mục cha (lỗi vòng lặp phân cấp).';
-                        return false;
-                    }
-                    $pDoc = $this->getCategoryById((int)$curPid);
-                    $curPid = ($pDoc && isset($pDoc['parent_id']) && is_numeric($pDoc['parent_id'])) ? (int)$pDoc['parent_id'] : null;
-                    $guard++;
-                }
-            }
+            $visited[$cursor] = true;
+            array_unshift($ancestors, $byId[$cursor]['ten_danh_muc']);
+            $cursor = $byId[$cursor]['parent_id'];
+        }
+        $level = count($ancestors) + 1;
+        $fullPath = implode(' -> ', array_merge(['Sức Khỏe - Làm Đẹp'], $ancestors, [$name]));
+        if ($parentId !== null) {
             // Prevent attaching a child under a leaf category that already holds products directly
-            $parentDirectProducts = $this->db->san_pham->countDocuments(['ma_danh_muc' => $parentId]);
+            $parentDirectProducts = (int)$byId[$parentId]['direct_product_count'];
             if ($parentDirectProducts > 0) {
                 $this->lastErrorMessage = 'Danh mục cha #' . $parentId . ' đang chứa trực tiếp ' . $parentDirectProducts . ' sản phẩm (danh mục lá), không thể thêm danh mục con bên dưới.';
                 return false;
             }
-
-            $level = (int)($parentDoc['level'] ?? 1) + 1;
-            $parentPath = trim((string)($parentDoc['full_path'] ?? $parentDoc['danh_muc_day_du'] ?? ('Sức Khỏe - Làm Đẹp -> ' . $parentDoc['ten_danh_muc'])));
-            $fullPath = $parentPath . ' -> ' . $name;
         }
 
-        $hasChildren = ($id !== null && $id > 0)
-            ? ($this->db->danh_muc->countDocuments(['parent_id' => $id]) > 0)
-            : false;
-        $isLeaf = !$hasChildren && ($existing ? (bool)($existing['is_leaf'] ?? true) : true);
+        $descendants = $this->categoryDescendantUpdates($byId, $id, $level, $fullPath);
+        if ($descendants === null) return false;
+        $isLeaf = $existing ? (int)$existing['children_count'] === 0 : true;
+        $desc = trim((string)($data['mo_ta'] ?? $existing['mo_ta'] ?? ''));
+        $status = trim((string)($data['status'] ?? $data['trang_thai'] ?? $existing['trang_thai'] ?? $existing['status'] ?? 'active'));
 
         $payload = [
             'ten_danh_muc' => $name,
@@ -1456,8 +1466,25 @@ class QuanTri {
                 $payload['created_at'] = new \MongoDB\BSON\UTCDateTime();
                 $this->db->danh_muc->insertOne($payload);
             }
+            $targetId = $id ?? (int)$payload['ma_danh_muc'];
+            foreach ($descendants as $childId => $childPayload) {
+                $this->db->danh_muc->updateOne(['ma_danh_muc' => $childId], ['$set' => $childPayload]);
+            }
+            foreach ([$targetId => $payload] + $descendants as $categoryId => $change) {
+                $before = $byId[$categoryId] ?? null;
+                $changedName = $categoryId === $targetId ? $name : (string)($before['ten_danh_muc'] ?? '');
+                if (!$before || ($before['full_path'] ?? '') !== $change['full_path'] || $before['ten_danh_muc'] !== $changedName) {
+                    $this->db->san_pham->updateMany(['ma_danh_muc' => ['$in' => [$categoryId, (string)$categoryId]]],
+                        ['$set' => ['danh_muc_day_du' => $change['full_path'], 'loai_san_pham' => $changedName,
+                            'updated_at' => $payload['updated_at']]]);
+                }
+            }
+            foreach (array_unique([$parentId, $existing['parent_id'] ?? null]) as $refreshId) {
+                $this->refreshCategoryLeafState($refreshId === null ? null : (int)$refreshId);
+            }
             SanPham::clearLookupCache();
             SanPham::clearSimpleRecommenderCache();
+            if (class_exists('CacheService')) CacheService::getInstance()->deleteByPattern('product:detail:*');
             return true;
         } catch (Throwable $e) {
             $this->lastErrorMessage = 'Không thể lưu danh mục lúc này.';
@@ -1465,11 +1492,46 @@ class QuanTri {
         }
     }
 
+    /** Validate the entire move before the first write; existing category IDs stay unchanged. */
+    private function categoryDescendantUpdates(array $byId, ?int $id, int $level, string $path): ?array {
+        $updates = [];
+        $queue = [[$id, $level, $path]];
+        $visited = [];
+        for ($index = 0; $index < count($queue); $index++) {
+            [$currentId, $currentLevel, $currentPath] = $queue[$index];
+            if ($currentLevel > 3) {
+                $this->lastErrorMessage = 'Cây danh mục hỗ trợ tối đa 3 cấp. Hãy chọn danh mục cha ở cấp cao hơn.';
+                return null;
+            }
+            if ($currentId === null) continue;
+            if (isset($visited[$currentId])) {
+                $this->lastErrorMessage = 'Cây danh mục đang có vòng lặp. Không thể di chuyển nhóm này.';
+                return null;
+            }
+            $visited[$currentId] = true;
+            if ($currentId !== $id) $updates[$currentId] = ['level' => $currentLevel,
+                'full_path' => $currentPath, 'danh_muc_day_du' => $currentPath,
+                'updated_at' => new \MongoDB\BSON\UTCDateTime()];
+            foreach ($byId as $childId => $child) {
+                if ($child['parent_id'] === $currentId) $queue[] = [$childId, $currentLevel + 1,
+                    $currentPath . ' -> ' . $child['ten_danh_muc']];
+            }
+        }
+        return $updates;
+    }
+
+    private function refreshCategoryLeafState(?int $id): void {
+        if ($id === null) return;
+        $hasChildren = $this->db->danh_muc->countDocuments(['parent_id' => ['$in' => [$id, (string)$id]]]) > 0;
+        $this->db->danh_muc->updateOne(['ma_danh_muc' => $id], ['$set' => ['is_leaf' => !$hasChildren,
+            'updated_at' => new \MongoDB\BSON\UTCDateTime()]]);
+    }
+
     public function deleteCategory(int $id, bool $deleteProducts = false): bool {
         $this->lastErrorMessage = null;
 
         // Rule 2: Do NOT allow deleting a parent category if it still has child categories
-        $childCount = $this->db->danh_muc->countDocuments(['parent_id' => $id]);
+        $childCount = $this->db->danh_muc->countDocuments(['parent_id' => ['$in' => [$id, (string)$id]]]);
         if ($childCount > 0) {
             $this->lastErrorMessage = 'Không thể xóa danh mục cha khi vẫn còn ' . number_format($childCount, 0, ',', '.') . ' danh mục con trực thuộc.';
             return false;
@@ -1483,7 +1545,9 @@ class QuanTri {
         }
 
         try {
+            $before = $this->getCategoryById($id);
             $this->db->danh_muc->deleteOne(['ma_danh_muc' => $id]);
+            $this->refreshCategoryLeafState(isset($before['parent_id']) && is_numeric($before['parent_id']) ? (int)$before['parent_id'] : null);
             SanPham::clearLookupCache();
             SanPham::clearSimpleRecommenderCache();
             return true;
@@ -1688,6 +1752,7 @@ class QuanTri {
             $this->db->hoa_don->deleteMany(['ma_kh' => $id]);
 
             $this->db->lich_su_chat->deleteMany(['ma_kh' => $id]);
+            $this->chatRowsMemo = [];
             $this->db->lich_su_tim_kiem->deleteMany(['ma_kh' => $id]);
 
             return true;
@@ -1754,11 +1819,7 @@ class QuanTri {
         $nv = $this->getStaffById($id);
         if (!$nv) return false;
 
-        $status = strtolower(trim((string)($nv['trang_thai'] ?? 'active')));
-        if (in_array($status, ['inactive', 'deleted', 'locked', 'disabled', 'tam_khoa'], true)) {
-            return false;
-        }
-        return empty($nv['deleted_at']);
+        return AccountAccess::allowed($nv);
     }
 
     public function saveStaff(array $data, ?int $id = null): bool {
@@ -1798,7 +1859,24 @@ class QuanTri {
             }
 
             if ($id !== null && $id > 0) {
-                $this->db->nhan_vien->updateOne(['ma_nv' => $id], ['$set' => $payload]);
+                $current = $this->getStaffById($id);
+                if (!$current || AccountAccess::version($current) < 0) return false;
+                // Acceptance identities require a separate operator check of the run.
+                if (isset($current['acceptance_run'])) return false;
+                $filter = ['_id' => $current['_id'], 'auth_version' => array_key_exists('auth_version', $current)
+                    ? $current['auth_version'] : ['$exists' => false]];
+                $status = strtolower(trim((string)($current['trang_thai'] ?? 'active')));
+                if (!empty($current['deleted_at']) || $status === 'deleted') return false;
+                if (trim((string)($data['trang_thai'] ?? '')) === '') unset($payload['trang_thai']);
+                if ($password !== '' || $roleId !== (int)($current['ma_vai_tro'] ?? 0)
+                    || strcasecmp($email, (string)$current['email']) !== 0
+                    || strtolower($payload['trang_thai'] ?? $status) !== $status) {
+                    if (AccountAccess::version($current) === PHP_INT_MAX) return false;
+                    $payload['auth_changed_at'] = $payload['updated_at'];
+                    $payload['auth_version'] = AccountAccess::version($current) + 1;
+                }
+                $result = $this->db->nhan_vien->updateOne($filter, ['$set' => $payload]);
+                if ($result->getMatchedCount() !== 1) throw new RuntimeException('Concurrent staff update.');
                 return true;
             }
 
@@ -1833,18 +1911,9 @@ class QuanTri {
         $newStatus = ($currentStatus === 'active') ? 'inactive' : 'active';
 
         try {
-            $this->db->nhan_vien->updateOne(
-                ['ma_nv' => $id],
-                [
-                    '$set' => [
-                        'trang_thai' => $newStatus,
-                        'updated_at' => new \MongoDB\BSON\UTCDateTime()
-                    ],
-                    '$unset' => [
-                        'deleted_at' => ''
-                    ]
-                ]
-            );
+            // Preserve the existing reversible toggle, without reviving a deleted
+            // account or revalidating a session issued before the lock.
+            (new AccountAccess($this->db))->changeStatus('nhan_vien', $nv['_id'], $newStatus, null, AccountAccess::version($nv));
             return true;
         } catch (Throwable $e) {
             $this->lastErrorMessage = 'Không thể cập nhật trạng thái nhân viên.';
@@ -1861,6 +1930,7 @@ class QuanTri {
 
         try {
             $this->db->lich_su_chat->updateMany(['ma_nv' => $id], ['$set' => ['ma_nv' => null]]);
+            $this->chatRowsMemo = [];
             $this->db->danh_gia->updateMany(['ma_nv_phan_hoi' => $id], ['$set' => ['ma_nv_phan_hoi' => null]]);
             $this->db->nhan_vien->deleteOne(['ma_nv' => $id]);
             return true;
@@ -1871,12 +1941,69 @@ class QuanTri {
     }
 
     public function listOrders(string $keyword = '', string $status = ''): array {
+        return $this->listOrdersWithOptions($keyword, $status, []);
+    }
+
+    /** The work dashboard renders five pending orders, not the full order history. */
+    public function pendingOrderPreview(int $limit = 5): array {
+        return $this->listOrdersWithOptions('', 'pending', ['limit' => max(1, min(20, $limit))]);
+    }
+
+    /** The unfiltered list transfers only the requested page; export remains unbounded. */
+    public function getOrderPage(int $page, int $pageSize = 50, string $keyword = '', string $status = ''): array {
+        $pageSize = max(1, min(200, $pageSize));
+        $keyword = trim($keyword);
+        $status = trim($status);
+        $all = null;
+        $total = 0;
+        $pending = 0;
+        if ($keyword !== '' || $status !== '') {
+            // Keep the existing cross-customer keyword search and legacy normalization.
+            $all = $this->listOrders($keyword, $status);
+            $total = count($all);
+            foreach ($all as $order) {
+                if (in_array($order['trang_thai_normalized'] ?? '', ['pending', 'cho_xu_ly'], true)) $pending++;
+            }
+        } else {
+            foreach ($this->db->hoa_don->aggregate([
+                ['$group' => ['_id' => '$trang_thai', 'n' => ['$sum' => 1]]],
+            ]) as $group) {
+                $number = (int)$group['n'];
+                $total += $number;
+                if ($this->normalizeOrderStatus($group['_id'] ?? '') === 'pending') $pending += $number;
+            }
+        }
+        $pages = max(1, (int)ceil($total / $pageSize));
+        $page = min($pages, max(1, $page));
+        $offset = ($page - 1) * $pageSize;
+        $orders = $all === null
+            ? $this->listOrdersWithOptions('', '', ['skip' => $offset, 'limit' => $pageSize])
+            : array_slice($all, $offset, $pageSize);
+        return ['orders' => $orders, 'orderTotal' => $total, 'orderPage' => $page,
+            'orderPages' => $pages, 'pendingCount' => $pending];
+    }
+
+    private function listOrdersWithOptions(string $keyword, string $status, array $pageOptions): array {
         $filter = [];
         $keyword = trim($keyword);
         $status = trim($status);
         $statusCanonical = $status !== '' ? $this->normalizeOrderStatus($status) : '';
 
-        $options = ['sort' => ['ngay_dat' => -1, 'created_at' => -1, 'ma_hoa_don' => -1]];
+        if ($statusCanonical !== '') {
+            // Preserve PHP's legacy status normalization while transferring only
+            // matching orders. Group raw values first; do not guess a list of aliases.
+            $matching = [];
+            foreach ($this->db->hoa_don->aggregate([
+                ['$group' => ['_id' => '$trang_thai']],
+            ]) as $group) {
+                $raw = $group['_id'] ?? null;
+                if ($this->normalizeOrderStatus($raw) === $statusCanonical) $matching[] = $raw;
+            }
+            if (!$matching) return [];
+            $filter['trang_thai'] = ['$in' => $matching];
+        }
+
+        $options = ['sort' => ['ngay_dat' => -1, 'created_at' => -1, 'ma_hoa_don' => -1]] + $pageOptions;
         $cursor = $this->db->hoa_don->find($filter, $options);
         $items = [];
 
@@ -2033,97 +2160,20 @@ class QuanTri {
         return $items;
     }
 
-    public function updateOrderStatus(int $orderId, string $status, string $cancelReason = '', bool $allowCancelledOverride = false): bool {
+    public function updateOrderStatus(int $orderId, string $status, string $cancelReason = '', bool $allowCancelledOverride = false, array $actor = [], array $delivery = []): bool {
         $this->lastErrorMessage = null;
         $canonicalStatus = $this->normalizeOrderStatus($status);
-        if ($orderId <= 0 || !in_array($canonicalStatus, ['pending', 'confirmed', 'shipping', 'completed', 'cancelled'], true)) {
-            $this->lastErrorMessage = 'Dữ liệu cập nhật trạng thái đơn hàng không hợp lệ.';
-            return false;
-        }
-
-        $order = $this->db->hoa_don->findOne(['ma_hoa_don' => $orderId]);
-        if (!$order) {
-            $this->lastErrorMessage = 'Không tìm thấy đơn hàng cần cập nhật.';
-            return false;
-        }
-        $orderArray = (array)$order;
-        $currentCanonical = $this->normalizeOrderStatus($orderArray['trang_thai'] ?? '');
-        $isCancelled = $canonicalStatus === 'cancelled';
-        $currentIsCancelled = $currentCanonical === 'cancelled';
-
-        $paymentMethod = strtolower(trim((string)($orderArray['hinh_thuc_thanh_toan'] ?? $orderArray['payment_method'] ?? 'cod')));
-        $isOnlinePayment = $paymentMethod === 'vnpay'
-            || $paymentMethod === 'bank_transfer_qr'
-            || str_contains($paymentMethod, 'qr')
-            || str_contains($paymentMethod, 'transfer');
-        $paymentStatus = trim((string)($orderArray['status_thanh_toan'] ?? ''));
-        if ($paymentStatus === '') {
-            $paymentStatus = trim((string)($orderArray['payment_status'] ?? ''));
-        }
-        if ($isOnlinePayment && $this->normalizePaymentStatus($paymentStatus) !== 'paid' && in_array($canonicalStatus, ['confirmed', 'shipping', 'completed'], true)) {
-            $this->lastErrorMessage = 'Đơn thanh toán online chưa được đối soát. Chỉ có thể xử lý sau khi hệ thống ghi nhận đã thanh toán.';
-            return false;
-        }
-
-        if (!$allowCancelledOverride && $currentIsCancelled && !$isCancelled) {
-            $this->lastErrorMessage = 'Đơn hàng đã hủy không thể chuyển sang trạng thái khác.';
-            return false;
-        }
-
-        $trimmedCancelReason = trim($cancelReason);
-        if ($isCancelled && !$currentIsCancelled && $trimmedCancelReason === '') {
-            $this->lastErrorMessage = 'Vui lòng chọn lý do hủy đơn hàng.';
-            return false;
-        }
-
-        $displayStatus = $this->orderStatusLabel($canonicalStatus);
-        $now = new \MongoDB\BSON\UTCDateTime();
-        $updateData = [
-            'trang_thai' => $displayStatus,
-            'trang_thai_normalized' => $canonicalStatus,
-            'updated_at' => $now,
-        ];
-
-        if ($canonicalStatus === 'completed') {
-            if (empty($orderArray['ngay_hoan_thanh'])) {
-                $updateData['ngay_hoan_thanh'] = $now;
-            }
-            if (empty($orderArray['thoi_gian_hoan_thanh'])) {
-                $updateData['thoi_gian_hoan_thanh'] = $now;
-            }
-            $paymentMethod = strtolower(trim((string)($orderArray['hinh_thuc_thanh_toan'] ?? 'cod')));
-            if ($paymentMethod === 'cod') {
-                $updateData['status_thanh_toan'] = 'Đã thanh toán';
-            }
-        }
-
-        if ($isCancelled && $trimmedCancelReason !== '') {
-            $updateData['ly_do_huy'] = $trimmedCancelReason;
-        } elseif (!$isCancelled) {
-            $updateData['ly_do_huy'] = null;
-        }
-
         try {
-            $this->db->hoa_don->updateOne(['ma_hoa_don' => $orderId], ['$set' => $updateData]);
-            if (($updateData['status_thanh_toan'] ?? '') === 'Đã thanh toán') {
-                $this->db->chi_tiet_hoa_don->updateMany(['ma_hoa_don' => $orderId], ['$set' => ['status_thanh_toan' => 'Đã thanh toán']]);
-            }
-
-            $hoaDonModel = new HoaDon($this->db);
-            if ($isCancelled && !$currentIsCancelled && method_exists($hoaDonModel, 'restoreStockForOrder')) {
-                $hoaDonModel->restoreStockForOrder($orderId);
-            }
-            $hoaDonModel->syncLoyaltyForOrder($orderId);
-
-            $updatedOrder = (array)($this->db->hoa_don->findOne(['ma_hoa_don' => $orderId]) ?? $orderArray);
-            $noticeType = [
-                'confirmed' => 'confirmed',
-                'shipping' => 'shipping',
-                'completed' => 'completed',
-                'cancelled' => 'cancelled',
-            ][$canonicalStatus] ?? '';
-            if ($noticeType !== '' && $canonicalStatus !== $currentCanonical) {
-                $this->recordAdminOrderNotification($orderId, $noticeType, $updatedOrder);
+            require_once __DIR__ . '/../services/CommerceAftercare.php';
+            if (!$actor) $actor = CommerceAftercare::actor(
+                function_exists('current_user') ? (current_user() ?? []) : ['ma_nv'=>'internal'],
+                function_exists('current_role') ? current_role() : 'admin');
+            $before = $this->db->hoa_don->findOne(['ma_hoa_don'=>$orderId]);
+            // The legacy override argument remains accepted; cancelled orders are terminal.
+            (new CommerceAftercare($this->db))->transition($orderId,$canonicalStatus,$cancelReason,$actor,$delivery);
+            if ($before && CommercePolicy::status((string)$before['trang_thai']) !== $canonicalStatus) {
+                $updatedOrder = (array)$this->db->hoa_don->findOne(['ma_hoa_don'=>$orderId]);
+                $this->recordAdminOrderNotification($orderId,$canonicalStatus,$updatedOrder);
             }
             if ($canonicalStatus === 'completed' && ProductReviewInvitations::enabled()) {
                 try {
@@ -2134,7 +2184,8 @@ class QuanTri {
             }
             return true;
         } catch (Throwable $e) {
-            error_log('updateOrderStatus error: ' . $e->getMessage());
+            $this->lastErrorMessage = $e instanceof DomainException ? $e->getMessage() : 'Không thể cập nhật trạng thái đơn hàng.';
+            error_log('updateOrderStatus error: ' . get_class($e));
             return false;
         }
     }
@@ -2168,20 +2219,51 @@ class QuanTri {
         if ($maKhDigits !== '') $filter['ma_khach_hang'] = (int)$maKhDigits;
 
         $items = [];
+        $rawReviews = [];
+        $migrated = [];
+        foreach ($this->db->danh_gia_san_pham->find([], ['projection' => ['legacy_ma_danh_gia' => 1]]) as $doc) {
+            $legacyId = $doc['legacy_ma_danh_gia'] ?? null;
+            // Match the old numeric Mongo lookup, including an explicit zero, but
+            // never treat a missing/null/string ID as a migrated numeric review.
+            if (is_int($legacyId) || is_float($legacyId)) {
+                $migrated[$this->mongoLookupKey($legacyId)] = true;
+            }
+        }
         foreach ($this->db->danh_gia_san_pham->find($filter, ['sort' => ['ngay_danh_gia' => 1, 'ma_danh_gia' => 1], 'limit' => 300]) as $doc) {
             $dg = (array)$doc;
             $dg['_source'] = 'danh_gia_san_pham';
-            $items[] = $this->hydrateReviewForStaff($dg);
+            $rawReviews[] = $dg;
         }
 
         foreach ($this->db->danh_gia->find($legacyFilter, ['sort' => ['ngay_danh_gia' => 1, 'ma_danh_gia' => 1], 'limit' => 300]) as $doc) {
             $legacy = (array)$doc;
             if ($star > 0 && (int)($legacy['so_sao'] ?? 0) !== $star) continue;
             if ($maKhDigits !== '' && (int)($legacy['ma_kh'] ?? 0) !== (int)$maKhDigits) continue;
-            if ($this->db->danh_gia_san_pham->findOne(['legacy_ma_danh_gia' => (int)($legacy['ma_danh_gia'] ?? 0)])) continue;
+            if (isset($migrated[$this->mongoLookupKey((int)($legacy['ma_danh_gia'] ?? 0))])) continue;
             $legacy['_source'] = 'danh_gia';
-            $items[] = $this->hydrateReviewForStaff($legacy);
+            $rawReviews[] = $legacy;
         }
+        $customers = $this->fetchCustomersByMaKh(array_map(static fn($r) => (int)($r['ma_khach_hang'] ?? $r['ma_kh'] ?? 0), $rawReviews));
+        $products = (new SanPham($this->db))->findManyByIds(array_column($rawReviews, 'ma_san_pham'), SanPham::CARD_PROJECTION);
+        $staffIds = $orderFilters = [];
+        foreach ($rawReviews as $review) {
+            $reply = (array)($review['phan_hoi_shop'] ?? []);
+            $staffId = $review['_source'] === 'danh_gia_san_pham' ? ($reply['ma_nhan_vien'] ?? null) : ($review['ma_nv_phan_hoi'] ?? null);
+            if (!empty($staffId)) $staffIds[] = (int)$staffId;
+            $orderId = (string)($review['ma_hoa_don'] ?? $review['order_id'] ?? '');
+            $customerId = (int)($review['ma_khach_hang'] ?? $review['ma_kh'] ?? 0);
+            if ($orderId !== '' && $customerId > 0) {
+                $orderFilters[] = ['ma_hoa_don' => ['$in' => ctype_digit($orderId) ? [$orderId, (int)$orderId] : [$orderId]], 'ma_kh' => $customerId];
+            }
+        }
+        $staff = $orders = [];
+        if ($staffIds) foreach ($this->db->nhan_vien->find(['ma_nv' => ['$in' => array_values(array_unique($staffIds))]],
+            ['projection' => ['ma_nv' => 1, 'ho_ten' => 1]]) as $doc) {
+            $staff[$this->mongoLookupKey($doc['ma_nv'])] ??= $doc;
+        }
+        if ($orderFilters) foreach ($this->db->hoa_don->find(['$or' => $orderFilters],
+            ['projection' => ['ma_hoa_don' => 1, 'ma_kh' => 1, 'trang_thai' => 1]]) as $doc) $orders[] = $doc;
+        foreach ($rawReviews as $review) $items[] = $this->hydrateReviewForStaff($review, $customers, $products, $staff, $orders);
 
         $items = array_values(array_filter($items, function ($review) use ($keyword, $replyStatus, $filters) {
             $hasReply = trim((string)($review['phan_hoi'] ?? '')) !== '';
@@ -2270,7 +2352,7 @@ class QuanTri {
         return $ref === '' && $legacyId > 0 ? ['ma_danh_gia' => $legacyId] : null;
     }
 
-    private function hydrateReviewForStaff(array $dg): array {
+    private function hydrateReviewForStaff(array $dg, ?array $customers = null, ?array $products = null, ?array $staff = null, ?array $orders = null): array {
         $rawRef = $dg['_id'] ?? null;
         $dg['review_ref'] = $rawRef instanceof \MongoDB\BSON\ObjectId
             ? 'oid:' . $rawRef
@@ -2278,13 +2360,13 @@ class QuanTri {
         $isNew = ($dg['_source'] ?? '') === 'danh_gia_san_pham';
         $customerId = (int)($dg['ma_khach_hang'] ?? $dg['ma_kh'] ?? 0);
         $dg['ma_kh'] = $customerId;
-        $kh = $customerId > 0 ? $this->db->khach_hang->findOne(['ma_kh' => $customerId]) : null;
+        $kh = $customerId > 0 ? ($customers !== null ? ($customers[$this->mongoLookupKey($customerId)] ?? null) : $this->db->khach_hang->findOne(['ma_kh' => $customerId])) : null;
         $dg['ten_khach_hang'] = $dg['ten_khach_hang'] ?? ($kh['ho_ten'] ?? 'Khách hàng');
         $dg['email'] = $kh['email'] ?? '';
         $dg['sdt_khach_hang'] = $kh['so_dien_thoai'] ?? '';
         $dg['ma_san_pham'] = (string)($dg['ma_san_pham'] ?? '');
 
-        $sp = $this->getProductBriefById($dg['ma_san_pham']);
+        $sp = $products !== null ? ($products[$dg['ma_san_pham']] ?? []) : $this->getProductBriefById($dg['ma_san_pham']);
         $dg['ten_san_pham'] = $sp['ten_san_pham'] ?? '';
         $dg['thuong_hieu'] = $sp['thuong_hieu'] ?? '';
         $dg['link_hinh_anh'] = $sp['link_hinh_anh'] ?? '';
@@ -2309,14 +2391,27 @@ class QuanTri {
         }
 
         if (!empty($dg['ma_nv_phan_hoi'])) {
-            $nv = $this->db->nhan_vien->findOne(['ma_nv' => (int)$dg['ma_nv_phan_hoi']]);
+            $nv = $staff !== null ? ($staff[$this->mongoLookupKey((int)$dg['ma_nv_phan_hoi'])] ?? null)
+                : $this->db->nhan_vien->findOne(['ma_nv' => (int)$dg['ma_nv_phan_hoi']]);
             $dg['ten_nhan_vien_phan_hoi'] = $nv ? ($nv['ho_ten'] ?? '') : '';
         }
 
         $linkedOrder = (string)($dg['ma_hoa_don'] ?? $dg['order_id'] ?? '');
         if ($linkedOrder !== '' && $customerId > 0) {
             $ids = ctype_digit($linkedOrder) ? [$linkedOrder, (int)$linkedOrder] : [$linkedOrder];
-            $hd = $this->db->hoa_don->findOne(['ma_hoa_don' => ['$in' => $ids], 'ma_kh' => $customerId]);
+            $hd = null;
+            if ($orders === null) {
+                $hd = $this->db->hoa_don->findOne(['ma_hoa_don' => ['$in' => $ids], 'ma_kh' => $customerId]);
+            } else {
+                $keys = array_map(fn($id) => $this->mongoLookupKey($id), $ids);
+                foreach ($orders as $order) {
+                    if ($this->mongoLookupKey($order['ma_kh'] ?? null) === $this->mongoLookupKey($customerId)
+                        && in_array($this->mongoLookupKey($order['ma_hoa_don'] ?? null), $keys, true)) {
+                        $hd = $order;
+                        break;
+                    }
+                }
+            }
             if ($hd) {
                 $dg['ma_van_don'] = $hd['ma_hoa_don'];
                 $dg['trang_thai_don_hang'] = $hd['trang_thai'];
@@ -2504,12 +2599,22 @@ class QuanTri {
         }
     }
 
-    public function listChatConversations(bool $pendingOnly = false, ?int $limit = null): array {
+    private function chatConversationRows(bool $pendingOnly): array {
+        $key = $pendingOnly ? 'pending' : 'all';
+        if (array_key_exists($key, $this->chatRowsMemo)) {
+            return $this->chatRowsMemo[$key];
+        }
         $pipeline = [
             ['$sort' => ['thoi_gian' => -1]],
             ['$group' => [
                 '_id' => '$ma_kh',
-                'latest_msg' => ['$first' => '$$ROOT']
+                'latest_msg' => ['$first' => [
+                    'ma_kh' => '$ma_kh', 'ma_nv' => '$ma_nv',
+                    'thoi_gian' => '$thoi_gian', 'noi_dung' => '$noi_dung',
+                ]],
+                'unanswered_count' => ['$sum' => ['$cond' => [
+                    ['$eq' => [['$ifNull' => ['$ma_nv', null]], null]], 1, 0,
+                ]]],
             ]]
         ];
 
@@ -2519,22 +2624,22 @@ class QuanTri {
 
         $pipeline[] = ['$sort' => ['latest_msg.thoi_gian' => -1]];
 
-        if ($limit !== null) {
-            $pipeline[] = ['$limit' => max(1, min(50, $limit))];
-        }
+        return $this->chatRowsMemo[$key] = $this->db->lich_su_chat->aggregate($pipeline)->toArray();
+    }
 
-        $cursor = $this->db->lich_su_chat->aggregate($pipeline);
+    public function listChatConversations(bool $pendingOnly = false, ?int $limit = null): array {
+        $rows = $this->chatConversationRows($pendingOnly);
+        if ($limit !== null) {
+            $rows = array_slice($rows, 0, max(1, min(50, $limit)));
+        }
+        $customerIds = array_map(static fn($doc) => ((array)$doc['latest_msg'])['ma_kh'], $rows);
+        $customers = $this->fetchCustomersByMaKh($customerIds);
         $results = [];
 
-        foreach ($cursor as $doc) {
+        foreach ($rows as $doc) {
             $latestMsg = (array)$doc['latest_msg'];
-            $kh = $this->db->khach_hang->findOne(['ma_kh' => $latestMsg['ma_kh']]);
-            
-            // Đếm tin chưa phản hồi
-            $unansweredCount = $this->db->lich_su_chat->countDocuments([
-                'ma_kh' => $latestMsg['ma_kh'],
-                'ma_nv' => null
-            ]);
+            $kh = $customers[$this->mongoLookupKey($latestMsg['ma_kh'])] ?? null;
+            $unansweredCount = (int)($doc['unanswered_count'] ?? 0);
 
             $dateObj = $latestMsg['thoi_gian'] ?? null;
             $timeStr = $dateObj instanceof \MongoDB\BSON\UTCDateTime ? $dateObj->toDateTime()->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('Y-m-d H:i:s') : '';
@@ -2546,7 +2651,7 @@ class QuanTri {
                 'cap_nhat_cuoi' => $timeStr,
                 'tin_nhan_moi' => $latestMsg['noi_dung'],
                 'tin_chua_phan_hoi' => $unansweredCount,
-                'dang_cho_phan_hoi' => $latestMsg['ma_nv'] === null ? 1 : 0
+                'dang_cho_phan_hoi' => ($latestMsg['ma_nv'] ?? null) === null ? 1 : 0
             ];
         }
 
@@ -2555,17 +2660,19 @@ class QuanTri {
 
     public function getChatMessages(int $maKh): array {
         $options = ['sort' => ['thoi_gian' => 1]];
-        $cursor = $this->db->lich_su_chat->find(['ma_kh' => $maKh], $options);
+        $cursor = iterator_to_array($this->db->lich_su_chat->find(['ma_kh' => $maKh], $options));
+        $staff = StaffIdentity::load($this->db, array_map(static fn($row) => $row['ma_nv'] ?? 0, $cursor));
+        $kh = $cursor ? $this->db->khach_hang->findOne(['ma_kh' => $maKh]) : null;
         $items = [];
 
         foreach ($cursor as $doc) {
             $chat = (array) $doc;
             
             if (!empty($chat['ma_nv'])) {
-                $nv = $this->db->nhan_vien->findOne(['ma_nv' => $chat['ma_nv']]);
-                $chat['ten_nhan_vien'] = $nv ? $nv['ho_ten'] : '';
+                $nv = $staff[(int)$chat['ma_nv']] ?? [];
+                $chat['ten_nhan_vien'] = $nv['name'] ?? '';
+                $chat['staff_avatar_url'] = $nv['avatar_url'] ?? '';
             } else {
-                $kh = $this->db->khach_hang->findOne(['ma_kh' => $chat['ma_kh']]);
                 $chat['ten_khach_hang'] = $kh ? $kh['ho_ten'] : '';
             }
 
@@ -2578,14 +2685,6 @@ class QuanTri {
     }
 
     public function sendCustomerChat(string $customerEmail, string $content): array {
-        $emailTrim = trim($customerEmail);
-        if ($emailTrim !== '') {
-            // Phiên còn mở nhưng tài khoản đã bị xóa khỏi CSDL: không tự tạo hồ sơ mới.
-            $emailRegex = new \MongoDB\BSON\Regex('^' . preg_quote($emailTrim) . '$', 'i');
-            if (!$this->db->khach_hang->findOne(['email' => $emailRegex]) && !$this->db->nguoidung->findOne(['email' => $emailRegex])) {
-                return ['ok' => false, 'message' => 'Không xác định được khách hàng để gửi tin nhắn.'];
-            }
-        }
         $kh = $this->resolveKhachHangByEmail($customerEmail, 'Khach hang');
         if (!$kh || empty($kh['ma_kh'])) {
             return ['ok' => false, 'message' => 'Không xác định được khách hàng để gửi tin nhắn.'];
@@ -2603,6 +2702,7 @@ class QuanTri {
                 'noi_dung' => trim($content),
                 'thoi_gian' => new \MongoDB\BSON\UTCDateTime()
             ]);
+            $this->chatRowsMemo = [];
             return ['ok' => true, 'message' => 'Đã gửi tin nhắn hỗ trợ.'];
         } catch (Throwable $e) {
             return ['ok' => false, 'message' => 'Không thể gửi tin nhắn lúc này.'];
@@ -2620,6 +2720,7 @@ class QuanTri {
                 'noi_dung' => trim($content),
                 'thoi_gian' => new \MongoDB\BSON\UTCDateTime()
             ]);
+            $this->chatRowsMemo = [];
             return true;
         } catch (Throwable $e) {
             return false;

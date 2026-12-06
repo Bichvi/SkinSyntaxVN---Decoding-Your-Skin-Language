@@ -75,6 +75,7 @@ final class ChatDraftMongoDbFake
 
 final class ChatDraftCoreFake extends CheckoutCore
 {
+    public array $prices = ['p1' => 100, 'p2' => 200];
     public ?array $voucher = null;
     public ?array $validatedVoucher = null;
     public array $bestVoucherCustomerIds = [];
@@ -86,7 +87,7 @@ final class ChatDraftCoreFake extends CheckoutCore
         $subtotal = 0;
         foreach ($checkoutItems as $id => $qty) {
             $qty = (int)$qty;
-            $unit = $id === 'p2' ? 200 : 100;
+            $unit = $this->prices[$id] ?? 100;
             $product = ['ten_san_pham' => $id === 'p2' ? 'Serum' : 'Cleanser', 'hinh_anh' => 'image-' . $id];
             $items[] = ['id' => (string)$id, 'product' => $product, 'qty' => $qty, 'unit_price' => $unit, 'line_total' => $unit * $qty];
             $subtotal += $unit * $qty;
@@ -507,6 +508,24 @@ $t2 = $tService->upsert($claims, $t2Req, $snapshot);
 $check('total_after_qty_voucher_payment_change', $t2['subtotal'] === 700 && $t2['voucher']['discount'] === 50
     && $t2['total'] === 700 - 50 + 30000 && $tStore->docs[$t2['draft_id']]['total'] === $t2['total']);
 $core->validatedVoucher = null;
+
+// Shipping uses the product subtotal, with the same threshold as the web cart.
+$shippingCore = new ChatDraftCoreFake();
+$shippingCore->prices['p1'] = 350000;
+$shippingCore->validatedVoucher = ['ok' => true, 'voucher' => ['ma_code' => 'SHIP100'], 'discount' => 100000];
+$shippingStore = new ChatDraftMemoryStore();
+$shippingService = new ChatDraftService($shippingStore, $shippingCore, $clock);
+$shippingRequest = $baseRequest;
+$shippingRequest['voucher_code'] = 'SHIP100';
+$freeShipping = $shippingService->upsert($claims, $shippingRequest, $snapshot);
+$check('shipping_at_threshold_before_voucher', $freeShipping['subtotal'] === 700000
+    && $freeShipping['shipping'] === 0 && $freeShipping['total'] === 600000
+    && $shippingStore->docs[$freeShipping['draft_id']]['shipping'] === 0);
+$shippingCore->prices['p1'] = 349999;
+$shippingRequest['replaces'] = $freeShipping['draft_id'];
+$paidShipping = $shippingService->upsert($claims, $shippingRequest, $snapshot);
+$check('shipping_below_threshold_after_quantity_price_change', $paidShipping['subtotal'] === 699998
+    && $paidShipping['shipping'] === 30000 && $paidShipping['total'] === 629998);
 
 // Full receiver for the customer-facing card; the masked form stays for the LLM.
 $disp = ChatDraftService::displayReceiver(['ten_nguoi_nhan' => 'Tran Thi C', 'sdt_nguoi_nhan' => '0912345678', 'dia_chi_giao_hang' => '5 Hai Ba Trung, Quan 1, TP.HCM']);
