@@ -340,9 +340,13 @@ class PhienLive {
     }
 
     public function xoaDealSanPham($id, string $dealId): bool {
+        if ($dealId === '') return false;
         try {
+            $live = $this->findById($id);
+            $dealIds = array_column(array_filter((array)($live['danh_sach_deal'] ?? []), 'is_array'), 'deal_id');
+            if (!$live || !in_array($dealId, array_map('strval', $dealIds), true)) return false;
             $res = $this->db->phien_live->updateOne($this->idFilter($id), ['$pull' => ['danh_sach_deal' => ['deal_id' => $dealId]], '$set' => ['updated_at' => date('Y-m-d H:i:s')]]);
-            return $res->getModifiedCount() > 0 || $res->getMatchedCount() > 0;
+            return $res->getMatchedCount() > 0;
         } catch (Throwable $e) {
             return false;
         }
