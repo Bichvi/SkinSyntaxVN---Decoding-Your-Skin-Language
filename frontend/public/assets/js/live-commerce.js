@@ -161,6 +161,150 @@
         if (replyTo) input.focus();
     }
 
+    // Trạng thái thẻ mua theo id tin nhắn, vì loadChat vẽ lại toàn bộ DOM mỗi lần lịch sử đổi.
+    const buyStates = new Map();
+    let buyTimer = 0;
+
+    function renderBuyCard(message) {
+        const offer = message.buy_offer;
+        const state = buyStates.get(message.id) ?? {step: 'offer', otp: '', error: '', info: '', resendAt: 0, busy: false};
+        buyStates.set(message.id, state);
+        const card = document.createElement('div');
+        card.className = 'ss-live-buy';
+        card.dataset.buyCard = message.id;
+        const item = document.createElement('div');
+        item.className = 'ss-live-buy__item';
+        const title = document.createElement('strong');
+        title.textContent = offer.name;
+        const price = document.createElement('span');
+        price.className = 'ss-live-buy__price';
+        price.textContent = Number(offer.price).toLocaleString('vi-VN') + ' đ × ' + offer.quantity;
+        item.append(title, price);
+        card.appendChild(item);
+        const actionButton = (label, primary, handler) => {
+            const node = document.createElement('button');
+            node.type = 'button';
+            node.className = 'ss-btn ' + (primary ? 'ss-btn--primary' : 'ss-btn--ghost');
+            node.textContent = label;
+            node.disabled = state.busy;
+            node.addEventListener('click', handler);
+            return node;
+        };
+        const note = (text, error) => {
+            const node = document.createElement('p');
+            node.className = 'ss-live-buy__note' + (error ? ' ss-live-buy__note--error' : '');
+            node.textContent = text;
+            node.setAttribute('role', error ? 'alert' : 'status');
+            return node;
+        };
+        const refresh = () => {
+            // Thẻ hiện tại có thể đã bị thay khi chat vẽ lại hoặc sau lần refresh trước, nên tìm lại theo id tin nhắn.
+            const current = [...(chat?.querySelectorAll('[data-buy-card]') ?? [])].find(node => node.dataset.buyCard === message.id);
+            if (!current) {
+                previousHistory = '';
+                void loadChat();
+                return;
+            }
+            const fresh = renderBuyCard(message);
+            current.replaceWith(fresh);
+            if (state.step === 'otp') fresh.querySelector('input')?.focus();
+        };
+        const sendCode = async () => {
+            state.busy = true;
+            state.error = '';
+            refresh();
+            const result = await json('api_live_order_otp', {}, {message_id: message.id});
+            state.busy = false;
+            if (result.ok) {
+                state.step = 'otp';
+                state.otp = '';
+                state.info = 'Mã đã gửi tới ' + result.email_masked + '.';
+                state.resendAt = Date.now() + Number(result.resend_in || 60) * 1000;
+                scheduleBuyTick();
+            } else {
+                state.error = result.message || 'Không thể gửi mã xác nhận lúc này.';
+            }
+            refresh();
+        };
+        const confirm = async () => {
+            if (!/^\d{6}$/.test(state.otp)) {
+                state.error = 'Vui lòng nhập mã gồm 6 chữ số.';
+                refresh();
+                return;
+            }
+            state.busy = true;
+            state.error = '';
+            refresh();
+            const result = await json('api_live_order_confirm', {}, {message_id: message.id, otp: state.otp});
+            if (result.ok && result.checkout_url) {
+                state.info = 'Đang chuyển sang trang thanh toán…';
+                refresh();
+                location.assign(result.checkout_url);
+                return;
+            }
+            state.busy = false;
+            state.error = result.message || 'Không thể xác nhận đơn hàng lúc này.';
+            refresh();
+        };
+
+        if (state.step === 'offer') {
+            const row = document.createElement('div');
+            row.className = 'ss-live-buy__row';
+            row.appendChild(actionButton('Xác nhận đặt hàng', true, sendCode));
+            card.appendChild(row);
+        } else {
+            if (state.info) card.appendChild(note(state.info, false));
+            const row = document.createElement('div');
+            row.className = 'ss-live-buy__row';
+            const field = document.createElement('input');
+            field.className = 'ss-live-buy__otp';
+            field.type = 'text';
+            field.inputMode = 'numeric';
+            field.autocomplete = 'one-time-code';
+            field.maxLength = 6;
+            field.placeholder = '000000';
+            field.setAttribute('aria-label', 'Mã OTP 6 chữ số');
+            field.value = state.otp;
+            field.disabled = state.busy;
+            field.addEventListener('input', () => {
+                field.value = field.value.replace(/\D/g, '').slice(0, 6);
+                state.otp = field.value;
+            });
+            field.addEventListener('keydown', event => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    void confirm();
+                }
+            });
+            const wait = Math.max(0, Math.ceil((state.resendAt - Date.now()) / 1000));
+            const resend = actionButton(wait > 0 ? 'Gửi lại mã (' + wait + 's)' : 'Gửi lại mã', false, sendCode);
+            resend.dataset.buyResend = message.id;
+            resend.disabled = state.busy || wait > 0;
+            row.append(field, actionButton('Xác nhận', true, confirm), resend);
+            card.appendChild(row);
+        }
+        if (state.error) card.appendChild(note(state.error, true));
+        return card;
+    }
+
+    // Đếm ngược nút Gửi lại mã mà không vẽ lại cả thẻ, để ô đang nhập không mất focus.
+    function scheduleBuyTick() {
+        if (buyTimer) return;
+        buyTimer = window.setInterval(() => {
+            const waiting = [...buyStates.values()].some(state => state.step === 'otp' && state.resendAt > Date.now());
+            document.querySelectorAll('[data-buy-resend]').forEach(node => {
+                const state = buyStates.get(node.dataset.buyResend);
+                const wait = state ? Math.max(0, Math.ceil((state.resendAt - Date.now()) / 1000)) : 0;
+                node.textContent = wait > 0 ? 'Gửi lại mã (' + wait + 's)' : 'Gửi lại mã';
+                node.disabled = wait > 0 || Boolean(state?.busy);
+            });
+            if (!waiting) {
+                window.clearInterval(buyTimer);
+                buyTimer = 0;
+            }
+        }, 1000);
+    }
+
     function renderMessage(message, messages) {
         const element = document.createElement('div');
         element.className = 'ss-message' + (message.is_ai ? ' ss-message--ai' : '');
@@ -234,6 +378,7 @@
             const openSyna = button('Chat với Syna', () => window.openSynaChat?.());
             element.appendChild(openSyna);
         }
+        if (message.is_ai && message.buy_offer && status === 'live' && signedIn) element.appendChild(renderBuyCard(message));
         if (status === 'live' && signedIn) element.appendChild(button('Trả lời', () => setReply(message)));
         if (moderator) {
             const actions = [['Ghim', 'pin'], ['Bỏ ghim', 'unpin'], ['Ẩn', 'hide']];

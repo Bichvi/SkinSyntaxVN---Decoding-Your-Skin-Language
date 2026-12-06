@@ -603,6 +603,7 @@ class PhienLive {
                     'is_ai' => !empty($item['is_ai']), 'is_order' => !empty($item['is_order']), 'is_question' => !empty($item['is_question']),
                     'is_pinned' => !empty($item['is_pinned']), 'created_at' => (string)($item['created_at'] ?? ''),
                     'reply_to' => (string)($item['reply_to'] ?? ''),
+                    'buy_offer' => isset($item['buy_offer']) ? (array)$item['buy_offer'] : null,
                     'ts' => (int)($item['timestamp_ms'] ?? 0)
                 ];
             }

@@ -6,6 +6,10 @@ require_once __DIR__ . '/../services/ProductEventTracker.php';
 require_once __DIR__ . '/../services/AiIdolReplaySessions.php';
 require_once __DIR__ . '/../services/LiveSyna.php';
 require_once __DIR__ . '/../services/SupportKnowledge.php';
+require_once __DIR__ . '/../services/LiveBuyIntent.php';
+require_once __DIR__ . '/../services/ChatOrderOtp.php';
+require_once __DIR__ . '/../services/Mailer.php';
+require_once __DIR__ . '/../services/RateLimiter.php';
 require_once __DIR__ . '/../models/PhienLive.php';
 require_once __DIR__ . '/../services/CacheService.php';
 require_once __DIR__ . '/../services/LiveKitEgressService.php';
@@ -1138,7 +1142,14 @@ class LiveController {
         echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     }
 
-    private function publicLiveChat(array $message): array {
+    /** Thẻ mua chỉ trả cho người đã hỏi Syna; người xem khác không nhận được. */
+    private static function viewerBuyOffer(?array $offer, string $viewerId): ?array {
+        if (!$offer || $viewerId === '' || (string)($offer['owner'] ?? '') !== $viewerId) return null;
+        unset($offer['owner']);
+        return $offer;
+    }
+
+    private function publicLiveChat(array $message, string $viewerId = ''): array {
         return [
             'id' => (string)($message['id'] ?? $message['_id'] ?? ''),
             'client_message_id' => (string)($message['client_message_id'] ?? ''),
@@ -1154,6 +1165,7 @@ class LiveController {
             'reply_to_sender_name' => (string)($message['reply_to_sender_name'] ?? ''),
             'created_at' => (string)($message['created_at'] ?? ''),
             'ts' => (int)($message['ts'] ?? $message['timestamp_ms'] ?? 0),
+            'buy_offer' => self::viewerBuyOffer(isset($message['buy_offer']) ? (array)$message['buy_offer'] : null, $viewerId),
         ];
     }
 
@@ -1305,7 +1317,8 @@ class LiveController {
                 $this->liveJson(['ok' => false, 'ai_status' => 'handled'], 409);
                 return;
             }
-            $result = LiveSyna::run($room, $job['sender_id'], function () use ($model, $room, $id, $job, $mongo) {
+            $buyOffer = null;
+            $result = LiveSyna::run($room, $job['sender_id'], function () use ($model, $room, $id, $job, $mongo, &$buyOffer) {
                 $current = $model->findById($room);
                 if (!$current || $current['status'] !== 'live' || !$current['bat_ai_cohost'] ||
                     ($current['syna_revision'] ?? '') !== $job['syna_revision'] ||
@@ -1331,7 +1344,33 @@ class LiveController {
                     $job['ai_pinned_price'] = (float)($current['gia_uu_dai_live'] ?? $job['ai_pinned_price'] ?? 0);
                 }
                 $job['live_product_ids'] = array_values($job['live_product_ids']);
-                return $this->liveSynaAnswer(new SanPham($mongo), $job);
+                $catalog = new SanPham($mongo);
+                $liveProducts = array_filter($catalog->findManyByIds($job['live_product_ids']),
+                    static fn($product) => $catalog->isProductAvailable($product));
+                $intent = LiveBuyIntent::match((string)$job['ai_question'], $liveProducts);
+                if ($intent['status'] === 'one') {
+                    $productId = (string)$intent['product_id'];
+                    $deal = LiveOffer::find($current, $productId, time());
+                    if ($deal !== null) {
+                        $quantity = (int)$intent['quantity'];
+                        $price = (float)($deal['gia_uu_dai_live'] ?? 0);
+                        $name = (string)($liveProducts[$productId]['ten_san_pham'] ?? 'Sản phẩm');
+                        $buyOffer = [
+                            'owner' => (string)$job['sender_id'], 'room' => (string)$room, 'product_id' => $productId,
+                            'deal_id' => (string)($deal['deal_id'] ?? ''), 'name' => $name, 'price' => $price, 'quantity' => $quantity,
+                        ];
+                        return 'Syna đã chuẩn bị đơn cho bạn: ' . $name . ' · ' . number_format($price, 0, ',', '.') . ' đ × ' . $quantity .
+                            '. Bấm Xác nhận đặt hàng bên dưới, Syna sẽ gửi mã OTP qua email để xác nhận nhé.';
+                    }
+                } elseif ($intent['status'] === 'many') {
+                    $lines = [];
+                    foreach (array_slice($intent['product_ids'], 0, 8) as $productId) {
+                        $lines[] = '• ' . (string)($liveProducts[$productId]['ten_san_pham'] ?? 'Sản phẩm') . ' (mã ' . $productId . ')';
+                    }
+                    return "Trong phiên có vài sản phẩm khớp:\n" . implode("\n", $lines) .
+                        "\nBạn nói rõ tên sản phẩm muốn mua giúp Syna nhé.";
+                }
+                return $this->liveSynaAnswer($catalog, $job);
             });
             if ($result['status'] === 'answered') {
                 $current = $model->findById($room);
@@ -1343,12 +1382,12 @@ class LiveController {
                     'sender_type' => 'ai', 'sender_name' => 'SYNA', 'message' => mb_substr($result['answer'], 0, 1800),
                     'is_ai' => true, 'reply_to' => $id,
                     'reply_to_sender_name' => (string)($job['sender_name'] ?? ''),
-                ]))) {
+                ] + ($buyOffer !== null ? ['buy_offer' => $buyOffer] : [])))) {
                     $result['status'] = 'unavailable';
                 }
             }
             $this->liveJson(['ok' => $result['status'] === 'answered', 'ai_status' => $result['status'],
-                'syna_chat' => isset($savedReply) ? $this->publicLiveChat($savedReply) : null]);
+                'syna_chat' => isset($savedReply) ? $this->publicLiveChat($savedReply, (string)$job['sender_id']) : null]);
         } catch (Throwable $e) {
             error_log('Live SYNA request failed: ' . get_class($e));
             $this->liveJson(['ok' => false, 'ai_status' => 'unavailable'], 503);
@@ -1642,6 +1681,11 @@ class LiveController {
             return;
         }
         $history = $live ? $phienLiveModel->getLichSuChat($live['id'], 100, $mode, $afterMs) : [];
+        $viewerId = $live ? $this->liveAudience($live)['id'] : '';
+        foreach ($history as &$historyItem) {
+            $historyItem['buy_offer'] = self::viewerBuyOffer($historyItem['buy_offer'] ?? null, $viewerId);
+        }
+        unset($historyItem);
         header('Cache-Control: no-store');
 
         echo json_encode([
@@ -2616,6 +2660,129 @@ class LiveController {
             'checkout_url' => $quickBuy ? BASE_URL . '/index.php?r=thanhtoan' : null,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
+    }
+
+    /**
+     * Kiểm tra chung cho gửi mã và xác nhận mua qua Syna: đăng nhập, không phải nhân viên, phiên đang live,
+     * thẻ mua thuộc người hỏi và ưu đãi còn mở. Trả null sau khi đã phản hồi lỗi.
+     * @return array{sub:string,draft:string,offer:array,room:string,deal:array}|null
+     */
+    private function liveOrderContext(): ?array {
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
+        }
+        if (!$this->livePost()) return null;
+        if (!is_logged_in()) {
+            $this->liveJson(['ok' => false, 'code' => 'unauthorized', 'message' => 'Vui lòng đăng nhập để đặt hàng.'], 401);
+            return null;
+        }
+        if (in_array(current_role(), ['admin', 'nhanvien'], true)) {
+            $this->liveJson(['ok' => false, 'code' => 'forbidden', 'message' => 'Hãy dùng tài khoản khách hàng để mua sản phẩm.'], 403);
+            return null;
+        }
+        global $db;
+        $model = new PhienLive($db ?? $this->pdo);
+        $live = $model->findById(trim((string)($_POST['room_id'] ?? '')));
+        if (!$live || !$this->canViewLive($live) || ($live['status'] ?? '') !== 'live') {
+            $this->liveJson(['ok' => false, 'code' => 'live_ended', 'message' => 'Phiên livestream hiện chưa phát hoặc đã kết thúc.'], 409);
+            return null;
+        }
+        $room = (string)$live['id'];
+        $sub = $this->liveAudience($live)['id'];
+        $messageId = trim((string)($_POST['message_id'] ?? ''));
+        $message = $messageId !== '' ? $model->getChat($room, $messageId) : null;
+        $offer = $message && !empty($message['is_ai']) && isset($message['buy_offer']) ? (array)$message['buy_offer'] : [];
+        if (!$offer || (string)($offer['owner'] ?? '') !== $sub || (string)($offer['room'] ?? '') !== $room) {
+            $this->liveJson(['ok' => false, 'code' => 'not_found', 'message' => 'Không tìm thấy đơn hàng Syna đã chuẩn bị.'], 404);
+            return null;
+        }
+        $productId = (string)($offer['product_id'] ?? '');
+        $dealId = (string)($offer['deal_id'] ?? '');
+        $quantity = (int)($offer['quantity'] ?? 0);
+        $deal = LiveOffer::find($live, $productId, time(), $dealId);
+        if ($deal === null || $quantity < 1 || $quantity > 10) {
+            $this->liveJson(['ok' => false, 'code' => 'offer_closed', 'message' => 'Ưu đãi này đã kết thúc hoặc không còn trong phiên.'], 409);
+            return null;
+        }
+        return [
+            'sub' => 'live:' . $sub,
+            'draft' => 'live:' . $room . ':' . $productId . ':' . $dealId . ':' . $quantity,
+            'offer' => $offer, 'room' => $room, 'deal' => $deal,
+        ];
+    }
+
+    private function liveOrderError(DomainException $error): void {
+        $status = (int)$error->getCode();
+        if ($status < 400 || $status > 599) $status = 400;
+        $code = $error instanceof ChatOrderOtpException ? $error->getErrorCode() : 'invalid_request';
+        $this->liveJson(['ok' => false, 'code' => $code, 'message' => $error->getMessage()], $status);
+    }
+
+    public function apiLiveOrderOtp(): void {
+        $context = $this->liveOrderContext();
+        if ($context === null) return;
+        try {
+            $user = current_user() ?? [];
+            $email = trim((string)($user['email'] ?? ''));
+            if ($email === '' || !Mailer::validAddress($email)) {
+                throw new DomainException('Tài khoản chưa có email hợp lệ để nhận mã xác nhận.', 422);
+            }
+            $rate = RateLimiter::shared()->hit('live_order_otp', $context['sub'], 3, 600);
+            if (empty($rate['allowed'])) throw new DomainException('Bạn yêu cầu mã quá nhiều lần. Vui lòng thử lại sau.', 429);
+
+            if (!isset($_SESSION) || !is_array($_SESSION)) $_SESSION = [];
+            $otp = new ChatOrderOtp($_SESSION);
+            $code = $otp->issue($context['sub'], $context['draft']);
+            $mailer = Mailer::fromEnv();
+            $sent = false;
+            try {
+                require_once __DIR__ . '/ChatAgentController.php';
+                $sent = $mailer->send($email, 'SkinSyntax - Mã xác nhận đơn hàng', ChatAgentController::otpEmailHtml($code));
+            } catch (Throwable $e) {
+                $sent = false;
+            }
+            if (!$sent) {
+                $otp->consume($context['sub']);
+                throw new ChatOrderOtpException('Không gửi được email xác nhận. Vui lòng thử lại sau.', 502, 'mail_failed');
+            }
+            if ($mailer->isDemo()) error_log('[live_order_otp demo] code=' . $code);
+            $this->liveJson([
+                'ok' => true, 'email_masked' => Mailer::maskEmail($email),
+                'expires_in' => ChatOrderOtp::TTL, 'resend_in' => ChatOrderOtp::COOLDOWN,
+            ]);
+        } catch (DomainException $e) {
+            $this->liveOrderError($e);
+        } catch (Throwable $e) {
+            error_log('Live order OTP failed: ' . get_class($e));
+            $this->liveJson(['ok' => false, 'code' => 'server_error', 'message' => 'Không thể gửi mã xác nhận lúc này.'], 500);
+        }
+    }
+
+    public function apiLiveOrderConfirm(): void {
+        $context = $this->liveOrderContext();
+        if ($context === null) return;
+        try {
+            if (!isset($_SESSION) || !is_array($_SESSION)) $_SESSION = [];
+            $otp = new ChatOrderOtp($_SESSION);
+            $otp->verify($context['sub'], $context['draft'], (string)($_POST['otp'] ?? ''));
+            $otp->consume($context['sub']);
+        } catch (DomainException $e) {
+            $this->liveOrderError($e);
+            return;
+        } catch (Throwable $e) {
+            error_log('Live order OTP verify failed: ' . get_class($e));
+            $this->liveJson(['ok' => false, 'code' => 'server_error', 'message' => 'Không thể xác nhận lúc này.'], 500);
+            return;
+        }
+        // Số lượng, sản phẩm và ưu đãi lấy từ thẻ đã lưu, không tin giá trị client gửi lên.
+        $offer = $context['offer'];
+        $_POST['live_id'] = $_POST['room_id'] = $context['room'];
+        $_POST['product_id'] = (string)$offer['product_id'];
+        $_POST['deal_id'] = (string)$offer['deal_id'];
+        $_POST['quantity'] = (string)(int)$offer['quantity'];
+        unset($_POST['qty'], $_POST['ma_san_pham'], $_POST['campaign_id']);
+        $_POST['buy_now'] = '1';
+        $this->apiLiveAddToCart();
     }
 
     public function apiLivePing(): void {

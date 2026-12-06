@@ -136,6 +136,11 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
   .ss-deal__meta strong { white-space: normal; }
   .ss-deal__actions{display:flex;align-items:center;gap:6px}.ss-deal__actions .ss-btn{white-space:nowrap;min-height:34px;padding:6px 10px;font-size:12px}
   .ss-live-syna-target{display:inline-flex;width:max-content;max-width:100%;margin:4px 0;padding:4px 8px;border-radius:999px;background:#e8f5ec;color:#155c3b;font-size:11px;font-weight:800}
+  .ss-live-buy{display:grid;gap:8px;margin-top:8px;padding:10px;border:1px solid var(--ss-line);border-radius:12px;background:var(--ss-soft)}
+  .ss-live-buy__item{display:grid;gap:2px;font-size:13px;color:var(--ss-ink)}.ss-live-buy__item strong{font-weight:800}.ss-live-buy__price{color:var(--ss-green-dark);font-weight:800}
+  .ss-live-buy__row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ss-live-buy__row .ss-btn{min-height:34px;padding:6px 12px;font-size:12px;white-space:nowrap}
+  .ss-live-buy__otp{width:9ch;min-height:34px;padding:4px 8px;border:1px solid var(--ss-line);border-radius:8px;font-size:15px;letter-spacing:.2em;text-align:center}
+  .ss-live-buy__note{margin:0;font-size:12px;color:var(--ss-muted)}.ss-live-buy__note--error{color:#b42318;font-weight:700}
   .ss-live-pin-overlay{position:absolute;z-index:7;left:16px;bottom:76px;display:flex;align-items:center;gap:10px;width:min(390px,calc(100% - 32px));padding:9px 11px;border:1px solid rgba(255,255,255,.45);border-radius:14px;background:rgba(10,34,23,.9);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.28);text-align:left;cursor:pointer}
   .ss-live-pin-overlay[hidden]{display:none}.ss-live-pin-overlay img{width:48px;height:48px;flex:none;object-fit:cover;border-radius:9px;background:#fff}.ss-live-pin-overlay__copy{min-width:0;display:grid;gap:3px}.ss-live-pin-overlay__label{color:#9be5b7;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.ss-live-pin-overlay__name{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12px;font-weight:750;line-height:1.3}.ss-live-pin-overlay__price{color:#ffd166;font-size:13px;font-weight:850}
   .ss-live-rewards { margin-top: 10px; }
