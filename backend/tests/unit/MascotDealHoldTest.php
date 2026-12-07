@@ -98,5 +98,24 @@ $check('release_unknown_order_zero', $back3 === 0);
 $c = (new MascotDeal(null))->counts($d, $now);
 $check('release_frees_capacity', $c['remaining'] === 5);
 
+// unbind (đơn ghi lỗi): hold về lại trạng thái giữ, vẫn còn hạn, có thể commit lại với đơn mới
+$d = $mk(['so_suat' => 5, 'holds' => [$hold('u1', 2, $now + 100)], 'holds_made' => ['u1']]);
+$d = MascotDeal::applyCommit($d, 'h_u1', 'u1', 2, 88, $now + 900);
+[$d, $ub] = MascotDeal::applyUnbind($d, 88);
+$h0 = $d['holds'][0];
+$check('unbind_returns_hold_to_active', $ub === 2 && $h0['order_id'] === null && $h0['pay_by'] === null
+    && $h0['released'] === false && $h0['expires_at'] === $now + 100 && $h0['qty'] === 2 && $d['holds_made'] === ['u1']);
+$check('unbind_reduces_sold', $d['sold'] === 0 && $d['sold_by']['u1'] === 0);
+$c = (new MascotDeal(null))->counts($d, $now);
+$check('unbind_hold_counted_as_held', $c['held'] === 2 && $c['sold'] === 0 && $c['remaining'] === 3);
+[$d, $ub2] = MascotDeal::applyUnbind($d, 88);
+$check('unbind_second_returns_zero', $ub2 === 0 && $d['sold'] === 0);
+$check('unbind_commit_again_ok', MascotDeal::canCommit($d, 'h_u1', 'u1', 2, $now) === true);
+$d = MascotDeal::applyCommit($d, 'h_u1', 'u1', 2, 89, $now + 900);
+$check('unbind_recommit_new_order', $d['holds'][0]['order_id'] === 89 && $d['sold'] === 2 && $d['sold_by']['u1'] === 2);
+[$d, $ub3] = MascotDeal::applyUnbind($d, 12345);
+$check('unbind_unknown_order_zero', $ub3 === 0 && $d['sold'] === 2);
+$check('unbind_expired_hold_not_committable', MascotDeal::canCommit(MascotDeal::applyUnbind($d, 89)[0], 'h_u1', 'u1', 1, $now + 100) === false);
+
 echo "{$pass} passed, {$fail} failed" . PHP_EOL;
 exit($fail === 0 ? 0 : 1);

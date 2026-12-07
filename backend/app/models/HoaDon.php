@@ -923,9 +923,10 @@ class HoaDon {
             $this->restoreStockForItems($lineItems);
             if ($mascotCommitStarted) {
                 try {
-                    LiveOffer::mascotStore($this->db)->releaseForOrder($maHoaDonMoi);
+                    // Đơn lỗi phía server: trả hold về trạng thái trước commit để khách vẫn giữ suất đến expires_at.
+                    LiveOffer::mascotStore($this->db)->unbindOrder($maHoaDonMoi);
                 } catch (Throwable $releaseError) {
-                    error_log('Mascot slot release after failed order: ' . get_class($releaseError));
+                    error_log('Mascot slot unbind after failed order: ' . get_class($releaseError));
                 }
             }
             throw $e;

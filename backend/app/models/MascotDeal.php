@@ -438,6 +438,69 @@ class MascotDeal
     }
 
     /**
+     * Gỡ đơn khỏi hold (đơn ghi lỗi): order_id và pay_by về null, trừ sold/sold_by theo qty,
+     * không đụng expires_at, qty, holds_made. Mỗi deal là một findOneAndUpdate pipeline nguyên tử;
+     * gọi lại trả 0. Trả về tổng số suất đã gỡ.
+     */
+    public function unbindOrder(int $orderId): int
+    {
+        $coll = $this->db->{self::COLLECTION};
+        $relCond = ['$and' => [
+            ['$eq' => ['$$h.order_id', $orderId]],
+            ['$ne' => ['$$h.released', true]],
+        ]];
+        $pipeline = [
+            ['$set' => [
+                '_rel' => ['$filter' => ['input' => ['$ifNull' => ['$holds', ['$literal' => []]]], 'as' => 'h', 'cond' => $relCond]],
+            ]],
+            ['$set' => [
+                'sold' => ['$max' => [0, ['$subtract' => [
+                    ['$ifNull' => ['$sold', 0]],
+                    ['$sum' => ['$map' => ['input' => '$_rel', 'as' => 'r', 'in' => '$$r.qty']]],
+                ]]]],
+                'sold_by' => ['$arrayToObject' => ['$map' => [
+                    'input' => ['$objectToArray' => ['$ifNull' => ['$sold_by', ['$literal' => new stdClass()]]]],
+                    'as' => 'e',
+                    'in' => [
+                        'k' => '$$e.k',
+                        'v' => ['$max' => [0, ['$subtract' => [
+                            '$$e.v',
+                            ['$sum' => ['$map' => [
+                                'input' => ['$filter' => ['input' => '$_rel', 'as' => 'r', 'cond' => ['$eq' => ['$$r.owner', '$$e.k']]]],
+                                'as' => 'r', 'in' => '$$r.qty',
+                            ]]],
+                        ]]]],
+                    ],
+                ]]],
+                'holds' => ['$map' => ['input' => '$holds', 'as' => 'h', 'in' => ['$cond' => [
+                    $relCond,
+                    ['$mergeObjects' => ['$$h', ['order_id' => null, 'pay_by' => null]]],
+                    '$$h',
+                ]]]],
+            ]],
+            ['$unset' => ['_rel']],
+        ];
+        $total = 0;
+        for ($i = 0; $i < 50; $i++) {
+            $before = $coll->findOneAndUpdate(
+                ['holds' => ['$elemMatch' => ['order_id' => $orderId, 'released' => ['$ne' => true]]]],
+                $pipeline,
+                ['returnDocument' => MongoDB\Operation\FindOneAndUpdate::RETURN_DOCUMENT_BEFORE]
+            );
+            if ($before === null) {
+                break;
+            }
+            foreach ((array) (self::toPlain($before)['holds'] ?? []) as $h) {
+                $h = (array) $h;
+                if (($h['order_id'] ?? null) === $orderId && empty($h['released'])) {
+                    $total += (int) ($h['qty'] ?? 0);
+                }
+            }
+        }
+        return $total;
+    }
+
+    /**
      * order_id của các suất đã gắn đơn có pay_by < now và chưa trả.
      *
      * @return int[]
@@ -688,6 +751,32 @@ class MascotDeal
                 $o = (string) ($h['owner'] ?? '');
                 $soldBy[$o] = max(0, (int) ($soldBy[$o] ?? 0) - $q);
                 $h['released'] = true;
+                $deal['holds'][$i] = $h;
+            }
+        }
+        $deal['sold'] = max(0, (int) ($deal['sold'] ?? 0) - $back);
+        $deal['sold_by'] = $soldBy;
+        return [$deal, $back];
+    }
+
+    /**
+     * Bản thuần của unbindOrder cho một deal (chỉ cho test đơn vị).
+     *
+     * @return array{0:array,1:int} [deal mới, số suất gỡ]
+     */
+    public static function applyUnbind(array $deal, int $orderId): array
+    {
+        $back = 0;
+        $soldBy = (array) ($deal['sold_by'] ?? []);
+        foreach ((array) ($deal['holds'] ?? []) as $i => $h) {
+            $h = (array) $h;
+            if (($h['order_id'] ?? null) === $orderId && empty($h['released'])) {
+                $q = (int) ($h['qty'] ?? 0);
+                $back += $q;
+                $o = (string) ($h['owner'] ?? '');
+                $soldBy[$o] = max(0, (int) ($soldBy[$o] ?? 0) - $q);
+                $h['order_id'] = null;
+                $h['pay_by'] = null;
                 $deal['holds'][$i] = $h;
             }
         }

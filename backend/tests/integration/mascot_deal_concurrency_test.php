@@ -175,6 +175,24 @@ try {
     $deal->releaseForOrder(601);
     $d7 = $deal->forCampaign('c7')['p'];
     $check('release_one_order_keeps_other', (int) $d7['sold'] === 3 && (int) $d7['sold_by']['u1'] === 0 && (int) $d7['sold_by']['u2'] === 3);
+
+    // ---- gỡ đơn khỏi hold (đơn ghi lỗi): hold vẫn còn, commit lại được ----
+    $deal->saveConfig('c8', 'p', $cfg(5, 3), 'admin');
+    $z = $deal->hold('c8', 'p', 'u1', 2, 1000);
+    $deal->commitHold($z['hold_id'], 'u1', 2, 701, 1900, 1100);
+    $u1 = $deal->unbindOrder(701);
+    $u2 = $deal->unbindOrder(701);
+    $d8 = $deal->forCampaign('c8')['p'];
+    $h8 = (array) $d8['holds'][0];
+    $check('unbind_first_returns_2', $u1 === 2);
+    $check('unbind_second_returns_0', $u2 === 0);
+    $check('unbind_state', (int) $d8['sold'] === 0 && (int) $d8['sold_by']['u1'] === 0
+        && array_key_exists('order_id', $h8) && $h8['order_id'] === null && array_key_exists('pay_by', $h8) && $h8['pay_by'] === null && empty($h8['released'])
+        && (int) $h8['expires_at'] === 1600 && (int) $h8['qty'] === 2 && count((array) $d8['holds_made']) === 1);
+    $check('unbind_hold_still_active', ($deal->activeHold('c8', 'p', 'u1', 1200)['hold_id'] ?? '') === $z['hold_id']
+        && $deal->counts($d8, 1200)['held'] === 2);
+    $check('unbind_not_listed_unpaid', $deal->expiredUnpaidOrders('c8', 99999) === []);
+    $check('unbind_recommit_ok', $deal->commitHold($z['hold_id'], 'u1', 2, 702, null, 1300) === true);
 } catch (Throwable $e) {
     echo 'FAIL exception ' . get_class($e) . ': ' . $e->getMessage() . PHP_EOL;
     $fail++;
