@@ -30,6 +30,25 @@ Cách chạy: luồng nhiều khách gửi HTTP thật tới server fixture bằ
 - Hủy đơn SePay quá hạn và trả suất: cũng dùng transaction nên lỗi cùng lý do trên server thử (log "Mascot live expiry failed ... CommandException", đơn vẫn pending, suất không bị trả nhầm). Phần logic đã có `MascotDealReleaseTest`. Cần chạy lại trên Atlas staging hoặc MongoDB replica set.
 - Video Syna không phát trên server thử (đường dẫn video seed không có thật); không ảnh hưởng deal vì đồng hồ tính phía server.
 
+## Chạy bổ sung trên MongoDB replica set tạm
+
+Cùng ngày, bật một MongoDB 8.0 tạm chế độ replica set một node ở 127.0.0.1:27028 (dữ liệu trong thư mục nháp, không đụng MongoDB 27017/27018 có sẵn và không chạm Atlas), seed database `skinsyntax_live_test_deal9rs`, chạy server fixture ở cổng 18082 trỏ vào đó.
+
+| Bước | Kết quả |
+|---|---|
+| Khách 1 giữ 2 suất, đặt COD: đơn số 1, 2 dòng giá 89.000, `pay_by` null | PASS |
+| Khách 2 giữ 1 suất, đặt chuyển khoản SePay: đơn số 2, giá 89.000, `pay_by` = lúc đặt + 900 giây | PASS |
+| Deal ghi đã bán 3/3 sau hai đơn | PASS |
+| Trang cảm ơn đơn SePay hiện "Chuyển khoản trong 15 phút để giữ giá live"; đơn COD không hiện | PASS |
+| Đơn SePay quá hạn: gọi trạng thái phiên thì đơn số 2 chuyển "Đã hủy", lý do "Quá hạn thanh toán suất giá live", suất trả lại (còn 1, deal mở lại), tồn kho hoàn đúng (18) | PASS |
+| Gọi trạng thái lần nữa: không trả thêm suất | PASS |
+| Đơn COD có hạn trả tiền giả bị đặt nhầm vẫn không bị hủy vì quá hạn | PASS |
+| Admin hủy đơn COD qua `CommerceAftercare::transition`: suất trả lại (đã bán về 0); hủy lần hai không trả thêm | PASS |
+
+### Điểm phát hiện thêm
+
+Khi bước ghi đơn lỗi (lần thử đầu với địa chỉ có dấu bị curl trên Windows gửi sai mã hóa, server báo "Detected invalid UTF-8"), suất giữ của khách bị trả luôn (`released=true`) chứ không quay về trạng thái đang giữ. Khách phải bấm giữ suất lại và tốn một trong hai lượt giữ của mình. Không bán vượt suất, nhưng nên cân nhắc trả hold về trạng thái chưa gắn đơn thay vì thả hẳn khi đơn lỗi. Lỗi mã hóa là do cách gửi lệnh thử, không phải lỗi của trang thanh toán.
+
 ## Việc nên làm tiếp
 
-Chạy lại hai bước trên với MongoDB replica set cục bộ (`mongod --replSet`) hoặc môi trường staging, rồi chạy `e2e/mascot-live-deals.e2e.cjs` khi máy có Playwright.
+Chạy `e2e/mascot-live-deals.e2e.cjs` khi máy có Playwright. Quyết định có giữ lại suất cho khách khi đơn lỗi hay không.
