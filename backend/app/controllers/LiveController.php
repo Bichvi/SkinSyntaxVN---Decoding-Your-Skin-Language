@@ -12,15 +12,24 @@ require_once __DIR__ . '/../services/Mailer.php';
 require_once __DIR__ . '/../services/RateLimiter.php';
 require_once __DIR__ . '/../models/PhienLive.php';
 require_once __DIR__ . '/../services/CacheService.php';
+require_once __DIR__ . '/../models/MascotDeal.php';
+require_once __DIR__ . '/../services/MascotLiveClock.php';
 require_once __DIR__ . '/../services/LiveKitEgressService.php';
 
 class LiveController {
     private const VIEWER_ACTIVE_SECONDS = 45;
 
     private $pdo;
+    /** @var array{deal?:object,campaign?:callable,product?:callable,now?:callable} Ghi đè phụ thuộc mascot (dùng cho test). */
+    private array $mascotDeps = [];
 
     public function __construct($pdo) {
         $this->pdo = $pdo;
+    }
+
+    /** Tiêm phụ thuộc cho API deal mascot: deal (MascotDeal), campaign(id): ?array, product(id): ?array{price,stock}, now(): int. */
+    public function setMascotLiveDeps(array $deps): void {
+        $this->mascotDeps = $deps;
     }
 
     private function recordingPlaybackSecret(): string {
@@ -421,9 +430,24 @@ class LiveController {
                 'duration_seconds' => (float)($doc['duration_seconds'] ?? 0),
                 'product_ids' => $pids,
                 'numbers' => $this->aiIdolShowNumbers($doc),
+                'status' => (string)($doc['status'] ?? ''),
+                'program' => $this->aiIdolProgramPlain($doc['program'] ?? null),
             ];
         } catch (Throwable $e) {
             return null;
+        }
+    }
+
+    /** Chuyển program (BSON) thành mảng PHP thuần; sai dạng thì trả mảng rỗng. */
+    private function aiIdolProgramPlain($program): array {
+        try {
+            if ($program === null) {
+                return [];
+            }
+            $plain = json_decode(json_encode($program), true);
+            return is_array($plain) ? array_values($plain) : [];
+        } catch (Throwable $e) {
+            return [];
         }
     }
 
@@ -2722,6 +2746,213 @@ class LiveController {
             'checkout_url' => $quickBuy ? BASE_URL . '/index.php?r=thanhtoan' : null,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
+    }
+
+    private function mascotJson(array $data, int $code = 200): void {
+        http_response_code($code);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+
+    private function mascotNow(): int {
+        return isset($this->mascotDeps['now']) ? (int)($this->mascotDeps['now'])() : time();
+    }
+
+    private function mascotDealStore(): object {
+        if (isset($this->mascotDeps['deal'])) return $this->mascotDeps['deal'];
+        global $db;
+        return new MascotDeal($db ?? $this->pdo);
+    }
+
+    private function mascotCampaign(string $campaignId): ?array {
+        if (isset($this->mascotDeps['campaign'])) return ($this->mascotDeps['campaign'])($campaignId);
+        if (!preg_match('/^[a-f0-9]{24}$/iD', $campaignId)) return null;
+        global $db;
+        return $this->findAiIdolLive($db ?? $this->pdo, $campaignId);
+    }
+
+    /** @return array{price:int,stock:?int}|null */
+    private function mascotProduct(string $productId): ?array {
+        if (isset($this->mascotDeps['product'])) return ($this->mascotDeps['product'])($productId);
+        global $db;
+        $catalog = new SanPham($db ?? $this->pdo);
+        $product = $catalog->findById($productId, true);
+        if (!$product || !$catalog->isProductAvailable($product)) return null;
+        return ['price' => (int)($product['gia_ban'] ?? 0), 'stock' => $catalog->getProductStock($product)];
+    }
+
+    /** Mã chủ sở hữu suất = mã khách hàng đăng nhập (ma_kh); '' nếu không xác định được. */
+    private function mascotOwnerId(): string {
+        $user = current_user() ?? [];
+        return trim((string)($user['ma_kh'] ?? $user['id'] ?? ''));
+    }
+
+    /** Hook quét lười đơn chuyển khoản quá hạn (Task 6 bổ sung MascotDeal::cancelExpiredLiveTransfers). */
+    private function mascotSweepExpired(object $store, string $campaignId, int $now): void {
+        if (!method_exists($store, 'cancelExpiredLiveTransfers')) return;
+        try {
+            $store->cancelExpiredLiveTransfers($campaignId, $now);
+        } catch (Throwable $e) {
+            error_log('Mascot expiry sweep failed: ' . get_class($e));
+        }
+    }
+
+    public function apiMascotLiveState(): void {
+        while (ob_get_level() > 0 && !isset($this->mascotDeps['now'])) {
+            @ob_end_clean();
+        }
+        $campaignId = trim((string)($_GET['campaign_id'] ?? ''));
+        $now = $this->mascotNow();
+        $empty = ['ok' => true, 'now' => $now, 'current_product' => null, 'deals' => [], 'my_holds' => []];
+        try {
+            $campaign = $this->mascotCampaign($campaignId);
+            if (!$campaign) {
+                $this->mascotJson($empty);
+                return;
+            }
+            $store = $this->mascotDealStore();
+            $this->mascotSweepExpired($store, $campaignId, $now);
+            $owner = '';
+            if (is_logged_in() && !in_array(current_role(), ['admin', 'nhanvien'], true)) {
+                $owner = $this->mascotOwnerId();
+            }
+            $deals = [];
+            $myHolds = [];
+            foreach ($store->forCampaign($campaignId) as $productId => $deal) {
+                $productId = (string)$productId;
+                $counts = $store->counts($deal, $now);
+                $state = MascotLiveClock::dealState($campaign, $deal, $now);
+                $product = $this->mascotProduct($productId);
+                $deals[] = [
+                    'product_id' => $productId,
+                    'gia_live' => (int)($deal['gia_live'] ?? 0),
+                    'gia_goc' => (int)($product['price'] ?? 0),
+                    'so_suat' => (int)($deal['so_suat'] ?? 0),
+                    'sold' => $counts['sold'],
+                    'held' => $counts['held'],
+                    'remaining' => $counts['remaining'],
+                    'open' => $state['open'],
+                    'upcoming' => $state['upcoming'],
+                    'closes_in' => $state['closes_in'],
+                    'gioi_han_moi_khach' => (int)($deal['gioi_han_moi_khach'] ?? 2),
+                ];
+                if ($owner !== '') {
+                    $hold = $store->activeHold($campaignId, $productId, $owner, $now);
+                    if ($hold) {
+                        $myHolds[] = [
+                            'product_id' => $productId,
+                            'qty' => (int)($hold['qty'] ?? 0),
+                            'expires_in' => max(0, (int)($hold['expires_at'] ?? 0) - $now),
+                        ];
+                    }
+                }
+            }
+            $this->mascotJson([
+                'ok' => true, 'now' => $now,
+                'current_product' => MascotLiveClock::currentProduct($campaign, $now),
+                'deals' => $deals, 'my_holds' => $myHolds,
+            ]);
+        } catch (Throwable $e) {
+            error_log('Mascot live state failed: ' . get_class($e));
+            $this->mascotJson($empty);
+        }
+    }
+
+    public function apiMascotLiveHold(): void {
+        while (ob_get_level() > 0 && !isset($this->mascotDeps['now'])) {
+            @ob_end_clean();
+        }
+        if (!$this->livePost()) return;
+        if (!is_logged_in()) {
+            $this->mascotJson(['ok' => false, 'code' => 'unauthorized', 'message' => 'Vui lòng đăng nhập để giữ suất.'], 401);
+            return;
+        }
+        if (in_array(current_role(), ['admin', 'nhanvien'], true)) {
+            $this->mascotJson(['ok' => false, 'code' => 'forbidden', 'message' => 'Hãy dùng tài khoản khách hàng để mua sản phẩm.'], 403);
+            return;
+        }
+        $owner = $this->mascotOwnerId();
+        $campaignId = trim((string)($_POST['campaign_id'] ?? ''));
+        $productId = trim((string)($_POST['product_id'] ?? ''));
+        $qty = (int)($_POST['qty'] ?? 1);
+        $mode = (string)($_POST['mode'] ?? 'cart') === 'buy_now' ? 'buy_now' : 'cart';
+        if ($owner === '') {
+            $this->mascotJson(['ok' => false, 'code' => 'unauthorized', 'message' => 'Vui lòng đăng nhập để giữ suất.'], 401);
+            return;
+        }
+        if ($campaignId === '' || $productId === '' || $qty < 1 || $qty > 99) {
+            $this->mascotJson(['ok' => false, 'code' => 'invalid_request', 'message' => 'Yêu cầu giữ suất không hợp lệ.'], 400);
+            return;
+        }
+        try {
+            $now = $this->mascotNow();
+            $closed = ['ok' => false, 'code' => 'closed', 'message' => 'Deal này đã đóng hoặc chưa mở.'];
+            $campaign = $this->mascotCampaign($campaignId);
+            $store = $this->mascotDealStore();
+            $this->mascotSweepExpired($store, $campaignId, $now);
+            $deal = $campaign ? ($store->forCampaign($campaignId)[$productId] ?? null) : null;
+            if (!$campaign || !$deal || !MascotLiveClock::dealState($campaign, $deal, $now)['open']) {
+                $this->mascotJson($closed, 409);
+                return;
+            }
+            $product = $this->mascotProduct($productId);
+            if (!$product) {
+                $this->mascotJson(['ok' => false, 'code' => 'not_found', 'message' => 'Sản phẩm đã hết hàng hoặc không còn trong phiên.'], 404);
+                return;
+            }
+            if ($product['stock'] !== null && $qty > (int)$product['stock']) {
+                $this->mascotJson(['ok' => false, 'code' => 'limit', 'message' => 'Số lượng vượt tồn kho.'], 422);
+                return;
+            }
+            $res = $store->hold($campaignId, $productId, $owner, $qty, $now);
+            if (empty($res['ok'])) {
+                $code = (string)($res['code'] ?? 'closed');
+                $map = [
+                    'sold_out' => [409, 'Deal đã hết suất.'],
+                    'limit' => [422, 'Bạn đã đạt giới hạn số suất cho deal này.'],
+                    'hold_quota' => [422, 'Bạn đã giữ suất tối đa số lần cho deal này.'],
+                ];
+                if (!isset($map[$code])) {
+                    $this->mascotJson($closed, 409);
+                    return;
+                }
+                $this->mascotJson(['ok' => false, 'code' => $code, 'message' => $map[$code][1]], $map[$code][0]);
+                return;
+            }
+            $held = (int)$res['qty'];
+            $holdId = (string)$res['hold_id'];
+            $expiresIn = max(0, (int)$res['expires_at'] - $now);
+            if (!isset($_SESSION['gio_hang']) || !is_array($_SESSION['gio_hang'])) {
+                $_SESSION['gio_hang'] = [];
+            }
+            $before = (int)($_SESSION['gio_hang'][$productId] ?? 0);
+            $_SESSION['gio_hang'][$productId] = $held;
+            $_SESSION['live_cart_offers'][$productId] = [
+                'kind' => 'mascot', 'campaign' => $campaignId, 'hold_id' => $holdId, 'quantity' => $held,
+            ];
+            if ($mode === 'buy_now') {
+                $_SESSION['checkout_items'] = [$productId => $held];
+                unset($_SESSION['checkout_voucher'], $_SESSION['checkout_points'], $_SESSION['checkout_address_choice'], $_SESSION['checkout_new_receiver']);
+                $_SESSION['checkout_payment_method'] = 'cod';
+            }
+            $cartCount = 0;
+            foreach ($_SESSION['gio_hang'] as $q) {
+                $cartCount += (int)$q;
+            }
+            $message = sprintf('Đã giữ suất, còn %d:%02d để thanh toán', intdiv($expiresIn, 60), $expiresIn % 60);
+            if ($before > 0 && $before !== $held) {
+                $message .= '. Số lượng trong giỏ được đổi thành ' . $held . ' theo số suất giữ.';
+            }
+            $this->mascotJson([
+                'ok' => true, 'hold_id' => $holdId, 'expires_in' => $expiresIn, 'cart_count' => $cartCount,
+                'message' => $message,
+                'checkout_url' => $mode === 'buy_now' ? BASE_URL . '/index.php?r=thanhtoan' : null,
+            ]);
+        } catch (Throwable $e) {
+            error_log('Mascot live hold failed: ' . get_class($e));
+            $this->mascotJson(['ok' => false, 'code' => 'server_error', 'message' => 'Không thể giữ suất lúc này.'], 500);
+        }
     }
 
     /**

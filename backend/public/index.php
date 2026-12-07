@@ -239,7 +239,7 @@ if ($r === 'xulydangnhap' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 } elseif (in_array($r, [
     'giohang', 'them_gio_hang_ajax', 'themgiohang', 'them_gio_hang', 'capnhat_sl_giohang', 'xoa_gio_hang',
     'chuandaithanhtoan', 'thanhtoan', 'dathang', 'xulydathang', 'hoso', 'api_live_add_to_cart',
-    'api_live_order_confirm',
+    'api_live_order_confirm', 'api_mascot_live_hold',
 ], true)) {
     require_once $backendRoot . '/app/services/AccountCartBridge.php';
     AccountCartBridge::begin($pdo);
@@ -797,6 +797,14 @@ switch ($r) {
 
     case 'admin_live_delete_deal':
         (new LiveController($pdo))->adminLiveDeleteDeal();
+        break;
+
+    case 'api_mascot_live_state':
+        (new LiveController($pdo))->apiMascotLiveState();
+        break;
+
+    case 'api_mascot_live_hold':
+        (new LiveController($pdo))->apiMascotLiveHold();
         break;
 
     case 'api_live_add_to_cart':
