@@ -31,8 +31,86 @@ final class LiveOffer {
         return null;
     }
 
-    public static function cartPricing($db, string $productId, int $qty, array $pricing): array {
+    /** Mã chủ suất giữ: cùng quy tắc LiveController::mascotOwnerId (ma_kh rồi id). */
+    public static function mascotOwnerId(?array $user = null): string {
+        if ($user === null) {
+            $user = function_exists('current_user') ? (current_user() ?? []) : [];
+        }
+        return trim((string)($user['ma_kh'] ?? $user['id'] ?? ''));
+    }
+
+    /** Kho suất mascot; $db có thể là CommerceSessionDatabase nên luôn lấy database thật. */
+    public static function mascotStore($db) {
+        require_once __DIR__ . '/../models/MascotDeal.php';
+        if (is_object($db) && method_exists($db, 'raw')) $db = $db->raw();
+        return new MascotDeal($db);
+    }
+
+    /**
+     * Giá live mascot: chỉ khi chính $owner đang giữ suất còn hạn cho sản phẩm và qty <= số suất giữ.
+     * Giá lấy từ hold (đã chụp lúc giữ), không dùng $_SESSION['live_cart_offers'].
+     */
+    public static function mascotPricing($db, string $productId, int $qty, array $pricing, string $owner, ?int $now = null, $store = null): array {
+        if ($owner === '' || $qty < 1) return $pricing;
+        try {
+            $store = $store ?: self::mascotStore($db);
+            $hold = $store->activeHoldForOwner($owner, $productId, $now ?? time());
+        } catch (Throwable $error) {
+            error_log('Mascot cart pricing unavailable: ' . get_class($error));
+            return $pricing;
+        }
+        if (!$hold || $qty > (int)($hold['qty'] ?? 0)) return $pricing;
+        $price = (int)round((float)($hold['gia_live'] ?? 0));
+        if ($price <= 0 || $price >= (int)$pricing['effective_price']) return $pricing;
+        $pricing['effective_price'] = $price;
+        $pricing['is_live_offer'] = true;
+        $pricing['is_mascot_live'] = true;
+        $pricing['mascot_hold_id'] = (string)($hold['hold_id'] ?? '');
+        return $pricing;
+    }
+
+    /**
+     * Sửa số lượng dòng giỏ đang giữ suất. Trả ['allowed'=>bool,'message'=>string,'hold'=>?array].
+     * Không có suất: allowed=true. Tăng quá suất: bị từ chối. Giảm: changeHoldQty. Bỏ dòng ($qty=0): trả suất.
+     */
+    public static function mascotCartChange($db, string $owner, string $productId, int $qty, ?int $now = null, $store = null): array {
+        $result = ['allowed' => true, 'message' => '', 'hold' => null];
+        if ($owner === '') return $result;
+        $now = $now ?? time();
+        try {
+            $store = $store ?: self::mascotStore($db);
+            $hold = $store->activeHoldForOwner($owner, $productId, $now);
+            if (!$hold) return $result;
+            $result['hold'] = $hold;
+            $held = (int)($hold['qty'] ?? 0);
+            if ($qty > $held) {
+                return ['allowed' => false, 'message' => 'Giá live chỉ áp dụng cho số suất bạn đang giữ.', 'hold' => $hold];
+            }
+            if ($qty < $held) {
+                $store->changeHoldQty((string)($hold['hold_id'] ?? ''), $owner, max(0, $qty), $now);
+            }
+        } catch (Throwable $error) {
+            error_log('Mascot cart change failed: ' . get_class($error));
+        }
+        return $result;
+    }
+
+    /** Giỏ thanh toán có dòng giá live mascot (hold còn hạn, qty <= suất giữ, còn hiệu lực)? */
+    public static function hasMascotLine($db, string $owner, array $items, ?int $now = null, $store = null): bool {
+        foreach ($items as $productId => $qty) {
+            $pricing = self::mascotPricing($db, (string)$productId, (int)$qty, ['effective_price' => PHP_INT_MAX], $owner, $now, $store);
+            if (!empty($pricing['is_mascot_live'])) return true;
+        }
+        return false;
+    }
+
+    public static function cartPricing($db, string $productId, int $qty, array $pricing, ?string $owner = null, ?int $now = null, $store = null): array {
         $reference = $_SESSION['live_cart_offers'][$productId] ?? null;
+        if ($owner !== null && $owner !== '') {
+            $mascot = self::mascotPricing($db, $productId, $qty, $pricing, $owner, $now, $store);
+            if (!empty($mascot['is_mascot_live'])) return $mascot;
+        }
+        if (($reference['kind'] ?? '') === 'mascot') return $pricing;
         if (($reference['quantity'] ?? 0) < $qty) return $pricing;
         try {
             $live = (new PhienLive($db))->findById((string)$reference['room']);

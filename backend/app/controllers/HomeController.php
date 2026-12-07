@@ -1650,6 +1650,21 @@ class HomeController {
         }
     }
 
+    /** Mã chủ suất giữ giá live mascot của khách đang đăng nhập ('' nếu không phải khách hàng). */
+    private function mascotLiveOwner(): string {
+        if (!function_exists('current_role') || current_role() !== 'khach_hang') return '';
+        require_once __DIR__ . '/../services/LiveOffer.php';
+        return LiveOffer::mascotOwnerId(current_user() ?? []);
+    }
+
+    /** Trả suất mascot của một dòng giỏ bị xóa. */
+    private function releaseMascotHold(string $productId): void {
+        $owner = $this->mascotLiveOwner();
+        if ($owner === '') return;
+        require_once __DIR__ . '/../services/LiveOffer.php';
+        LiveOffer::mascotCartChange($this->pdo, $owner, $productId, 0);
+    }
+
     public function giohang() {
         // Xử lý POST requests
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -1663,6 +1678,9 @@ class HomeController {
                     set_flash('error', 'Vui lòng tải lại trang giỏ hàng rồi thử lại.');
                     header('Location: ' . BASE_URL . '/index.php?r=giohang', true, 303);
                     return;
+                }
+                foreach (array_keys((array)($_SESSION['gio_hang'] ?? [])) as $clearedId) {
+                    $this->releaseMascotHold((string)$clearedId);
                 }
                 unset($_SESSION['gio_hang'], $_SESSION['live_cart_offers'], $_SESSION['checkout_items'],
                     $_SESSION['checkout_voucher'], $_SESSION['checkout_points'], $_SESSION['checkout_payment_method'],
@@ -1678,14 +1696,23 @@ class HomeController {
                     return;
                 }
                 $qty = max(1, (int)($_POST['qty'] ?? 1));
+                require_once __DIR__ . '/../services/LiveOffer.php';
+                $mascotOwner = $this->mascotLiveOwner();
+                $mascotChange = LiveOffer::mascotCartChange($this->pdo, $mascotOwner, (string)$product_id, $qty);
+                if (!$mascotChange['allowed']) {
+                    http_response_code(422);
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['ok' => false, 'message' => $mascotChange['message'], 'max_qty' => (int)($mascotChange['hold']['qty'] ?? 0)], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
                 $_SESSION['gio_hang'][$product_id] = $qty;
-                if (isset($_SESSION['live_cart_offers'][$product_id]) && ($_POST['include_price'] ?? '') === '1') {
+                if ((isset($_SESSION['live_cart_offers'][$product_id]) || $mascotChange['hold'] !== null) && ($_POST['include_price'] ?? '') === '1') {
                     $product = $this->model->findById((string)$product_id, true);
                     if ($product) {
                         require_once __DIR__ . '/../models/FlashSaleCampaign.php';
                         require_once __DIR__ . '/../services/LiveOffer.php';
                         $pricing = (new FlashSaleCampaign($this->pdo))->resolveEffectivePrice((string)$product_id, null, $product);
-                        $pricing = LiveOffer::cartPricing($this->pdo, (string)$product_id, $qty, $pricing);
+                        $pricing = LiveOffer::cartPricing($this->pdo, (string)$product_id, $qty, $pricing, $mascotOwner);
                         header('Content-Type: application/json; charset=utf-8');
                         echo json_encode(['unit_price' => (int)$pricing['effective_price'], 'is_live_offer' => !empty($pricing['is_live_offer'])]);
                         exit;
@@ -1694,6 +1721,7 @@ class HomeController {
                 http_response_code(200);
                 exit;
             } elseif ($action === 'delete' && $product_id) {
+                $this->releaseMascotHold((string)$product_id);
                 unset($_SESSION['gio_hang'][$product_id], $_SESSION['live_cart_offers'][$product_id]);
                 require_once __DIR__ . '/../services/InteractionLogger.php';
                 InteractionLogger::logCartRemove($product_id);
@@ -1718,7 +1746,7 @@ class HomeController {
                     }
                     $pricing = $campaignModel->resolveEffectivePrice((string)$product_id, null, $product);
                     require_once __DIR__ . '/../services/LiveOffer.php';
-                    $pricing = LiveOffer::cartPricing($this->pdo, (string)$product_id, (int)$qty, $pricing);
+                    $pricing = LiveOffer::cartPricing($this->pdo, (string)$product_id, (int)$qty, $pricing, $this->mascotLiveOwner());
                     $items[$product_id] = [
                         'product' => $product,
                         'qty' => $qty,
@@ -1737,6 +1765,7 @@ class HomeController {
     public function xoaGioHang() {
         $product_id = $_POST['product_id'] ?? $_GET['id'] ?? null;
         if ($product_id && isset($_SESSION['gio_hang'][$product_id])) {
+            $this->releaseMascotHold((string)$product_id);
             unset($_SESSION['gio_hang'][$product_id], $_SESSION['live_cart_offers'][$product_id]);
             require_once __DIR__ . '/../services/InteractionLogger.php';
             InteractionLogger::logCartRemove($product_id);
@@ -2549,7 +2578,7 @@ class HomeController {
             $campaignModel = new FlashSaleCampaign($this->pdo);
             $pricing = $campaignModel->resolveEffectivePrice((string)$productId, null, $product);
             require_once __DIR__ . '/../services/LiveOffer.php';
-            $pricing = LiveOffer::cartPricing($this->pdo, (string)$productId, $qty, $pricing);
+            $pricing = LiveOffer::cartPricing($this->pdo, (string)$productId, $qty, $pricing, $this->mascotLiveOwner());
             $unitPrice = (int)$pricing['effective_price'];
 
             $lineTotal = $unitPrice * $qty;
@@ -6079,6 +6108,10 @@ class HomeController {
         $shippingFee = ShippingPolicy::fee($subtotal);
         $grandTotal = max(0, $subtotal - $discountAmount) + $shippingFee;
         $selectedPaymentMethod = $this->getSelectedCheckoutPaymentMethod();
+        $hasMascotLiveLine = $this->checkoutHasMascotLiveLine($checkoutItems);
+        if ($hasMascotLiveLine && $selectedPaymentMethod === 'vnpay') {
+            $selectedPaymentMethod = 'cod';
+        }
         $qrTransfer = $this->getQrTransferConfig();
         $transferPreview = null;
         if (!empty($qrTransfer['enabled'])) {
@@ -6113,9 +6146,17 @@ class HomeController {
             'grandTotal' => $grandTotal,
             'appliedVoucher' => $appliedVoucher,
             'selectedPaymentMethod' => $selectedPaymentMethod,
+            'hideVnpay' => $hasMascotLiveLine,
             'qrTransfer' => $qrTransfer,
             'transferPreview' => $transferPreview,
         ]);
+    }
+
+    private function checkoutHasMascotLiveLine(array $checkoutItems): bool {
+        $owner = $this->mascotLiveOwner();
+        if ($owner === '') return false;
+        require_once __DIR__ . '/../services/LiveOffer.php';
+        return LiveOffer::hasMascotLine($this->pdo, $owner, $checkoutItems);
     }
 
     public function apDungVoucher(): void {
@@ -6333,6 +6374,13 @@ class HomeController {
             redirect(BASE_URL . '/index.php?r=thanhtoan');
         }
 
+        $hasMascotLiveLine = $this->checkoutHasMascotLiveLine($checkoutItems);
+        if ($hasMascotLiveLine && $hinhThucThanhToan === 'vnpay') {
+            set_flash('error', 'Sản phẩm giá live chỉ thanh toán bằng COD hoặc chuyển khoản QR.');
+            redirect(BASE_URL . '/index.php?r=thanhtoan');
+            return;
+        }
+
         if ($hinhThucThanhToan === 'vnpay') {
             $vnpayPreflight = new VnpayService();
             if (!$vnpayPreflight->isConfigured()) {
@@ -6388,6 +6436,8 @@ class HomeController {
                 'ma_giam_gia' => $appliedVoucher['voucher']['ma_code'] ?? '',
                 'checkout_items' => $checkoutItems,
                 'apply_live_offers' => (bool)array_intersect_key((array)($_SESSION['live_cart_offers'] ?? []), $checkoutItems),
+                'apply_mascot_live' => $this->mascotLiveOwner() !== '',
+                'mascot_owner' => $this->mascotLiveOwner(),
             ]);
 
             $_SESSION['commerce_completed_checkout'][$checkoutKey]=$maHoaDon;

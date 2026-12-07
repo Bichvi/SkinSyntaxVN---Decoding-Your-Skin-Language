@@ -116,6 +116,11 @@ class HoaDon {
     }
 
     private function fetchProductPrice(string $productId, int $liveOfferQuantity = 0): int {
+        return (int)$this->fetchProductPricing($productId, $liveOfferQuantity)['effective_price'];
+    }
+
+    /** Giống fetchProductPrice nhưng trả cả mảng giá; $mascotOwner/$mascotQty chỉ dùng cho dòng giá live mascot. */
+    private function fetchProductPricing(string $productId, int $liveOfferQuantity = 0, string $mascotOwner = '', int $mascotQty = 0): array {
         $product = $this->findProductForStock($productId);
 
         if (!$product) {
@@ -125,11 +130,34 @@ class HoaDon {
         require_once __DIR__ . '/FlashSaleCampaign.php';
         $campaignModel = new FlashSaleCampaign($this->db);
         $pricing = $campaignModel->resolveEffectivePrice($productId, null, $product);
+        if ($mascotOwner !== '') {
+            require_once __DIR__ . '/../services/LiveOffer.php';
+            $mascot = LiveOffer::mascotPricing($this->db, $productId, $mascotQty, $pricing, $mascotOwner);
+            if (!empty($mascot['is_mascot_live'])) return $mascot;
+        }
         if ($liveOfferQuantity > 0) {
             require_once __DIR__ . '/../services/LiveOffer.php';
             $pricing = LiveOffer::cartPricing($this->db, $productId, $liveOfferQuantity, $pricing);
         }
-        return (int)$pricing['effective_price'];
+        return $pricing;
+    }
+
+    /**
+     * Chuyển các suất giữ giá live mascot thành đơn (nguyên tử từng suất). Một suất không còn hợp lệ
+     * thì ném RuntimeException; người gọi chịu trách nhiệm releaseForOrder cho các suất đã commit.
+     * @param array<int,array{hold_id:string,qty:int}> $lines
+     */
+    private function commitMascotLines(array $lines, string $owner, int $orderId, string $paymentMethod, ?int $now = null, $store = null): void {
+        if (!$lines) return;
+        $now = $now ?? time();
+        $payBy = $paymentMethod === 'bank_transfer_qr' ? $now + 900 : null;
+        require_once __DIR__ . '/../services/LiveOffer.php';
+        $store = $store ?: LiveOffer::mascotStore($this->db);
+        foreach ($lines as $line) {
+            if (!$store->commitHold((string)$line['hold_id'], $owner, (int)$line['qty'], $orderId, $payBy, $now)) {
+                throw new RuntimeException('Giá sản phẩm trong phiên live vừa thay đổi. Vui lòng kiểm tra lại giỏ hàng.');
+            }
+        }
     }
 
     private function findProductForStock(string $productId): ?array {
@@ -739,13 +767,24 @@ class HoaDon {
         $lineItems = [];
         $subtotal = 0;
         $applyLiveOffers = !empty($payload['apply_live_offers']);
+        // Chỉ luồng giỏ web đặt cờ này; đơn của ChatAgent đi đúng đường cũ.
+        $mascotOwner = !empty($payload['apply_mascot_live']) ? trim((string)($payload['mascot_owner'] ?? $maKh)) : '';
+        $mascotLines = [];
 
         foreach ($checkoutItems as $maSanPham => $soLuongRaw) {
             $maSanPham = trim((string)$maSanPham);
             if ($maSanPham === '') continue;
 
             $soLuong = max(1, (int)$soLuongRaw);
-            $donGia = $this->fetchProductPrice($maSanPham, $applyLiveOffers ? $soLuong : 0);
+            if ($mascotOwner !== '') {
+                $linePricing = $this->fetchProductPricing($maSanPham, $applyLiveOffers ? $soLuong : 0, $mascotOwner, $soLuong);
+                $donGia = (int)$linePricing['effective_price'];
+                if (!empty($linePricing['is_mascot_live'])) {
+                    $mascotLines[] = ['hold_id' => (string)$linePricing['mascot_hold_id'], 'qty' => $soLuong];
+                }
+            } else {
+                $donGia = $this->fetchProductPrice($maSanPham, $applyLiveOffers ? $soLuong : 0);
+            }
             $lineTotal = $donGia * $soLuong;
             $subtotal += $lineTotal;
 
@@ -823,7 +862,12 @@ class HoaDon {
 
         $tierReserved = false;
         $orderInsertStarted = false;
+        $mascotCommitStarted = false;
         try {
+            if ($mascotLines) {
+                $mascotCommitStarted = true;
+                $this->commitMascotLines($mascotLines, $mascotOwner, $maHoaDonMoi, $hinhThucThanhToan);
+            }
             if ($tierVoucher) {
                 $tierReserved = $tierVoucher->reserve($maGiamGia, $maKh, $tamTinh, $soTienGiam, $tierReservation);
                 if (!$tierReserved) throw new RuntimeException('Voucher lên hạng đã hết hạn, đã dùng hoặc không thuộc tài khoản này.');
@@ -877,6 +921,13 @@ class HoaDon {
                 }
             }
             $this->restoreStockForItems($lineItems);
+            if ($mascotCommitStarted) {
+                try {
+                    LiveOffer::mascotStore($this->db)->releaseForOrder($maHoaDonMoi);
+                } catch (Throwable $releaseError) {
+                    error_log('Mascot slot release after failed order: ' . get_class($releaseError));
+                }
+            }
             throw $e;
         }
     }

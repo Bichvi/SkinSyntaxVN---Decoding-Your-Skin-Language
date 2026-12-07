@@ -238,6 +238,7 @@ $hasDefaultReceiver = !empty($hasDefaultReceiver);
               </span>
             </label>
 
+            <?php if (empty($hideVnpay)): ?>
             <label for="paymentMethodVnpay" class="payment-option <?= $selectedPaymentMethod === 'vnpay' ? 'active' : '' ?>">
               <input type="radio" id="paymentMethodVnpay" name="hinh_thuc_thanh_toan" value="vnpay" <?= $selectedPaymentMethod === 'vnpay' ? 'checked' : '' ?>>
               <span>
@@ -257,6 +258,9 @@ $hasDefaultReceiver = !empty($hasDefaultReceiver);
                 </div>
               </div>
             </div>
+            <?php else: ?>
+              <p class="small text-muted mb-2">Sản phẩm giá live chỉ thanh toán bằng COD hoặc chuyển khoản QR.</p>
+            <?php endif; ?>
 
             <label for="paymentMethodBankQr" class="payment-option <?= $selectedPaymentMethod === 'bank_transfer_qr' ? 'active' : '' ?> <?= !empty($qrTransfer['enabled']) ? '' : 'payment-option--disabled' ?>">
               <input type="radio" id="paymentMethodBankQr" name="hinh_thuc_thanh_toan" value="bank_transfer_qr" <?= $selectedPaymentMethod === 'bank_transfer_qr' ? 'checked' : '' ?> <?= !empty($qrTransfer['enabled']) ? '' : 'disabled' ?>>
