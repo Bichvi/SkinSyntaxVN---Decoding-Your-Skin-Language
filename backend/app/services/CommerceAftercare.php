@@ -11,6 +11,7 @@ final class CommerceAftercare
 {
     private $db;
     private array $stockEvents=[];
+    private array $mascotRelease=[];
 
     public function __construct($db)
     {
@@ -75,7 +76,8 @@ final class CommerceAftercare
     public function transition(int $id, string $target, string $reason, array $actor, array $delivery = []): bool
     {
         $target = CommercePolicy::status($target);
-        return $this->locked($id, function ($order, $opts) use ($id,$target,$reason,$actor,$delivery) {
+        $this->mascotRelease=[];
+        $result = $this->locked($id, function ($order, $opts) use ($id,$target,$reason,$actor,$delivery) {
             $customer = ($actor['role'] ?? '') === 'khach_hang';
             if ($customer) {
                 if ($target !== 'cancelled' || !$this->owner($order,(string)($actor['email'] ?? ''),$opts)) {
@@ -140,6 +142,7 @@ final class CommerceAftercare
                 }
                 $set['da_hoan_diem']=true;
                 $this->restoreVoucher($order,$opts);$set['commerce_voucher_restored']=true;
+                $this->mascotRelease[$id]=true;
                 if (CommercePolicy::paid($order) && (int)($order['tong_tien'] ?? 0)>0) {
                     $key='cancel:'.$id;
                     $this->db->order_aftercare->updateOne(['_id'=>$key],['$setOnInsert'=>[
@@ -161,6 +164,22 @@ final class CommerceAftercare
             (new HoaDon($this->db))->syncLoyaltyForCustomer((int)$order['ma_kh'],$opts);
             return true;
         });
+        $this->releaseMascotSlots();
+        return $result;
+    }
+
+    /** Sau khi giao dịch hủy đã commit: trả suất giá live mascot (idempotent, lỗi chỉ ghi log, không chặn hủy). */
+    private function releaseMascotSlots(): void
+    {
+        $ids=array_keys($this->mascotRelease);$this->mascotRelease=[];
+        foreach ($ids as $orderId) {
+            try {
+                require_once __DIR__ . '/LiveOffer.php';
+                MascotDeal::releaseSafely(LiveOffer::mascotStore($this->db),(int)$orderId);
+            } catch (\Throwable $e) {
+                error_log('Mascot slot release skipped for order '.(int)$orderId.': '.get_class($e));
+            }
+        }
     }
 
     public function items(int $id, array $opts=[]): array

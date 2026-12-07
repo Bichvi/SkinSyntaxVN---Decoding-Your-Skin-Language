@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Kho deal livestream mascot Syna (collection ai_live_deals).
  * validateConfig() và counts() là logic thuần, dùng được khi $db = null.
  */
-final class MascotDeal
+class MascotDeal
 {
     public const COLLECTION = 'ai_live_deals';
     public const HOLD_SECONDS = 600;
@@ -463,6 +463,70 @@ final class MascotDeal
             }
         }
         return array_map('intval', array_keys($ids));
+    }
+
+    /**
+     * Phân loại đơn có suất quá hạn thanh toán: cancel | release (đơn đã hủy, chỉ trả suất) | skip.
+     * Chỉ đơn bank_transfer_qr chưa thanh toán bị hủy; COD và đơn đã trả tiền không bao giờ.
+     */
+    public static function classifyExpiredOrder(array $order): string
+    {
+        require_once __DIR__ . '/../services/CommercePolicy.php';
+        if (strtolower(trim((string) ($order['hinh_thuc_thanh_toan'] ?? ''))) !== 'bank_transfer_qr') {
+            return 'skip';
+        }
+        if (CommercePolicy::paid($order)) {
+            return 'skip';
+        }
+        $status = CommercePolicy::status((string) ($order['trang_thai_normalized'] ?? $order['trang_thai'] ?? ''));
+        if ($status === 'cancelled') {
+            return 'release';
+        }
+        return 'cancel';
+    }
+
+    /** Trả suất nhưng không bao giờ ném lỗi (dùng trong luồng hủy đơn). Trả 0 nếu lỗi. */
+    public static function releaseSafely(MascotDeal $store, int $orderId): int
+    {
+        try {
+            return $store->releaseForOrder($orderId);
+        } catch (Throwable $e) {
+            error_log('Mascot release failed for order ' . $orderId . ': ' . get_class($e));
+            return 0;
+        }
+    }
+
+    /**
+     * Hủy các đơn SePay giữ giá live quá hạn 15 phút chưa trả tiền; trả suất. Trả số đơn đã hủy.
+     * $loadOrder và $cancel chỉ để thay thế khi test.
+     */
+    public function cancelExpiredLiveTransfers(?string $campaignId, int $now, ?callable $loadOrder = null, ?callable $cancel = null): int
+    {
+        $loadOrder ??= fn(int $id) => ($row = $this->db->hoa_don->findOne(['ma_hoa_don' => $id])) ? (array) $row : null;
+        $cancel ??= function (int $id, string $reason, array $actor): bool {
+            require_once __DIR__ . '/../services/CommerceAftercare.php';
+            return (new CommerceAftercare($this->db))->transition($id, 'cancelled', $reason, $actor);
+        };
+        $actor = ['role' => 'system', 'id' => 'payment_expiry', 'name' => 'Hệ thống'];
+        $done = 0;
+        foreach ($this->expiredUnpaidOrders($campaignId, $now) as $orderId) {
+            try {
+                $order = $loadOrder((int) $orderId);
+                if (!$order) {
+                    continue;
+                }
+                $kind = self::classifyExpiredOrder($order);
+                if ($kind === 'release') {
+                    $this->releaseForOrder((int) $orderId);
+                } elseif ($kind === 'cancel' && $cancel((int) $orderId, 'Quá hạn thanh toán suất giá live', $actor)) {
+                    $done++;
+                    $this->releaseForOrder((int) $orderId);
+                }
+            } catch (Throwable $e) {
+                error_log('Mascot live expiry failed for order ' . (int) $orderId . ': ' . get_class($e));
+            }
+        }
+        return $done;
     }
 
     /**

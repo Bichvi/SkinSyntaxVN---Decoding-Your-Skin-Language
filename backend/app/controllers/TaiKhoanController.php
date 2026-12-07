@@ -339,6 +339,12 @@ class TaiKhoanController {
         if (!$pendingReviewTab && !$aftercareTab) {
             $this->hoaDonModel->cancelExpiredQrOrders(24);
             $this->hoaDonModel->cancelExpiredVnpayOrders(15);
+            try {
+                require_once __DIR__ . '/../services/LiveOffer.php';
+                LiveOffer::mascotStore($this->pdo)->cancelExpiredLiveTransfers(null, time());
+            } catch (Throwable $e) {
+                error_log('Mascot live expiry skipped: ' . get_class($e));
+            }
         }
         $nguoiDungId = (int)($user['id'] ?? 0);
         $email = trim((string)($user['email'] ?? ''));
