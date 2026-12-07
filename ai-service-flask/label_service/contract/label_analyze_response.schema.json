@@ -16,7 +16,24 @@
         "brand": {"type": "string", "maxLength": 200},
         "product_type": {"enum": ["cleanser", "toner", "serum", "moisturizer", "sunscreen", "mask", "other"]},
         "matched_product_id": {"type": ["string", "null"]},
-        "match_score": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+        "match_score": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "net_size": {"type": "string", "maxLength": 20},
+        "match_status": {"enum": ["matched", "ambiguous", "none"]},
+        "variants": {"type": "array", "items": {"$ref": "#/$defs/variant"}},
+        "selected_variant_id": {"type": ["string", "null"]},
+        "candidates": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["name", "variants", "selected_variant_id"],
+            "properties": {
+              "name": {"type": "string"},
+              "variants": {"type": "array", "items": {"$ref": "#/$defs/variant"}},
+              "selected_variant_id": {"type": ["string", "null"]}
+            }
+          }
+        }
       }
     },
     "ingredients": {
@@ -102,7 +119,7 @@
         "required": ["product_id", "reason_code", "reason_params"],
         "properties": {
           "product_id": {"type": "string"},
-          "reason_code": {"enum": ["gentler_fits_skin", "no_cart_conflict"]},
+          "reason_code": {"enum": ["gentler_fits_skin", "no_cart_conflict", "similar_formula"]},
           "reason_params": {"type": "array", "items": {"type": "string"}},
           "overlaps": {
             "type": "array",
@@ -123,6 +140,7 @@
         }
       }
     },
+    "alternatives_kind": {"enum": ["gentler", "same_use", "similar_formula"]},
     "warnings": {
       "type": "array",
       "uniqueItems": true,
@@ -149,6 +167,16 @@
     }
   },
   "$defs": {
+    "variant": {
+      "type": "object",
+      "required": ["product_id", "size_label", "is_combo", "in_stock"],
+      "properties": {
+        "product_id": {"type": "string"},
+        "size_label": {"type": "string", "maxLength": 20},
+        "is_combo": {"type": "boolean"},
+        "in_stock": {"type": "boolean"}
+      }
+    },
     "findings": {
       "type": "array",
       "items": {

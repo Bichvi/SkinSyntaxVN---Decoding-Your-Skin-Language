@@ -28,7 +28,12 @@
   var TEXT_MIN = 20;
   var TEXT_MAX = 6000;
 
-  var deps = { escapeHtml: null, renderProductCards: null, baseUrl: '' };
+  var TYPE_LABELS = { cleanser: 'sữa rửa mặt', toner: 'toner', serum: 'serum', moisturizer: 'kem dưỡng', sunscreen: 'kem chống nắng', mask: 'mặt nạ', other: 'sản phẩm' };
+  var MAX_CANDIDATES = 3;
+  var LOGIN_NOTE = 'Bạn cần đăng nhập để đặt hàng ngay trong chat.';
+  var STAFF_NOTE = 'Tài khoản nhân viên không đặt hàng được';
+
+  var deps = { escapeHtml: null, renderProductCards: null, baseUrl: '', role: 'guest', loginUrl: 'index.php?auth=login' };
   var currentId = '';
   var states = {};  // msgId -> {skin_type, sensitive} (đã chọn tay)
   var drafts = {};  // msgId -> chữ đang sửa dở
@@ -124,6 +129,7 @@
     if (product.brand) { out.brand = String(product.brand); }
     var type = validProductType(product.product_type);
     if (type) { out.product_type = type; }
+    if (product.net_size) { out.net_size = String(product.net_size); }
     out.csrf = csrf || '';
     if (conversationId) { out.conversation_id = String(conversationId); }
     return out;
@@ -143,14 +149,121 @@
     return n;
   }
 
+  function typeLabel(type) {
+    return TYPE_LABELS[type] || TYPE_LABELS.other;
+  }
+
+  // Trạng thái khớp shop của một kết quả: matched (một món, có thể nhiều dung tích), ambiguous, none.
+  function shopState(result) {
+    var product = (result && result.product) || {};
+    var status = product.match_status;
+    var variants = Array.isArray(product.variants) ? product.variants.filter(function (v) { return v && v.product_id != null; }) : [];
+    var selected = String(product.selected_variant_id || product.matched_product_id || '').trim();
+    if (!status) { status = selected ? 'matched' : 'none'; }
+    if (status === 'ambiguous') {
+      var cands = Array.isArray(product.candidates) ? product.candidates.filter(function (c) { return c && typeof c === 'object'; }) : [];
+      return { mode: 'ambiguous', candidates: cands.slice(0, MAX_CANDIDATES), variants: [], id: '', name: String(product.name || '') };
+    }
+    if (status !== 'matched' || !selected) {
+      return { mode: 'none', variants: [], id: '', name: String(product.name || '') };
+    }
+    var chosen = null;
+    variants.forEach(function (v) { if (String(v.product_id) === selected) { chosen = v; } });
+    // chưa có đường dẫn an toàn thì coi như shop không bán (không đủ cơ sở để cho đặt hàng)
+    if (!safeUrl(product.url) && !(chosen && safeUrl(chosen.url))) {
+      return { mode: 'none', variants: [], id: '', name: String(product.name || '') };
+    }
+    var allOut = variants.length > 0 && variants.every(function (v) { return v.in_stock === false; });
+    // biến thể đang chọn hết hàng mà còn biến thể khác còn hàng thì ưu tiên biến thể còn hàng đầu tiên
+    if (chosen && chosen.in_stock === false) {
+      var alt = null;
+      variants.forEach(function (v) { if (!alt && v && v.in_stock !== false && v.product_id) { alt = v; } });
+      if (alt) { chosen = alt; selected = String(alt.product_id); }
+    }
+    var chosenOut = !!chosen && chosen.in_stock === false;
+    return { mode: 'matched', variants: variants, id: selected, name: String((chosen && chosen.name) || product.name || ''), allOut: allOut, chosenOut: chosenOut };
+  }
+
+  function sentenceFor(kind, name, id, type) {
+    var ref = id ? ' (mã SP ' + id + ')' : '';
+    if (kind === 'buy') { return 'Mình muốn đặt mua 1 ' + name + ref; }
+    if (kind === 'routine') { return 'Xếp routine sáng/tối có ' + name + ref + ' cho da của mình'; }
+    if (kind === 'details') { return 'Cho mình biết chi tiết ' + name + ref + ': công dụng, cách dùng, ai nên dùng'; }
+    return 'Gợi ý thêm ' + type + ' cùng công dụng với ' + name + ', hợp da của mình';
+  }
+
+  // Các nút hành động dưới thẻ. Chưa chọn dòng (ambiguous) thì chưa có nút nào.
+  function actionButtons(result) {
+    var st = shopState(result);
+    if (st.mode === 'ambiguous') { return []; }
+    var product = (result && result.product) || {};
+    var name = truncateName(st.name || product.name) || 'sản phẩm vừa quét';
+    var type = typeLabel(product.product_type);
+    var id = st.mode === 'matched' ? st.id : '';
+    var out = [{ label: 'Nhận routine với sản phẩm này', action: 'routine', text: sentenceFor('routine', name, id, type) }];
+    if (id) { out.push({ label: 'Mua ngay', action: 'buy', text: sentenceFor('buy', name, id, type), disabled: !!(st.allOut || st.chosenOut) }); }
+    out.push({ label: 'Hỏi chi tiết sản phẩm', action: 'details', text: sentenceFor('details', name, id, type) });
+    if (id) { out.push({ label: 'Thêm vào giỏ', action: 'cart', productId: id, disabled: !!(st.allOut || st.chosenOut) }); }
+    out.push({ label: 'Gợi ý sản phẩm cùng loại', action: 'similar', text: sentenceFor('similar', name, id, type) });
+    return out;
+  }
+
+  function buyDecision(role) {
+    if (role === 'khach_hang') { return 'send'; }
+    if (role === 'guest' || !role) { return 'login'; }
+    return 'staff';
+  }
+
+  function cloneResult(result, productPatch) {
+    var next = {};
+    Object.keys(result).forEach(function (k) { next[k] = result[k]; });
+    var product = {};
+    Object.keys(result.product || {}).forEach(function (k) { product[k] = result.product[k]; });
+    Object.keys(productPatch).forEach(function (k) { product[k] = productPatch[k]; });
+    next.product = product;
+    return next;
+  }
+
+  function applyVariant(result, variantId) {
+    var vars = (result && result.product && Array.isArray(result.product.variants)) ? result.product.variants : [];
+    var found = null;
+    vars.forEach(function (v) { if (v && String(v.product_id) === String(variantId)) { found = v; } });
+    if (!found) { return result; }
+    var patch = { selected_variant_id: String(found.product_id), matched_product_id: String(found.product_id) };
+    if (found.url) { patch.url = found.url; }
+    if (found.name) { patch.name = found.name; }
+    return cloneResult(result, patch);
+  }
+
+  function applyCandidate(result, index) {
+    var cands = shopState(result).candidates || [];
+    var cand = cands[Number(index)];
+    if (!cand) { return result; }
+    var vars = Array.isArray(cand.variants) ? cand.variants : [];
+    var sel = String(cand.selected_variant_id || (vars[0] && vars[0].product_id) || '');
+    var chosen = null;
+    vars.forEach(function (v) { if (v && String(v.product_id) === sel) { chosen = v; } });
+    if (chosen && chosen.in_stock === false) {
+      var inStock = null;
+      vars.forEach(function (v) { if (!inStock && v && v.in_stock !== false && v.product_id) { inStock = v; } });
+      if (inStock) { chosen = inStock; sel = String(inStock.product_id); }
+    }
+    if (!chosen) { return result; }
+    var patch = {
+      match_status: 'matched', variants: vars, selected_variant_id: sel, matched_product_id: sel,
+      candidates: [], name: String(chosen.name || cand.name || (result.product && result.product.name) || '')
+    };
+    if (chosen.url) { patch.url = chosen.url; }
+    return cloneResult(result, patch);
+  }
+
+  // Chip câu hỏi xung đột (nếu có), đặt trước các nút hành động.
   function followUpTexts(result) {
-    var name = truncateName(result && result.product && result.product.name) || 'sản phẩm vừa quét';
     var conflicts = Array.isArray(result && result.conflicts) ? result.conflicts : [];
     var first = conflicts[0] ? String((conflicts[0].cart_product && conflicts[0].cart_product.name) || conflicts[0].cart_product_name || '') : '';
-    var out = [];
-    out.push(first ? 'Dùng ' + name + ' chung với ' + truncateName(first) + ' được không?' : name + ' có hợp với da mình không?');
-    out.push('Xếp routine sáng/tối có ' + name + ' cho tôi');
-    return out;
+    if (!first) { return []; }
+    var name = truncateName(shopState(result).name || (result && result.product && result.product.name)) || 'sản phẩm vừa quét';
+    return ['Dùng ' + name + ' chung với ' + truncateName(first) + ' được không?'];
   }
 
   function buildEditPayload(result, text, csrf, conversationId) {
@@ -203,21 +316,44 @@
     return '<ul class="ai-label-card__tips">' + TIPS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
   }
 
+  function renderVariantRow(result, st) {
+    if (!st.variants.length) { return ''; }
+    var net = String((result.product && result.product.net_size) || '').trim();
+    var chips = st.variants.map(function (v) {
+      var id = String(v.product_id);
+      var out = v.in_stock === false;
+      var label = String(v.size_label || '').trim() || truncateName(v.name) || id;
+      if (v.is_combo) { label += ' (combo)'; }
+      return '<button type="button" class="ai-label-card__chip ai-label-card__chip--variant" data-ls-action="variant" data-ls-variant-id="' + esc(id)
+        + '" aria-pressed="' + (id === st.id ? 'true' : 'false') + '"' + (out ? ' disabled' : '') + '>'
+        + esc(label) + (out ? ' · Hết hàng' : '') + '</button>';
+    }).join('');
+    return '<div class="ai-label-card__variants"><div class="ai-label-card__muted">'
+      + (net ? 'Bạn quét bản ' + esc(net) + ', shop có:' : 'Shop có:') + '</div><div class="ai-label-card__chips">' + chips + '</div>'
+      + (st.allOut ? '<div class="ai-label-card__note" role="note">Tạm hết hàng</div>' : '') + '</div>';
+  }
+
+  function renderPicker(st) {
+    return '<div class="ai-label-card__picker"><div class="ai-label-card__title">Bạn đang cầm sản phẩm nào?</div>'
+      + st.candidates.map(function (c, i) {
+        return '<button type="button" class="ai-label-card__btn" data-ls-action="pick-line" data-ls-index="' + i + '">'
+          + esc(truncateName(c.name) || 'Sản phẩm ' + (i + 1)) + '</button>';
+      }).join('') + '</div>';
+  }
+
   function renderHeader(result) {
     var product = result.product || {};
+    var st = shopState(result);
     var name = String(product.name || '').trim();
     var brand = String(product.brand || '').trim();
-    var shop = safeUrl(product.url);
-    var matchedId = String(product.matched_product_id || '').trim();
+    var shop = st.mode === 'matched' ? safeUrl(product.url) : '';
     if (!name && !brand && !shop) { return ''; }
-    // nút dùng chung trình xử lý [data-ai-add-cart] của widget (them_gio_hang_ajax), chỉ khi PHP đã xác nhận món có trong shop
-    var addCart = shop && matchedId
-      ? '<button type="button" class="ai-label-card__addcart" data-ai-add-cart="' + esc(matchedId) + '">🛒 Thêm vào giỏ</button>'
-      : '';
     return '<div class="ai-label-card__head">'
       + '<div class="ai-label-card__name">' + esc(name || 'Sản phẩm trong ảnh') + '</div>'
       + (brand ? '<div class="ai-label-card__brand">' + esc(brand) + '</div>' : '')
-      + (shop ? '<div class="ai-label-card__shoprow"><a class="ai-label-card__shop" href="' + esc(shop) + '">✓ Có bán tại shop</a>' + addCart + '</div>' : '')
+      + (shop ? '<div class="ai-label-card__shoprow"><a class="ai-label-card__shop" href="' + esc(shop) + '">Có bán tại shop</a></div>' : '')
+      + (st.mode === 'matched' && shop ? renderVariantRow(result, st) : '')
+      + (st.mode === 'ambiguous' ? renderPicker(st) : '')
       + '</div>';
   }
 
@@ -347,12 +483,22 @@
     var alts = Array.isArray(result.alternatives) ? result.alternatives : [];
     var warnings = Array.isArray(result.warnings) ? result.warnings : [];
     if (!alts.length || warnings.indexOf('graph_degraded') !== -1) { return ''; }
+    var kind = result.alternatives_kind;
     var mapped = alts.map(function (a) {
+      var params = Array.isArray(a.reason_params) ? a.reason_params.filter(function (x) { return typeof x === 'string' && x.trim(); }) : [];
+      var summary = kind === 'similar_formula' && params.length ? 'Cùng hoạt chất: ' + params.join(', ') : (ALT_REASON[a.reason_code] || '');
       return {
         id: a.id, name: a.name, brand: a.brand || '', price: a.price, image_url: a.image_url, detail_url: safeUrl(a.url),
-        summary: ALT_REASON[a.reason_code] || ''
+        summary: summary
       };
     });
+    var title = 'Gợi ý thay thế dịu nhẹ hơn';
+    if (kind === 'same_use') {
+      var skin = SKIN_LABELS[(result.skin_fit && result.skin_fit.profile && result.skin_fit.profile.skin_type) || ''];
+      title = skin ? 'Cùng công dụng, hợp ' + skin.toLowerCase() : 'Cùng công dụng';
+    } else if (kind === 'similar_formula') {
+      title = 'Shop chưa bán món này, đây là các món có thành phần gần giống nhất';
+    }
     var cards = '';
     if (typeof deps.renderProductCards === 'function') {
       var rendered = deps.renderProductCards(mapped) || [];
@@ -367,13 +513,23 @@
           + (p.summary ? '<div class="ai-label-card__muted">' + esc(p.summary) + '</div>' : '') + '</div>';
       }).join('');
     }
-    return '<div class="ai-label-card__block ai-label-card__alts"><div class="ai-label-card__title">Gợi ý thay thế dịu nhẹ hơn</div>' + cards + '</div>';
+    return '<div class="ai-label-card__block ai-label-card__alts"><div class="ai-label-card__title">' + esc(title) + '</div>' + cards + '</div>';
   }
 
   function renderFollowUps(result) {
-    return '<div class="ai-label-card__followups">' + followUpTexts(result).map(function (t) {
+    var chips = followUpTexts(result).map(function (t) {
       return '<button type="button" class="ai-label-card__chipbtn" data-ls-action="followup" data-ls-text-value="' + esc(t) + '">' + esc(t) + '</button>';
-    }).join('') + '</div>';
+    }).join('');
+    var buttons = actionButtons(result).map(function (b) {
+      var dis = b.disabled ? ' disabled' : '';
+      if (b.action === 'cart') {
+        // không có data-ls-action: trình xử lý [data-ai-add-cart] của widget nhận click
+        return '<button type="button" class="ai-label-card__chipbtn" data-ai-add-cart="' + esc(b.productId) + '"' + dis + '>' + esc(b.label) + '</button>';
+      }
+      return '<button type="button" class="ai-label-card__chipbtn" data-ls-action="' + b.action + '"' + dis + '>' + esc(b.label) + '</button>';
+    }).join('');
+    if (!chips && !buttons) { return ''; }
+    return '<div class="ai-label-card__followups ai-label-card__actions">' + chips + buttons + '</div>';
   }
 
   function renderCard(result, msgId, state) {
@@ -471,6 +627,8 @@
     if (!widget || !opts.endpoint || typeof opts.addMessage !== 'function') { return; }
     deps.escapeHtml = opts.escapeHtml || null;
     deps.renderProductCards = opts.renderProductCards || null;
+    deps.role = opts.role || 'guest';
+    deps.loginUrl = opts.loginUrl || 'index.php?auth=login';
     var m = String(opts.endpoint).match(/^(https?:\/\/.*?\/)index\.php/i);
     deps.baseUrl = m ? m[1] : '';
 
@@ -594,6 +752,39 @@
         if (typeof opts.sendMessage === 'function') { opts.sendMessage(target.getAttribute('data-ls-text-value') || ''); }
         return;
       }
+      if (result && (action === 'variant' || action === 'pick-line')) {
+        var next = action === 'variant'
+          ? applyVariant(result, target.getAttribute('data-ls-variant-id'))
+          : applyCandidate(result, target.getAttribute('data-ls-index'));
+        if (next === result) { return; }
+        results[msgId] = next;
+        if (typeof opts.patchMessage === 'function') {
+          opts.patchMessage(msgId, { labelScan: next });
+        } else if (typeof opts.replaceMessage === 'function') {
+          var msg = { role: 'assistant', content: String(next.summary_vi || 'Syna đã đọc xong bảng thành phần.'), labelScan: next, id: msgId };
+          if (states[msgId]) { msg.labelScanState = states[msgId]; }
+          opts.replaceMessage(msgId, msg);
+        }
+        return;
+      }
+      if (result && (action === 'buy' || action === 'routine' || action === 'details' || action === 'similar')) {
+        var btn = null;
+        actionButtons(result).forEach(function (b) { if (b.action === action) { btn = b; } });
+        if (!btn || btn.disabled) { return; }
+        var decision = action === 'buy' ? buyDecision(deps.role) : 'send';
+        if (decision === 'send') {
+          if (typeof opts.sendMessage === 'function') { opts.sendMessage(btn.text); }
+        } else if (!card.querySelector('[data-ls-login-note]')) {
+          var note = decision === 'login'
+            ? esc(LOGIN_NOTE) + ' <a href="' + esc(safeUrl(deps.loginUrl) || 'index.php?auth=login') + '">Đăng nhập</a>'
+            : esc(STAFF_NOTE);
+          var actionsEl = card.querySelector('.ai-label-card__actions');
+          var noteHtml = '<div class="ai-label-card__note" role="note" data-ls-login-note>' + note + '</div>';
+          if (actionsEl && actionsEl.insertAdjacentHTML) { actionsEl.insertAdjacentHTML('afterend', noteHtml); }
+          else { card.insertAdjacentHTML('beforeend', noteHtml); }
+        }
+        return;
+      }
       if (action === 'edit-toggle') {
         var box = card.querySelector('[data-ls-edit]');
         if (box) { box.hidden = !box.hidden; editOpen[msgId] = !box.hidden; }
@@ -647,6 +838,11 @@
       buildEditPayload: buildEditPayload,
       buildQuickPickPayload: buildQuickPickPayload,
       followUpTexts: followUpTexts,
+      actionButtons: actionButtons,
+      buyDecision: buyDecision,
+      applyVariant: applyVariant,
+      applyCandidate: applyCandidate,
+      typeLabel: typeLabel,
       ingredientsTextFor: ingredientsTextFor,
       errorText: errorText,
       renderCard: renderCard

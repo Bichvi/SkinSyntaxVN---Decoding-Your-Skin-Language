@@ -372,7 +372,9 @@ final class SearchRecommendClient
     public const LABEL_PRODUCT_TYPES = ['cleanser', 'toner', 'serum', 'moisturizer', 'sunscreen', 'mask', 'other'];
     public const LABEL_WARNINGS = ['low_recognition', 'graph_degraded', 'profile_missing', 'cart_empty', 'internal_error'];
     public const LABEL_OVERLAP_GROUPS = ['retinoids', 'exfoliating_acids', 'benzoyl_peroxide', 'vitamin_c'];
-    public const LABEL_ALT_REASONS = ['gentler_fits_skin', 'no_cart_conflict'];
+    public const LABEL_ALT_REASONS = ['gentler_fits_skin', 'no_cart_conflict', 'similar_formula'];
+    public const LABEL_MATCH_STATUSES = ['matched', 'ambiguous', 'none'];
+    public const LABEL_ALT_KINDS = ['gentler', 'same_use', 'similar_formula'];
 
     /** Validate theo contract label_analyze_response.schema.json: chỉ giữ khóa đã biết, kẹp độ dài; sai kiểu -> null. */
     public static function validateLabelResponse(array $data): ?array
@@ -422,6 +424,62 @@ final class SearchRecommendClient
             'matched_product_id' => $matched === null ? null : $idOk($matched),
             'match_score' => (is_int($score) || is_float($score)) ? max(0.0, min(1.0, (float)$score)) : null,
         ];
+        // Các khóa khớp shop (tùy chọn, bản cũ không có): dung tích, trạng thái, ứng viên.
+        $variantList = static function ($raw) use ($idOk, $str): array {
+            $out = [];
+            foreach (is_array($raw) && array_is_list($raw) ? array_slice($raw, 0, 12) : [] as $x) {
+                $vid = is_array($x) ? $idOk($x['product_id'] ?? null) : null;
+                if ($vid === null) {
+                    continue;
+                }
+                $out[] = [
+                    'product_id' => $vid,
+                    'size_label' => $str($x['size_label'] ?? '', 20) ?? '',
+                    'is_combo' => ($x['is_combo'] ?? false) ? true : false,
+                    'in_stock' => ($x['in_stock'] ?? false) ? true : false,
+                ];
+            }
+            return $out;
+        };
+        $pickSelected = static function ($sel, array $variants) use ($idOk): ?string {
+            $sel = $idOk($sel);
+            if ($variants === []) {
+                return $sel;
+            }
+            foreach ($variants as $vr) {
+                if ($vr['product_id'] === $sel) {
+                    return $sel;
+                }
+            }
+            return $variants[0]['product_id'];
+        };
+        if (is_string($p['net_size'] ?? null)) {
+            $product['net_size'] = mb_substr(trim($p['net_size']), 0, 20, 'UTF-8');
+        }
+        if (array_key_exists('match_status', $p)) {
+            $product['match_status'] = (is_string($p['match_status']) && in_array($p['match_status'], self::LABEL_MATCH_STATUSES, true)) ? $p['match_status'] : 'none';
+        }
+        if (array_key_exists('variants', $p) || array_key_exists('selected_variant_id', $p)) {
+            $product['variants'] = $variantList($p['variants'] ?? []);
+            $product['selected_variant_id'] = $pickSelected($p['selected_variant_id'] ?? null, $product['variants']);
+        }
+        if (array_key_exists('candidates', $p)) {
+            $product['candidates'] = [];
+            foreach (is_array($p['candidates']) && array_is_list($p['candidates']) ? array_slice($p['candidates'], 0, 3) : [] as $cd) {
+                if (!is_array($cd) || !is_string($cd['name'] ?? null) || !is_array($cd['variants'] ?? null)) {
+                    continue;
+                }
+                $cv = $variantList($cd['variants']);
+                if ($cv === []) {
+                    continue;
+                }
+                $product['candidates'][] = [
+                    'name' => mb_substr($cd['name'], 0, 200, 'UTF-8'),
+                    'variants' => $cv,
+                    'selected_variant_id' => $pickSelected($cd['selected_variant_id'] ?? null, $cv),
+                ];
+            }
+        }
 
         $ing = $data['ingredients'];
         $rawItems = $ing['items'] ?? [];
@@ -584,6 +642,7 @@ final class SearchRecommendClient
             'schedule' => $schedule,
             'skin_fit' => $skinFit,
             'alternatives' => $alternatives,
+            'alternatives_kind' => (is_string($data['alternatives_kind'] ?? null) && in_array($data['alternatives_kind'], self::LABEL_ALT_KINDS, true)) ? $data['alternatives_kind'] : 'gentler',
             'warnings' => $warnings,
             'summary_vi' => $str($data['summary_vi'] ?? '', 600) ?? '',
             'sunscreen_note' => ($data['sunscreen_note'] ?? false) === true,

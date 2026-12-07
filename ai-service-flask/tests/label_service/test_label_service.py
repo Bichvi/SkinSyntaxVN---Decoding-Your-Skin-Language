@@ -177,12 +177,14 @@ def test_saver_not_called_without_conversation_or_email_and_errors_swallowed():
     assert s2.analyze(req(conversation_id="c1", email="a@b.vn"))["status"] == "ok"
 
 
-def test_k05_oily_acne_good_no_alternatives():
+def test_k05_oily_acne_good_still_asks_same_use_alternatives():
+    # Hành vi mới: biết loại sản phẩm thì luôn gợi ý cùng công dụng (kind same_use), không chỉ khi da không hợp
     s, cs = make()
     out = s.analyze(req(skin_profile={"skin_type": "da dầu", "concerns": ["mụn"]}))
     assert out["skin_fit"]["verdict"] == "good"
     assert any(f["rule_id"] == "oily_bha" for f in out["skin_fit"]["good"])
-    assert out["conflicts"] == [] and out["alternatives"] == [] and cs.cand_calls == []
+    assert out["conflicts"] == [] and out["alternatives"] == [] and len(cs.cand_calls) == 1
+    assert out["alternatives_kind"] == "same_use"
 
 
 def test_k06_dry_skin_alcohol_avoid_with_alternatives():
@@ -577,3 +579,34 @@ def test_alternative_overlap_level_warn_leave_on_and_mixed_cart_prefers_leave_on
     out = s.analyze(req(product_ids=("c0", "c1"), skin_profile={"skin_type": "da khô"}))
     ov = out["alternatives"][0]["overlaps"]
     assert [(o["level"], o["cart_product_id"]) for o in ov] == [("warn", "c1")]
+
+
+def test_timed_search_cancels_and_skips_when_pool_saturated():
+    import threading
+    import time
+
+    release = threading.Event()
+
+    def slow(_q):
+        release.wait(5)
+        return ["1"]
+
+    search = svc_mod._timed_search(slow, timeout=0.05)
+    results = []
+    threads = [threading.Thread(target=lambda: results.append(search("q"))) for _ in range(2)]
+    for t in threads:
+        t.start()
+    time.sleep(0.02)  # both workers are now busy with slow()
+    started = time.monotonic()
+    third = search("q")
+    elapsed = time.monotonic() - started
+    assert third == []
+    assert elapsed < 0.04  # skipped immediately instead of queueing and waiting for the timeout
+    time.sleep(0.1)  # let the two running searches hit their timeout
+    release.set()
+    for t in threads:
+        t.join(2)
+    assert results == [[], []]
+    time.sleep(0.05)
+    assert svc_mod._SEARCH_SLOTS.acquire(blocking=False)  # slots are free again once workers finish
+    svc_mod._SEARCH_SLOTS.release()

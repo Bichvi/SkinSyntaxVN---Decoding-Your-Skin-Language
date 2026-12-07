@@ -191,3 +191,12 @@ def test_visionunavailable_carries_attempts():
 
 def test_labeltext_positional_construction_still_works():
     assert LabelText(True, "n", "b", "serum", ING, "en", "groq").usage == ()
+
+
+def test_vision_parses_net_size():
+    lt = read_label(IMG, "image/png", transport=Fake(lambda u: _resp(_good(net_size="355 ml"))))
+    assert lt.net_size == "355 ml"
+    assert read_label(IMG, "image/png", transport=Fake(lambda u: _resp(_good()))).net_size == ""
+    long = read_label(IMG, "image/png", transport=Fake(lambda u: _resp(_good(net_size="9" * 50))))
+    assert len(long.net_size) == 20
+    assert "net_size" in vision.SYSTEM_PROMPT

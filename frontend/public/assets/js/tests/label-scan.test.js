@@ -80,14 +80,18 @@ test('renderCard: full result has every block', () => {
   assert.match(html, /⛔ Cồn khô/);
   assert.match(html, /Serum dịu/);
   assert.match(html, /Dùng Serum Retinol 0\.5% chung với Toner AHA được không\?/);
-  assert.match(html, /Xếp routine sáng\/tối có Serum Retinol 0\.5% cho tôi/);
+  assert.match(T.actionButtons(fullResult())[0].text, /Xếp routine sáng\/tối có Serum Retinol 0\.5% \(mã SP SP1\) cho da của mình/);
   assert.match(html, /Kết quả tham khảo, không thay thế tư vấn da liễu/);
   assert.doesNotMatch(html, /data-ls-action="skin"/);
 });
 
-test('renderCard: matched shop product gets an add-to-cart button', () => {
+test('renderCard: matched shop product gets one add-to-cart button handled by the widget', () => {
   const html = LS.renderCard(fullResult(), 'm1b');
-  assert.match(html, /<button type="button" class="ai-label-card__addcart" data-ai-add-cart="SP1">/);
+  assert.match(html, /<button type="button"[^>]*data-ai-add-cart="SP1"/);
+  assert.equal((html.match(/data-ai-add-cart=/g) || []).length, 1);
+  assert.doesNotMatch(html, /ai-label-card__addcart/);
+  assert.doesNotMatch(html, /<button[^>]*data-ai-add-cart[^>]*data-ls-action/);
+  assert.doesNotMatch(html, /<button[^>]*data-ls-action[^>]*data-ai-add-cart/);
   assert.match(html, /Thêm vào giỏ/);
 });
 
@@ -200,7 +204,7 @@ test('profile_missing shows quick-pick and sensitive toggle; cart_empty line', (
   ['dau', 'kho', 'hon_hop', 'thuong'].forEach((k) => assert.match(html, new RegExp('data-ls-skin="' + k + '"')));
   assert.match(html, /data-ls-sensitive/);
   assert.match(html, /Giỏ hàng đang trống/);
-  assert.match(html, /Xếp routine sáng\/tối có/);
+  assert.match(html, /data-ls-action="routine"/);
 });
 
 test('graph_degraded hides alternatives', () => {
@@ -255,15 +259,13 @@ test('I3: sensitive-only payload and persisted selection render', () => {
   assert.match(html, /data-ls-sensitive aria-pressed="true"/);
 });
 
-test('I4: follow-up chip text names the scanned product', () => {
-  const [a, b] = T.followUpTexts(fullResult());
-  assert.equal(a, 'Dùng Serum Retinol 0.5% chung với Toner AHA được không?');
-  assert.equal(b, 'Xếp routine sáng/tối có Serum Retinol 0.5% cho tôi');
-  const none = T.followUpTexts(fullResult({ conflicts: [] }));
-  assert.equal(none[0], 'Serum Retinol 0.5% có hợp với da mình không?');
+test('I4: only the conflict chip remains as a follow-up text', () => {
+  const texts = T.followUpTexts(fullResult());
+  assert.deepEqual(plain(texts), ['Dùng Serum Retinol 0.5% chung với Toner AHA được không?']);
+  assert.deepEqual(plain(T.followUpTexts(fullResult({ conflicts: [] }))), []);
   const long = fullResult();
   long.product.name = 'A'.repeat(100);
-  assert.ok(T.followUpTexts(long)[1].length < 110);
+  assert.ok(T.followUpTexts(long)[0].length < 130);
 });
 
 test('M1: zero is rendered with a widget-style escaper', () => {
@@ -381,4 +383,247 @@ test('thumbHtml: no in-memory image -> privacy placeholder instead of empty stri
   assert.match(html, /Ảnh không được lưu để bảo vệ riêng tư/);
   assert.match(html, /role="img"/);
   assert.equal(html.includes('<img'), false);
+});
+
+// ------------------------------------------------------------------ Task 5: dung tích, khung chọn, năm nút
+
+const EMOJI = /[\u{1F300}-\u{1FAFF}☀-➿]/u;
+const LABELS = ['Nhận routine với sản phẩm này', 'Mua ngay', 'Hỏi chi tiết sản phẩm', 'Thêm vào giỏ', 'Gợi ý sản phẩm cùng loại'];
+
+function variant(id, size, over) {
+  return Object.assign({ product_id: id, size_label: size, is_combo: false, in_stock: true, name: 'CeraVe Foaming ' + size, price: 300000, image_url: '', url: '/index.php?r=chitiet&id=' + id }, over || {});
+}
+
+function matchedResult(over) {
+  const variants = [variant('1', '236ml'), variant('11', '473ml'), variant('228', '88ml', { in_stock: false })];
+  const r = fullResult({ conflicts: [], schedule: [], alternatives: [] });
+  r.product = { name: 'CeraVe Foaming 473ml', brand: 'CeraVe', product_type: 'cleanser', match_status: 'matched', matched_product_id: '11', selected_variant_id: '11', net_size: '473ml', url: '/index.php?r=chitiet&id=11', variants };
+  r.alternatives_kind = 'gentler';
+  return Object.assign(r, over || {});
+}
+
+function notSoldResult() {
+  const r = fullResult({ conflicts: [], schedule: [], alternatives: [] });
+  r.product = { name: 'Kem Lạ', brand: 'Lạ', product_type: 'moisturizer', match_status: 'none', matched_product_id: null };
+  return r;
+}
+
+function ambiguousResult() {
+  const r = fullResult({ conflicts: [], schedule: [], alternatives: [] });
+  const mk = (n, id) => ({ name: n, brand: 'CeraVe', variants: [variant(id, '236ml', { name: n })], selected_variant_id: id });
+  r.product = { name: 'CeraVe Cleanser', brand: 'CeraVe', product_type: 'cleanser', match_status: 'ambiguous', matched_product_id: null, variants: [], candidates: [mk('Sạch Sâu', '1'), mk('Thường Đến Khô', '90'), mk('Dịu Nhẹ', '5'), mk('Thứ Tư', '6')] };
+  return r;
+}
+
+test('five text buttons without emoji', () => {
+  const buttons = T.actionButtons(matchedResult());
+  assert.deepEqual(plain(buttons.map((b) => b.label)), LABELS);
+  buttons.forEach((b) => assert.doesNotMatch(b.label, EMOJI));
+  assert.deepEqual(plain(buttons.map((b) => b.action)), ['routine', 'buy', 'details', 'cart', 'similar']);
+  const html = LS.renderCard(matchedResult(), 'n1');
+  LABELS.forEach((l) => assert.ok(html.includes('>' + l + '<'), l));
+});
+
+test('buy sentence carries selected id', () => {
+  const b = T.actionButtons(matchedResult());
+  assert.equal(b[1].text, 'Mình muốn đặt mua 1 CeraVe Foaming 473ml (mã SP 11)');
+  assert.equal(b[0].text, 'Xếp routine sáng/tối có CeraVe Foaming 473ml (mã SP 11) cho da của mình');
+  assert.equal(b[2].text, 'Cho mình biết chi tiết CeraVe Foaming 473ml (mã SP 11): công dụng, cách dùng, ai nên dùng');
+  assert.equal(b[4].text, 'Gợi ý thêm sữa rửa mặt cùng công dụng với CeraVe Foaming 473ml, hợp da của mình');
+  assert.equal(b[3].productId, '11');
+});
+
+test('variant click updates buy and cart ids', () => {
+  const next = T.applyVariant(matchedResult(), '1');
+  assert.equal(next.product.selected_variant_id, '1');
+  assert.equal(next.product.matched_product_id, '1');
+  assert.equal(next.product.url, '/index.php?r=chitiet&id=1');
+  assert.equal(next.product.name, 'CeraVe Foaming 236ml');
+  const b = T.actionButtons(next);
+  assert.match(b[1].text, /\(mã SP 1\)$/);
+  assert.equal(b[3].productId, '1');
+  assert.equal(matchedResult().product.selected_variant_id, '11');
+  const html = LS.renderCard(next, 'n2');
+  assert.match(html, /data-ai-add-cart="1"/);
+});
+
+test('matched header: size row, chips with aria-pressed, no emoji on shop line', () => {
+  const html = LS.renderCard(matchedResult(), 'n3');
+  assert.match(html, /Bạn quét bản 473ml, shop có:/);
+  assert.match(html, /data-ls-action="variant" data-ls-variant-id="11"[^>]*aria-pressed="true"/);
+  assert.match(html, /data-ls-variant-id="1"[^>]*aria-pressed="false"/);
+  assert.match(html, />Có bán tại shop</);
+  assert.doesNotMatch(html, /✓ Có bán/);
+  const noSize = matchedResult();
+  delete noSize.product.net_size;
+  assert.match(LS.renderCard(noSize, 'n3b'), /Shop có:/);
+});
+
+test('not sold shows three buttons without ma SP', () => {
+  const b = T.actionButtons(notSoldResult());
+  assert.deepEqual(plain(b.map((x) => x.action)), ['routine', 'details', 'similar']);
+  b.forEach((x) => assert.equal(x.text.includes('mã SP'), false));
+  assert.equal(b[2].text, 'Gợi ý thêm kem dưỡng cùng công dụng với Kem Lạ, hợp da của mình');
+  const html = LS.renderCard(notSoldResult(), 'n4');
+  assert.doesNotMatch(html, /data-ai-add-cart/);
+  assert.doesNotMatch(html, /Có bán tại shop/);
+});
+
+test('ambiguous renders picker and no buttons', () => {
+  assert.deepEqual(plain(T.actionButtons(ambiguousResult())), []);
+  const html = LS.renderCard(ambiguousResult(), 'n5');
+  assert.match(html, /Bạn đang cầm sản phẩm nào\?/);
+  assert.equal((html.match(/data-ls-action="pick-line"/g) || []).length, 3);
+  assert.match(html, /data-ls-index="2"/);
+  assert.equal(html.includes('Thứ Tư'), false);
+  LABELS.forEach((l) => assert.equal(html.includes('>' + l + '<'), false));
+});
+
+test('applyCandidate turns matched', () => {
+  const next = T.applyCandidate(ambiguousResult(), 1);
+  assert.equal(next.product.match_status, 'matched');
+  assert.equal(next.product.matched_product_id, '90');
+  assert.equal(next.product.selected_variant_id, '90');
+  assert.equal(next.product.name, 'Thường Đến Khô');
+  assert.equal(next.product.variants.length, 1);
+  assert.equal(T.actionButtons(next).length, 5);
+  assert.equal(T.applyCandidate(ambiguousResult(), 9).product.match_status, 'ambiguous');
+});
+
+test('buyDecision maps roles', () => {
+  assert.equal(T.buyDecision('guest'), 'login');
+  assert.equal(T.buyDecision('nhanvien'), 'staff');
+  assert.equal(T.buyDecision('admin'), 'staff');
+  assert.equal(T.buyDecision('khach_hang'), 'send');
+  assert.equal(T.buyDecision('lạ'), 'staff');
+  assert.equal(T.buyDecision(''), 'login');
+  assert.equal(T.buyDecision(undefined), 'login');
+});
+
+test('out-of-stock selected variant falls back to first in-stock variant', () => {
+  const r = matchedResult();
+  r.product.selected_variant_id = '228';
+  r.product.matched_product_id = '228';
+  const b = T.actionButtons(r);
+  assert.match(b[1].text, /\(mã SP 1\)$/);
+  assert.equal(b[1].disabled, false);
+  assert.equal(b[3].productId, '1');
+  assert.equal(b[3].disabled, false);
+  const c = ambiguousResult();
+  c.product.candidates[1].variants = [variant('91', '88ml', { in_stock: false }), variant('90', '236ml')];
+  c.product.candidates[1].selected_variant_id = '91';
+  const next = T.applyCandidate(c, 1);
+  assert.equal(next.product.selected_variant_id, '90');
+  assert.equal(next.product.matched_product_id, '90');
+  assert.equal(T.actionButtons(next).filter((x) => x.disabled).length, 0);
+});
+
+test('typeLabel maps product types', () => {
+  assert.equal(T.typeLabel('cleanser'), 'sữa rửa mặt');
+  assert.equal(T.typeLabel('moisturizer'), 'kem dưỡng');
+  assert.equal(T.typeLabel('sunscreen'), 'kem chống nắng');
+  assert.equal(T.typeLabel('mask'), 'mặt nạ');
+  assert.equal(T.typeLabel('xyz'), 'sản phẩm');
+});
+
+test('out of stock chip disabled and buy disabled when all out', () => {
+  const html = LS.renderCard(matchedResult(), 'n6');
+  assert.match(html, /<button[^>]*data-ls-variant-id="228"[^>]*disabled[^>]*>[^<]*Hết hàng/);
+  assert.doesNotMatch(html, /Tạm hết hàng/);
+  const all = matchedResult();
+  all.product.variants = all.product.variants.map((v) => Object.assign({}, v, { in_stock: false }));
+  const h2 = LS.renderCard(all, 'n7');
+  assert.match(h2, /Tạm hết hàng/);
+  assert.match(h2, /<button[^>]*data-ls-action="buy"[^>]*disabled/);
+  assert.match(h2, /<button[^>]*data-ai-add-cart="11"[^>]*disabled/);
+  assert.equal(T.actionButtons(all).filter((b) => b.disabled).length, 2);
+});
+
+test('same_use title uses skin label', () => {
+  const alt = [{ id: 'SP3', name: 'Serum dịu', price: 1, image_url: '', url: '/index.php?r=chitiet&id=SP3', reason_code: 'no_cart_conflict', reason_params: [] }];
+  const html = LS.renderCard(fullResult({ alternatives: alt, alternatives_kind: 'same_use' }), 'n8');
+  assert.match(html, /Cùng công dụng, hợp da dầu/);
+  const r = fullResult({ alternatives: alt, alternatives_kind: 'same_use' });
+  r.skin_fit.profile.skin_type = null;
+  const h2 = LS.renderCard(r, 'n8b');
+  assert.match(h2, />Cùng công dụng</);
+  assert.doesNotMatch(h2, /hợp da/);
+  assert.match(LS.renderCard(fullResult({ alternatives: alt }), 'n8c'), /Gợi ý thay thế dịu nhẹ hơn/);
+});
+
+test('similar_formula title and reason line', () => {
+  const alt = [{ id: 'SP3', name: 'Serum gần giống', price: 1, image_url: '', url: '/index.php?r=chitiet&id=SP3', reason_code: 'similar_formula', reason_params: ['Niacinamide', 'Glycerin'] }];
+  const html = LS.renderCard(fullResult({ alternatives: alt, alternatives_kind: 'similar_formula' }), 'n9');
+  assert.match(html, /Shop chưa bán món này, đây là các món có thành phần gần giống nhất/);
+  assert.match(html, /Cùng hoạt chất: Niacinamide, Glycerin/);
+});
+
+test('legacy result renders without variants', () => {
+  const html = LS.renderCard(fullResult(), 'n10');
+  assert.doesNotMatch(html, /data-ls-action="variant"/);
+  assert.doesNotMatch(html, /Shop có:/);
+  assert.match(html, /Có bán tại shop/);
+  const b = T.actionButtons(fullResult());
+  assert.equal(b.length, 5);
+  assert.equal(b[3].productId, 'SP1');
+  assert.deepEqual(plain(T.actionButtons(fullResult({ product: { name: 'X', product_type: 'serum', matched_product_id: null } })).map((x) => x.action)), ['routine', 'details', 'similar']);
+});
+
+test('baseFields sends net_size', () => {
+  const p = T.buildEditPayload(matchedResult(), 'Aqua, Glycerin, Niacinamide', 'tok', '');
+  assert.equal(p.net_size, '473ml');
+  assert.equal(T.buildEditPayload(fullResult(), 'Aqua, Glycerin, Niacinamide', 'tok', '').net_size, undefined);
+});
+
+function wire(opts) {
+  const sandbox = {};
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(source, sandbox);
+  let click = null;
+  const widget = { querySelector() { return null; }, addEventListener(type, fn) { if (type === 'click') { click = fn; } } };
+  sandbox.SkinSyntaxLabelScan.init(Object.assign({ widget, endpoint: 'x', addMessage() {} }, opts));
+  const ls = sandbox.SkinSyntaxLabelScan;
+  const press = (attrs, cardAttrs) => {
+    const cardEl = { getAttribute: (k) => (k === 'data-ls-msg' ? cardAttrs : null), querySelector: () => null, insertAdjacentHTML() {}, classList: { add() {}, remove() {} } };
+    const target = { getAttribute: (k) => (attrs[k] == null ? null : attrs[k]), hasAttribute: (k) => attrs[k] != null, closest: (sel) => (sel === '[data-ls-card]' ? cardEl : target) };
+    click({ target: { closest: () => target } });
+  };
+  return { ls, press };
+}
+
+test('patchMessage is used when provided', () => {
+  const patches = [];
+  const replaced = [];
+  const w = wire({ patchMessage: (id, patch) => patches.push([id, patch]), replaceMessage: (id, m) => replaced.push([id, m]) });
+  w.ls.renderCard(matchedResult(), 'p1');
+  w.press({ 'data-ls-action': 'variant', 'data-ls-variant-id': '1' }, 'p1');
+  assert.equal(patches.length, 1);
+  assert.equal(replaced.length, 0);
+  assert.equal(patches[0][0], 'p1');
+  assert.equal(patches[0][1].labelScan.product.selected_variant_id, '1');
+  // lần vẽ lại sau đó dùng lựa chọn mới
+  assert.match(w.ls.renderCard(patches[0][1].labelScan, 'p1'), /data-ai-add-cart="1"/);
+});
+
+test('replaceMessage fallback when patchMessage is missing', () => {
+  const replaced = [];
+  const w = wire({ replaceMessage: (id, m) => replaced.push([id, m]) });
+  w.ls.renderCard(ambiguousResult(), 'p2');
+  w.press({ 'data-ls-action': 'pick-line', 'data-ls-index': '1' }, 'p2');
+  assert.equal(replaced.length, 1);
+  assert.equal(replaced[0][1].labelScan.product.matched_product_id, '90');
+  assert.equal(replaced[0][1].id, 'p2');
+});
+
+test('buy click sends text for customers and not for guests', () => {
+  const sent = [];
+  const customer = wire({ role: 'khach_hang', sendMessage: (t) => sent.push(t) });
+  customer.ls.renderCard(matchedResult(), 'p3');
+  customer.press({ 'data-ls-action': 'buy' }, 'p3');
+  assert.deepEqual(sent, ['Mình muốn đặt mua 1 CeraVe Foaming 473ml (mã SP 11)']);
+  const guest = wire({ sendMessage: (t) => sent.push(t) });
+  guest.ls.renderCard(matchedResult(), 'p4');
+  guest.press({ 'data-ls-action': 'buy' }, 'p4');
+  assert.equal(sent.length, 1);
 });

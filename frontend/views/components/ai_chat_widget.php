@@ -228,15 +228,15 @@ $aiLabelScanOn = function_exists('ss_env')
             <img src="<?= BASE_URL ?>/assets/images/syna-chat-144.png" alt="SYNA Mascot" style="width: 100%; height: 100%; object-fit: cover; border-radius: 10px;">
           </div>
           <div class="ai-chat-widget__panel-info">
-            <div class="ai-chat-widget__panel-title">SYNA | AI SKINCARE ADVISOR</div>
+            <div class="ai-chat-widget__panel-title">Syna</div>
             <div class="ai-chat-widget__status-compact" data-ai-chat-status>
-               <span class="ai-chat-widget__status-dot"></span> Đã kết nối
+               <span class="ai-chat-widget__status-dot"></span> Tư vấn da · Đã kết nối
             </div>
           </div>
         </div>
         <div class="ai-chat-widget__panel-actions">
-          <button class="ai-chat-widget__action-btn" type="button" data-ai-chat-reset title="Xóa lịch sử">
-            <i class="fa-solid fa-trash-can"></i>
+          <button class="ai-chat-widget__action-btn" type="button" data-ai-chat-reset title="Hội thoại mới" aria-label="Hội thoại mới">
+            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
           </button>
           <button class="ai-chat-widget__action-btn ai-chat-widget__action-btn--expand" type="button" data-ai-chat-expand title="Phóng to">
             <i class="fa-solid fa-expand"></i> <span>Phóng to</span>
@@ -247,13 +247,14 @@ $aiLabelScanOn = function_exists('ss_env')
         </div>
       </header>
 
+      <div class="visually-hidden" aria-live="polite" data-ai-chat-announcer></div>
       <div class="ai-chat-widget__body">
       <div class="ai-chat-widget__quick-actions">
         <button type="button" class="ai-chat-widget__quick-chip" data-ai-chat-prompt="Phân tích nhanh giỏ hàng hiện tại và cảnh báo các cặp chất có thể xung đột.">Phân tích giỏ hàng</button>
         <button type="button" class="ai-chat-widget__quick-chip" data-ai-chat-prompt="Tìm giúp tôi vài sản phẩm phù hợp với da dầu mụn và giải thích ngắn gọn.">Da dầu mụn</button>
         <button type="button" class="ai-chat-widget__quick-chip" data-ai-chat-prompt="Tóm tắt giúp tôi các nhóm hoạt chất treatment phổ biến và cách dùng an toàn trong routine.">Thành phần</button>
         <?php if ($aiChatHelp): ?>
-          <button type="button" class="ai-chat-widget__quick-chip" data-ai-help-toggle aria-haspopup="menu" aria-expanded="false" aria-controls="ai-chat-help-menu">❓ Trợ giúp</button>
+          <button type="button" class="ai-chat-widget__quick-chip" data-ai-help-toggle aria-haspopup="menu" aria-expanded="false" aria-controls="ai-chat-help-menu"><i class="fa-solid fa-circle-question" aria-hidden="true"></i> Trợ giúp</button>
         <?php endif; ?>
 
         <?php if (!empty($_SESSION['user'])): ?>
@@ -324,13 +325,12 @@ $aiLabelScanOn = function_exists('ss_env')
            data-ai-skin-profile="<?= $aiChatSkinProfile ? htmlspecialchars(json_encode($aiChatSkinProfile, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8') : '' ?>"
            data-ai-greeting-key="aiChatGreeting:<?= $aiChatStorageScope ?>">
         <div class="ai-chat-widget__welcome" data-ai-chat-welcome>
-          <div class="ai-chat-widget__welcome-badge">SYNA AI Advisor</div>
 <?php if ($aiChatSkinProfile): ?>
           <h4>Syna chào bạn nè! Mình đã có hồ sơ da của bạn</h4>
           <p>Loại da: <strong><?= htmlspecialchars($aiChatSkinProfile['loai_da'], ENT_QUOTES, 'UTF-8') ?></strong><?php if (!empty($aiChatSkinProfile['thanh_phan_tranh'])): ?> · Tránh: <strong><?= htmlspecialchars($aiChatSkinProfile['thanh_phan_tranh'], ENT_QUOTES, 'UTF-8') ?></strong><?php endif; ?></p>
           <p style="margin-top:4px">Chọn loại sản phẩm bên dưới để Syna gợi ý ngay, hoặc hỏi Syna bất kỳ điều gì về skincare nhé!</p>
 <?php else: ?>
-          <h4>SYNA | AI SKINCARE ADVISOR</h4>
+          <h4>Syna chào bạn!</h4>
           <p>Để Syna xem thử nhé! Bạn có thể hỏi Syna về thành phần, sản phẩm phù hợp, routine treatment hoặc nhờ Syna phân tích giỏ hàng để phát hiện các cặp hoạt chất cần tránh. Syna luôn sẵn sàng đồng hành cùng bạn!</p>
 <?php endif; ?>
         </div>
@@ -346,12 +346,12 @@ $aiLabelScanOn = function_exists('ss_env')
       <?php endif; ?>
       <form class="ai-chat-widget__form" data-ai-chat-form>
         <div class="ai-chat-widget__composer">
-          <textarea class="form-control ai-chat-widget__textarea" rows="2" data-ai-chat-input placeholder="Hỏi Syna về thành phần, sản phẩm, routine hoặc phân tích giỏ hàng... hoặc hỏi về đổi trả, vận chuyển, voucher" required></textarea>
+          <textarea class="form-control ai-chat-widget__textarea" rows="2" data-ai-chat-input aria-label="Nhập câu hỏi cho Syna" placeholder="Hỏi Syna về da, thành phần hoặc đơn hàng…" required></textarea>
           <button class="btn ai-chat-widget__submit" type="submit" data-ai-chat-submit>Gửi</button>
         </div>
 <?php if ($aiLabelScanOn): ?>
         <div class="ai-label-attach">
-          <button type="button" class="ai-label-attach__btn" data-ai-label-btn title="Chụp hoặc chọn ảnh bảng thành phần">📎 Gửi ảnh bảng thành phần</button>
+          <button type="button" class="ai-label-attach__btn" data-ai-label-btn title="Chụp hoặc chọn ảnh bảng thành phần"><i class="fa-solid fa-camera" aria-hidden="true"></i> Gửi ảnh bảng thành phần</button>
           <input type="file" accept="image/jpeg,image/png,image/webp" data-ai-label-input hidden>
         </div>
 <?php endif; ?>
@@ -647,12 +647,33 @@ $aiLabelScanOn = function_exists('ss_env')
     }
 
     .ai-chat-widget__status-compact {
-      font-size: 11px;
-      color: #718096;
+      font-size: 12px;
+      color: #5d6f66;
       margin-top: 2px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Compact panel: the expand button is icon-only so the status line fits.
+       The label stays readable by screen readers. */
+    .ai-chat-widget:not(.is-expanded) .ai-chat-widget__action-btn--expand {
+      min-width: 32px;
+    }
+
+    .ai-chat-widget:not(.is-expanded) .ai-chat-widget__action-btn--expand span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .ai-chat-widget__status-compact .ai-chat-widget__status-dot {
+      display: inline-block;
+      vertical-align: middle;
+      margin: -2px 4px 0 0;
     }
 
     .ai-chat-widget__status-dot {
@@ -892,35 +913,26 @@ $aiLabelScanOn = function_exists('ss_env')
     }
 
     .ai-chat-widget__welcome {
-      border-radius: 20px;
-      background: linear-gradient(135deg, #173528 0%, #2f6a4f 100%);
-      color: #f8fbff;
-      padding: 16px;
-      box-shadow: 0 16px 30px rgba(23, 53, 40, 0.22);
-    }
-
-    .ai-chat-widget__welcome-badge {
-      display: inline-flex;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      margin-bottom: 12px;
+      border-radius: 18px;
+      background: #ffffff;
+      color: #172033;
+      border: 1px solid #e2e8df;
+      padding: 12px 14px;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
     }
 
     .ai-chat-widget__welcome h4 {
-      font-size: 16px;
-      margin-bottom: 8px;
-      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 6px;
+      font-weight: 700;
+      color: #183B2B;
     }
 
     .ai-chat-widget__welcome p {
       margin: 0;
-      font-size: 13px;
-      line-height: 1.55;
-      color: rgba(248, 251, 255, 0.84);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #172033;
     }
 
     .ai-chat-widget__bubble-row {
@@ -974,12 +986,6 @@ $aiLabelScanOn = function_exists('ss_env')
       background: #ffffff;
       color: #172033;
       border: 1px solid #e2e8df;
-    }
-
-    .ai-chat-widget__bubble-author {
-      font-size: 12px;
-      font-weight: 800;
-      margin-bottom: 6px;
     }
 
     .ai-chat-widget__bubble-text {
@@ -1384,9 +1390,36 @@ $aiLabelScanOn = function_exists('ss_env')
       color: #fff;
     }
 
+    .ai-chat-widget__submit {
+      white-space: nowrap;
+    }
+
     .ai-chat-widget__submit:disabled {
       opacity: 0.7;
       cursor: wait;
+    }
+
+    .ai-chat-widget__submit.is-loading::before {
+      content: "";
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: -2px;
+      animation: ai-chat-submit-spin 0.8s linear infinite;
+    }
+
+    @keyframes ai-chat-submit-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ai-chat-widget__submit.is-loading::before {
+        animation: none;
+      }
     }
 
     .ai-chat-widget__helper {
@@ -1463,11 +1496,59 @@ $aiLabelScanOn = function_exists('ss_env')
         max-width: 112px;
         height: auto;
         min-height: 46px;
-        white-space: normal;
+        white-space: nowrap;
       }
 
       .ai-chat-widget__bubble-wrap {
         max-width: 100%;
+      }
+
+      /* Full-screen sheet on phones. style.css pins the widget with !important
+         right/bottom; override them here and keep --chat-keyboard-offset so the
+         composer still rides above the on-screen keyboard. */
+      .ai-chat-widget.is-open {
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: var(--chat-keyboard-offset, 0px) !important;
+        width: auto !important;
+        gap: 0;
+        align-items: stretch;
+      }
+
+      .ai-chat-widget.is-open .ai-chat-widget__panel,
+      .ai-chat-widget.is-open.is-expanded .ai-chat-widget__panel {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        border-radius: 0;
+        border: 0;
+      }
+
+      .ai-chat-widget__form,
+      .ai-chat-widget.is-open.is-expanded .ai-chat-widget__form {
+        padding-bottom: calc(8px + env(safe-area-inset-bottom));
+      }
+
+      .ai-chat-widget__quick-actions {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 10px 10px 2px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .ai-chat-widget__quick-actions::-webkit-scrollbar {
+        display: none;
+      }
+
+      .ai-chat-widget__quick-chip {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+
+      body.has-open-ai-chat {
+        overflow: hidden;
       }
     }
 
@@ -1911,6 +1992,7 @@ $aiLabelScanOn = function_exists('ss_env')
       var form = widget.querySelector('[data-ai-chat-form]');
       var input = widget.querySelector('[data-ai-chat-input]');
       var submit = widget.querySelector('[data-ai-chat-submit]');
+      var announcer = widget.querySelector('[data-ai-chat-announcer]');
       var synaSurvey = widget.querySelector('[data-syna-survey]');
       var synaSurveyHint = widget.querySelector('[data-syna-survey-hint]');
       var setSynaSurveyVisible = function (visible) {
@@ -2257,9 +2339,28 @@ $aiLabelScanOn = function_exists('ss_env')
       };
 
       var scrollToBottom = function () {
-        if (stream) {
-          stream.scrollTop = stream.scrollHeight;
+        if (!stream) {
+          return;
         }
+        // One answer can span several assistant rows (text, then product cards).
+        // Typing bubbles use the separate __typing-row class, so assistant rows
+        // at the end are a finished answer. When that answer is taller than the
+        // viewport, show where it begins instead of its end.
+        var firstAnswerRow = null;
+        var row = stream.lastElementChild;
+        while (row && row.classList.contains('ai-chat-widget__bubble-row--assistant')) {
+          firstAnswerRow = row;
+          row = row.previousElementSibling;
+        }
+        if (firstAnswerRow) {
+          var offset = firstAnswerRow.getBoundingClientRect().top - stream.getBoundingClientRect().top;
+          var answerHeight = stream.scrollHeight - (stream.scrollTop + offset);
+          if (answerHeight > stream.clientHeight) {
+            stream.scrollTop = Math.max(0, stream.scrollTop + offset - 8);
+            return;
+          }
+        }
+        stream.scrollTop = stream.scrollHeight;
       };
 
       var syncLayout = function () {
@@ -2405,7 +2506,7 @@ $aiLabelScanOn = function_exists('ss_env')
           return;
         }
 
-        status.innerHTML = '<span class="ai-chat-widget__status-dot"></span> Đã kết nối';
+        status.innerHTML = '<span class="ai-chat-widget__status-dot"></span> Tư vấn da · Đã kết nối';
         status.classList.remove('is-fallback');
       };
 
@@ -2519,7 +2620,6 @@ $aiLabelScanOn = function_exists('ss_env')
             + '<div class="ai-chat-widget__bubble-wrap">'
             + avatar
             + '<div class="ai-chat-widget__bubble ' + (isUser ? 'ai-chat-widget__bubble--user' : 'ai-chat-widget__bubble--assistant') + '">' 
-            + '<div class="ai-chat-widget__bubble-author">' + (isUser ? 'Bạn' : 'SYNA | AI Skincare Advisor') + '</div>'
             + contentPrefix
             + '<div class="ai-chat-widget__bubble-text">' + formattedContent + '</div>'
             + agentUiHtml
@@ -2596,10 +2696,51 @@ $aiLabelScanOn = function_exists('ss_env')
         renderMessages();
       };
 
+      var announcePending = false;
+      var announceLatestAnswer = function () {
+        if (!announcer) {
+          return;
+        }
+        // Read every assistant message since the user's last question: an answer
+        // may end with a product-card message that has no text of its own.
+        var parts = [];
+        for (var i = messages.length - 1; i >= 0; i--) {
+          var item = messages[i];
+          if (!item || item.role === 'user') {
+            break;
+          }
+          if (item.role === 'assistant' && item.typing !== true && item.content) {
+            parts.unshift(String(item.content));
+          }
+        }
+        var plain = parts.join(' ')
+          .replace(/<[^>]*>/g, ' ')
+          .replace(/[*_`#>]+/g, '')
+          .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!plain) {
+          return;
+        }
+        announcer.textContent = 'Syna trả lời: ' + plain.slice(0, 300);
+      };
+
       var setLoading = function (loading) {
+        if (loading) {
+          announcePending = true;
+        } else if (announcePending) {
+          announcePending = false;
+          announceLatestAnswer();
+        }
         if (submit) {
           submit.disabled = loading;
-          submit.textContent = loading ? 'Đang trả lời...' : 'Gửi';
+          submit.textContent = 'Gửi';
+          submit.classList.toggle('is-loading', !!loading);
+          if (loading) {
+            submit.setAttribute('aria-busy', 'true');
+          } else {
+            submit.removeAttribute('aria-busy');
+          }
         }
       };
 
@@ -2649,6 +2790,7 @@ $aiLabelScanOn = function_exists('ss_env')
           syncLayout();
           trigger.setAttribute('aria-expanded', 'true');
           widget.classList.add('is-open');
+          document.body.classList.add('has-open-ai-chat');
           document.dispatchEvent(new CustomEvent('skinsyntax:syna-chat-opened'));
           if (window.sessionStorage.getItem(expandedStorageKey) === '1') {
             widget.classList.add('is-expanded');
@@ -2680,6 +2822,7 @@ $aiLabelScanOn = function_exists('ss_env')
         setLoading(false);
         trigger.setAttribute('aria-expanded', 'false');
         widget.classList.remove('is-open');
+        document.body.classList.remove('has-open-ai-chat');
 
         // Đảm bảo gỡ bỏ trạng thái phóng to khi đóng widget toàn màn hình
         if (widget.classList.contains('is-expanded')) {
@@ -3039,6 +3182,23 @@ $aiLabelScanOn = function_exists('ss_env')
         input.addEventListener('input', function () {
           input.style.height = 'auto';
           input.style.height = Math.min(input.scrollHeight, 130) + 'px';
+        });
+
+        // Desktop: Enter sends, Shift+Enter inserts a newline. Skip IME
+        // composition (Telex/Unikey) and keep Enter as newline on mobile.
+        input.addEventListener('keydown', function (event) {
+          if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) {
+            return;
+          }
+          if (!window.matchMedia('(min-width: 768px)').matches || (submit && submit.disabled)) {
+            return;
+          }
+          event.preventDefault();
+          if (form && typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+          } else if (submit) {
+            submit.click();
+          }
         });
       }
 
@@ -3416,7 +3576,16 @@ $aiLabelScanOn = function_exists('ss_env')
           csrf: widget.dataset.chatCsrf || '',
           getConversationId: function () { return activeConversationId; },
           isLoggedIn: userLoggedIn,
+          role: <?= json_encode(function_exists('current_role') ? current_role() : 'guest') ?>,
+          loginUrl: <?= json_encode((defined('BASE_URL') && trim(BASE_URL) !== '') ? rtrim(BASE_URL, '/') . '/index.php?auth=login' : 'index.php?auth=login', JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
           addMessage: addMessage,
+          patchMessage: function (id, patch) {
+            var index = messages.findIndex(function (item) { return item && item.id === id; });
+            if (index === -1) { return; }
+            Object.assign(messages[index], patch);
+            saveMessages();
+            renderMessages();
+          },
           replaceMessage: function (id, message) {
             var index = messages.findIndex(function (item) { return item && item.id === id; });
             if (index === -1) { messages.push(message); } else { messages[index] = message; }

@@ -74,3 +74,20 @@ def test_alternative_with_overlaps_validates():
     out = s.analyze(req(product_ids=("456",), skin_profile={"skin_type": "da khô"}))
     assert out["alternatives"][0]["overlaps"]
     check(out)
+
+
+def test_variants_candidates_and_kind_validate():
+    from test_label_service_match import FOAM, svc
+
+    s, _ = svc(search=lambda q: ["1", "11"])
+    matched = s.analyze(req(product_name="CeraVe Foaming Facial Cleanser", brand="CeraVe", net_size="355ml", **FOAM))
+    assert matched["product"]["variants"]
+    check(matched)
+    ambiguous = s.analyze(req(product_name="", brand="CeraVe", **FOAM))
+    assert ambiguous["product"]["candidates"]
+    check(ambiguous)
+    similar = s.analyze(req(product_name="Foam", brand="UnknownBrand", **FOAM))
+    assert similar["alternatives_kind"] == "similar_formula"
+    check(similar)
+    bad = {**matched, "alternatives_kind": "weird"}
+    assert list(VALIDATOR.iter_errors(bad))

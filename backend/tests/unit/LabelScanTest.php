@@ -128,6 +128,25 @@ $check('presenter: lookup gọi một lần với id duy nhất', is_array($aske
 $pr2 = LabelScanPresenter::present($v, fn(array $ids) => []);
 $check('presenter: không tìm thấy -> không url, matched null', !isset($pr2['product']['url']) && $pr2['product']['matched_product_id'] === null && $pr2['conflicts'] === [] && $pr2['alternatives'] === []);
 
+$vrows = ['21' => ['ma_san_pham' => '21', 'ten_san_pham' => 'V21'], '22' => ['ma_san_pham' => '22', 'ten_san_pham' => 'V22']];
+$vlookup = fn(array $ids) => array_intersect_key($vrows, array_flip($ids));
+$vres = $v;
+$vres['product'] = ['name' => 'V', 'brand' => 'B', 'product_type' => 'toner', 'matched_product_id' => '21', 'match_status' => 'matched', 'match_score' => 0.9, 'selected_variant_id' => '21',
+    'variants' => [['product_id' => '21', 'in_stock' => false, 'size_label' => '50ml', 'is_combo' => false], ['product_id' => '22', 'in_stock' => true, 'size_label' => '100ml', 'is_combo' => false]], 'candidates' => []];
+$pv = LabelScanPresenter::present($vres, $vlookup);
+$check('presenter: variant đang chọn hết hàng -> chọn variant còn hàng', $pv['product']['selected_variant_id'] === '22' && $pv['product']['matched_product_id'] === '22');
+$vres['product']['variants'][1]['in_stock'] = false;
+$pv = LabelScanPresenter::present($vres, $vlookup);
+$check('presenter: tất cả hết hàng -> giữ variant đã chọn', $pv['product']['selected_variant_id'] === '21');
+$amb = $v;
+$amb['product'] = ['name' => 'A', 'brand' => 'B', 'product_type' => 'toner', 'matched_product_id' => null, 'match_status' => 'ambiguous', 'match_score' => 0.7, 'selected_variant_id' => null, 'variants' => [],
+    'candidates' => [
+        ['name' => 'L1', 'brand' => 'B', 'selected_variant_id' => '21', 'variants' => [['product_id' => '21', 'in_stock' => true, 'size_label' => '', 'is_combo' => false]]],
+        ['name' => 'L2', 'brand' => 'B', 'selected_variant_id' => '99', 'variants' => [['product_id' => '99', 'in_stock' => true, 'size_label' => '', 'is_combo' => false]]],
+    ]];
+$pa = LabelScanPresenter::present($amb, $vlookup);
+$check('presenter: ambiguous còn một dòng -> matched, match_score null', $pa['product']['match_status'] === 'matched' && $pa['product']['matched_product_id'] === '21' && $pa['product']['match_score'] === null);
+
 // ---------- presentHistory (mở lại hội thoại đã đăng nhập) ----------
 $stored = $sample; unset($stored['evil']); $stored['usage'] = [['provider' => 'groq', 'model' => 'm', 'ok' => true]];
 $msgs = [
@@ -287,6 +306,91 @@ $remembered = [];
 [$st, $b] = $mkR()->process(['csrf' => 'tok123', 'ingredients_text' => $text], [], $srv);
 $mkR()->remember($b, 7);
 $check('remember: kết quả process() thật (sample) -> snapshot có thành phần Water', $st === 200 && count($remembered) === 1 && $remembered[0]['ingredients'] === ['Water']);
+
+// ---------- Task 4: dung tích (variants), ứng viên, alternatives_kind ----------
+$mkVar = fn(string $id, string $size, bool $combo = false, bool $stock = true) => ['product_id' => $id, 'size_label' => $size, 'is_combo' => $combo, 'in_stock' => $stock];
+$vsample = $sample;
+$vsample['product'] = ['name' => 'CeraVe Foaming', 'brand' => 'CeraVe', 'product_type' => 'cleanser', 'matched_product_id' => '30', 'match_score' => 0.95,
+    'net_size' => str_repeat('9', 30), 'match_status' => 'matched', 'selected_variant_id' => '30',
+    'variants' => [$mkVar('30', '355ml'), $mkVar('31', str_repeat('m', 30), false, false), ['product_id' => 'bad id!', 'size_label' => 'x', 'is_combo' => false, 'in_stock' => true], $mkVar('33', '88ml', 1, 0)]];
+$vv = SearchRecommendClient::validateLabelResponse($vsample);
+$check('validate keeps variants', is_array($vv) && array_column($vv['product']['variants'], 'product_id') === ['30', '31', '33']
+    && mb_strlen($vv['product']['variants'][1]['size_label']) === 20 && $vv['product']['variants'][2]['is_combo'] === true && $vv['product']['variants'][2]['in_stock'] === false
+    && $vv['product']['match_status'] === 'matched' && $vv['product']['selected_variant_id'] === '30' && mb_strlen($vv['product']['net_size']) === 20);
+$check('validate drops bad variant id', !in_array('bad id!', array_column($vv['product']['variants'], 'product_id'), true) && count($vv['product']['variants']) === 3);
+$vm2 = $vsample;
+$vm2['product']['match_status'] = 'weird';
+$vm2['product']['selected_variant_id'] = '999';
+$vm2['product']['variants'] = array_map(fn($i) => $mkVar((string)(100 + $i), '1ml'), range(1, 20));
+$vm2['alternatives_kind'] = 'bogus';
+$vm2['alternatives'][1]['reason_code'] = 'similar_formula';
+$vv2 = SearchRecommendClient::validateLabelResponse($vm2);
+$check('validate: match_status lạ -> none, variants <= 12, selected ngoài variants -> variant đầu', $vv2['product']['match_status'] === 'none' && count($vv2['product']['variants']) === 12 && $vv2['product']['selected_variant_id'] === '101');
+$check('validate: alternatives_kind lạ -> gentler, similar_formula được nhận', $vv2['alternatives_kind'] === 'gentler' && $vv2['alternatives'][1]['reason_code'] === 'similar_formula' && count($vv2['alternatives']) === 3);
+$vm3 = $vsample; $vm3['alternatives_kind'] = 'same_use';
+$check('validate: alternatives_kind hợp lệ giữ nguyên', SearchRecommendClient::validateLabelResponse($vm3)['alternatives_kind'] === 'same_use');
+$check('validate: bản cũ không có khóa mới vẫn chạy (kind gentler, không variants)', $v['alternatives_kind'] === 'gentler' && !isset($v['product']['variants']) && !isset($v['product']['match_status']));
+$camb = $vsample;
+$camb['product']['match_status'] = 'ambiguous'; $camb['product']['matched_product_id'] = null; $camb['product']['selected_variant_id'] = null; $camb['product']['variants'] = [];
+$camb['product']['candidates'] = [
+    ['name' => str_repeat('n', 300), 'selected_variant_id' => '999', 'variants' => [$mkVar('40', '355ml'), $mkVar('41', '236ml')]],
+    ['name' => 'B', 'selected_variant_id' => '50', 'variants' => [$mkVar('50', '473ml')]],
+    ['name' => 'C', 'selected_variant_id' => '60', 'variants' => [$mkVar('60', '88ml')]],
+    ['name' => 'D', 'selected_variant_id' => '70', 'variants' => [$mkVar('70', '88ml')]],
+    ['name' => 'rác', 'variants' => 'x'],
+];
+$vc = SearchRecommendClient::validateLabelResponse($camb);
+$check('validate candidates: tối đa 3, name cắt 200, selected ngoài variants -> đầu, bỏ mục sai', count($vc['product']['candidates']) === 3 && mb_strlen($vc['product']['candidates'][0]['name']) === 200
+    && $vc['product']['candidates'][0]['selected_variant_id'] === '40' && $vc['product']['candidates'][1]['selected_variant_id'] === '50' && $vc['product']['candidates'][0]['variants'][1]['product_id'] === '41');
+
+// present: làm giàu variants
+$vrows = [
+    '30' => ['ma_san_pham' => '30', 'ten_san_pham' => 'CeraVe Foaming 355ml', 'gia_ban' => 300000, 'hinh_anh' => 'a30.jpg'],
+    '31' => ['ma_san_pham' => '31', 'ten_san_pham' => 'CeraVe Foaming 473ml', 'gia_ban' => 400000, 'hinh_anh' => 'a31.jpg'],
+    '33' => ['ma_san_pham' => '33', 'ten_san_pham' => 'CeraVe Foaming 88ml', 'gia_ban' => 100000, 'hinh_anh' => 'a33.jpg'],
+    '40' => ['ma_san_pham' => '40', 'ten_san_pham' => 'Dòng A 355ml', 'gia_ban' => 1, 'hinh_anh' => ''],
+    '50' => ['ma_san_pham' => '50', 'ten_san_pham' => 'Dòng B 473ml', 'gia_ban' => 2, 'hinh_anh' => ''],
+];
+$vAsked = [];
+$vLookup = function (array $ids) use ($vrows, &$vAsked) { $vAsked[] = $ids; return array_intersect_key($vrows, array_flip($ids)); };
+$vp = LabelScanPresenter::present($vv, $vLookup);
+$check('present enriches variants and url', count($vp['product']['variants']) === 3 && $vp['product']['variants'][0]['name'] === 'CeraVe Foaming 355ml' && $vp['product']['variants'][0]['price'] == 300000
+    && isset($vp['product']['variants'][0]['image_url']) && strpos($vp['product']['variants'][0]['url'], 'r=chitiet&id=30') !== false && $vp['product']['variants'][1]['product_id'] === '31'
+    && $vp['product']['url'] === $vp['product']['variants'][0]['url'] && $vp['product']['matched_product_id'] === '30' && $vp['product']['name'] === 'CeraVe Foaming 355ml');
+$check('present: một lần lookup, id duy nhất, gồm variants', count($vAsked) === 1 && count($vAsked[0]) === count(array_unique($vAsked[0])) && in_array('33', $vAsked[0], true));
+$vsel = $vv; $vsel['product']['selected_variant_id'] = '31'; $vsel['product']['variants'][1]['in_stock'] = true;
+$vp = LabelScanPresenter::present($vsel, $vLookup);
+$check('present: chọn variant 31 -> product.* theo variant đó', $vp['product']['matched_product_id'] === '31' && strpos($vp['product']['url'], 'id=31') !== false && $vp['product']['name'] === 'CeraVe Foaming 473ml');
+$vhid = $vv; $vhid['product']['selected_variant_id'] = '30'; $vhid['product']['variants'][1]['in_stock'] = false; $vhid['product']['variants'][2]['in_stock'] = true;
+$vpHide = LabelScanPresenter::present($vhid, fn(array $ids) => array_diff_key($vrows, ['30' => 1]));
+$check('present reselects when selected hidden', $vpHide['product']['match_status'] === 'matched' && count($vpHide['product']['variants']) === 2 && $vpHide['product']['selected_variant_id'] === '33' && $vpHide['product']['matched_product_id'] === '33' && strpos($vpHide['product']['url'], 'id=33') !== false);
+$vpAll = LabelScanPresenter::present($vv, fn(array $ids) => []);
+$check('present all hidden becomes none', $vpAll['product']['match_status'] === 'none' && $vpAll['product']['matched_product_id'] === null && $vpAll['product']['selected_variant_id'] === null && $vpAll['product']['variants'] === [] && !isset($vpAll['product']['url']));
+$vpAmb = LabelScanPresenter::present($vc, $vLookup);
+$check('present ambiguous: ứng viên không còn hiển thị bị bỏ, còn 2 thì vẫn ambiguous, variants làm giàu', $vpAmb['product']['match_status'] === 'ambiguous' && count($vpAmb['product']['candidates']) === 2
+    && $vpAmb['product']['candidates'][0]['variants'][0]['name'] === 'Dòng A 355ml' && $vpAmb['product']['matched_product_id'] === null);
+$vpAmb1 = LabelScanPresenter::present($vc, fn(array $ids) => array_intersect_key($vrows, ['50' => 1]));
+$check('ambiguous with one visible becomes matched', $vpAmb1['product']['match_status'] === 'matched' && $vpAmb1['product']['matched_product_id'] === '50' && $vpAmb1['product']['selected_variant_id'] === '50'
+    && $vpAmb1['product']['name'] === 'Dòng B 473ml' && count($vpAmb1['product']['variants']) === 1 && strpos($vpAmb1['product']['url'], 'id=50') !== false && $vpAmb1['product']['candidates'] === []);
+$vpAmb0 = LabelScanPresenter::present($vc, fn(array $ids) => []);
+$check('ambiguous with none visible becomes none', $vpAmb0['product']['match_status'] === 'none' && $vpAmb0['product']['candidates'] === [] && $vpAmb0['product']['matched_product_id'] === null);
+$vhist = $vv; $vhist['product']['selected_variant_id'] = '30'; unset($vhist['usage']);
+$vh = LabelScanPresenter::presentHistory([['label_scan' => $vhist]], ['SearchRecommendClient', 'validateLabelResponse'], fn(array $ids) => array_diff_key($vrows, ['30' => 1]));
+$check('presentHistory reselects visible variant', ($vh[0]['label_scan']['product']['selected_variant_id'] ?? '') !== '30' && in_array($vh[0]['label_scan']['product']['selected_variant_id'] ?? '', ['31', '33'], true)
+    && $vh[0]['label_scan']['product']['matched_product_id'] === $vh[0]['label_scan']['product']['selected_variant_id']);
+
+// sessionSnapshot dùng variant đang chọn
+$snapV = LabelScanController::sessionSnapshot(LabelScanPresenter::present($vsel, $vLookup) + [], 9);
+$check('snapshot uses selected variant id', is_array($snapV) && $snapV['matched_product_id'] === '31' && $snapV['in_shop'] === true);
+
+// controller chuyển net_size
+$store = [];
+$mk()->process(['csrf' => 'tok123', 'ingredients_text' => $text, 'net_size' => '  ' . str_repeat('7', 30) . '  ', 'product_name' => 'N'], [], $srv);
+$check('controller forwards net_size', ($lastPayload['net_size'] ?? null) === str_repeat('7', 20) && $lastPayload['product_name'] === 'N');
+$mk()->process(['csrf' => 'tok123', 'ingredients_text' => $text, 'net_size' => ['x']], [], $srv);
+$check('controller: net_size sai kiểu/rỗng -> không gửi', !isset($lastPayload['net_size']));
+$mk()->process(['csrf' => 'tok123', 'ingredients_text' => $text, 'net_size' => '   '], [], $srv);
+$check('controller: net_size rỗng -> không gửi', !isset($lastPayload['net_size']));
 
 // ---------- route / cấu hình ----------
 $rootDir = dirname(__DIR__, 3);

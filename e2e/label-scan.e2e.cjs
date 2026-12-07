@@ -176,6 +176,76 @@ const bodyText = (page) => page.locator('[data-ai-chat-widget]').innerText();
   await mp.screenshot({ path: path.join(OUT, 'mock-reload-placeholder.png') });
   await mctx.close();
 
+  // ---------------- MOCK: shop match + chat order (presented PHP shape {ok:true,result}) ----------------
+  const sctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const sp = await sctx.newPage();
+  track(sp);
+  const chatReqs = [];
+  const cartPosts = [];
+  await sp.route('**/index.php?r=ai_chat_agent_stream*', (r) => { chatReqs.push(r.request().url()); r.fulfill({ status: 404, contentType: 'application/json', body: '{"fallback":true}' }); });
+  await sp.route(/r=ai_chat_(api|assistant)/, (r) => { chatReqs.push(r.request().url()); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"reply":"x"}' }); });
+  await sp.route('**/index.php?r=them_gio_hang_ajax*', (r) => { cartPosts.push(r.request().postData() || ''); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"cart_count":1}' }); });
+  await sp.goto(`${BASE}/index.php`, { waitUntil: 'domcontentloaded' });
+  await openWidget(sp);
+  let smock = null;
+  await sp.route('**/index.php?r=chat_label_scan*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(smock) }));
+  const sSend = async (body) => { smock = body; await upload(sp, '1-pharmaform-brightener.png'); };
+  const mkVar = (id, size, stock) => ({ product_id: String(id), name: `CeraVe Foaming Facial Cleanser ${size}`, size_label: size, in_stock: stock, price: 250000, url: `index.php?r=chi_tiet_san_pham&id=${id}`, image_url: '', is_combo: false });
+  const base = (product, extra = {}) => ({ ok: true, result: Object.assign({
+    status: 'ok', product, ingredients: { source: 'photo', total: 2, recognized: 2, items: [{ key: 'water', name: 'Water', name_vi: null, role: null, rank: 1, highlight: false }, { key: 'glycerin', name: 'Glycerin', name_vi: null, role: 'hydrating', rank: 2, highlight: false }], raw_text: 'Water, Glycerin' },
+    conflicts: [], schedule: [], skin_fit: { verdict: 'unknown', findings: [], profile_used: {} }, alternatives: [], alternatives_kind: 'gentler', warnings: [], summary_vi: 'ok', sunscreen_note: false, took_ms: 1 }, extra) });
+  const variants = [mkVar(201, '88ml', true), mkVar(202, '236ml', true), mkVar(203, '355ml', true), mkVar(204, '473ml', false)];
+  const matched = () => base({ name: 'CeraVe Foaming Facial Cleanser', brand: 'CeraVe', product_type: 'cleanser', net_size: '355ml', match_status: 'matched', matched_product_id: '203', selected_variant_id: '203', match_score: 0.9, url: 'index.php?r=chi_tiet_san_pham&id=203', variants });
+  const LABELS = ['Nhận routine với sản phẩm này', 'Mua ngay', 'Hỏi chi tiết sản phẩm', 'Thêm vào giỏ', 'Gợi ý sản phẩm cùng loại'];
+  const actionTexts = async () => (await sp.locator(CARD).last().locator('.ai-label-card__actions button').allInnerTexts()).map((t) => t.trim());
+
+  await sSend(matched());
+  const sc = sp.locator(CARD).last();
+  rec('Mock shop match: 4 size chips, out-of-stock chip disabled', (await sc.locator('[data-ls-action="variant"]').count()) === 4 && (await sc.locator('[data-ls-action="variant"][disabled]').count()) === 1 && (await sc.locator('[data-ls-action="variant"][disabled]').innerText()).includes('473ml'));
+  rec('Mock shop match: scanned size 355ml shown + 355ml chip pressed', /355ml/.test(await sc.locator('.ai-label-card__variants').innerText()) && (await sc.locator('[data-ls-variant-id="203"][aria-pressed="true"]').count()) === 1);
+  const labels = await actionTexts();
+  rec('Mock shop match: five buttons with exact labels, no emoji', JSON.stringify(labels) === JSON.stringify(LABELS) && !labels.some((t) => /\p{Extended_Pictographic}/u.test(t)), labels.join(' | '));
+  await sp.screenshot({ path: path.join(OUT, 'mock-shop-match.png') });
+  await sc.locator('[data-ls-variant-id="202"]').click();
+  await sp.waitForTimeout(500);
+  const sc2 = sp.locator(CARD).last();
+  rec('Mock variant click: 236ml chip pressed, cart button targets it', (await sc2.locator('[data-ls-variant-id="202"][aria-pressed="true"]').count()) === 1 && (await sc2.locator('[data-ai-add-cart="202"]').count()) === 1);
+  await sc2.locator('[data-ai-add-cart="202"]').click();
+  await sp.waitForTimeout(800);
+  rec('Mock add to cart: them_gio_hang_ajax posted product_id=202 (via spy)', cartPosts.length === 1 && /name="product_id"\r?\n\r?\n202\r?\n/.test(cartPosts[0]), `posts=${cartPosts.length}`);
+  chatReqs.length = 0;
+  const bubblesBefore = await sp.locator('.ai-chat-widget__message--user, [data-ai-user-msg]').count();
+  await sp.locator(CARD).last().locator('[data-ls-action="buy"]').click();
+  await sp.waitForTimeout(1000);
+  rec('Mock guest Mua ngay: login note shown, no chat request, no new user bubble', (await sp.locator(CARD).last().locator('[data-ls-login-note]').count()) === 1 && chatReqs.length === 0 && (await sp.locator('.ai-chat-widget__message--user, [data-ai-user-msg]').count()) === bubblesBefore, `chatReqs=${chatReqs.length}`);
+  await sp.screenshot({ path: path.join(OUT, 'mock-guest-buy.png') });
+  await sp.reload({ waitUntil: 'domcontentloaded' });
+  await openWidget(sp);
+  await sp.waitForTimeout(800);
+  rec('Mock reload: selected chip (236ml) persists', (await sp.locator(CARD).last().locator('[data-ls-variant-id="202"][aria-pressed="true"]').count()) === 1);
+
+  // ambiguous
+  const candOf = (name, vs) => ({ name, brand: 'CeraVe', match_score: 0.8, variants: vs, selected_variant_id: vs[0].product_id });
+  await sSend(base({ name: 'CeraVe Cleanser', brand: 'CeraVe', product_type: 'cleanser', net_size: null, match_status: 'ambiguous', matched_product_id: null, match_score: null,
+    candidates: [candOf('CeraVe Foaming Facial Cleanser', [mkVar(201, '88ml', true), mkVar(202, '236ml', true)]), candOf('CeraVe Hydrating Facial Cleanser', [mkVar(301, '236ml', true)])] }));
+  const ac = sp.locator(CARD).last();
+  rec('Mock ambiguous: picker shown with 2 lines, no buy buttons yet', (await ac.locator('[data-ls-action="pick-line"]').count()) === 2 && (await ac.locator('[data-ls-action="buy"]').count()) === 0);
+  await ac.locator('[data-ls-action="pick-line"]').first().click();
+  await sp.waitForTimeout(500);
+  rec('Mock ambiguous: picking a line shows the five buttons', JSON.stringify(await actionTexts()) === JSON.stringify(LABELS), (await actionTexts()).join(' | '));
+
+  // not sold + similar formula
+  const alt = (i) => ({ id: String(400 + i), name: `Sữa rửa mặt tương tự ${i}`, brand: 'X', price: 150000, image_url: '', url: `index.php?r=chi_tiet_san_pham&id=${400 + i}`, reason_code: 'same_use', reason_params: ['Glycerin'] });
+  await sSend(base({ name: 'CeraVe Foaming Facial Cleanser', brand: 'CeraVe', product_type: 'cleanser', net_size: null, match_status: 'none', matched_product_id: null, match_score: null }, { alternatives_kind: 'similar_formula', alternatives: [alt(1), alt(2), alt(3)] }));
+  const nc = sp.locator(CARD).last();
+  const nTexts = await actionTexts();
+  rec('Mock not sold: similar_formula title, 3 product cards, only 3 non-buy buttons',
+    (await nc.locator('.ai-label-card__alts .ai-label-card__title').innerText()).includes('Shop chưa bán món này, đây là các món có thành phần gần giống nhất')
+    && (await nc.locator('.ai-label-card__alts .ai-chat-widget__meta-card-title').count()) === 3
+    && JSON.stringify(nTexts) === JSON.stringify(['Nhận routine với sản phẩm này', 'Hỏi chi tiết sản phẩm', 'Gợi ý sản phẩm cùng loại']), nTexts.join(' | '));
+  await sp.screenshot({ path: path.join(OUT, 'mock-not-sold.png') });
+  await sctx.close();
+
   rec('No page JS errors', pageErrors.length === 0, pageErrors.slice(0, 2).join(' | '));
   await browser.close();
   const failed = results.filter((x) => !x).length;

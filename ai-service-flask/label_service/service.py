@@ -12,6 +12,7 @@ import binascii
 import logging
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Callable, Mapping, Sequence
@@ -20,7 +21,7 @@ from graph_sync.ingredients import load_aliases, parse_ingredients
 from search_service.active_overlaps import MAX_OVERLAPS, OVERLAP_GROUP_LABELS, active_overlaps, rinse_off_of  # noqa: F401
 from search_service.cart_analyze import _ID_RE, conflicts_from_ingredients
 
-from . import catalog_match, config, schedule, summary
+from . import config, equivalents, schedule, shop_match, summary
 from .skin_fit import Profile, evaluate, load_rules, normalize_profile
 from .vision import VisionUnavailable, looks_like_label, read_label
 
@@ -64,6 +65,7 @@ class LabelRequest:
     conversation_id: str | None
     email: str | None
     product_type: str | None = None
+    net_size: str = ""
 
 
 def _magic_ok(data: bytes, mime: str) -> bool:
@@ -146,6 +148,11 @@ def parse_request(payload: Any, *, max_image_bytes: int) -> LabelRequest:
     ptype = payload.get("product_type")
     if ptype is not None and (not isinstance(ptype, str) or ptype not in PRODUCT_TYPES):
         raise LabelValidationError("product_type")
+    net_size = payload.get("net_size")
+    if net_size is None:
+        net_size = ""
+    if not isinstance(net_size, str) or len(net_size.strip()) > 20:
+        raise LabelValidationError("net_size")
     override = payload.get("skin_type_override")
     if override is not None:
         if not isinstance(override, dict):
@@ -163,7 +170,7 @@ def parse_request(payload: Any, *, max_image_bytes: int) -> LabelRequest:
         brand=(_opt_str(payload, "brand", 200) or "").strip(),
         product_ids=tuple(ids), skin_profile=profile, skin_type_override=override,
         conversation_id=_opt_str(payload, "conversation_id", 64), email=_opt_str(payload, "email", 254),
-        product_type=ptype)
+        product_type=ptype, net_size=net_size.strip())
 
 
 # ---------------------------------------------------------------- helpers
@@ -196,9 +203,11 @@ def _blank(status: str, name: str = "", brand: str = "", ptype: str = "other", s
     result = {
         "status": status,
         "product": {"name": name, "brand": brand, "product_type": ptype, "matched_product_id": None,
-                    "match_score": None},
+                    "match_score": None, "net_size": "", "match_status": "none", "variants": [],
+                    "selected_variant_id": None, "candidates": []},
         "ingredients": {"source": source, "total": 0, "recognized": 0, "items": [], "raw_text": ""},
         "conflicts": [], "schedule": [], "skin_fit": _empty_profile(), "alternatives": [],
+        "alternatives_kind": "same_use",
         "warnings": list(dict.fromkeys(warnings)), "summary_vi": "", "sunscreen_note": False, "took_ms": 0,
     }
     result["summary_vi"] = summary.render(result)
@@ -218,6 +227,47 @@ def _overlaps(cand_keys: set[str], cart_pairs: Mapping[str, Sequence[tuple[str, 
                            cand_rinse_off, cart_rinse_off)
 
 
+# Tìm kiếm shop chạy ở luồng riêng để giới hạn thời gian; quá hạn hoặc lỗi thì bỏ nguồn này.
+_SEARCH_WORKERS = 2
+_SEARCH_POOL = ThreadPoolExecutor(max_workers=_SEARCH_WORKERS, thread_name_prefix="label-search")
+# Số tìm kiếm đang chạy/xếp hàng; đủ _SEARCH_WORKERS thì bỏ qua ngay thay vì xếp hàng sau tác vụ treo.
+_SEARCH_SLOTS = threading.BoundedSemaphore(_SEARCH_WORKERS)
+
+
+def _timed_search(fn: Callable[[str], Sequence[Any]], timeout: float = shop_match.SEARCH_TIMEOUT_S
+                  ) -> Callable[[str], list[str]]:
+    def run(q: str) -> list[str]:
+        if not _SEARCH_SLOTS.acquire(blocking=False):
+            logger.warning("label shop search skipped: pool saturated")
+            return []
+
+        def task() -> Sequence[Any]:
+            try:
+                return fn(q)
+            finally:
+                _SEARCH_SLOTS.release()
+
+        try:
+            future = _SEARCH_POOL.submit(task)
+        except Exception:
+            _SEARCH_SLOTS.release()
+            return []
+        try:
+            return [str(pid) for pid in future.result(timeout=timeout)]
+        except Exception as exc:
+            if future.cancel():
+                _SEARCH_SLOTS.release()  # chưa chạy nên task() sẽ không bao giờ giải phóng slot
+            logger.warning("label shop search failed: %s", type(exc).__name__)
+            return []
+
+    return run
+
+
+def _variant_dicts(line: shop_match.Line) -> list[dict]:
+    return [{"product_id": v.product_id, "size_label": v.size_label, "is_combo": v.is_combo, "in_stock": v.in_stock}
+            for v in line.variants]
+
+
 # ---------------------------------------------------------------- service
 
 
@@ -225,7 +275,8 @@ class LabelAnalyzeService:
     def __init__(self, *, cart_service: Any, catalog: Any = None, vision: Callable[..., Any] = read_label,
                  text_loader: Callable[[Sequence[str]], Mapping[str, Mapping[str, str]]] | None = None,
                  saver: Callable[..., Any] | None = None, aliases: Mapping[str, Any] | None = None,
-                 rules: Any = None, clock: Callable[[], float] = time.monotonic) -> None:
+                 rules: Any = None, clock: Callable[[], float] = time.monotonic,
+                 search: Callable[[str], Sequence[str]] | None = None) -> None:
         self.cart_service = cart_service
         self.catalog = catalog
         self.vision = vision
@@ -234,6 +285,7 @@ class LabelAnalyzeService:
         self._aliases = aliases
         self._rules = rules
         self.clock = clock
+        self.search = search
 
     # -- public
     def analyze(self, req: LabelRequest, correlation_id: str = "") -> dict:
@@ -272,6 +324,7 @@ class LabelAnalyzeService:
         warnings: list[str] = []
         # 1. text source
         name, brand, ptype = req.product_name, req.brand, req.product_type or "other"
+        net_size = req.net_size
         if req.ingredients_text:
             text, source = req.ingredients_text, "user_edit"
         else:
@@ -286,6 +339,7 @@ class LabelAnalyzeService:
             usage.extend(getattr(label, "usage", None) or ())
             name, brand, ptype = (req.product_name or label.product_name, req.brand or label.brand,
                                   label.product_type or "other")
+            net_size = req.net_size or getattr(label, "net_size", "")
             identity = (name + " " + brand).casefold()
             if any(
                 word in identity for word in ("purified drinking water", "drinking water", "nước uống", "aquafina")
@@ -304,7 +358,7 @@ class LabelAnalyzeService:
             if not looks_like_label(label):
                 return _blank("not_label", name, brand, ptype)
             text, source = label.ingredients_text, "photo"
-        name, brand = name[:200], brand[:200]
+        name, brand, net_size = name[:200], brand[:200], net_size[:20]
         text = text[: config.MAX_INGREDIENTS_TEXT]
 
         # 2. parse
@@ -319,18 +373,43 @@ class LabelAnalyzeService:
                   "highlight": r.role == "active"} for r in refs]
         total, recognized = len(refs), sum(1 for r in refs if r.inci is not None)
 
-        # 3. catalog match
+        # 3. đối chiếu shop: cùng hãng, cùng loại, công thức khớp; gom các dung tích
+        type_categories = self._type_categories(ptype)
+        try:
+            products = list(self.catalog.products()) if self.catalog is not None else []
+        except Exception as exc:
+            logger.warning("label catalog products failed: %s correlation_id=%s", type(exc).__name__, cid)
+            products = []
+        ident = shop_match.identify(name=name, brand=brand, net_size=net_size, scan_keys=[k for k, _ in pairs],
+                                    products=products, type_categories=type_categories,
+                                    text_loader=self._text_loader(), aliases=aliases, search=self.search)
+        match_status = ident.status
         matched_id: str | None = None
         match_score: float | None = None
-        found = catalog_match.match(name, brand, [k for k, _ in pairs], self.catalog, self._text_loader(), aliases)
+        selected_id: str | None = None
+        variants: list[dict] = []
+        candidates: list[dict] = []
+        exclude_ids: set[str] = set()
         raw_text = text
-        if found is not None:
-            matched_id, match_score = found.product_id, found.score
-            # A match may identify the product, but cannot replace what was actually transcribed
-            # or what the user just corrected (formulas/labels may differ between versions).
-            name = (found.name or name)[:200]
-            if ptype == "other":
-                ptype = self._type_from_catalog(found.product_id)
+        if ident.status == "matched" and ident.line is not None:
+            line = ident.line
+            selected_id = matched_id = line.selected_variant_id
+            match_score = line.score
+            variants = _variant_dicts(line)
+            exclude_ids = {v.product_id for v in line.variants}
+            # Khớp chỉ xác định món, không thay được chữ đã chép hoặc phần khách vừa sửa.
+            try:
+                catalog_name = str((self.catalog.get(matched_id) or {}).get("ten_san_pham") or "")
+            except Exception:
+                catalog_name = ""
+            name = (catalog_name or name)[:200]
+            if ptype == "other" and matched_id:
+                ptype = self._type_from_catalog(matched_id)
+        elif ident.status == "ambiguous":
+            candidates = [{"name": c.name, "variants": _variant_dicts(c), "selected_variant_id": c.selected_variant_id}
+                          for c in ident.candidates[: shop_match.MAX_CANDIDATE_LINES]]
+        else:
+            match_status = "none"
         ratio = recognized / total if total else 0.0
         if total < 5 or ratio < 0.6:
             warnings.append("low_recognition")
@@ -339,7 +418,7 @@ class LabelAnalyzeService:
         cart_all = list(req.product_ids)
         if not cart_all:
             warnings.append("cart_empty")
-        cart_ids = [pid for pid in cart_all if pid != matched_id]
+        cart_ids = [pid for pid in cart_all if pid not in exclude_ids]
         rule_set = self.cart_service.rule_set
         cart_keys: dict[str, list[tuple[str, int | None]]] = {}
         cart_cats: dict[str, list[str]] = {}
@@ -399,27 +478,69 @@ class LabelAnalyzeService:
         slots = schedule.plan(raw_conflicts, keys_by_product, scan_id=SCAN_ID)
         sunscreen = schedule.needs_sunscreen(keys_by_product[SCAN_ID])
 
-        # 8. alternatives
+        # 8. gợi ý: chưa bán thì món tương đương, còn lại (hoặc không có) thì cùng công dụng hợp da
+        gentle = fit.verdict in ("caution", "avoid") or any(c["severity"] == "high" for c in conflicts)
         alternatives: list[dict] = []
-        if step_key and (fit.verdict in ("caution", "avoid") or any(c["severity"] == "high" for c in conflicts)):
-            try:
-                alternatives = self._alternatives(step_key, cart_all, matched_id, profile, rules, cart_pairs, cart_cats)
-            except Exception as exc:
-                logger.warning("label alternatives failed: %s correlation_id=%s", type(exc).__name__, cid)
-                warnings.append("graph_degraded")
+        kind = "gentler" if gentle else "same_use"
+        if step_key:
+            if match_status == "none":
+                alternatives = self._equivalents(pairs, refs, display, ptype, type_categories, products, profile, rules)
+                if alternatives:
+                    kind = "similar_formula"
+            if not alternatives:
+                try:
+                    alternatives = self._alternatives(step_key, cart_all, exclude_ids, profile, rules, cart_pairs,
+                                                      cart_cats)
+                except Exception as exc:
+                    logger.warning("label alternatives failed: %s correlation_id=%s", type(exc).__name__, cid)
+                    warnings.append("graph_degraded")
 
         result = {
             "status": "ok",
-            "product": {"name": name, "brand": brand, "product_type": ptype, "matched_product_id": matched_id, "match_score": match_score},
+            "product": {"name": name, "brand": brand, "product_type": ptype, "matched_product_id": matched_id,
+                        "match_score": match_score, "net_size": net_size, "match_status": match_status,
+                        "variants": variants, "selected_variant_id": selected_id, "candidates": candidates},
             "ingredients": {"source": source, "total": total, "recognized": recognized, "items": items,
                             "raw_text": raw_text},
             "conflicts": conflicts, "schedule": slots, "skin_fit": fit_dict, "alternatives": alternatives,
+            "alternatives_kind": kind,
             "warnings": list(dict.fromkeys(warnings)), "summary_vi": "", "sunscreen_note": sunscreen, "took_ms": 0,
         }
         result["summary_vi"] = summary.render({**result, "product": {**result["product"], "name": name[:NAME_FOR_SUMMARY]},
                                                "conflicts": conflicts})
         self._save(req, result, cid)
         return result
+
+    def _type_categories(self, ptype: str) -> frozenset[str] | None:
+        """Danh mục của bước routine tương ứng loại sản phẩm; None khi chưa rõ loại."""
+
+        step_key = STEP_BY_TYPE.get(ptype)
+        if not step_key:
+            return None
+        try:
+            step = self.cart_service.routine.step(step_key)
+            return frozenset(step.categories) if step else None
+        except Exception:
+            return None
+
+    def _equivalents(self, pairs: Sequence[tuple[str, int | None]], refs: Sequence[Any], display: Mapping[str, str],
+                     ptype: str, type_categories: frozenset[str] | None, products: Sequence[Mapping[str, Any]],
+                     profile: Profile, rules: Any) -> list[dict]:
+        if self.search is None:
+            return []
+        label_vi = equivalents.TYPE_LABEL_VI.get(ptype)
+        if not label_vi:
+            return []
+        active_keys = list(dict.fromkeys(r.key for r in refs if r.role == "active"))
+
+        def keep(pid: str, cand_pairs: list[tuple[str, int | None]]) -> bool:
+            return rules is None or evaluate(cand_pairs, profile, rules, 1.0).verdict not in ("caution", "avoid")
+
+        return equivalents.find_equivalents(
+            scan_pairs=pairs, active_keys=active_keys, active_names={k: display.get(k) or k for k in active_keys},
+            type_label_vi=label_vi, type_categories=type_categories,
+            products_by_id={str(p.get("id")): p for p in products if p.get("id") is not None}, search=self.search,
+            text_loader=self._text_loader(), aliases=self.aliases(), keep=keep)
 
     def _catalog_categories(self, pid: str) -> list[str]:
         """Category chain of a matched shop product, exactly as the cart path sees it."""
@@ -456,7 +577,7 @@ class LabelAnalyzeService:
                     keys |= set(matcher.keys)
         return sorted(keys)
 
-    def _alternatives(self, step_key: str, cart_ids: Sequence[str], matched_id: str | None, profile: Profile,
+    def _alternatives(self, step_key: str, cart_ids: Sequence[str], exclude_ids: set[str], profile: Profile,
                       rules: Any, cart_pairs: Mapping[str, Sequence[tuple[str, int | None]]] | None = None,
                       cart_cats: Mapping[str, Sequence[str]] | None = None) -> list[dict]:
         graph_skin = "da_nhay_cam" if profile.sensitive else GRAPH_SKIN.get(profile.skin_type or "")
@@ -471,7 +592,7 @@ class LabelAnalyzeService:
         for cand in candidates:
             pid = str(cand.get("product_id"))
             ings = [(str(i.get("key")), i.get("rank")) for i in cand.get("conflict_ings") or []]
-            if pid == matched_id:
+            if pid in exclude_ids:
                 continue
             if rules is not None and evaluate(ings, profile, rules, 1.0).verdict in ("caution", "avoid"):
                 continue
@@ -524,5 +645,9 @@ def get_label_service() -> LabelAnalyzeService:
         if _service is None:
             from search_service.service import get_cart_service, get_parts
 
-            _service = LabelAnalyzeService(cart_service=get_cart_service(), catalog=get_parts().get("catalog"))
+            def hybrid_search(q: str) -> list[str]:
+                return [str(h.product["id"]) for h in get_parts()["memo"].hits(q)]
+
+            _service = LabelAnalyzeService(cart_service=get_cart_service(), catalog=get_parts().get("catalog"),
+                                           search=_timed_search(hybrid_search))
     return _service

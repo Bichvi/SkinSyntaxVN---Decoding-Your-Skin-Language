@@ -331,6 +331,11 @@ class LabelScanController
                     $payload[$k] = mb_substr($v, 0, 200, 'UTF-8');
                 }
             }
+            // Dung tích in trên nhãn: chuỗi ngắn riêng, tối đa 20 ký tự.
+            $ns = isset($post['net_size']) && is_string($post['net_size']) ? trim($post['net_size']) : '';
+            if ($ns !== '') {
+                $payload['net_size'] = mb_substr($ns, 0, 20, 'UTF-8');
+            }
         }
         $ptype = $post['product_type'] ?? null;
         if (is_string($ptype) && in_array($ptype, self::PRODUCT_TYPES, true)) {

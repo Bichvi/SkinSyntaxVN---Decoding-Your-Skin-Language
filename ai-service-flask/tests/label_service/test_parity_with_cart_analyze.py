@@ -42,11 +42,13 @@ def key(c):
 ])
 def test_label_path_equals_cart_service(a_cats):
     catalog = Catalog(a_cats)
+    # Khớp shop cần cùng loại: loại quét phải tương ứng danh mục của món A (loại ngoài 5 bước routine thì "other")
+    ptype = {"toner": "toner", "sua_rua_mat": "cleanser"}.get(a_cats[0], "other")
     cart = CartAnalyzeService(None, catalog, text_loader=lambda ids: {i: TEXTS[i] for i in ids if i in TEXTS})
     expected, _ = cart.conflicts_for(["A", "B"])
     service = LabelAnalyzeService(
         cart_service=cart, catalog=catalog, text_loader=cart.text_loader, aliases=ALIASES,
-        vision=lambda *a, **k: LabelText(True, "Glycolic Toner", "Brand", "toner", A_TEXT, "en", "groq"))
+        vision=lambda *a, **k: LabelText(True, "Glycolic Toner", "Brand", ptype, A_TEXT, "en", "groq"))
     out = service.analyze(LabelRequest(b"\xff\xd8x", "image/jpeg", None, "", "", ("B",), None, None, None, None))
     assert out["ingredients"]["source"] == "photo" and out["product"]["matched_product_id"] == "A"
     assert out["ingredients"]["raw_text"] == A_TEXT
