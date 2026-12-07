@@ -236,9 +236,47 @@ class AuthController {
         }
     }
 
+    private const SAFE_RETURN_ROUTES = ['live'];
+
+    /**
+     * Validate a post-login "return" target. Only same-site relative
+     * `index.php?...` / `?...` URLs whose `r` is allow-listed are accepted.
+     * Returns the normalized relative target, or null when unsafe.
+     */
+    public static function safeReturnTarget(?string $raw): ?string {
+        if ($raw === null) {
+            return null;
+        }
+        $raw = trim($raw);
+        if ($raw === '' || strlen($raw) > 500) {
+            return null;
+        }
+        if (preg_match('/[\x00-\x1F\x7F\\\\]/', $raw) || str_contains($raw, '//')) {
+            return null;
+        }
+        if (str_starts_with($raw, '?')) {
+            $query = substr($raw, 1);
+        } elseif (str_starts_with($raw, 'index.php?')) {
+            $query = substr($raw, strlen('index.php?'));
+        } else {
+            return null;
+        }
+        if ($query === '' || str_contains($query, '#')) {
+            return null;
+        }
+        parse_str($query, $params);
+        $route = $params['r'] ?? null;
+        if (!is_string($route) || !in_array($route, self::SAFE_RETURN_ROUTES, true)) {
+            return null;
+        }
+        return 'index.php?' . $query;
+    }
+
     private function redirectCustomerAfterLogin(): void {
         $returnRoute = trim((string)($_SESSION['auth_return_route'] ?? ''));
         unset($_SESSION['auth_return_route']);
+        $returnTarget = self::safeReturnTarget(isset($_SESSION['auth_return_target']) ? (string)$_SESSION['auth_return_target'] : null);
+        unset($_SESSION['auth_return_target']);
 
         // Only resume the server-created checkout handoff. Never trust an
         // arbitrary URL from the login request, which would create an open
@@ -247,6 +285,10 @@ class AuthController {
             && !empty($_SESSION['checkout_items'])
             && is_array($_SESSION['checkout_items'])) {
             $this->loginRedirect(BASE_URL . '/index.php?r=thanhtoan');
+        }
+
+        if ($returnTarget !== null) {
+            $this->loginRedirect(BASE_URL . '/' . $returnTarget);
         }
 
         $this->loginRedirect(BASE_URL . '/index.php?r=home');
@@ -371,6 +413,12 @@ class AuthController {
     }
 
     public function dangnhap() {
+        $returnTarget = self::safeReturnTarget(isset($_GET['return']) && is_string($_GET['return']) ? $_GET['return'] : null);
+        if ($returnTarget !== null) {
+            $_SESSION['auth_return_target'] = $returnTarget;
+        } else {
+            unset($_SESSION['auth_return_target']);
+        }
         header('Location: ' . BASE_URL . '/index.php?auth=login');
         exit;
     }
@@ -424,6 +472,7 @@ class AuthController {
 
             $this->recordSuccessfulLoginMethod('email');
             set_flash('success', 'Đăng nhập thành công.');
+            unset($_SESSION['auth_return_target']);
             $target = $roleName === 'admin' ? 'admin_dashboard' : 'staff_dashboard';
             $this->loginRedirect(BASE_URL . "/index.php?r={$target}");
         }
