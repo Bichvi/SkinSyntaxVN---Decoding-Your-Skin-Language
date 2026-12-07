@@ -2834,6 +2834,7 @@ class LiveController {
                     'remaining' => $counts['remaining'],
                     'open' => $state['open'],
                     'upcoming' => $state['upcoming'],
+                    'sold_out' => !$state['open'] && $this->mascotSoldOut($campaign, $deal, $counts['remaining'], $now),
                     'closes_in' => $state['closes_in'],
                     'gioi_han_moi_khach' => (int)($deal['gioi_han_moi_khach'] ?? 2),
                 ];
@@ -2857,6 +2858,12 @@ class LiveController {
             error_log('Mascot live state failed: ' . get_class($e));
             $this->mascotJson($empty);
         }
+    }
+
+    /** Deal đang bật, đang trong giờ mở nhưng đã hết suất (để báo "Hết suất" thay vì "đã đóng"). */
+    private function mascotSoldOut(array $campaign, array $deal, int $remaining, int $now): bool {
+        if ($remaining > 0 || empty($deal['active'])) return false;
+        return MascotLiveClock::dealState($campaign, array_merge($deal, ['so_suat' => PHP_INT_MAX]), $now)['open'];
     }
 
     public function apiMascotLiveHold(): void {
@@ -2893,6 +2900,11 @@ class LiveController {
             $this->mascotSweepExpired($store, $campaignId, $now);
             $deal = $campaign ? ($store->forCampaign($campaignId)[$productId] ?? null) : null;
             if (!$campaign || !$deal || !MascotLiveClock::dealState($campaign, $deal, $now)['open']) {
+                // Deal đang trong giờ mở nhưng không còn suất: báo hết suất thay vì "đã đóng".
+                if ($campaign && $deal && $this->mascotSoldOut($campaign, $deal, $store->counts($deal, $now)['remaining'], $now)) {
+                    $this->mascotJson(['ok' => false, 'code' => 'sold_out', 'message' => 'Deal đã hết suất.'], 409);
+                    return;
+                }
                 $this->mascotJson($closed, 409);
                 return;
             }

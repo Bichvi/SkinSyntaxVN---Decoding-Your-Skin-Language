@@ -73,6 +73,8 @@ test('dealMode: open, soldout, or normal when closed or upcoming', () => {
   assert.equal(T.dealMode(deal({ open: false })), 'normal');
   assert.equal(T.dealMode(deal({ open: false, upcoming: true })), 'normal');
   assert.equal(T.dealMode(null), 'normal');
+  // Server reports open=false once slots run out; sold_out keeps the "Hết suất" state visible.
+  assert.equal(T.dealMode(deal({ open: false, remaining: 0, sold_out: true })), 'soldout');
 });
 
 test('clock offset syncs to server now and serverNow follows it', () => {

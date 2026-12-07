@@ -56,6 +56,7 @@
   }
 
   function dealMode(deal) {
+    if (deal && deal.sold_out) return 'soldout';
     if (!deal || !deal.open) return 'normal';
     return (Number(deal.remaining) || 0) > 0 ? 'open' : 'soldout';
   }
@@ -227,7 +228,8 @@
     }
 
     function cardFor(pid) {
-      const btn = Array.from(wrap.querySelectorAll('.ai-idol-live__add')).find((b) => b.getAttribute('data-product-id') === String(pid));
+      // Bỏ qua nút trong thẻ ghim (cũng là .ai-idol-live__add, cùng data-product-id) để luôn tìm đúng thẻ sản phẩm.
+      const btn = Array.from(wrap.querySelectorAll('.ai-idol-live__card .ai-idol-live__add')).find((b) => b.getAttribute('data-product-id') === String(pid));
       return btn ? btn.closest('.ai-idol-live__card') : null;
     }
 
