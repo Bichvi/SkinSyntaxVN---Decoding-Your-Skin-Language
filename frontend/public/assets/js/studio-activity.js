@@ -589,11 +589,29 @@
     return Boolean(active && bodyEl.contains(active) && active.matches('textarea:not([readonly]), #actRescheduleAt'));
   }
 
+  // Khối "Deal livestream" (admin-mascot-deals.js) gắn dưới chi tiết chiến dịch nội bộ.
+  function syncMascotDeals() {
+    const deals = global.AdminMascotDeals;
+    if (!deals) return;
+    if (selected && selected.kind === 'campaign' && detailDoc && String(detailDoc._id) === selected.id && isInternalOnly(detailDoc.platforms)) {
+      let host = bodyEl.querySelector('.mascot-deals-host');
+      if (!host) {
+        host = doc.createElement('div');
+        host.className = 'mascot-deals-host';
+        bodyEl.appendChild(host);
+      }
+      deals.mount(host, { campaignId: selected.id, status: detailDoc.status, api });
+    } else {
+      deals.unmount();
+    }
+  }
+
   function renderDetail() {
     if (!selected) {
       detailEl.hidden = true;
       lastDetailHtml = '';
       lastDetailKey = '';
+      syncMascotDeals();
       return;
     }
     detailEl.hidden = false;
@@ -630,6 +648,7 @@
       const target = doc.getElementById(focusId);
       if (target) target.focus({ preventScroll: true });
     }
+    syncMascotDeals();
   }
 
   // Internal programmes loop the master video from the real start time, so every viewer sees the same moment.

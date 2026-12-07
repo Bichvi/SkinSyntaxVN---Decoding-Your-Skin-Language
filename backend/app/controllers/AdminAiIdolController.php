@@ -1501,4 +1501,263 @@ class AdminAiIdolController {
         echo json_encode($result, JSON_UNESCAPED_UNICODE);
         exit;
     }
+
+    // ------------------------------------------------------------------ Deal livestream (mascot)
+
+    /** @var array{deal?:object,campaign?:callable,products?:callable,spoken?:callable,now?:callable,input?:callable} */
+    private array $liveDealDeps = [];
+
+    /** Tiêm phụ thuộc cho màn hình Deal livestream (dùng cho test): deal, campaign(id), products(ids), spoken(id, ids), now(), input(). */
+    public function setLiveDealDeps(array $deps): void {
+        $this->liveDealDeps = $deps;
+    }
+
+    private function liveDealJson(array $data, int $code = 200): void {
+        http_response_code($code);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRESERVE_ZERO_FRACTION);
+    }
+
+    private function liveDealStore(): object {
+        if (isset($this->liveDealDeps['deal'])) return $this->liveDealDeps['deal'];
+        require_once __DIR__ . '/../models/MascotDeal.php';
+        return new MascotDeal($this->pdo);
+    }
+
+    private function liveDealNow(): int {
+        return isset($this->liveDealDeps['now']) ? (int)($this->liveDealDeps['now'])() : time();
+    }
+
+    /** @return array{id:string,name:string,status:string,product_ids:string[],program:mixed}|null */
+    private function liveDealCampaign(string $campaignId): ?array {
+        if (isset($this->liveDealDeps['campaign'])) return ($this->liveDealDeps['campaign'])($campaignId);
+        try {
+            $doc = $this->pdo->ai_idol_campaigns->findOne(['_id' => new MongoDB\BSON\ObjectId($campaignId)]);
+            if (!$doc) return null;
+            $pids = [];
+            foreach ((array)($doc['product_ids'] ?? []) as $pid) {
+                $pid = trim((string)$pid);
+                if ($pid !== '') $pids[] = $pid;
+            }
+            $program = json_decode(json_encode($doc['program'] ?? null), true);
+            return [
+                'id' => (string)$doc['_id'],
+                'name' => (string)($doc['name'] ?? ''),
+                'status' => (string)($doc['status'] ?? ''),
+                'product_ids' => $pids,
+                'program' => $program,
+            ];
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+
+    /** @return array<string,array{ten:string,gia_ban:int,ton_kho:?int}> */
+    private function liveDealProducts(array $ids): array {
+        if (isset($this->liveDealDeps['products'])) return ($this->liveDealDeps['products'])($ids);
+        $out = [];
+        try {
+            foreach ($this->sanPhamModel->findManyByIds($ids) as $pid => $p) {
+                $out[(string)$pid] = [
+                    'ten' => (string)($p['ten_san_pham'] ?? ''),
+                    'gia_ban' => (int)($p['gia_ban'] ?? 0),
+                    'ton_kho' => $this->sanPhamModel->getProductStock($p),
+                ];
+            }
+        } catch (Throwable $e) {
+            return [];
+        }
+        return $out;
+    }
+
+    /** @return array<string,array{regular?:int,flash?:int}> product_id => giá Syna có thể nhắc (chỉ đọc). */
+    private function liveDealSpoken(string $campaignId, array $ids): array {
+        if (isset($this->liveDealDeps['spoken'])) return ($this->liveDealDeps['spoken'])($campaignId, $ids);
+        $out = [];
+        try {
+            $cursor = $this->pdo->ai_idol_jobs->find(
+                ['campaign_id' => $campaignId, 'product_id' => ['$in' => array_values($ids)]],
+                ['projection' => ['product_id' => 1, 'product_snapshot.pricing' => 1]]
+            );
+            foreach ($cursor as $job) {
+                $plain = json_decode(json_encode($job), true);
+                $pid = (string)($plain['product_id'] ?? '');
+                if ($pid === '') continue;
+                $prices = $this->spokenPricesFromSnapshot($plain['product_snapshot'] ?? null);
+                foreach ($prices as $kind => $price) {
+                    // Nhiều job cho một sản phẩm: lấy giá thấp nhất mỗi loại.
+                    if (!isset($out[$pid][$kind]) || $price < $out[$pid][$kind]) $out[$pid][$kind] = $price;
+                }
+            }
+        } catch (Throwable $e) {
+            return [];
+        }
+        return $out;
+    }
+
+    /** @return array{regular?:int,flash?:int} dữ liệu lỗi trả mảng rỗng. */
+    private function spokenPricesFromSnapshot($snapshot): array {
+        if (!is_array($snapshot) || !is_array($snapshot['pricing'] ?? null)) return [];
+        $pricing = $snapshot['pricing'];
+        $positive = static function ($v): ?int {
+            if (is_int($v) || is_float($v) || (is_string($v) && is_numeric($v))) {
+                $n = (int)round((float)$v);
+                return $n > 0 ? $n : null;
+            }
+            return null;
+        };
+        $out = [];
+        $regular = $positive($pricing['regular_price'] ?? null);
+        if ($regular !== null) $out['regular'] = $regular;
+        $flash = is_array($pricing['flash'] ?? null) ? $positive($pricing['flash']['flash_price'] ?? null) : null;
+        if ($flash !== null) $out['flash'] = $flash;
+        return $out;
+    }
+
+    private static function liveDealHasProgram($program): bool {
+        if (!is_array($program)) return false;
+        foreach ($program as $segment) {
+            if (is_array($segment) && ($segment['kind'] ?? '') === 'product') return true;
+        }
+        return false;
+    }
+
+    private static function liveDealValidId(string $id): bool {
+        return (bool)preg_match('/^[a-f0-9]{24}$/iD', $id);
+    }
+
+    /** GET: danh sách sản phẩm của chiến dịch cùng cấu hình deal, đã bán, đang giữ. */
+    public function liveDeals(): void {
+        $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE && !isset($this->liveDealDeps['now'])) {
+            session_write_close();
+        }
+        $campaignId = trim((string)($_GET['campaign_id'] ?? ''));
+        if (!self::liveDealValidId($campaignId)) {
+            $this->liveDealJson(['ok' => false, 'message' => 'Mã chiến dịch không hợp lệ.'], 400);
+            return;
+        }
+        $campaign = $this->liveDealCampaign($campaignId);
+        if (!$campaign) {
+            $this->liveDealJson(['ok' => false, 'message' => 'Không tìm thấy chiến dịch.'], 404);
+            return;
+        }
+        $now = $this->liveDealNow();
+        $pids = array_values(array_unique(array_map('strval', (array)($campaign['product_ids'] ?? []))));
+        try {
+            $store = $this->liveDealStore();
+            $deals = $store->forCampaign($campaignId);
+            $products = $this->liveDealProducts($pids);
+            $spoken = $this->liveDealSpoken($campaignId, $pids);
+            $rows = [];
+            foreach ($pids as $pid) {
+                $product = $products[$pid] ?? ['ten' => '', 'gia_ban' => 0, 'ton_kho' => null];
+                $deal = $deals[$pid] ?? null;
+                $counts = $deal ? $store->counts($deal, $now) : ['sold' => 0, 'held' => 0];
+                $rows[] = [
+                    'product_id' => $pid,
+                    'ten' => (string)$product['ten'],
+                    'gia_ban' => (int)$product['gia_ban'],
+                    'ton_kho' => $product['ton_kho'] === null ? null : (int)$product['ton_kho'],
+                    'spoken_prices' => (object)($spoken[$pid] ?? []),
+                    'deal' => $deal ? [
+                        'gia_live' => (int)($deal['gia_live'] ?? 0),
+                        'so_suat' => (int)($deal['so_suat'] ?? 0),
+                        'gioi_han_moi_khach' => (int)($deal['gioi_han_moi_khach'] ?? 2),
+                        'so_phut_mo' => (int)($deal['so_phut_mo'] ?? 0),
+                        'active' => (bool)($deal['active'] ?? false),
+                    ] : null,
+                    'sold' => (int)$counts['sold'],
+                    'held' => (int)$counts['held'],
+                ];
+            }
+            $this->liveDealJson([
+                'ok' => true,
+                'now' => $now,
+                'campaign' => [
+                    'id' => (string)$campaign['id'],
+                    'name' => (string)($campaign['name'] ?? ''),
+                    'status' => (string)($campaign['status'] ?? ''),
+                    'has_program' => self::liveDealHasProgram($campaign['program'] ?? null),
+                ],
+                'products' => $rows,
+            ]);
+        } catch (Throwable $e) {
+            error_log('Admin live deals failed: ' . get_class($e));
+            $this->liveDealJson(['ok' => false, 'message' => 'Không tải được deal livestream. Vui lòng thử lại.'], 500);
+        }
+    }
+
+    /** POST: lưu cấu hình deal một sản phẩm. Tắt active chỉ đổi cờ, không đụng suất đang giữ hay đã bán. */
+    public function saveLiveDeal(): void {
+        $this->checkAdmin();
+        $input = isset($this->liveDealDeps['input'])
+            ? ($this->liveDealDeps['input'])()
+            : json_decode((string)file_get_contents('php://input'), true);
+        if (!is_array($input)) {
+            $this->liveDealJson(['ok' => false, 'message' => 'Dữ liệu không hợp lệ.'], 400);
+            return;
+        }
+        $this->verifyCsrf($input);
+
+        $campaignId = trim((string)($input['campaign_id'] ?? ''));
+        $productId = trim((string)($input['product_id'] ?? ''));
+        if (!self::liveDealValidId($campaignId) || $productId === '') {
+            $this->liveDealJson(['ok' => false, 'message' => 'Thiếu mã chiến dịch hoặc mã sản phẩm.'], 400);
+            return;
+        }
+        $campaign = $this->liveDealCampaign($campaignId);
+        if (!$campaign) {
+            $this->liveDealJson(['ok' => false, 'message' => 'Không tìm thấy chiến dịch.'], 404);
+            return;
+        }
+        $pids = array_map('strval', (array)($campaign['product_ids'] ?? []));
+        if (!in_array($productId, $pids, true)) {
+            $this->liveDealJson(['ok' => false, 'message' => 'Sản phẩm này không thuộc chiến dịch.', 'errors' => ['Sản phẩm này không thuộc chiến dịch.']], 422);
+            return;
+        }
+        try {
+            $product = $this->liveDealProducts([$productId])[$productId] ?? null;
+            if (!$product || (int)$product['gia_ban'] <= 0) {
+                $this->liveDealJson(['ok' => false, 'message' => 'Không tìm thấy giá bán của sản phẩm.', 'errors' => ['Không tìm thấy giá bán của sản phẩm.']], 422);
+                return;
+            }
+            $store = $this->liveDealStore();
+            $now = $this->liveDealNow();
+            $existing = $store->forCampaign($campaignId)[$productId] ?? null;
+            $counts = $existing ? $store->counts($existing, $now) : ['sold' => 0, 'held' => 0];
+            $result = $store->validateConfig(
+                $input,
+                (int)$product['gia_ban'],
+                (int)$counts['sold'],
+                (int)$counts['held'],
+                $product['ton_kho'] === null ? null : (int)$product['ton_kho']
+            );
+            if (empty($result['ok'])) {
+                $this->liveDealJson([
+                    'ok' => false,
+                    'message' => (string)($result['errors'][0] ?? 'Cấu hình deal không hợp lệ.'),
+                    'errors' => $result['errors'],
+                    'warnings' => $result['warnings'],
+                ], 422);
+                return;
+            }
+            $user = $_SESSION['user'] ?? [];
+            $adminId = trim((string)($user['ma_nv'] ?? $user['id'] ?? $user['email'] ?? ''));
+            if (!$store->saveConfig($campaignId, $productId, $result['value'], $adminId)) {
+                $this->liveDealJson(['ok' => false, 'message' => 'Không lưu được deal. Vui lòng thử lại.'], 500);
+                return;
+            }
+            $this->liveDealJson([
+                'ok' => true,
+                'message' => 'Đã lưu deal livestream.',
+                'warnings' => $result['warnings'],
+                'deal' => $result['value'],
+            ]);
+        } catch (Throwable $e) {
+            error_log('Admin save live deal failed: ' . get_class($e));
+            $this->liveDealJson(['ok' => false, 'message' => 'Không lưu được deal. Vui lòng thử lại.'], 500);
+        }
+    }
 }
