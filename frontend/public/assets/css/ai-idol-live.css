@@ -23,3 +23,37 @@
   .ai-idol-live__name { font-size: .78rem; max-width: calc(100% - 90px); }
   .ai-idol-live__products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Deal giá live KOC ảo: thẻ ghim, tiến độ suất, nút giữ suất */
+.ai-idol-live__pinned { position: absolute; top: 52px; right: 12px; z-index: 3; width: min(280px, calc(100% - 24px)); background: rgba(255,255,255,.96); border-radius: 12px; padding: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.35); color: #0F172A; }
+.ai-idol-live__pinned[hidden] { display: none; }
+.ai-idol-live__pinhead { display: inline-block; background: #dc2626; color: #fff; font-weight: 700; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; padding: 2px 10px; border-radius: 999px; margin-bottom: 6px; }
+.ai-idol-live__pinbody { display: flex; gap: 10px; align-items: flex-start; }
+.ai-idol-live__pinbody > img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex: none; background: #f3f4f6; }
+.ai-idol-live__pininfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ai-idol-live__pinname { font-size: .82rem; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ai-idol-live__pinprice { color: #215427; font-weight: 700; font-size: .9rem; }
+.ai-idol-live__pinadd { margin-top: 2px; }
+.ai-idol-live__pinned [hidden], .ai-idol-live__card [hidden] { display: none !important; }
+.ai-idol-live__deal { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; }
+.ai-idol-live__dealprice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.ai-idol-live__liveprice { color: #dc2626; font-weight: 800; font-size: 1rem; }
+.ai-idol-live__oldprice { color: #6b7280; font-size: .78rem; }
+.ai-idol-live__livetag { flex-basis: 100%; color: #b45309; font-size: .72rem; font-weight: 600; }
+.ai-idol-live__bar { height: 8px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+.ai-idol-live__bar > span { display: block; height: 100%; background: linear-gradient(90deg, #f59e0b, #dc2626); transition: width .4s ease; }
+.ai-idol-live__stats { font-weight: 600; color: #374151; }
+.ai-idol-live__closes { color: #b45309; font-variant-numeric: tabular-nums; }
+.ai-idol-live__mine { color: #215427; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ai-idol-live__qty { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.ai-idol-live__qty select { border: 1px solid #d1d5db; border-radius: 6px; padding: 2px 6px; }
+.ai-idol-live__hold { border: 0; border-radius: 999px; padding: 7px 10px; background: #dc2626; color: #fff; font-weight: 700; font-size: .82rem; cursor: pointer; }
+.ai-idol-live__holdcart { border: 1px solid #215427; border-radius: 999px; padding: 6px 10px; background: #fff; color: #215427; font-weight: 700; font-size: .8rem; cursor: pointer; }
+.ai-idol-live__hold:disabled, .ai-idol-live__holdcart:disabled { opacity: .55; cursor: default; }
+.ai-idol-live__soldout { text-align: center; font-weight: 800; color: #6b7280; background: #f3f4f6; border-radius: 999px; padding: 6px 10px; }
+.ai-idol-live__notice { margin-top: 10px; padding: 8px 14px; border-radius: 10px; background: #ecfdf5; color: #14532d; font-weight: 600; }
+.ai-idol-live__notice.is-error { background: #fef2f2; color: #991b1b; }
+.ai-idol-live__notice[hidden] { display: none; }
+@media (max-width: 575.98px) {
+  .ai-idol-live__pinned { top: auto; bottom: 52px; right: 8px; width: min(240px, calc(100% - 16px)); }
+}

@@ -43,6 +43,11 @@ $hasDefaultReceiver = !empty($hasDefaultReceiver);
     </div>
   </div>
 
+  <?php $mascotHoldMin = !empty($mascotHoldLeft) ? (int)min($mascotHoldLeft) : 0; ?>
+  <?php if ($mascotHoldMin > 0): ?>
+    <div class="alert alert-danger border-0 rounded-4 py-2 px-3 mb-3 fw-semibold" role="status" data-hold-timer="<?= $mascotHoldMin ?>" aria-live="polite"></div>
+  <?php endif; ?>
+
   <?php if (in_array(current_role(), ['admin', 'nhanvien'], true)): ?>
     <div class="alert alert-warning border-0 rounded-4 p-3 mb-4 shadow-sm" style="background: #FEF3C7; color: #92400E;">
       <div class="d-flex align-items-center gap-3">
@@ -1806,4 +1811,27 @@ $hasDefaultReceiver = !empty($hasDefaultReceiver);
       }
     }
   });
+</script>
+
+<script>
+(function () {
+  var timers = document.querySelectorAll('[data-hold-timer]');
+  if (!timers.length) return;
+  var now0 = Date.now();
+  var ends = Array.prototype.map.call(timers, function (el) {
+    return now0 + Math.max(0, parseInt(el.getAttribute('data-hold-timer'), 10) || 0) * 1000;
+  });
+  var reloading = false;
+  function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function tick() {
+    timers.forEach(function (el, i) {
+      var left = Math.max(0, Math.ceil((ends[i] - Date.now()) / 1000));
+      if (left > 0) { el.textContent = 'Giữ suất giá live: còn ' + fmt(left); return; }
+      el.textContent = 'Suất giá live đã hết hạn, sản phẩm về giá thường';
+      if (!reloading) { reloading = true; setTimeout(function () { window.location.reload(); }, 2000); }
+    });
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
 </script>

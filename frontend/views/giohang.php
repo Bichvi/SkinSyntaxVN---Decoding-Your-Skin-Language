@@ -151,6 +151,10 @@ $shippingFee = ShippingPolicy::fee((int)round($total));
                     <td class="text-end">
                       <span class="cart-price"><?= format_vnd($unitPrice) ?></span>
                       <small class="text-success" data-live-price-label <?= empty($item['pricing']['is_live_offer']) ? 'hidden' : '' ?>>Giá live · áp dụng khi ưu đãi còn hiệu lực</small>
+                      <?php $mascotLeft = !empty($item['pricing']['is_mascot_live']) ? (int)(($mascotHoldLeft ?? [])[(string)$product_id] ?? 0) : 0; ?>
+                      <?php if ($mascotLeft > 0): ?>
+                        <small class="d-block text-danger fw-semibold" data-hold-timer="<?= $mascotLeft ?>" aria-live="polite"></small>
+                      <?php endif; ?>
                     </td>
                     <td class="text-end">
                       <strong class="line-total"><?= format_vnd($lineTotal) ?></strong>
@@ -787,6 +791,14 @@ document.addEventListener('DOMContentLoaded', function () {
     setRowBusy(row, true);
     postCartAction('update_qty', productId, qty)
       .then(async (response) => {
+        if (response.status === 422 && response.headers.get('content-type')?.includes('application/json')) {
+          const rejected = await response.json().catch(() => null);
+          if (rejected && rejected.message) {
+            const err = new Error('Update rejected');
+            err.serverMessage = String(rejected.message);
+            throw err;
+          }
+        }
         if (!response.ok) {
           throw new Error('Update failed');
         }
@@ -803,12 +815,12 @@ document.addEventListener('DOMContentLoaded', function () {
         syncHeaderCart();
         document.dispatchEvent(new CustomEvent('cart:changed'));
       })
-      .catch(() => {
+      .catch((error) => {
         input.value = String(prevQty);
         row.dataset.qty = String(prevQty);
         setLineTotal(row);
         renderSummary();
-        alert('Không thể cập nhật số lượng lúc này. Vui lòng thử lại.');
+        alert((error && error.serverMessage) || 'Không thể cập nhật số lượng lúc này. Vui lòng thử lại.');
       })
       .finally(() => {
         setRowBusy(row, false);
@@ -924,4 +936,26 @@ document.addEventListener('DOMContentLoaded', function () {
     syncHeaderCart();
   });
 });
+</script>
+<script>
+(function () {
+  var timers = document.querySelectorAll('[data-hold-timer]');
+  if (!timers.length) return;
+  var now0 = Date.now();
+  var ends = Array.prototype.map.call(timers, function (el) {
+    return now0 + Math.max(0, parseInt(el.getAttribute('data-hold-timer'), 10) || 0) * 1000;
+  });
+  var reloading = false;
+  function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function tick() {
+    timers.forEach(function (el, i) {
+      var left = Math.max(0, Math.ceil((ends[i] - Date.now()) / 1000));
+      if (left > 0) { el.textContent = 'Giữ suất giá live: còn ' + fmt(left); return; }
+      el.textContent = 'Suất giá live đã hết hạn, sản phẩm về giá thường';
+      if (!reloading) { reloading = true; setTimeout(function () { window.location.reload(); }, 2000); }
+    });
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
 </script>

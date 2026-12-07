@@ -466,6 +466,33 @@ class MascotDeal
     }
 
     /**
+     * Hạn trả tiền (pay_by) của suất giá live đã gắn với đơn; null nếu đơn không có suất hoặc không có hạn.
+     */
+    public function payByForOrder(int $orderId): ?int
+    {
+        if ($orderId <= 0) {
+            return null;
+        }
+        $best = null;
+        $cursor = $this->db->{self::COLLECTION}->find([
+            'holds' => ['$elemMatch' => ['order_id' => $orderId, 'released' => ['$ne' => true]]],
+        ]);
+        foreach ($cursor as $doc) {
+            foreach ((array) (self::toPlain($doc)['holds'] ?? []) as $h) {
+                $h = (array) $h;
+                if ((int) ($h['order_id'] ?? 0) !== $orderId || !empty($h['released']) || ($h['pay_by'] ?? null) === null) {
+                    continue;
+                }
+                $ts = self::toTimestamp($h['pay_by']);
+                if ($ts > 0 && ($best === null || $ts < $best)) {
+                    $best = $ts;
+                }
+            }
+        }
+        return $best;
+    }
+
+    /**
      * Phân loại đơn có suất quá hạn thanh toán: cancel | release (đơn đã hủy, chỉ trả suất) | skip.
      * Chỉ đơn bank_transfer_qr chưa thanh toán bị hủy; COD và đơn đã trả tiền không bao giờ.
      */

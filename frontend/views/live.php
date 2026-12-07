@@ -350,9 +350,11 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
           <button type="button" id="aiIdolFullscreenBtn" class="ai-idol-live__mute" hidden>Phóng to</button>
           <button type="button" id="aiIdolMuteBtn" class="ai-idol-live__mute">Bật tiếng</button>
         </div>
+        <div id="aiIdolPinned" class="ai-idol-live__pinned" hidden></div>
         <button type="button" id="aiIdolPlayOverlay" class="ai-idol-live__overlay" hidden>Nhấn để xem</button>
         <div id="aiIdolEndedOverlay" class="ai-idol-live__overlay" hidden>Buổi live đã kết thúc</div>
       </div>
+      <div id="aiIdolDealNotice" class="ai-idol-live__notice" role="status" aria-live="polite" hidden></div>
       <?php if (!empty($aiIdolProducts)): ?>
         <div class="ai-idol-live__products">
           <?php foreach ($aiIdolProducts as $aiP): ?>

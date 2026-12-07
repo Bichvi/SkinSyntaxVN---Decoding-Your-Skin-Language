@@ -144,6 +144,13 @@ $isPendingVnpay = $isVnpay && !$isPaid && !$isFailed && (
           <span class="transfer-status" id="transferStatusBadge"><?= h($transferData['payment_status'] ?? 'Chờ chuyển khoản') ?></span>
         </div>
 
+        <?php if (isset($livePayLeft) && $livePayLeft !== null): ?>
+          <div class="alert alert-warning py-2 px-3 mb-3 fw-semibold" role="status" id="livePayWindow" data-left="<?= (int)$livePayLeft ?>">
+            Chuyển khoản trong 15 phút để giữ giá live
+            <span class="ms-2 text-danger" id="livePayCountdown" aria-live="polite"></span>
+          </div>
+        <?php endif; ?>
+
         <!-- ACTIVE BANK QR DISPLAY & DETAILS -->
         <div class="transfer-card__grid">
           <div class="transfer-card__qr">
@@ -744,3 +751,20 @@ $isPendingVnpay = $isVnpay && !$isPaid && !$isFailed && (
     });
   </script>
 <?php endif; ?>
+
+<script>
+(function () {
+  var box = document.getElementById('livePayWindow');
+  var out = document.getElementById('livePayCountdown');
+  if (!box || !out) return;
+  var end = Date.now() + Math.max(0, parseInt(box.getAttribute('data-left'), 10) || 0) * 1000;
+  function tick() {
+    var left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    out.textContent = left > 0
+      ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0')
+      : 'Đã quá hạn, đơn có thể bị hủy và sản phẩm về giá thường';
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>

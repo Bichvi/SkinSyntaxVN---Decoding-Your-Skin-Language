@@ -1657,6 +1657,41 @@ class HomeController {
         return LiveOffer::mascotOwnerId(current_user() ?? []);
     }
 
+    /** Số giây còn lại của suất giá live đang giữ theo sản phẩm (chỉ khách đăng nhập có suất còn hạn). */
+    private function mascotHoldSecondsLeft(array $productIds): array {
+        $owner = $this->mascotLiveOwner();
+        if ($owner === '' || $productIds === []) return [];
+        require_once __DIR__ . '/../services/LiveOffer.php';
+        $out = [];
+        try {
+            $store = LiveOffer::mascotStore($this->pdo);
+            $now = time();
+            foreach ($productIds as $pid) {
+                $hold = $store->activeHoldForOwner($owner, (string)$pid, $now);
+                if ($hold) {
+                    $left = (int)($hold['expires_at'] ?? 0) - $now;
+                    if ($left > 0) $out[(string)$pid] = $left;
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('Mascot hold countdown unavailable: ' . get_class($e));
+        }
+        return $out;
+    }
+
+    /** Số giây còn lại để chuyển khoản giữ giá live của một đơn (null nếu đơn không có suất giá live kèm hạn). */
+    private function mascotPayWindowSecondsLeft(int $orderId): ?int {
+        if ($orderId <= 0) return null;
+        require_once __DIR__ . '/../services/LiveOffer.php';
+        try {
+            $payBy = LiveOffer::mascotStore($this->pdo)->payByForOrder($orderId);
+        } catch (Throwable $e) {
+            error_log('Mascot pay window unavailable: ' . get_class($e));
+            return null;
+        }
+        return $payBy === null ? null : max(0, $payBy - time());
+    }
+
     /** Trả suất mascot của một dòng giỏ bị xóa. */
     private function releaseMascotHold(string $productId): void {
         $owner = $this->mascotLiveOwner();
@@ -1759,7 +1794,7 @@ class HomeController {
                 }
             }
         }
-        $this->render('giohang', ['items' => $items]);
+        $this->render('giohang', ['items' => $items, 'mascotHoldLeft' => $this->mascotHoldSecondsLeft(array_keys($items))]);
     }
 
     public function xoaGioHang() {
@@ -6130,6 +6165,7 @@ class HomeController {
         $receiver = $addressState['selected_receiver'];
 
         $this->render('thanhtoan', [
+            'mascotHoldLeft' => $hasMascotLiveLine ? $this->mascotHoldSecondsLeft(array_keys($checkoutItems)) : [],
             'items' => $items,
             'receiver' => $receiver,
             'defaultReceiver' => $addressState['default_receiver'],
@@ -6703,6 +6739,12 @@ class HomeController {
             }
         }
 
+        $livePayLeft = null;
+        if ($transferData !== null && $order
+            && !in_array(strtolower(trim((string)($order['status_thanh_toan'] ?? ''))), ['paid', 'da thanh toan', 'đã thanh toán'], true)) {
+            $livePayLeft = $this->mascotPayWindowSecondsLeft((int)($order['ma_hoa_don'] ?? 0));
+        }
+
         $this->render('camon', [
             'maHoaDon' => $maHoaDon,
             'order' => $order,
@@ -6713,6 +6755,7 @@ class HomeController {
                 : $this->getPaymentMethodLabel('cod'),
             'transferData' => $transferData,
             'autoCheckEnabled' => $autoCheckEnabled,
+            'livePayLeft' => $livePayLeft,
             'autoCheckUrl' => $order ? (BASE_URL . '/index.php?r=payment_autocheck&order_id=' . urlencode((string)($order['ma_hoa_don'] ?? ''))) : '',
         ]);
     }
