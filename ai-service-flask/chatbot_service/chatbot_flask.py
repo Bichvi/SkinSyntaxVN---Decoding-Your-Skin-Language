@@ -3383,6 +3383,14 @@ try:
 except Exception as _home_exc:  # pragma: no cover - optional module
     print(f"[WARN] home_service not registered: {type(_home_exc).__name__}")
 
+# Live-stream Syna grounded answers (/api/live/syna/answer). Isolated blueprint.
+try:
+    from live_syna_service.routes import live_syna_bp
+
+    app.register_blueprint(live_syna_bp)
+except Exception as _live_syna_exc:  # pragma: no cover - optional module
+    print(f"[WARN] live_syna_service not registered: {type(_live_syna_exc).__name__}")
+
 # Photo-of-label analysis (/api/label/analyze). Isolated blueprint; failures never block chat.
 try:
     from label_service.routes import label_bp
