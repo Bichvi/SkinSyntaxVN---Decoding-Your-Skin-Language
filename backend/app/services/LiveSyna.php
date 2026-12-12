@@ -4,7 +4,28 @@ require_once __DIR__ . '/RedisLite.php';
 require_once __DIR__ . '/SupportKnowledge.php';
 
 final class LiveSyna {
+    public const REDIRECT = 'Syna hỗ trợ các sản phẩm trong phiên live này. Nếu bạn đang tìm món khác, mời bạn mở Chat với Syna để được tư vấn thêm nhé!';
+    public const GENERIC = 'Syna chưa trả lời chắc chắn được câu này. Bạn hỏi thêm chatbot Syna ở góc phải màn hình nhé!';
+    /** Mua hàng, thanh toán, giao hàng (chuỗi đã fold): dùng chung cho controller và responder. */
+    public const CHECKOUT_PATTERN = '/\b(chot don|dat hang|mua ngay|thanh toan|dia chi giao hang|cod|ship|freeship|shipping|giao hang|van chuyen)\b/';
+    public const SHIPPING_PATTERN = '/\b(ship|freeship|shipping|giao hang|van chuyen)\b/';
     public const MENTION = '~(?<![\p{L}\p{N}_@./])@syna(?![\p{L}\p{N}_@]|[.-][\p{L}\p{N}])~iu';
+
+    /** @return array{is_question: ?bool, mark_answered: bool, reply_to_message: string} */
+    public static function replyFlags(?array $parent, string $senderType, string $message): array
+    {
+        $isQuestion = $parent !== null && !empty($parent['is_question']);
+        return [
+            'is_question' => $isQuestion ? false : null,
+            'mark_answered' => $isQuestion && in_array($senderType, ['admin', 'streamer', 'employee'], true),
+            'reply_to_message' => $parent !== null ? mb_substr((string)($parent['message'] ?? ''), 0, 120) : '',
+        ];
+    }
+
+    public static function canRescue(array $access): bool
+    {
+        return !empty($access['moderate']) || !empty($access['publish']);
+    }
 
     public static function question(string $message): ?string {
         if (!preg_match(self::MENTION, $message)) return null;
@@ -52,6 +73,13 @@ final class LiveSyna {
         return max(1, min(120, (int)(getenv('LIVE_SYNA_MAX_PER_MINUTE') ?: 20)));
     }
 
+    /** Redis không có: không hàng đợi, trả lời một lần (caller dùng luật, không AI). */
+    public static function runWithoutQueue(callable $answer): array {
+        error_log('[LIVE_SYNA] redis unavailable, rules-only answer');
+        $text = (string)$answer();
+        return $text !== '' ? ['status' => 'answered', 'answer' => $text] : ['status' => 'unavailable'];
+    }
+
     public static function run(string $room, string $sender, callable $answer): array {
         $redis = RedisLite::shared();
         if (!$redis) return ['status' => 'unavailable'];
@@ -69,7 +97,7 @@ final class LiveSyna {
 local now = tonumber(redis.call('TIME')[1])
 local entries = redis.call('ZRANGE', KEYS[1], 0, -1, 'WITHSCORES')
 for i = 2, #entries, 2 do
-    if math.floor(tonumber(entries[i]) / 1000000) < now - 40 then
+    if math.floor(tonumber(entries[i]) / 1000000) < now - 60 then
         redis.call('ZREM', KEYS[1], entries[i - 1])
     end
 end
@@ -77,7 +105,7 @@ if redis.call('EXISTS', KEYS[3]) == 1 then return 2 end
 if redis.call('ZCARD', KEYS[1]) >= tonumber(ARGV[2]) then return 3 end
 if tonumber(redis.call('GET', KEYS[4]) or '0') >= tonumber(ARGV[3]) then return 4 end
 if redis.call('INCR', KEYS[4]) == 1 then redis.call('EXPIRE', KEYS[4], 60) end
-redis.call('SET', KEYS[3], ARGV[1], 'EX', 45)
+redis.call('SET', KEYS[3], ARGV[1], 'EX', 60)
 local seq = redis.call('INCR', KEYS[2]) % 1000000
 redis.call('ZADD', KEYS[1], now * 1000000 + seq, ARGV[1])
 redis.call('EXPIRE', KEYS[1], 90)
@@ -85,6 +113,7 @@ redis.call('EXPIRE', KEYS[2], 90)
 return 1
 LUA;
         $result = $redis->command(['EVAL', $enroll, 4, $queue, $sequence, $owner, $budget, $id, $limit, self::roomLimit()]);
+        if ($result === null) return ['status' => 'redis_down'];
         if ($result !== 1) return ['status' => match ($result) {
             2 => 'busy', 3 => 'full', 4 => 'budget', default => 'unavailable',
         }];
@@ -107,10 +136,10 @@ return 1
 LUA;
         $started = false;
         try {
-            $deadline = microtime(true) + 18;
+            $deadline = microtime(true) + 35;
             do {
                 $slot = $redis->command(['EVAL', $start, 2, $queue, $lock, $id]);
-                if ($slot === null) return ['status' => 'unavailable'];
+                if ($slot === null) return ['status' => 'redis_down'];
                 if ($slot === 1) {
                     $started = true;
                     $text = $answer();

@@ -88,6 +88,14 @@ $r = $answer('sp ghim còn hàng k');
 $check('pinned_abbrev', str_contains($r, 'Serum Klairs') && str_contains($r, 'còn 8'));
 $check('category_out_of_stock', str_contains($answer('có kem chống nắng không'), 'hết hàng'));
 $check('unknown_product_redirects', str_contains($answer('son môi giá bao nhiêu'), 'Chat với Syna'));
+$privacy = 'Bạn chọn món trong giỏ sản phẩm Live rồi bấm Mua nhanh để xác nhận địa chỉ và thanh toán riêng. Đừng gửi địa chỉ hoặc số điện thoại trong chat công khai nhé.';
+$shipNote = ' Phí và thời gian giao hàng hiện ở bước Mua nhanh.';
+$check('cod_privacy_reminder', $answer('thanh toán cod được không') === $privacy);
+$check('ship_privacy_reminder_with_note', $answer('ship bao lâu') === $privacy . $shipNote);
+$check('delivery_privacy_reminder_with_note', $answer('giao hàng mấy ngày') === $privacy . $shipNote);
+$check('m6_freeship_reminder_with_note', $answer('có freeship không?') === $privacy . $shipNote);
+$check('m6_shipping_reminder_with_note', $answer('phí shipping bao nhiêu') === $privacy . $shipNote);
+$check('order_privacy_reminder_no_note', $answer('đặt hàng sao bạn') === $privacy);
 
 $r = $buy('mua kem chống nắng la roche posay');
 $check('buy_out_of_stock', is_array($r) && $r['offer'] === null && str_contains($r['answer'], 'hết hàng'));

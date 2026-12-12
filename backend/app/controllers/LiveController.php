@@ -5,6 +5,8 @@ require_once __DIR__ . '/../services/LiveDiscovery.php';
 require_once __DIR__ . '/../services/ProductEventTracker.php';
 require_once __DIR__ . '/../services/AiIdolReplaySessions.php';
 require_once __DIR__ . '/../services/LiveSyna.php';
+require_once __DIR__ . '/../services/LiveSynaResponder.php';
+require_once __DIR__ . '/../services/LiveSynaAiClient.php';
 require_once __DIR__ . '/../services/SupportKnowledge.php';
 require_once __DIR__ . '/../services/LiveBuyIntent.php';
 require_once __DIR__ . '/../services/ChatOrderOtp.php';
@@ -1196,6 +1198,10 @@ class LiveController {
             'is_pinned' => !empty($message['is_pinned']),
             'reply_to' => (string)($message['reply_to'] ?? ''),
             'reply_to_sender_name' => (string)($message['reply_to_sender_name'] ?? ''),
+            'reply_to_message' => (string)($message['reply_to_message'] ?? ''),
+            'ai_state' => (string)($message['ai_state'] ?? ''),
+            'answered' => !empty($message['answered']),
+            'chatbot_handoff' => isset($message['chatbot_handoff']) ? (array)$message['chatbot_handoff'] : null,
             'created_at' => (string)($message['created_at'] ?? ''),
             'ts' => (int)($message['ts'] ?? $message['timestamp_ms'] ?? 0),
             'buy_offer' => self::viewerBuyOffer(isset($message['buy_offer']) ? (array)$message['buy_offer'] : null, $viewerId),
@@ -1291,15 +1297,22 @@ class LiveController {
                     'sender_avatar' => $avatar, 'is_question' => $question !== null || str_contains($message, '?'), 'reply_to' => $replyTo,
                     'reply_to_sender_name' => (string)($parent['sender_name'] ?? ''),
                 ];
+                $flags = ['mark_answered' => false];
+                if ($parent) {
+                    $flags = LiveSyna::replyFlags($parent, (string)$sender['type'], $message);
+                    $document['reply_to_message'] = $flags['reply_to_message'];
+                    if ($flags['is_question'] !== null) $document['is_question'] = $flags['is_question'];
+                }
                 if ($aiStatus === 'pending') {
                     $document += [
-                        'ai_pending' => true, 'ai_owner' => hash('sha256', session_id()),
+                        'ai_state' => 'pending', 'ai_pending' => true, 'ai_owner' => hash('sha256', session_id()),
                         'ai_question' => $question, 'ai_pinned_id' => $live['ma_san_pham_ghim'],
                         'ai_pinned_price' => $live['gia_uu_dai_live'], 'syna_revision' => $live['syna_revision'] ?? '',
                     ];
                 }
                 $saved = $model->saveChat($document);
                 if (!$saved) throw new RuntimeException('Chat was not saved');
+                if (!empty($flags['mark_answered'])) $model->markAnswered($room, $replyTo);
                 $_SESSION[$rateKey] = [...$recent, time()];
             }
             $reply = null;
@@ -1323,6 +1336,7 @@ class LiveController {
     }
 
     public function apiLiveSyna(): void {
+        ignore_user_abort(true);
         if (!$this->livePost()) return;
         if (!is_logged_in()) {
             $this->liveJson(['ok' => false, 'ai_status' => 'disabled'], 401);
@@ -1333,6 +1347,8 @@ class LiveController {
         $model = new PhienLive($mongo);
         $live = $model->findById(trim((string)($_POST['room_id'] ?? '')));
         if (!$live || !$this->canViewLive($live) || $live['status'] !== 'live' || !$live['bat_ai_cohost']) {
+            $earlyId = (string)($_POST['message_id'] ?? '');
+            if ($live && preg_match('/^chat-[a-f0-9]{64}$/D', $earlyId)) $model->failPendingSynaOne($live['id'], $earlyId);
             $this->liveJson(['ok' => false, 'ai_status' => 'disabled'], 409);
             return;
         }
@@ -1342,16 +1358,27 @@ class LiveController {
             $this->liveJson(['ok' => false, 'ai_status' => 'unavailable'], 422);
             return;
         }
+        $rescue = ($_POST['rescue'] ?? '') === '1';
+        if ($rescue && !LiveSyna::canRescue($this->liveAudience($live))) {
+            $this->liveJson(['ok' => false, 'ai_status' => 'forbidden'], 403);
+            return;
+        }
         $owner = hash('sha256', session_id());
+        $callerViewerId = (string)$this->liveAudience($live)['id'];
         session_write_close();
+        $claimed = false;
         try {
-            $job = $model->claimSyna($room, $id, $owner);
+            $job = $model->claimSyna($room, $id, $owner, $rescue);
             if (!$job || $job['syna_revision'] !== ($live['syna_revision'] ?? '')) {
+                if ($job) $model->setAiState($room, $id, 'failed');
                 $this->liveJson(['ok' => false, 'ai_status' => 'handled'], 409);
                 return;
             }
+            $claimed = true;
             $buyOffer = null;
-            $result = LiveSyna::run($room, $job['sender_id'], function () use ($model, $room, $id, $job, $mongo, &$buyOffer) {
+            $handoff = null;
+            $toStaff = false;
+            $answerJob = function (bool $allowAi) use ($model, $room, $id, $job, $mongo, &$buyOffer, &$handoff, &$toStaff) {
                 $current = $model->findById($room);
                 if (!$current || $current['status'] !== 'live' || !$current['bat_ai_cohost'] ||
                     ($current['syna_revision'] ?? '') !== $job['syna_revision'] ||
@@ -1378,7 +1405,8 @@ class LiveController {
                 }
                 $job['live_product_ids'] = array_values($job['live_product_ids']);
                 $catalog = new SanPham($mongo);
-                $liveProducts = array_filter($catalog->findManyByIds($job['live_product_ids']),
+                $sessionProducts = $catalog->findManyByIds($job['live_product_ids']);
+                $liveProducts = array_filter($sessionProducts,
                     static fn($product) => $catalog->isProductAvailable($product));
                 $reply = $this->liveBuyReply($catalog, $current, $liveProducts, (string)$job['ai_question'],
                     (string)$job['sender_id'], (string)$room);
@@ -1386,8 +1414,28 @@ class LiveController {
                     $buyOffer = $reply['offer'];
                     return $reply['answer'];
                 }
-                return $this->liveSynaAnswer($catalog, $job);
-            });
+                $handoffFlag = getenv('LIVE_SYNA_HANDOFF_ENABLED');
+                $aiOutage = !$allowAi && LiveSynaAiClient::fromEnv() !== null;
+                $responder = new LiveSynaResponder($catalog, $allowAi ? LiveSynaAiClient::fromEnv() : null, RedisLite::shared(),
+                    $handoffFlag === false || trim((string)$handoffFlag) !== '0', $aiOutage);
+                $out = $responder->respond((string)$room, (string)$job['ai_question'], $sessionProducts,
+                    (array)$job['live_offer_prices'], (string)($job['ai_pinned_id'] ?? ''),
+                    fn() => $this->liveSynaAnswer($catalog, $job));
+                $handoff = $out['handoff'] ?? null;
+                if (($out['source'] ?? '') === 'staff') {
+                    $toStaff = true;
+                    error_log('[LIVE_SYNA] advice question left for staff');
+                    return '';
+                }
+                return (string)$out['answer'];
+            };
+            $result = RedisLite::shared() !== null
+                ? LiveSyna::run($room, $job['sender_id'], fn() => $answerJob(true))
+                : ['status' => 'redis_down'];
+            if ($result['status'] === 'redis_down') {
+                $result = LiveSyna::runWithoutQueue(fn() => $answerJob(false));
+            }
+            if ($toStaff && $result['status'] === 'unavailable') $result['status'] = 'staff';
             if ($result['status'] === 'answered') {
                 $current = $model->findById($room);
                 if (!$current || $current['status'] !== 'live' || !$current['bat_ai_cohost'] ||
@@ -1398,14 +1446,20 @@ class LiveController {
                     'sender_type' => 'ai', 'sender_name' => 'SYNA', 'message' => mb_substr($result['answer'], 0, 1800),
                     'is_ai' => true, 'reply_to' => $id,
                     'reply_to_sender_name' => (string)($job['sender_name'] ?? ''),
-                ] + ($buyOffer !== null ? ['buy_offer' => $buyOffer] : [])))) {
+                    'reply_to_message' => mb_substr((string)($job['message'] ?? ''), 0, 120),
+                ] + ($buyOffer !== null ? ['buy_offer' => $buyOffer] : [])
+                  + ($handoff !== null ? ['chatbot_handoff' => $handoff] : [])))) {
                     $result['status'] = 'unavailable';
+                } else {
+                    $model->markAnswered($room, $id, true);
                 }
             }
+            if ($result['status'] !== 'answered') $model->setAiState($room, $id, 'failed');
             $this->liveJson(['ok' => $result['status'] === 'answered', 'ai_status' => $result['status'],
-                'syna_chat' => isset($savedReply) ? $this->publicLiveChat($savedReply, (string)$job['sender_id']) : null]);
+                'syna_chat' => isset($savedReply) ? $this->publicLiveChat($savedReply, $callerViewerId) : null]);
         } catch (Throwable $e) {
             error_log('Live SYNA request failed: ' . get_class($e));
+            if ($claimed) $model->setAiState($room, $id, 'failed');
             $this->liveJson(['ok' => false, 'ai_status' => 'unavailable'], 503);
         }
     }
@@ -1455,9 +1509,12 @@ class LiveController {
     private function liveSynaAnswer(SanPham $catalog, array $job): string {
         $question = $job['ai_question'];
         $folded = SupportKnowledge::fold($question);
-        $redirect = 'Syna hỗ trợ các sản phẩm trong phiên live này. Nếu bạn đang tìm món khác, mời bạn mở Chat với Syna để được tư vấn thêm nhé!';
-        if (preg_match('/\b(chot don|dat hang|mua ngay|thanh toan|dia chi giao hang)\b/', $folded)) {
-            return 'Bạn chọn món trong giỏ sản phẩm Live rồi bấm Mua nhanh để xác nhận địa chỉ và thanh toán riêng. Đừng gửi địa chỉ hoặc số điện thoại trong chat công khai nhé.';
+        $redirect = LiveSyna::REDIRECT;
+        if (preg_match(LiveSyna::CHECKOUT_PATTERN, $folded)) {
+            $reminder = 'Bạn chọn món trong giỏ sản phẩm Live rồi bấm Mua nhanh để xác nhận địa chỉ và thanh toán riêng. Đừng gửi địa chỉ hoặc số điện thoại trong chat công khai nhé.';
+            return preg_match(LiveSyna::SHIPPING_PATTERN, $folded)
+                ? $reminder . ' Phí và thời gian giao hàng hiện ở bước Mua nhanh.'
+                : $reminder;
         }
 
         $offers = $job['live_offers'] ?? [];
@@ -1625,6 +1682,7 @@ class LiveController {
                 $ok = $model->capNhatPhienLive($live['id'], [
                     'bat_ai_cohost' => ($_POST['enabled'] ?? '') === '1', 'syna_revision' => bin2hex(random_bytes(12)),
                 ]);
+                if ($ok && ($_POST['enabled'] ?? '') !== '1') $model->failPendingSyna((string)$live['id']);
             } elseif ($action === 'video_upload' && $access['publish']) {
                 $this->uploadStudioVideo($model, $live['id']);
                 return;

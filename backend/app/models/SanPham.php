@@ -1734,6 +1734,24 @@ class SanPham {
         return null;
     }
 
+    /** Tên các hãng (không rỗng) trong bảng thuong_hieu, dùng để nhận diện hãng ngoài phiên live. */
+    public function brandNames(): array {
+        $names = [];
+        foreach ($this->cachedLookupMap('thuong_hieu') as $brandName) {
+            $n = trim((string)$brandName);
+            if ($n !== '' && !self::isPlaceholderBrandName($n)) {
+                $names[] = $n;
+            }
+        }
+        return $names;
+    }
+
+    /** Tên hãng giữ chỗ trong dữ liệu ("Unknown", "Khác", "N/A"), không phải hãng thật. */
+    public static function isPlaceholderBrandName(string $name): bool {
+        $n = mb_strtolower(trim($name), 'UTF-8');
+        return in_array($n, ['unknown', 'khác', 'khac', 'n/a', 'na', 'none', 'other', 'others', 'không rõ', 'khong ro'], true);
+    }
+
     private const SKIN_FILTER_KEYWORDS = ['dau' => 'dầu', 'kho' => 'khô', 'nhay_cam' => 'nhạy cảm', 'mun' => 'mụn'];
 
     /** Điều kiện loại da: khớp từ khóa HOẶC "Mọi loại da" (hợp với mọi người). */

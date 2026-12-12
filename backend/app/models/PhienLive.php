@@ -589,12 +589,61 @@ class PhienLive {
         return $data ? (array)$data : null;
     }
 
-    public function claimSyna(string $room, string $id, string $owner): ?array {
-        $filter = $this->chatFilter($room, $id) + [
-            'ai_owner' => $owner, 'ai_pending' => true, 'timestamp_ms' => ['$gte' => (time() - 60) * 1000],
-        ];
-        $data = $this->db->phien_live_chats->findOneAndUpdate($filter, ['$unset' => ['ai_pending' => '']]);
+    public function claimSyna(string $room, string $id, string $owner, bool $rescue = false): ?array {
+        $now = time();
+        $filter = $this->chatFilter($room, $id) + ['ai_pending' => true, 'answered' => ['$ne' => true]];
+        if ($rescue) {
+            $filter['timestamp_ms'] = ['$gte' => ($now - 120) * 1000, '$lte' => ($now - 6) * 1000];
+        } else {
+            $filter['ai_owner'] = $owner;
+            $filter['timestamp_ms'] = ['$gte' => ($now - 60) * 1000];
+        }
+        $data = $this->db->phien_live_chats->findOneAndUpdate($filter, [
+            '$unset' => ['ai_pending' => ''],
+            '$set' => ['ai_state' => 'answering', 'ai_claimed_at' => (int)round(microtime(true) * 1000)],
+        ]);
         return $data ? (array)$data : null;
+    }
+
+    /** Streamer turned Syna off: questions still waiting for a claim fail at once (answering ones are handled by the 'disabled' path). */
+    public function failPendingSyna($room): int {
+        try {
+            return (int)$this->db->phien_live_chats->updateMany(
+                ['room_id' => (string)$room, 'ai_pending' => true],
+                ['$unset' => ['ai_pending' => ''], '$set' => ['ai_state' => 'failed']]
+            )->getModifiedCount();
+        } catch (Throwable $e) {
+            return 0;
+        }
+    }
+
+    /** Fail one message that is still waiting for a claim; false when it was already claimed, answered or missing. */
+    public function failPendingSynaOne(string $room, string $id): bool {
+        try {
+            return $this->db->phien_live_chats->updateOne(
+                $this->chatFilter($room, $id) + ['ai_pending' => true],
+                ['$unset' => ['ai_pending' => ''], '$set' => ['ai_state' => 'failed']]
+            )->getModifiedCount() > 0;
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
+    public function setAiState(string $room, string $id, string $state): bool {
+        try {
+            return $this->db->phien_live_chats->updateOne($this->chatFilter($room, $id), ['$set' => ['ai_state' => $state]])->getMatchedCount() > 0;
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
+    public function markAnswered(string $room, string $id, bool $bySyna = false): bool {
+        try {
+            $set = ['answered' => true] + ($bySyna ? ['ai_state' => 'answered'] : []);
+            return $this->db->phien_live_chats->updateOne($this->chatFilter($room, $id), ['$set' => $set])->getMatchedCount() > 0;
+        } catch (Throwable $e) {
+            return false;
+        }
     }
 
     public function moderateChat(string $room, string $id, string $action): bool {
@@ -647,8 +696,30 @@ class PhienLive {
                 $sortDir = -1;
             }
             $cursor = $this->db->phien_live_chats->find($filter, ['sort' => ['timestamp_ms' => $sortDir, '_id' => $sortDir], 'limit' => $limit]);
+            $items = [];
+            foreach ($cursor as $item) $items[] = $item;
+            if ($sortDir === -1) $items = array_reverse($items);
+            if ($mode === 'qa' && $items) {
+                $questionIds = [];
+                $seen = [];
+                foreach ($items as $item) {
+                    $qid = isset($item['_id']) ? (string)$item['_id'] : '';
+                    if ($qid !== '') { $questionIds[] = $qid; $seen[$qid] = true; }
+                }
+                $replies = $this->db->phien_live_chats->find(
+                    ['room_id' => (string)$roomId, 'reply_to' => ['$in' => $questionIds], 'hidden' => ['$ne' => true]],
+                    ['sort' => ['timestamp_ms' => 1, '_id' => 1], 'limit' => 200]
+                );
+                foreach ($replies as $reply) {
+                    $rid = isset($reply['_id']) ? (string)$reply['_id'] : '';
+                    if ($rid === '' || isset($seen[$rid])) continue;
+                    $seen[$rid] = true;
+                    $items[] = $reply;
+                }
+                usort($items, static fn($x, $y) => ((int)($x['timestamp_ms'] ?? 0)) <=> ((int)($y['timestamp_ms'] ?? 0)));
+            }
             $results = [];
-            foreach ($cursor as $item) {
+            foreach ($items as $item) {
                 $results[] = [
                     'id' => isset($item['_id']) ? (string)$item['_id'] : '', 'client_message_id' => (string)($item['client_message_id'] ?? ''),
                     'sender_id' => (string)($item['sender_id'] ?? ''),
@@ -661,11 +732,12 @@ class PhienLive {
                     'is_ai' => !empty($item['is_ai']), 'is_order' => !empty($item['is_order']), 'is_question' => !empty($item['is_question']),
                     'is_pinned' => !empty($item['is_pinned']), 'created_at' => (string)($item['created_at'] ?? ''),
                     'reply_to' => (string)($item['reply_to'] ?? ''),
+                    'ai_state' => (string)($item['ai_state'] ?? ''), 'answered' => !empty($item['answered']),
+                    'chatbot_handoff' => isset($item['chatbot_handoff']) ? (array)$item['chatbot_handoff'] : null,
                     'buy_offer' => isset($item['buy_offer']) ? (array)$item['buy_offer'] : null,
                     'ts' => (int)($item['timestamp_ms'] ?? 0)
                 ];
             }
-            if ($sortDir === -1) $results = array_reverse($results);
             return $results;
         } catch (Throwable $e) {
             return [];
