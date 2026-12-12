@@ -2279,7 +2279,7 @@ $aiLabelScanOn = function_exists('ss_env')
 
       var safeMarkdownHref = function (value) {
         var href = String(value || '').replace(/&amp;/g, '&').trim();
-        if (/^quicksend:\S.*$/i.test(href)) {
+        if (/^(?:quicksend|livepick):\S.*$/i.test(href)) {
           return escapeHtml(href);
         }
         if (/^(?:https?:\/\/|\/|\.\/|\?|#|index\.php(?:\?|$))/i.test(href)) {
@@ -2301,7 +2301,7 @@ $aiLabelScanOn = function_exists('ss_env')
         // catalog, do not get broken by the nested variant brackets.
         var linkLabelPattern = '((?:\\*\\*|__)?(?:\\[[^\\]]+\\]\\s*)?[^\\]]+)';
         // quicksend links
-        safe = safe.replace(new RegExp('\\[' + linkLabelPattern + '\\]\\((quicksend:[^)]+)\\)', 'g'), function (_, label, url) {
+        safe = safe.replace(new RegExp('\\[' + linkLabelPattern + '\\]\\(((?:quicksend|livepick):[^)]+)\\)', 'g'), function (_, label, url) {
           return '<a href="' + safeMarkdownHref(url) + '" class="ai-chat-quick-btn" style="display:inline-block; border: 1px solid #183B2B; color: #183B2B; background: #EBF2EE; border-radius: 16px; padding: 4px 12px; margin: 4px 2px; text-decoration: none; font-size: 12px; font-weight: 600; transition: all 0.2s;">' + label + '</a>';
         });
         // links
@@ -3354,6 +3354,20 @@ $aiLabelScanOn = function_exists('ss_env')
             sendMessage(decodeURIComponent(text));
             return;
           }
+          if (href.indexOf('livepick:') === 0) {
+            event.preventDefault();
+            var pickId = '';
+            try { pickId = decodeURIComponent(href.substring(9)); } catch (pickErr) { pickId = ''; }
+            var pickProduct = pickId !== '' ? findLiveHandoffProduct(pickId) : null;
+            if (pickProduct) {
+              var pickNow = Date.now();
+              if (liveHandoffLast.key !== pickId || pickNow - liveHandoffLast.at >= 60000) {
+                liveHandoffLast = { key: pickId, at: pickNow };
+                showLiveHandoffOne(pickProduct);
+              }
+            }
+            return;
+          }
         }
 
         var openProduct = event.target.closest('[data-ai-open-product]');
@@ -3559,10 +3573,87 @@ $aiLabelScanOn = function_exists('ss_env')
       } catch (error) {
       }
 
-      window.openSynaChat = function () {
+      var liveHandoffProducts = {};
+      var findLiveHandoffProduct = function (id) {
+        if (liveHandoffProducts[id]) {
+          return liveHandoffProducts[id];
+        }
+        // After a reload the registry is empty: use the products stored on the
+        // persisted message that carries this chip.
+        for (var mi = messages.length - 1; mi >= 0; mi--) {
+          var m = messages[mi];
+          if (!m || m.role !== 'assistant' || !Array.isArray(m.products) || String(m.id || '').indexOf('live-handoff-') !== 0) {
+            continue;
+          }
+          for (var pi = 0; pi < m.products.length; pi++) {
+            if (m.products[pi] && String(m.products[pi].id) === id) {
+              liveHandoffProducts[id] = m.products[pi];
+              return m.products[pi];
+            }
+          }
+        }
+        return null;
+      };
+      var liveHandoffLast = { key: '', at: 0 };
+      var liveHandoffLabel = function (value, max) {
+        var clean = String(value == null ? '' : value).replace(/[\[\]()]/g, '').replace(/\s+/g, ' ').trim();
+        return max && clean.length > max ? clean.slice(0, max).trim() : clean;
+      };
+      var liveHandoffEnc = function (value) {
+        return encodeURIComponent(value).replace(/[!'()*]/g, function (c) {
+          return '%' + c.charCodeAt(0).toString(16).toUpperCase();
+        });
+      };
+      var liveHandoffCard = function (p) {
+        return {
+          id: p.id, name: p.name, brand: p.brand || '', image_url: p.image_url || '',
+          detail_url: p.detail_url || '', price: p.price
+        };
+      };
+      var showLiveHandoffOne = function (p) {
+        var name = liveHandoffLabel(p.name);
+        var content = 'Bạn có phải đang muốn hỏi về sản phẩm này không?\n\n'
+          + '[Kiểm tra xuất xứ](quicksend:' + liveHandoffEnc('Xuất xứ của ' + name + ' là ở đâu?') + ') '
+          + '[Có hợp da tôi không?](quicksend:' + liveHandoffEnc(name + ' có hợp với da của tôi không?') + ') '
+          + '[Gợi ý routine](quicksend:' + liveHandoffEnc('Gợi ý routine có dùng ' + name + ' cho tôi') + ')';
+        addMessage({
+          role: 'assistant',
+          id: 'live-handoff-' + p.id + '-' + Date.now(),
+          content: content,
+          products: [liveHandoffCard(p)]
+        });
+      };
+
+      window.openSynaChat = function (context) {
         if (typeof openWidget === 'function') {
           openWidget();
         }
+        var list = context && Array.isArray(context.products)
+          ? context.products.filter(function (p) { return p && p.id != null && String(p.id) !== '' && p.name; }).slice(0, 3)
+          : [];
+        if (!list.length) {
+          return;
+        }
+        var key = list.map(function (p) { return String(p.id); }).join(',');
+        var now = Date.now();
+        if (liveHandoffLast.key === key && now - liveHandoffLast.at < 60000) {
+          return;
+        }
+        liveHandoffLast = { key: key, at: now };
+        if (list.length === 1) {
+          showLiveHandoffOne(list[0]);
+          return;
+        }
+        list.forEach(function (p) { liveHandoffProducts[String(p.id)] = p; });
+        var chips = list.map(function (p) {
+          return '[Hỏi về ' + liveHandoffLabel(p.name, 40) + '](livepick:' + liveHandoffEnc(String(p.id)) + ')';
+        }).join(' ');
+        addMessage({
+          role: 'assistant',
+          id: 'live-handoff-' + key.replace(/[^A-Za-z0-9_,-]/g, '') + '-' + now,
+          content: 'Bạn đang muốn hỏi sản phẩm nào?\n\n' + chips,
+          products: list.map(liveHandoffCard)
+        });
       };
 
       syncLayout();
