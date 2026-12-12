@@ -106,6 +106,8 @@ $check('buy_multi_asks_one_by_one', is_array($r) && $r['offer'] === null && str_
 $r = $buy('mua 2 serum klairs');
 $check('buy_one_ok', is_array($r) && ($r['offer']['product_id'] ?? '') === '103' && ($r['offer']['quantity'] ?? 0) === 2);
 $check('buy_no_intent_null', $buy('serum klairs giá bao nhiêu') === null);
+$check('buy_fp_cho_minh_hoi_null', $buy('cho mình hỏi thêm về serum klairs dùng thế nào') === null);
+$check('buy_fp_dat_expensive_null', $buy('serum klairs có đắt không?') === null);
 
 $check('greeting_shop', LiveSyna::question('@syna xin chào shop') === '');
 $check('greeting_hi_shop_oi', LiveSyna::question('@syna hi shop ơi') === '');

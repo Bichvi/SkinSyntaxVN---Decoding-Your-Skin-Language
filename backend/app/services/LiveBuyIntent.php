@@ -8,7 +8,13 @@ require_once __DIR__ . '/SupportKnowledge.php';
  */
 final class LiveBuyIntent
 {
-    private const BUY = '/\b(mua|dat|chot|lay|cho minh|cho toi|cho tui|order)\b/';
+    private const BUY_PLAIN = '/\b(mua|chot|order)\b/';
+    // "cho mình" chỉ là ý mua khi phía sau không phải từ hỏi ("cho mình hỏi...").
+    private const BUY_CHO = '/(?<!\btu van |\bgoi y |\bchi |\bhuong dan |\bgiai thich |\bso sanh |\breview |\bdanh gia |\bgiup )\bcho (?:minh|toi|tui|em)\b(?!\s+(?:xin hoi|hoi|biet|tu van|xem|thac mac|y kien|review|danh gia|nhan xet|xin (?:gia|thong tin|tu van|y kien|review|link|ten|cach|hdsd|huong dan))\b)/';
+    private const LAY_USAGE = '/^(?:(?:bao nhieu|may) (?:giot|lan|ml)|luong)\b/';
+    private const DAT_NEXT_NOT_BUY = '/^(?:qua|lam|khong|ko|k|vay|the|hon|nhat|chuan|tieu chuan|hieu qua)\b/';
+    private const DAT_PREV_NOT_BUY = ['co', 'hoi', 'kha', 'rat', 'qua'];
+    private const LAY_NEXT_NOT_BUY = '/^(?:lan|nhiem|benh|khong|ko|qua)\b/';
     private const NEGATED = '/\b(khong|chua|ko)\s+(muon\s+)?(mua|dat|chot|lay)\b/';
     private const MAX_QTY = 10;
 
@@ -19,7 +25,7 @@ final class LiveBuyIntent
     public static function match(string $question, array $products): array
     {
         $folded = SupportKnowledge::fold($question);
-        if ($folded === '' || !preg_match(self::BUY, $folded) || preg_match(self::NEGATED, $folded)) {
+        if ($folded === '' || !self::hasBuyWord($question, $folded) || preg_match(self::NEGATED, $folded)) {
             return ['status' => 'none'];
         }
         $multi = self::multi($folded, $products);
@@ -39,6 +45,35 @@ final class LiveBuyIntent
         $top = array_map('strval', array_keys(array_filter($scores, static fn(int $s): bool => $s === $best)));
         if (count($top) > 1) return ['status' => 'many', 'product_ids' => $top];
         return ['status' => 'one', 'product_id' => $top[0], 'quantity' => self::quantity($folded)];
+    }
+
+    /**
+     * Có từ mua hay không. Văn bản đã fold làm "đặt/đắt/đạt" đều thành "dat" và "lấy/lây" thành "lay",
+     * nên dùng câu gốc (chữ thường, giữ dấu) để phân biệt; chữ gõ không dấu xét thêm ngữ cảnh.
+     */
+    private static function hasBuyWord(string $question, string $folded): bool
+    {
+        if (preg_match(self::BUY_PLAIN, $folded) || preg_match(self::BUY_CHO, $folded)) return true;
+
+        $raw = preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($question, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY);
+        $fold = array_map([SupportKnowledge::class, 'fold'], $raw);
+        foreach ($fold as $i => $token) {
+            if ($token !== 'dat' && $token !== 'lay') continue;
+            $word = $raw[$i];
+            // Có dấu: chỉ "đặt" và "lấy" là từ mua; "đắt", "đạt", "dắt", "lây"... thì không.
+            $next = implode(' ', array_slice($fold, $i + 1, 3));
+            if ($token === 'lay' && preg_match(self::LAY_USAGE, $next)) continue;
+            if ($word === 'đặt' || $word === 'lấy') return true;
+            if ($word !== $token && $word !== 'đat') continue;
+            // Gõ không dấu: loại các cách nói thường không phải mua.
+            if ($token === 'dat') {
+                if (preg_match(self::DAT_NEXT_NOT_BUY, $next) || in_array($fold[$i - 1] ?? '', self::DAT_PREV_NOT_BUY, true)) continue;
+            } elseif (preg_match(self::LAY_NEXT_NOT_BUY, $next)) {
+                continue;
+            }
+            return true;
+        }
+        return false;
     }
 
     /**
