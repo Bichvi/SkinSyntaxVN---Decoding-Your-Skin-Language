@@ -43,6 +43,9 @@
     let chatIds = new Set();
     let chatLoaded = false;
     let chatPending = false;
+    let serverOffsetMs = 0;
+    let rescueInFlight = false;
+    const rescuing = new Set();
     let voucherKey = '';
     const cartRequests = new WeakSet();
 
@@ -305,15 +308,40 @@
         }, 1000);
     }
 
-    function renderMessage(message, messages) {
+    const STAFF_TYPES = ['admin', 'streamer', 'employee'];
+    const serverNow = () => Date.now() + serverOffsetMs;
+
+    // Một câu hỏi đã có trả lời khi backend đánh dấu answered, hoặc danh sách đang tải có phản hồi từ AI/nhân sự.
+    function answeredQuestionIds(list) {
+        const ids = new Set();
+        for (const item of list) {
+            if (item.reply_to && (item.is_ai || STAFF_TYPES.includes(item.sender_type))) ids.add(item.reply_to);
+        }
+        return ids;
+    }
+
+    // Trả về 'done' | 'typing' | 'waiting' | '' cho một tin nhắn câu hỏi.
+    function questionState(message, answeredIds) {
+        // @syna gửi dưới dạng trả lời một câu hỏi không phải câu hỏi, nhưng vẫn có ai_state: hiện trạng thái theo ai_state.
+        if (!message.is_question && !message.ai_state) return '';
+        if (message.answered || answeredIds.has(message.id)) return 'done';
+        const state = message.ai_state || '';
+        const age = serverNow() - (Number(message.ts) || 0);
+        if (state === 'failed' || ((state === 'pending' || state === 'answering') && age >= 60000)) return 'waiting';
+        if ((state === 'pending' || state === 'answering') && age < 60000) return 'typing';
+        return '';
+    }
+
+    function renderMessage(message, messages, answeredIds = new Set(), options = {}) {
         const element = document.createElement('div');
         element.className = 'ss-message' + (message.is_ai ? ' ss-message--ai' : '');
+        element.dataset.messageId = message.id;
         const meta = document.createElement('div');
         meta.className = 'ss-message__meta';
         const name = document.createElement('strong');
         name.textContent = message.sender_name;
         meta.appendChild(name);
-        const roles = {ai: 'AI', admin: 'Quản trị viên', streamer: 'Streamer', employee: 'Nhân viên SkinSyntax', customer: 'Khách hàng', guest: 'Khách vãng lai'};
+        const roles = {ai: 'Trợ lý AI', admin: 'Quản trị viên', streamer: 'Streamer', employee: 'Nhân viên SkinSyntax', customer: 'Khách hàng', guest: 'Khách vãng lai'};
         if (message.is_ai) {
             const avatar = document.createElement('span');
             avatar.className = 'ss-live-syna-avatar';
@@ -342,15 +370,24 @@
         element.appendChild(meta);
         if (message.reply_to) {
             const original = messages.get(message.reply_to);
-            const quote = document.createElement('small');
-            quote.textContent = original ? 'Trả lời ' + original.sender_name + ' · ' + original.message.slice(0, 64) : 'Trả lời một tin nhắn';
+            const quoteName = message.reply_to_sender_name || original?.sender_name || 'Khách';
+            const quote = document.createElement('button');
+            quote.type = 'button';
+            quote.className = 'ss-reply-quote';
+            quote.setAttribute('aria-label', 'Xem câu hỏi của ' + quoteName);
+            const quoteStrong = document.createElement('strong');
+            quoteStrong.textContent = quoteName;
+            const quoteText = document.createElement('span');
+            quoteText.textContent = original?.message || message.reply_to_message || 'Tin nhắn đã ẩn';
+            quote.append(quoteStrong, quoteText);
+            quote.addEventListener('click', () => {
+                const target = chat.querySelector('[data-message-id="' + CSS.escape(message.reply_to) + '"]');
+                if (!target) return void quote.classList.toggle('is-expanded');
+                target.scrollIntoView({block: 'center', behavior: 'smooth'});
+                target.classList.add('ss-message--flash');
+                window.setTimeout(() => target.classList.remove('ss-message--flash'), 1500);
+            });
             element.appendChild(quote);
-            if (message.is_ai && (message.reply_to_sender_name || original?.sender_name)) {
-                const target = document.createElement('div');
-                target.className = 'ss-live-syna-target';
-                target.textContent = 'SYNA trả lời @' + (message.reply_to_sender_name || original.sender_name);
-                element.appendChild(target);
-            }
         }
         const body = document.createElement('div');
         body.className = 'ss-message__text';
@@ -374,7 +411,28 @@
             body.append(document.createElement('br'), link);
         }
         element.appendChild(body);
-        if (message.is_ai && message.message.includes('mời bạn mở Chat với Syna')) {
+        // Trong tab Hỏi đáp, nhãn trạng thái nằm ở thẻ (một nhãn duy nhất), nên không lặp chỉ báo trong tin.
+        const state = options.inQa ? '' : questionState(message, answeredIds);
+        if (state === 'typing') {
+            const typing = document.createElement('div');
+            typing.className = 'ss-syna-typing';
+            const typingLabel = document.createElement('span');
+            typingLabel.textContent = 'SYNA đang trả lời';
+            typing.appendChild(typingLabel);
+            for (let dot = 0; dot < 3; dot++) typing.appendChild(document.createElement('i'));
+            element.appendChild(typing);
+        } else if (state === 'waiting') {
+            const waitingLabel = document.createElement('div');
+            waitingLabel.className = 'ss-syna-waiting';
+            waitingLabel.textContent = 'Chờ nhân viên trả lời';
+            element.appendChild(waitingLabel);
+        }
+        if (message.is_ai && message.chatbot_handoff) {
+            const products = Array.isArray(message.chatbot_handoff.products) ? message.chatbot_handoff.products : [];
+            const handoff = button('Hỏi chatbot Syna', () => window.openSynaChat?.(products.length ? {products} : undefined));
+            handoff.classList.add('ss-syna-handoff');
+            element.appendChild(handoff);
+        } else if (message.is_ai && message.message.includes('mời bạn mở Chat với Syna')) {
             const openSyna = button('Chat với Syna', () => window.openSynaChat?.());
             element.appendChild(openSyna);
         }
@@ -403,24 +461,107 @@
         chatPending = false;
         if (requestedMode !== mode) return void loadChat();
         if (!result.ok || !Array.isArray(result.data)) return;
-        const signature = status + JSON.stringify(result.data);
-        if (previousHistory === signature) return;
-        previousHistory = signature;
+        if (Number.isFinite(Number(result.server_time_ms)) && Number(result.server_time_ms) > 0) {
+            serverOffsetMs = Number(result.server_time_ms) - Date.now();
+        }
+        const answeredIds = answeredQuestionIds(result.data);
+        // Trạng thái câu hỏi đổi theo thời gian (60 s), nên phải nằm trong chữ ký để vẽ lại đúng lúc.
+        const stateSignature = result.data.map(message => questionState(message, answeredIds)).join('');
+        const signature = status + mode + stateSignature + JSON.stringify(result.data);
+        if (previousHistory !== signature) {
+            previousHistory = signature;
+            renderChat(result.data, answeredIds);
+        }
+        if (studio || moderator) void rescueOldestQuestion(result.data, answeredIds);
+    }
+
+    // Vùng thông báo duy nhất cho trình đọc màn hình, nằm ngoài danh sách chat (chat bị replaceChildren mỗi lần vẽ).
+    let synaLive = null;
+    let synaTypingCount = 0;
+    function announceSynaTyping(data, answeredIds) {
+        if (!synaLive) {
+            synaLive = document.getElementById('ssSynaLive');
+            if (!synaLive) {
+                synaLive = document.createElement('div');
+                synaLive.id = 'ssSynaLive';
+                synaLive.setAttribute('aria-live', 'polite');
+                synaLive.setAttribute('role', 'status');
+                synaLive.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+                chat.insertAdjacentElement('afterend', synaLive);
+            }
+        }
+        const count = data.filter(message => questionState(message, answeredIds) === 'typing').length;
+        if ((synaTypingCount === 0) !== (count === 0)) synaLive.textContent = count > 0 ? 'SYNA đang trả lời' : '';
+        synaTypingCount = count;
+    }
+
+    function renderChat(data, answeredIds) {
         const distance = chat.scrollHeight - chat.clientHeight - chat.scrollTop;
-        const messages = new Map(result.data.map(message => [message.id, message]));
-        const sorted = [...result.data.filter(message => message.is_pinned), ...result.data.filter(message => !message.is_pinned)];
+        const messages = new Map(data.map(message => [message.id, message]));
+        const inQa = mode === 'qa';
+        const sorted = inQa
+            ? [...data].sort((a, b) => (a.ts || 0) - (b.ts || 0))
+            : [...data.filter(message => message.is_pinned), ...data.filter(message => !message.is_pinned)];
         const pinnedMessage = sorted.find(message => message.is_pinned);
         if (pinnedMessage) showPinnedComment(pinnedMessage.message);
         else hidePinnedComment();
         const oldPosition = chat.scrollTop;
-        chat.replaceChildren(...sorted.map(message => {
-            const element = renderMessage(message, messages);
+        const decorate = message => {
+            const element = renderMessage(message, messages, answeredIds, {inQa});
             if (chatLoaded && !chatIds.has(message.id)) element.classList.add('ss-message--new');
             return element;
-        }));
+        };
+        if (inQa) {
+            const pills = {open: 'Chờ trả lời', waiting: 'Chờ nhân viên trả lời', typing: 'SYNA đang trả lời…', done: 'Đã trả lời'};
+            const questions = sorted.filter(message => message.is_question);
+            chat.replaceChildren(...questions.map(question => {
+                const card = document.createElement('div');
+                card.className = 'ss-qa-card';
+                card.appendChild(decorate(question));
+                const kind = questionState(question, answeredIds) || 'open';
+                const pill = document.createElement('span');
+                pill.className = 'ss-qa-status ss-qa-status--' + kind;
+                pill.textContent = pills[kind];
+                card.appendChild(pill);
+                const answers = document.createElement('div');
+                answers.className = 'ss-qa-answers';
+                answers.append(...sorted.filter(message => message.reply_to === question.id && message.id !== question.id).map(decorate));
+                card.appendChild(answers);
+                return card;
+            }));
+        } else {
+            chat.replaceChildren(...sorted.map(decorate));
+        }
+        announceSynaTyping(data, answeredIds);
         chat.scrollTop = !chatLoaded || distance < 50 ? chat.scrollHeight : oldPosition;
         chatIds = new Set(messages.keys());
         chatLoaded = true;
+    }
+
+    // Vòng cứu hộ: nhân sự/streamer đang mở trang nhận lại câu hỏi mà asker không còn trả lời được (6 đến 120 s).
+    async function rescueOldestQuestion(data, answeredIds) {
+        if (rescueInFlight) return;
+        const now = serverNow();
+        const candidate = data
+            .filter(message => message.is_question && message.ai_state === 'pending' && !message.answered && !answeredIds.has(message.id))
+            .filter(message => {
+                const age = now - (Number(message.ts) || 0);
+                return age >= 6000 && age <= 120000 && !rescuing.has(message.id);
+            })
+            .sort((a, b) => (a.ts || 0) - (b.ts || 0))[0];
+        if (!candidate) return;
+        rescueInFlight = true;
+        rescuing.add(candidate.id);
+        window.setTimeout(() => rescuing.delete(candidate.id), 130000);
+        try {
+            const result = await json('api_live_syna', {}, {message_id: candidate.id, rescue: '1'});
+            if (result.ok) {
+                void loadChat();
+                void broadcastChatUpdate();
+            }
+        } finally {
+            rescueInFlight = false;
+        }
     }
 
     function insertMention() {
@@ -452,6 +593,8 @@
             budget: 'Phiên đã chạm giới hạn yêu cầu SYNA trong phút này. Vui lòng thử lại sau.',
             timeout: 'SYNA chưa xử lý kịp câu hỏi. Vui lòng thử lại sau.',
             unavailable: 'SYNA chưa trả lời được. Bạn có thể hỏi nhân viên.',
+            staff: 'SYNA chưa tư vấn được câu này. Nhân viên sẽ trả lời bạn sớm nhé.',
+            handled: '',
         };
         aiNotice.textContent = result.ok ? '' : (messages[result.ai_status] ?? messages.unavailable);
         if (result.ok) {

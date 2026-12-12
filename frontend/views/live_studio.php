@@ -996,6 +996,11 @@ $_SESSION['live_csrf'] = $csrfToken;
     let currentPinnedProductId = '<?= addslashes((string)($live['ma_san_pham_ghim'] ?? '')) ?>';
     let lastChatTimestamp = 0;
     let chatMessages = [];
+    // Vòng cứu hộ @syna: câu hỏi còn 'pending' quá 6 s thì nhân sự trong studio nhận lại (tối đa 120 s, mỗi câu thử một lần).
+    let synaServerOffsetMs = 0;
+    const synaPending = new Map();
+    const synaRescueTried = new Set();
+    let synaRescueInFlight = false;
     let activeChatFilter = 'all';
     let selectedCatalogProduct = null;
     const selectedCatalogProducts = new Map();
@@ -1625,7 +1630,11 @@ $_SESSION['live_csrf'] = $csrfToken;
         const data = await fetchStudioJson(BASE_URL + '/index.php?r=api_live_chat_history&room_id=' + encodeURIComponent(LIVE_ID) + (after ? '&after=' + encodeURIComponent(after) : ''), {cache: 'no-store'});
         const messages = Array.isArray(data.chats) ? data.chats : (Array.isArray(data.data) ? data.data : []);
         if (data.ok) {
+          if (Number.isFinite(Number(data.server_time_ms)) && Number(data.server_time_ms) > 0) {
+            synaServerOffsetMs = Number(data.server_time_ms) - Date.now();
+          }
           if (reset) {
+            synaPending.clear();
             chatMessages.length = 0;
             lastChatTimestamp = 0;
             document.getElementById('studioChatBody').querySelectorAll('.chat-msg-row').forEach(row => row.remove());
@@ -1633,15 +1642,71 @@ $_SESSION['live_csrf'] = $csrfToken;
             document.getElementById('metricChatMessages').textContent = '0';
           }
           messages.forEach(c => appendChatMessage(c));
+          trackSynaPending(messages);
           if (reset || !studioPinnedMessageId) {
             const pinned = messages.filter(message => message.is_pinned).pop();
             studioPinnedMessageId = pinned?.id || '';
             document.getElementById('studioPinnedCommentText').textContent = pinned?.message || '';
             document.getElementById('studioPinnedCommentBanner').style.display = pinned ? 'flex' : 'none';
           }
+          void rescueSynaQuestion();
         }
       } catch (error) {
         console.warn('[SkinSyntax Live] chat_history_failed', {name: error?.name || 'Error'});
+      }
+    }
+
+    function trackSynaPending(messages) {
+      const now = Date.now() + synaServerOffsetMs;
+      messages.forEach(message => {
+        if (!message || !message.id) return;
+        if (message.is_ai && message.reply_to) {
+          synaPending.delete(message.reply_to);
+          return;
+        }
+        const state = message.ai_state || '';
+        const ts = Number(message.ts) || 0;
+        if (state === 'pending' && !message.answered && ts > 0 && now - ts <= 120000) {
+          if (!synaPending.has(message.id)) synaPending.set(message.id, ts);
+        } else if (state !== 'pending') {
+          synaPending.delete(message.id);
+        }
+      });
+    }
+
+    async function rescueSynaQuestion() {
+      if (synaRescueInFlight) return;
+      const now = Date.now() + synaServerOffsetMs;
+      let candidate = null;
+      for (const [id, ts] of [...synaPending]) {
+        if (now - ts > 120000) {
+          synaPending.delete(id);
+          synaRescueTried.delete(id);
+          continue;
+        }
+        if (now - ts < 6000 || synaRescueTried.has(id)) continue;
+        if (!candidate || ts < candidate.ts) candidate = {id, ts};
+      }
+      if (!candidate) return;
+      synaRescueInFlight = true;
+      synaRescueTried.add(candidate.id);
+      try {
+        const reply = await fetchStudioJson(BASE_URL + '/index.php?r=api_live_syna', {
+          method: 'POST',
+          body: new URLSearchParams({ csrf: CSRF_TOKEN, room_id: LIVE_ID, message_id: candidate.id, rescue: '1' }),
+        });
+        if (reply.ok) {
+          synaPending.delete(candidate.id);
+          if (reply.syna_chat) {
+            appendChatMessage(reply.syna_chat);
+            broadcastDataChannel({ type: 'chat_message' });
+          }
+          void loadChatHistory();
+        }
+      } catch (error) {
+        console.warn('[SkinSyntax Live] syna_rescue_failed', {name: error?.name || 'Error'});
+      } finally {
+        synaRescueInFlight = false;
       }
     }
 

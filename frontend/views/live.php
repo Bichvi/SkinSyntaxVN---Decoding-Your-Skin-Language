@@ -141,7 +141,25 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
   .ss-deal__meta del { font-size: .72rem; color: var(--ss-muted); }
   .ss-deal__meta strong { white-space: normal; }
   .ss-deal__actions{display:flex;align-items:center;gap:6px}.ss-deal__actions .ss-btn{white-space:nowrap;min-height:34px;padding:6px 10px;font-size:12px}
-  .ss-live-syna-target{display:inline-flex;width:max-content;max-width:100%;margin:4px 0;padding:4px 8px;border-radius:999px;background:#e8f5ec;color:#155c3b;font-size:11px;font-weight:800}
+  .ss-reply-quote{display:block;width:100%;margin:4px 0;padding:6px 10px;border:0;border-left:3px solid #15704a;border-radius:8px;background:#eef7f1;color:inherit;text-align:left;font:inherit;font-size:12px;cursor:pointer}
+  .ss-reply-quote strong{display:block;color:#155c3b;font-size:12px;font-weight:800}
+  .ss-reply-quote span{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:var(--ss-muted);font-size:12px}
+  .ss-reply-quote.is-expanded span{display:block;-webkit-line-clamp:unset}
+  .ss-reply-quote:focus-visible{outline:3px solid #7bd39a;outline-offset:2px}
+  @keyframes ssMessageFlash{0%,60%{background:#d7efe0}100%{background:transparent}}
+  .ss-message--flash{animation:ssMessageFlash 1.5s ease-out}
+  .ss-syna-typing{display:inline-flex;align-items:center;gap:6px;margin:4px 0;padding:4px 10px;border-radius:999px;background:#e8f5ec;color:#155c3b;font-size:11px;font-weight:800}
+  .ss-syna-typing i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#155c3b;animation:ssSynaDot 1s infinite ease-in-out}
+  .ss-syna-typing i:nth-child(3){animation-delay:.15s}.ss-syna-typing i:nth-child(4){animation-delay:.3s}
+  @keyframes ssSynaDot{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-4px);opacity:1}}
+  @media (prefers-reduced-motion:reduce){.ss-syna-typing i,.ss-message--flash{animation:none!important}}
+  .ss-qa-card{display:grid;gap:8px;margin:0 0 10px;padding:10px;border:1px solid var(--ss-line);border-radius:12px;background:#fff}
+  .ss-qa-card>.ss-message{margin:0}
+  .ss-qa-answers{display:grid;gap:6px;margin-left:12px;padding-left:10px;border-left:2px solid var(--ss-line)}
+  .ss-qa-answers>.ss-message{margin:0}
+  .ss-qa-status{justify-self:start;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800}
+  .ss-qa-status--open{background:#fff4e5;color:#8a5300}.ss-qa-status--waiting{background:#fdecec;color:#9b1c1c}.ss-qa-status--typing{background:#e8f5ec;color:#155c3b}.ss-qa-status--done{background:#e7f0ff;color:#1d4ed8}
+  .ss-syna-waiting{display:inline-flex;margin:4px 0;padding:3px 10px;border-radius:999px;background:#fdecec;color:#9b1c1c;font-size:11px;font-weight:800}
   .ss-live-buy{display:grid;gap:8px;margin-top:8px;padding:10px;border:1px solid var(--ss-line);border-radius:12px;background:var(--ss-soft)}
   .ss-live-buy__item{display:grid;gap:2px;font-size:13px;color:var(--ss-ink)}.ss-live-buy__item strong{font-weight:800}.ss-live-buy__price{color:var(--ss-green-dark);font-weight:800}
   .ss-live-buy__row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ss-live-buy__row .ss-btn{min-height:34px;padding:6px 12px;font-size:12px;white-space:nowrap}
