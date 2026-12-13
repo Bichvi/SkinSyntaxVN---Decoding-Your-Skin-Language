@@ -16,7 +16,7 @@ live_syna_bp = Blueprint("live_syna_service", __name__)
 
 MAX_QUESTION = 500
 MAX_PRODUCTS = 15
-_LIMITS = {"ingredients": 400, "description": 500, "usage": 300}
+_LIMITS = {"ingredients": 400, "description": 500, "usage": 300, "skin_type": 120}
 _TEXT_FIELDS = ("id", "name", "brand", "type", "origin")
 
 

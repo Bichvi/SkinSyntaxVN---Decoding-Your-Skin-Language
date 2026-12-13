@@ -226,6 +226,21 @@ $check('payload_limits', count($payload) === 15 && isset($byId['103']) && mb_str
     && $byId['103']['live_price'] === 299000 && $byId['103']['price'] === 380000 && $byId['103']['stock'] === 8);
 $noLive = $r->aiProducts($session, [], '');
 $check('payload_live_price_null', $noLive[0]['live_price'] === null);
+// skin type (loai_da) reaches the AI payload
+$skinItems = [
+    'S1' => ['ma_san_pham' => 'S1', 'ten_san_pham' => 'S1', 'loai_da' => 'Da dầu/Hỗn hợp dầu'],
+    'S2' => ['ma_san_pham' => 'S2', 'ten_san_pham' => 'S2', 'loai_da' => 'Unknown'],
+    'S3' => ['ma_san_pham' => 'S3', 'ten_san_pham' => 'S3'],
+    'S4' => ['ma_san_pham' => 'S4', 'ten_san_pham' => 'S4', 'loai_da' => ['Da dầu', 'Da mụn']],
+    'S5' => ['ma_san_pham' => 'S5', 'ten_san_pham' => 'S5', 'loai_da' => '  N/A '],
+    'S6' => ['ma_san_pham' => 'S6', 'ten_san_pham' => 'S6', 'loai_da' => 'Không rõ'],
+];
+$skinPayload = []; foreach ($r->aiProducts($skinItems, [], '') as $p) $skinPayload[$p['id']] = $p;
+$check('skin_type_present', ($skinPayload['S1']['skin_type'] ?? null) === 'Da dầu/Hỗn hợp dầu');
+$check('skin_type_unknown_empty', ($skinPayload['S2']['skin_type'] ?? null) === '');
+$check('skin_type_missing_empty', ($skinPayload['S3']['skin_type'] ?? null) === '');
+$check('skin_type_array_joined', ($skinPayload['S4']['skin_type'] ?? null) === 'Da dầu, Da mụn');
+$check('skin_type_placeholders_empty', ($skinPayload['S5']['skin_type'] ?? null) === '' && ($skinPayload['S6']['skin_type'] ?? null) === '');
 $check('isAdvice', LiveSynaResponder::isAdvice('klairs co hop da dau khong') && !LiveSynaResponder::isAdvice('sp ghim gia bao nhieu'));
 
 // F3: natural wording reaches the out-of-session handoff with a clean lookup

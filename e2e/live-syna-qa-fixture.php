@@ -32,26 +32,26 @@ foreach ([[1, 'Hàn Quốc'], [2, 'Việt Nam']] as [$id, $name]) {
 }
 
 $products = [
-    // id => [name, brand, category, origin, price, stock, ingredients, description, usage]
+    // id => [name, brand, category, origin, price, stock, ingredients, description, usage, skin type]
     911 => ['Klairs Freshly Juiced Vitamin Drop Serum', 1, 1, 1, 520000, 30,
-        'Ascorbic Acid, Panthenol, Niacinamide', 'Serum vitamin C dịu nhẹ giúp da sáng và đều màu.', 'Dùng buổi sáng sau toner.'],
+        'Ascorbic Acid, Panthenol, Niacinamide', 'Serum vitamin C dịu nhẹ giúp da sáng và đều màu.', 'Dùng buổi sáng sau toner.', 'Da thường/Mọi loại da'],
     912 => ['Some By Mi AHA BHA PHA Toner', 2, 2, 1, 380000, 25,
-        'Glycolic Acid, Salicylic Acid, Gluconolactone, Tea Tree', 'Toner tẩy tế bào chết nhẹ cho da dầu mụn.', 'Dùng buổi tối, 2 đến 3 lần mỗi tuần.'],
+        'Glycolic Acid, Salicylic Acid, Gluconolactone, Tea Tree', 'Toner tẩy tế bào chết nhẹ cho da dầu mụn.', 'Dùng buổi tối, 2 đến 3 lần mỗi tuần.', 'Da dầu/Hỗn hợp dầu'],
     913 => ['Cocoon Bí Đao Sữa Rửa Mặt', 3, 3, 2, 165000, 40,
-        'Nước bí đao, Glycerin, Niacinamide', 'Sữa rửa mặt làm sạch dịu nhẹ, phù hợp da dầu.', 'Dùng sáng và tối.'],
+        'Nước bí đao, Glycerin, Niacinamide', 'Sữa rửa mặt làm sạch dịu nhẹ, phù hợp da dầu.', 'Dùng sáng và tối.', 'Da dầu/Hỗn hợp dầu'],
     921 => ['Cosrx Advanced Snail 96 Mucin Power Essence', 4, 4, 1, 450000, 18,
-        'Snail Secretion Filtrate 96%, Betaine, Panthenol', 'Tinh chất ốc sên phục hồi và cấp ẩm.', 'Dùng sau toner, sáng và tối.'],
+        'Snail Secretion Filtrate 96%, Betaine, Panthenol', 'Tinh chất ốc sên phục hồi và cấp ẩm.', 'Dùng sau toner, sáng và tối.', 'Da thường/Mọi loại da'],
     922 => ['Cosrx Low pH Good Morning Gel Cleanser', 4, 3, 1, 210000, 22,
-        'Tea Tree Leaf Oil, Betaine Salicylate', 'Sữa rửa mặt gel pH thấp buổi sáng.', 'Dùng buổi sáng.'],
+        'Tea Tree Leaf Oil, Betaine Salicylate', 'Sữa rửa mặt gel pH thấp buổi sáng.', 'Dùng buổi sáng.', 'Da dầu/Hỗn hợp dầu'],
     923 => ['Cosrx Aloe Soothing Sun Cream', 4, 4, 1, 295000, 15,
-        'Aloe Barbadensis Leaf Water', 'Kem chống nắng dịu nhẹ cho da nhạy cảm.', 'Thoa bước cuối buổi sáng.'],
+        'Aloe Barbadensis Leaf Water', 'Kem chống nắng dịu nhẹ cho da nhạy cảm.', 'Thoa bước cuối buổi sáng.', 'Da nhạy cảm'],
 ];
-foreach ($products as $sku => [$name, $brand, $category, $origin, $price, $stock, $ingredients, $description, $usage]) {
+foreach ($products as $sku => [$name, $brand, $category, $origin, $price, $stock, $ingredients, $description, $usage, $skinType]) {
     $upsert($db->san_pham, ['ma_san_pham' => $sku], [
         'ten_san_pham' => $name, 'ma_thuong_hieu' => 9100 + $brand, 'ma_danh_muc' => 9100 + $category,
         'ma_xuat_xu' => 9100 + $origin, 'gia_ban' => $price, 'so_luong_ton_kho' => $stock,
         'trang_thai' => 'active', 'thanh_phan' => $ingredients, 'thanh_phan_chinh' => $ingredients,
-        'mo_ta' => $description, 'hdsd' => $usage, 'xuat_xu' => $origin === 1 ? 'Hàn Quốc' : 'Việt Nam',
+        'mo_ta' => $description, 'hdsd' => $usage, 'loai_da' => $skinType, 'xuat_xu' => $origin === 1 ? 'Hàn Quốc' : 'Việt Nam',
         'link_hinh_anh' => 'assets/images/logo-header.webp', 'so_luong_da_ban' => 10,
     ]);
 }

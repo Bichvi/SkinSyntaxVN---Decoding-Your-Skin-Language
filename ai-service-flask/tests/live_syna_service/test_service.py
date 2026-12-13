@@ -22,6 +22,23 @@ class FakeLLM:
         return Resp(self.content)
 
 
+def test_prompt_includes_skin_type_line():
+    text = build_prompt("hợp da dầu không", [dict(P, skin_type="Da dầu/Hỗn hợp dầu")])
+    assert "  Loại da phù hợp: Da dầu/Hỗn hợp dầu" in text
+
+
+def test_prompt_omits_skin_type_line_when_empty():
+    assert "Loại da phù hợp:" not in build_prompt("q", [dict(P, skin_type="")])
+    assert "Loại da phù hợp:" not in build_prompt("q", [P])
+
+
+def test_prompt_rule3_skin_suitability():
+    text = build_prompt("q", [P])
+    assert ('3. Dữ liệu không đủ thì nói "Syna chưa có thông tin này" và mời bạn hỏi chatbot Syna. Không đoán. '
+            'Câu hỏi sản phẩm có hợp một loại da hay không chỉ trả lời theo dòng "Loại da phù hợp" hoặc phần Mô tả; '
+            'không có thì nói Syna chưa có thông tin này.\n') in text
+
+
 def test_parse_plain_json():
     assert parse_output(GOOD) == {"answer": "Chào", "product_ids": ["1"]}
 

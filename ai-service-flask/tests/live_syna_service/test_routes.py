@@ -87,3 +87,14 @@ def test_truncates_long_fields(make_client):
     assert len(sent["ingredients"]) <= 400
     assert len(sent["description"]) <= 500
     assert len(sent["usage"]) <= 300
+
+
+def test_skin_type_kept_truncated_and_defaulted(make_client):
+    svc = FakeService()
+    client = make_client(svc)
+    client.post(URL, json={"question": "q", "products": [dict(P, skin_type="Da dầu/Hỗn hợp dầu")]}, headers=AUTH)
+    assert svc.seen[1][0]["skin_type"] == "Da dầu/Hỗn hợp dầu"
+    client.post(URL, json={"question": "q", "products": [dict(P, skin_type="s" * 500)]}, headers=AUTH)
+    assert len(svc.seen[1][0]["skin_type"]) == 120
+    client.post(URL, json={"question": "q", "products": [P]}, headers=AUTH)
+    assert svc.seen[1][0]["skin_type"] == ""

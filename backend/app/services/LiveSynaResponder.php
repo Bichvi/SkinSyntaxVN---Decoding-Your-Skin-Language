@@ -159,6 +159,7 @@ final class LiveSynaResponder
                 'name' => (string)($p['ten_san_pham'] ?? ''),
                 'brand' => (string)($p['thuong_hieu'] ?? ''),
                 'type' => (string)($p['loai_san_pham'] ?? ''),
+                'skin_type' => $this->skinType($p),
                 'price' => (int)round((float)($p['gia_ban'] ?? 0)),
                 'live_price' => $live,
                 'stock' => $this->catalog->getProductStock($p),
@@ -170,6 +171,14 @@ final class LiveSynaResponder
             ];
         }
         return $out;
+    }
+
+    /** Loại da phù hợp của sản phẩm (loai_da); giá trị giữ chỗ như "Unknown" coi là chưa có dữ liệu. */
+    private function skinType(array $p): string
+    {
+        $text = $this->clip($p['loai_da'] ?? '', 120);
+        $folded = mb_strtolower(trim($text), 'UTF-8');
+        return in_array($folded, ['unknown', 'n/a', 'none', 'null', 'không rõ', 'khong ro'], true) ? '' : $text;
     }
 
     private function clip(mixed $value, int $max): string

@@ -17,6 +17,8 @@ def _product_block(p: dict) -> str:
         lines.append(f"  Thương hiệu: {p['brand']}")
     if p.get("type"):
         lines.append(f"  Loại: {p['type']}")
+    if p.get("skin_type"):
+        lines.append(f"  Loại da phù hợp: {p['skin_type']}")
     if p.get("price") not in (None, ""):
         lines.append(f"  Giá niêm yết: {format_price(p['price'])}")
     if p.get("live_price") not in (None, ""):
@@ -47,7 +49,9 @@ def build_prompt(question: str, products: list[dict]) -> str:
         "Luật bắt buộc:\n"
         "1. Chỉ dùng dữ liệu sản phẩm bên dưới. Không nêu sản phẩm hay thương hiệu nào khác.\n"
         "2. Chỉ nhắc giá có đúng trong dữ liệu, viết dạng 259.000 đ. Không tự tính giảm giá.\n"
-        "3. Dữ liệu không đủ thì nói \"Syna chưa có thông tin này\" và mời bạn hỏi chatbot Syna. Không đoán.\n"
+        "3. Dữ liệu không đủ thì nói \"Syna chưa có thông tin này\" và mời bạn hỏi chatbot Syna. Không đoán. "
+        "Câu hỏi sản phẩm có hợp một loại da hay không chỉ trả lời theo dòng \"Loại da phù hợp\" hoặc phần Mô tả; "
+        "không có thì nói Syna chưa có thông tin này.\n"
         "4. Không chẩn đoán hay chữa bệnh. Da có vấn đề nặng thì khuyên gặp bác sĩ da liễu.\n"
         "5. Câu ngoài chủ đề chăm sóc da và sản phẩm thì nhẹ nhàng mời hỏi về sản phẩm trong phiên live.\n"
         "6. Tối đa 3 câu và 450 ký tự, giọng thân thiện, không markdown, không link, không emoji.\n"

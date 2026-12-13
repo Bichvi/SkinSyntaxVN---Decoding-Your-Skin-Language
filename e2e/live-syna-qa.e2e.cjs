@@ -291,9 +291,10 @@ async function main() {
         const hasLive = /439[.,]?000|439\s*k/i.test(text);
         const hasList = /520[.,]?000|520\s*k/i.test(text);
         const wrong = money(text).filter(a => !/520[.,]?000|439[.,]?000|520\s*k|439\s*k/i.test(a));
-        const ok = r.res?.json?.ai_status === 'answered' && (hasLive || hasList) && wrong.length === 0 && /hợp|da dầu|phù hợp|mụn|dầu/i.test(text);
+        const ok = r.res?.json?.ai_status === 'answered' && (hasLive || hasList) && wrong.length === 0 && /hợp|da dầu|phù hợp|mụn|dầu/i.test(text)
+            && !/chưa có thông tin/i.test(text);
         report('TC41', ok, r.ms + 'ms live=' + hasLive + ' list=' + hasList + ' | ' + text,
-            ok ? '' : 'Answer needs a correct price from data plus advice');
+            ok ? '' : 'Answer needs a correct price from data plus advice, and must not say "chưa có thông tin" (the product has skin-type data)');
     });
 
     // ---- out of session products (no AI) ----
