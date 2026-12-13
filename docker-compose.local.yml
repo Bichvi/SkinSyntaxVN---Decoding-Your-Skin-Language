@@ -627,9 +627,11 @@ services: !override
       context: .
       dockerfile: Dockerfile.live-syna
     container_name: skinsyntax-live-syna
-    env_file:
-      - path: .env
-        required: true
+    environment:
+      - LIVE_SYNA_GOOGLE_API_KEYS=${LIVE_SYNA_GOOGLE_API_KEYS:-}
+      - LIVE_SYNA_GROQ_API_KEY=${LIVE_SYNA_GROQ_API_KEY:-}
+      - LIVE_SYNA_LLM_BUDGET_S=${LIVE_SYNA_LLM_BUDGET_S:-12}
+      - LIVE_SYNA_SERVICE_TOKEN=${LIVE_SYNA_SERVICE_TOKEN:-}
     healthcheck:
       interval: 15s
       retries: 3

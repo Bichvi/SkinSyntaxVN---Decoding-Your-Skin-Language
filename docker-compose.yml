@@ -198,8 +198,11 @@ services:
     restart: unless-stopped
     ports:
       - "5004:5004"
-    env_file:
-      - .env
+    environment:
+      LIVE_SYNA_SERVICE_TOKEN: ${LIVE_SYNA_SERVICE_TOKEN:-}
+      LIVE_SYNA_GROQ_API_KEY: ${LIVE_SYNA_GROQ_API_KEY:-}
+      LIVE_SYNA_GOOGLE_API_KEYS: ${LIVE_SYNA_GOOGLE_API_KEYS:-}
+      LIVE_SYNA_LLM_BUDGET_S: ${LIVE_SYNA_LLM_BUDGET_S:-12}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5004/health', timeout=3)"]
       interval: 15s
