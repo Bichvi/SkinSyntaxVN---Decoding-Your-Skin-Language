@@ -97,3 +97,13 @@ def test_rate_limit_marks_cooldown():
 
 def test_no_clients_is_llm_unavailable():
     assert LiveSynaService(lambda: [], budget_s=5).answer("q", [P]) == {"ok": False, "reason": "llm_unavailable"}
+
+
+def test_rate_limit_callback_error_is_contained():
+    def boom(llm):
+        raise RuntimeError("callback broke")
+
+    svc = LiveSynaService(lambda: [FakeLLM(exc=RuntimeError("429 quota")), FakeLLM(GOOD)],
+                          budget_s=5, on_rate_limit=boom)
+    out = svc.answer("q", [P])
+    assert out["ok"] is True and out["answer"] == "Chào"

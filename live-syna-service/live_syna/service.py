@@ -113,7 +113,10 @@ class LiveSynaService:
                 low = str(exc).lower()
                 if "429" in low or "resource_exhausted" in low or "quota" in low:
                     if self._on_rate_limit:
-                        self._on_rate_limit(llm)
+                        try:
+                            self._on_rate_limit(llm)
+                        except Exception as cb_exc:
+                            logger.error("live syna rate-limit callback failed: %s", type(cb_exc).__name__)
                 logger.warning("live syna llm failed: %s", type(exc).__name__)
         return {"ok": False, "reason": "invalid_output" if got_text else "llm_unavailable"}
 
