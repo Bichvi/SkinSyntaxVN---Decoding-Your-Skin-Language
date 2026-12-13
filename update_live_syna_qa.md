@@ -343,3 +343,45 @@ Commit theo đề xuất trên, chưa push. Commit 9 đặt trước commit 5 đ
 | 8 | commit chứa file này | tài liệu đợt vá lỗi | |
 
 Commit 6 bị báo critical vì hunk thêm `RETRY_SECONDS` nằm ngay dưới dòng `logger = logging.getLogger(__name__)`, nên GitNexus coi là đổi biến `logger` và gộp mọi biến `logger` cùng tên trong toàn codebase (527 flow, có cả màn hình mobile và PHP). Dòng `logger` không đổi. Phạm vi thật là `get_redis()` của 2 store, gọi từ cache chatbot, session cache, home, recommendation và search; hàm vẫn trả `None` khi Redis lỗi như cũ, chỉ khác là thử lại sau 30 giây. 11 test retry qua, container Flask chạy ổn với code này từ 21:54 ngày 12/12.
+
+## Test lại toàn bộ (13/12/2026, sau khi commit)
+
+Môi trường:
+- 5 server fixture `php -S`: 18083 (AI thật qua Flask 5001), 18084 (endpoint AI đóng), 18085 (server poll, dùng cho trình duyệt), 18086 (Redis ở cổng đóng), 18087 (`LIVE_SYNA_AI_ENABLED=0`);
+- Redis tạm trong Docker ở cổng 6391 và một Redis tạm thứ hai ở cổng 6392 cho phép thử kết nối lại;
+- MongoDB cục bộ, database `skinsyntax_live_test_all1052`, đã xóa sau khi chạy. Không chạm Atlas;
+- tài khoản fixture `*@live.skinsyntax.test`.
+
+| Phần | Kết quả |
+|---|---|
+| Unit test PHP, 20 file của phân hệ live, mỗi file chạy riêng | 19 file PASS (Responder 97/0, Guard 53/0, AiClient 14/0, CustomerQuestions 24/0, BuyIntent 39/0, BuyOfferVisibility 6/0, QaState, scope, pin_queue, logic, Audience, AdminPostGuard 11/0, MascotLiveClock 34/0…). `live_studio_contract_test` còn đúng lỗi có sẵn `ss-live-hero__backdrop`, do thay đổi chưa commit của người khác trong `live.php`; trên cây HEAD test này PASS hết |
+| pytest (đặt rỗng biến môi trường) | 29 passed |
+| E2E HTTP (`e2e/live-syna-qa.e2e.cjs`) | 28 PASS, 1 FAIL (TC41), 19 NOT RUN (các ca kiểm bằng unit test hoặc trình duyệt) |
+| Flask thử kết nối lại khi Redis thật sập rồi chạy lại | 15/15 PASS (xem dưới) |
+| Trình duyệt | PASS, trừ hai giới hạn ghi dưới |
+| Redis sập (server 18086) | PASS |
+| AI tắt bằng cấu hình (server 18087) | PASS |
+
+**TC41 FAIL, nguyên nhân gốc là AI không nhận được loại da của sản phẩm.** Câu "Klairs … giá bao nhiêu, có hợp da dầu không?" nhận giá live 439.000 đ đúng, nhưng phần tư vấn là "Syna chưa có thông tin này". Điều tra:
+- dữ liệu fixture của Klairs không nói gì về da dầu, và luật 3 trong prompt bắt nói "chưa có thông tin" khi thiếu dữ liệu, nên câu trả lời này đúng luật; harness lại đòi câu trả lời có từ "hợp/da dầu/mụn", tức đòi AI đoán;
+- hỏi thêm 3 câu tương tự về Klairs: 2 lần AI tự bịa ("không gây nhờn", "không gây bít tắc nên da dầu dùng được"), 1 lần trả "chưa có thông tin". Hỏi 2 câu về Cocoon, sản phẩm có mô tả "phù hợp da dầu": cả 2 lần đúng và nhất quán;
+- catalog thật có trường `loai_da` (admin nhập ở form thêm và sửa sản phẩm; dữ liệu trong repo có khoảng 1 400 bản ghi với giá trị như "Da dầu/Hỗn hợp dầu", "Da nhạy cảm", "Da mụn", một ít "Unknown"), nhưng `LiveSynaResponder` không đưa trường này vào dữ liệu gửi AI, và `prompt.py` cũng không có dòng tương ứng.
+
+Đã sửa ngày 13/12/2026: `LiveSynaResponder` gửi thêm `skin_type` lấy từ `loai_da` (giá trị giữ chỗ như "Unknown", "N/A", "Không rõ" coi là chưa có dữ liệu), Flask nhận trường này với giới hạn 120 ký tự, prompt thêm dòng "Loại da phù hợp" vào khối sản phẩm khi có dữ liệu, luật 3 nói rõ câu hỏi về độ hợp loại da chỉ trả lời theo dòng đó hoặc phần Mô tả. Fixture có `loai_da` cho 6 sản phẩm, TC41 không nhận câu "chưa có thông tin" khi sản phẩm có dữ liệu loại da. Unit test PHP (Responder 102/0) và pytest qua; E2E TC41 với AI thật chạy lại sau khi tách phần AI của livestream thành service riêng (kế hoạch `docs/superpowers/plans/2026-12-13-live-syna-service.md`, Task 10).
+
+**Flask thử kết nối lại Redis (đóng mục còn mở của L3):** một script trong scratchpad gọi thẳng `get_redis()` của `chatbot_service/redis_store.py` và `shared/redis_store.py` với Redis tạm ở cổng 6392. Khi Redis tắt, cả hai trả `None` (2,4 giây cho lần thử đầu). Bật Redis lên thì trong 30 giây vẫn trả `None` ngay, không chờ; ở giây 28 vẫn `None`; sau 30,7 giây cả hai kết nối lại, ghi và đọc được. Restart Redis khi đang kết nối thì client cũ vẫn dùng tiếp được. Lần chạy đầu báo 2 FAIL vì script đo 30 giây từ lúc bắt đầu gọi, trong khi store tính từ lúc lần thử lỗi kết thúc; đã sửa script, code không đổi.
+
+**Kiểm tra trên trình duyệt:**
+- TC25: nhãn "SYNA · Trợ lý AI", khung trích dẫn có tên người hỏi in đậm (font-weight 800).
+- TC26: bấm trích dẫn gọi `scrollIntoView({block: 'center', behavior: 'smooth'})` đúng vào câu gốc và câu gốc nháy (`ss-message--flash`). Không thấy được bước cuộn thật vì pane trình duyệt không vẽ khung hình lúc chạy (một lệnh `scrollTo` mượt viết riêng cũng không cuộn), nên đây là giới hạn môi trường.
+- TC27 (phòng có 120 chat đệm): trang tải 100 tin, câu gốc không có trong đó; bấm trích dẫn thì thêm `is-expanded`, giới hạn 2 dòng đổi thành `none`.
+- Tab Hỏi đáp: 33 thẻ, đúng bằng số câu hỏi trong database; mỗi thẻ một nhãn (29 "Đã trả lời", 3 "Chờ nhân viên trả lời" của TC31, TC15, TC32, 1 "Chờ trả lời" của TC29); tin chat thường không hiện.
+- Hỏi thật từ ô chat: vùng `#ssSynaLive` báo "SYNA đang trả lời" một lần rồi xóa sau khoảng 1,1 giây; có chỉ báo đang gõ; câu trả lời có trích dẫn.
+- TC12: nút "Hỏi chatbot Syna" mở widget với thẻ Cosrx, câu hỏi lại và 3 nút, chưa gọi chatbot. Với câu có 3 sản phẩm Cosrx, widget hiện 3 nút "Hỏi về …"; bấm lặp lại không thêm bộ mới; bấm một nút thì hiện lời hỏi lại cho đúng sản phẩm đó.
+- TC13: bấm "Kiểm tra xuất xứ" gửi đúng câu "Xuất xứ của Cosrx Advanced Snail 96 Mucin Power Essence là ở đâu?" tới `ai_chat_assistant`. Request bị chặn trong trang trước khi tới Flask, vì đường chat của Flask ghi `chat_conversations` vào Atlas; phần chatbot trả lời NOT RUN.
+- M2 (server 18084): người hỏi thấy "SYNA chưa tư vấn được câu này. Nhân viên sẽ trả lời bạn sớm nhé.", Syna không đăng câu trả lời, thẻ hiện "Chờ nhân viên trả lời", API mất 1,8 giây.
+- TC22 trên Live Studio (host): một câu "@syna" đăng mà không gọi Syna được trang studio cứu bằng 1 lần gọi rescue, nhận đúng 1 câu trả lời ("Bạn nên dùng 2 đến 3 lần mỗi tuần vào buổi tối."), database ghi 1 câu trả lời AI.
+
+**Redis sập (server 18086):** câu hỏi giá được trả lời; "serum Klairs có chống oxy hóa không?" và "Klairs dùng buổi sáng được không ạ" trả `staff`, trạng thái failed; "ship bao lâu" nhận lời nhắc Mua nhanh; câu hỏi Cosrx nhận lời chuyển sang chatbot. Log có 5 dòng `redis unavailable` và 2 dòng `advice question left for staff`; Flask không nhận lời gọi nào. Lúc đầu đếm được 1 lời gọi vì đồng hồ của Docker chạy nhanh hơn máy khoảng 3 phút; lời gọi đó thật ra là lần rescue từ Live Studio trên server 18083.
+
+**AI tắt bằng cấu hình (server 18087):** cả câu tư vấn lẫn câu hỏi giá đều nhận dòng giá theo luật như trước khi nâng cấp, câu hỏi Cosrx nhận lời chuyển sang chatbot, không có câu nào chuyển sang nhân viên, Flask không nhận lời gọi nào.
