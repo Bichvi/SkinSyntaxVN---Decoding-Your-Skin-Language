@@ -28,6 +28,7 @@ $indexes = [
     ['phien_live_viewers', ['room_id' => 1, 'session_id' => 1], ['unique' => true, 'name' => 'room_session_unique']],
     ['phien_live_viewers', ['room_id' => 1, 'last_seen' => 1], ['name' => 'room_last_seen']],
     ['phien_live_chats', ['room_id' => 1, 'timestamp_ms' => 1], ['name' => 'room_timestamp']],
+    ['phien_live_chats', ['room_id' => 1, 'reply_to' => 1], ['name' => 'room_reply_to']],
     ['phien_live_reactions', ['room_id' => 1, 'created_at' => 1], ['name' => 'room_created_at']],
 ];
 
