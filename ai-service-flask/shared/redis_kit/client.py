@@ -3,7 +3,7 @@
 ``get_redis()`` returns a process-wide client or ``None`` when Redis is unreachable. Callers must
 degrade softly on ``None`` (no cache / fail-open limiter / direct DB write) - never raise to users.
 
-Unlike ``shared.redis_store.get_redis`` (which gives up forever after one failed attempt), a failed
+Like ``shared.redis_store.get_redis`` (which now also retries after 30 s), a failed
 attempt here is retried after ``RETRY_AFTER_FAIL_S`` seconds, so a Redis restart heals by itself.
 Command errors after a successful connect should call ``mark_down()`` so the next calls fail fast.
 """
