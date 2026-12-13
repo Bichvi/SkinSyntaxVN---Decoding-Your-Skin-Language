@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/SupportKnowledge.php';
+require_once __DIR__ . '/LiveText.php';
 
 /**
  * Nhận ý muốn mua trong câu hỏi @syna của phiên live. Thuần xử lý chuỗi, không chạm DB.
@@ -24,7 +24,7 @@ final class LiveBuyIntent
      */
     public static function match(string $question, array $products): array
     {
-        $folded = SupportKnowledge::fold($question);
+        $folded = LiveText::fold($question);
         if ($folded === '' || !self::hasBuyWord($question, $folded) || preg_match(self::NEGATED, $folded)) {
             return ['status' => 'none'];
         }
@@ -56,7 +56,7 @@ final class LiveBuyIntent
         if (preg_match(self::BUY_PLAIN, $folded) || preg_match(self::BUY_CHO, $folded)) return true;
 
         $raw = preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($question, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY);
-        $fold = array_map([SupportKnowledge::class, 'fold'], $raw);
+        $fold = array_map([LiveText::class, 'fold'], $raw);
         foreach ($fold as $i => $token) {
             if ($token !== 'dat' && $token !== 'lay') continue;
             $word = $raw[$i];
@@ -83,7 +83,7 @@ final class LiveBuyIntent
      */
     public static function identify(string $question, array $products): array
     {
-        $folded = SupportKnowledge::fold($question);
+        $folded = LiveText::fold($question);
         if ($folded === '') return ['status' => 'none'];
         $compact = str_replace(' ', '', $folded);
         $words = array_flip(preg_split('/\s+/', $folded, -1, PREG_SPLIT_NO_EMPTY));
@@ -113,14 +113,14 @@ final class LiveBuyIntent
 
     private static function score(array $product, string $compact, array $words, bool $strict = false): int
     {
-        $brand = str_replace(' ', '', SupportKnowledge::fold((string)($product['thuong_hieu'] ?? '')));
-        $type = str_replace(' ', '', SupportKnowledge::fold((string)($product['loai_san_pham'] ?? '')));
+        $brand = str_replace(' ', '', LiveText::fold((string)($product['thuong_hieu'] ?? '')));
+        $type = str_replace(' ', '', LiveText::fold((string)($product['loai_san_pham'] ?? '')));
         $identity = 0;
         $brandHit = strlen($brand) >= 3 && str_contains($compact, $brand);
         if ($brandHit) $identity++;
         if (strlen($type) >= 3 && str_contains($compact, $type)) $identity++;
 
-        $nameTokens = array_unique(preg_split('/\s+/', SupportKnowledge::fold((string)($product['ten_san_pham'] ?? '')), -1, PREG_SPLIT_NO_EMPTY));
+        $nameTokens = array_unique(preg_split('/\s+/', LiveText::fold((string)($product['ten_san_pham'] ?? '')), -1, PREG_SPLIT_NO_EMPTY));
         $tokenHits = 0;
         foreach ($nameTokens as $token) {
             if (strlen($token) >= 3 && isset($words[$token])) $tokenHits++;

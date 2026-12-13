@@ -7,7 +7,7 @@ require_once __DIR__ . '/../services/AiIdolReplaySessions.php';
 require_once __DIR__ . '/../services/LiveSyna.php';
 require_once __DIR__ . '/../services/LiveSynaResponder.php';
 require_once __DIR__ . '/../services/LiveSynaAiClient.php';
-require_once __DIR__ . '/../services/SupportKnowledge.php';
+require_once __DIR__ . '/../services/LiveText.php';
 require_once __DIR__ . '/../services/LiveBuyIntent.php';
 require_once __DIR__ . '/../services/ChatOrderOtp.php';
 require_once __DIR__ . '/../services/Mailer.php';
@@ -1508,7 +1508,7 @@ class LiveController {
 
     private function liveSynaAnswer(SanPham $catalog, array $job): string {
         $question = $job['ai_question'];
-        $folded = SupportKnowledge::fold($question);
+        $folded = LiveText::fold($question);
         $redirect = LiveSyna::REDIRECT;
         if (preg_match(LiveSyna::CHECKOUT_PATTERN, $folded)) {
             $reminder = 'Bạn chọn món trong giỏ sản phẩm Live rồi bấm Mua nhanh để xác nhận địa chỉ và thanh toán riêng. Đừng gửi địa chỉ hoặc số điện thoại trong chat công khai nhé.';
@@ -1552,7 +1552,7 @@ class LiveController {
             $recommendations = [];
             foreach ($orderedLiveProducts as $id => $product) {
                 $name = (string)$product['ten_san_pham'];
-                $text = SupportKnowledge::fold($name . ' ' . ($product['loai_san_pham'] ?? ''));
+                $text = LiveText::fold($name . ' ' . ($product['loai_san_pham'] ?? ''));
                 if (!str_contains(' ' . $text . ' ', ' ' . $category[1] . ' ')) continue;
                 $price = (float)(($job['live_offer_prices'] ?? [])[$id] ?? 0);
                 $recommendations[$id] = '• ' . $name . ($price > 0 ? ' · ' . number_format($price, 0, ',', '.') . ' đ' : '') .
@@ -1577,9 +1577,9 @@ class LiveController {
                 if (mb_strlen($term) < 3) continue;
                 $candidates = [];
                 foreach ($orderedLiveProducts as $item) {
-                    $name = SupportKnowledge::fold((string)($item['ten_san_pham'] ?? ''));
-                    $searchable = SupportKnowledge::fold($name . ' ' . ($item['thuong_hieu'] ?? '') . ' ' . ($item['loai_san_pham'] ?? '') . ' ' . ($item['ma_san_pham'] ?? ''));
-                    $target = SupportKnowledge::fold($term);
+                    $name = LiveText::fold((string)($item['ten_san_pham'] ?? ''));
+                    $searchable = LiveText::fold($name . ' ' . ($item['thuong_hieu'] ?? '') . ' ' . ($item['loai_san_pham'] ?? '') . ' ' . ($item['ma_san_pham'] ?? ''));
+                    $target = LiveText::fold($term);
                     if ($name === $target) {
                         $candidates = [$item];
                         break;
@@ -1624,10 +1624,10 @@ class LiveController {
                     $ingredients = $item['thanh_phan_day_du'] ?? $item['thanh_phan_full'] ?? $item['thanh_phan_chinh'] ?? '';
                     if (is_iterable($ingredients)) {
                         $ingredients = implode(', ', array_filter(array_map(
-                            static fn($item) => SupportKnowledge::itemText(is_object($item) ? (array)$item : $item),
+                            static fn($item) => LiveText::itemText(is_object($item) ? (array)$item : $item),
                             is_array($ingredients) ? $ingredients : iterator_to_array($ingredients)
                         )));
-                    } else $ingredients = SupportKnowledge::itemText($ingredients);
+                    } else $ingredients = LiveText::itemText($ingredients);
                     $line = $name . ' · ' . ($price > 0 ? number_format($price, 0, ',', '.') . ' đ' : 'chưa có giá niêm yết');
                     if ($isPinned && $livePrice > 0) $line .= ' · giá ưu đãi trong phiên ' . number_format($livePrice, 0, ',', '.') . ' đ';
                     $line .= ' · ' . ($stock === null ? 'chưa xác nhận tồn kho' : ($stock > 0 ? 'còn ' . $stock : 'hết hàng'));
@@ -1637,7 +1637,7 @@ class LiveController {
                     if (str_contains($folded, 'xuat xu')) $line .= ' · xuất xứ: ' . ((string)($item['xuat_xu'] ?? '') ?: 'chưa có dữ liệu');
                     if (preg_match('/\b(phu hop|co hop|cach dung|cong dung|huong dan|lam sang|co tot|tri mun|duong am|tac dung)\b/', $folded)) {
                         $field = preg_match('/\b(cach dung|huong dan)\b/', $folded) ? 'hdsd' : 'mo_ta';
-                        $description = trim(strip_tags(SupportKnowledge::itemText($item[$field] ?? '')));
+                        $description = trim(strip_tags(LiveText::itemText($item[$field] ?? '')));
                         $line .= "\nMô tả từ danh mục: " . ($description ? mb_substr($description, 0, 360) : 'chưa có dữ liệu đủ để đánh giá hoặc hướng dẫn.');
                     }
                     $lines[] = $line;
@@ -1652,7 +1652,7 @@ class LiveController {
             $names = [];
             foreach ($orderedLiveProducts as $item) {
                 $name = (string)($item['ten_san_pham'] ?? '');
-                $text = ' ' . SupportKnowledge::fold($name . ' ' . ($item['loai_san_pham'] ?? '')) . ' ';
+                $text = ' ' . LiveText::fold($name . ' ' . ($item['loai_san_pham'] ?? '')) . ' ';
                 if (!$catalog->isProductAvailable($item) ||
                     array_filter($words, static fn($word) => !str_contains($text, ' ' . $word . ' '))) continue;
                 $names[] = $name;
@@ -2073,11 +2073,11 @@ class LiveController {
                 $raw = $product[$field] ?? ($field === 'thanh_phan_day_du' ? ($product['thanh_phan_full'] ?? $product['thanh_phan_chinh'] ?? '') : '');
                 if (is_iterable($raw)) {
                     $items = is_array($raw) ? $raw : iterator_to_array($raw);
-                    $raw = SupportKnowledge::itemText($items) ?: implode(', ', array_filter(array_map(
-                        static fn($item) => SupportKnowledge::itemText(is_object($item) ? (array)$item : $item), $items
+                    $raw = LiveText::itemText($items) ?: implode(', ', array_filter(array_map(
+                        static fn($item) => LiveText::itemText(is_object($item) ? (array)$item : $item), $items
                     )));
                 }
-                $formatted = preg_replace('~<br\s*/?>|</(?:p|li|div)>~i', "\n", SupportKnowledge::itemText($raw));
+                $formatted = preg_replace('~<br\s*/?>|</(?:p|li|div)>~i', "\n", LiveText::itemText($raw));
                 $value = html_entity_decode(strip_tags($formatted), ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 if (trim($value) !== '') $details[] = ['label' => $label, 'text' => trim($value)];
             }

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../app/services/SupportKnowledge.php';
+require_once __DIR__ . '/../../app/services/LiveText.php';
 require_once __DIR__ . '/../../app/services/LiveBuyIntent.php';
 
 $pass = 0;

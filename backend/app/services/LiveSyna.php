@@ -1,7 +1,7 @@
 <?php
 
 require_once __DIR__ . '/RedisLite.php';
-require_once __DIR__ . '/SupportKnowledge.php';
+require_once __DIR__ . '/LiveText.php';
 
 final class LiveSyna {
     public const REDIRECT = 'Syna hỗ trợ các sản phẩm trong phiên live này. Nếu bạn đang tìm món khác, mời bạn mở Chat với Syna để được tư vấn thêm nhé!';
@@ -31,7 +31,7 @@ final class LiveSyna {
         if (!preg_match(self::MENTION, $message)) return null;
         $question = trim(preg_replace(self::MENTION, '', $message));
         if (!preg_match('/\p{L}/u', $question)) return '';
-        $folded = trim(SupportKnowledge::fold($question), ' .,');
+        $folded = trim(LiveText::fold($question), ' .,');
         if (preg_match('/^(?:(?:oi|hi+|hello|hey|chao|xin chao|alo)(?:\s+(?:syna|ban|a|ah|nhe|oi|shop|ad|admin|moi nguoi|ca nha|nha))*)$/', trim($folded, ' !?.'))) return '';
         return $question;
     }

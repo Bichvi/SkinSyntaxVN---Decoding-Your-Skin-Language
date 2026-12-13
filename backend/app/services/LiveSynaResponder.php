@@ -2,7 +2,7 @@
 // Định tuyến một câu @syna: luật dữ kiện -> sản phẩm ngoài phiên -> AI (có cache) -> dự phòng.
 // Chưa nối vào controller; LiveController gọi respond() ở bước sau.
 
-require_once __DIR__ . '/SupportKnowledge.php';
+require_once __DIR__ . '/LiveText.php';
 require_once __DIR__ . '/LiveSyna.php';
 require_once __DIR__ . '/LiveBuyIntent.php';
 require_once __DIR__ . '/LiveSynaAiClient.php';
@@ -73,7 +73,7 @@ final class LiveSynaResponder
      */
     public static function isFreeFormAbout(string $question, array $named, string $pinnedId): ?string
     {
-        $norm = ' ' . trim((string)preg_replace('/[^\p{L}\p{N}]+/u', ' ', SupportKnowledge::fold($question))) . ' ';
+        $norm = ' ' . trim((string)preg_replace('/[^\p{L}\p{N}]+/u', ' ', LiveText::fold($question))) . ' ';
         if (self::isBuyIntent($norm) || preg_match(self::FACT, $norm)) return null;
         $isQuestion = str_contains($question, '?') || str_contains($question, '？')
             || preg_match('/ (?:khong|ko|k|chua|sao|the nao|gi|nao)(?: (?:a|ah|ak|nhe|nha|nhi|vay|v|z|ha|ban|shop|ad|sp|em|chi|anh|oi))* $/', $norm);
@@ -86,7 +86,7 @@ final class LiveSynaResponder
     /** @return array{answer:string, handoff:?array, source:string} */
     public function respond(string $room, string $question, array $sessionProducts, array $livePrices, string $pinnedId, callable $ruleAnswer): array
     {
-        $folded = SupportKnowledge::fold($question);
+        $folded = LiveText::fold($question);
         $named = LiveBuyIntent::identify($question, $sessionProducts);
         $focus = self::isFreeFormAbout($question, $named, $pinnedId);
         $advice = self::isAdvice($folded) || $focus !== null;
@@ -186,12 +186,12 @@ final class LiveSynaResponder
         if (is_iterable($value) && !is_string($value)) {
             $parts = [];
             foreach ($value as $item) {
-                $t = SupportKnowledge::itemText(is_object($item) ? (array)$item : $item);
+                $t = LiveText::itemText(is_object($item) ? (array)$item : $item);
                 if ($t !== '') $parts[] = $t;
             }
             $text = implode(', ', $parts);
         } else {
-            $text = SupportKnowledge::itemText($value);
+            $text = LiveText::itemText($value);
             if ($text === '' && is_scalar($value)) $text = (string)$value;
         }
         return mb_substr(trim(strip_tags($text)), 0, $max, 'UTF-8');
@@ -220,7 +220,7 @@ final class LiveSynaResponder
     {
         $own = [];
         foreach ($sessionProducts as $p) {
-            $b = SupportKnowledge::fold((string)($p['thuong_hieu'] ?? ''));
+            $b = LiveText::fold((string)($p['thuong_hieu'] ?? ''));
             if ($b !== '') $own[$b] = true;
         }
         return $own;
@@ -232,7 +232,7 @@ final class LiveSynaResponder
         $own = $this->sessionBrands($sessionProducts);
         $out = [];
         foreach ($this->brandList() as $name) {
-            $f = SupportKnowledge::fold($name);
+            $f = LiveText::fold($name);
             if ($f !== '' && !isset($own[$f]) && !isset($out[$f])) $out[$f] = $name;
         }
         return array_values($out);
@@ -245,7 +245,7 @@ final class LiveSynaResponder
         $hits = [];
         foreach ($this->brandList() as $name) {
             if (LiveSynaGuard::isAmbiguousBrand($name)) continue;
-            $f = trim((string)preg_replace('/[^\p{L}\p{N}]+/u', ' ', SupportKnowledge::fold($name)));
+            $f = trim((string)preg_replace('/[^\p{L}\p{N}]+/u', ' ', LiveText::fold($name)));
             if (mb_strlen($f, 'UTF-8') < 3 || isset($own[$f])) continue;
             if (str_contains($norm, ' ' . $f . ' ')) $hits[$f] = true;
         }
@@ -278,11 +278,11 @@ final class LiveSynaResponder
         $generic = $this->genericTokens();
         foreach ($sessionProducts as $p) {
             if (!is_array($p)) continue;
-            $brand = trim((string)preg_replace('/[^\p{L}\p{N}]+/u', ' ', SupportKnowledge::fold((string)($p['thuong_hieu'] ?? ''))));
+            $brand = trim((string)preg_replace('/[^\p{L}\p{N}]+/u', ' ', LiveText::fold((string)($p['thuong_hieu'] ?? ''))));
             if (mb_strlen($brand, 'UTF-8') >= 3 && str_contains($norm, ' ' . $brand . ' ')) return true;
             $hits = 0;
             $seen = [];
-            foreach (preg_split('/\s+/', SupportKnowledge::fold((string)($p['ten_san_pham'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) as $tok) {
+            foreach (preg_split('/\s+/', LiveText::fold((string)($p['ten_san_pham'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) as $tok) {
                 if (isset($seen[$tok]) || mb_strlen($tok, 'UTF-8') < 3 || in_array($tok, $generic, true)) continue;
                 $seen[$tok] = true;
                 if (isset($words[$tok])) $hits++;
@@ -340,12 +340,12 @@ final class LiveSynaResponder
         foreach (array_keys($ids) as $id) {
             $doc = $docs[$id] ?? null;
             if (!is_array($doc)) continue;
-            $brand = trim((string)preg_replace('/[^\p{L}\p{N}]+/u', ' ', SupportKnowledge::fold((string)($doc['thuong_hieu'] ?? ''))));
+            $brand = trim((string)preg_replace('/[^\p{L}\p{N}]+/u', ' ', LiveText::fold((string)($doc['thuong_hieu'] ?? ''))));
             $match = mb_strlen($brand, 'UTF-8') >= 3 && str_contains($norm, ' ' . $brand . ' ');
             if (!$match) {
                 $hits = 0;
                 $seen = [];
-                foreach (preg_split('/\s+/', SupportKnowledge::fold((string)($doc['ten_san_pham'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) as $tok) {
+                foreach (preg_split('/\s+/', LiveText::fold((string)($doc['ten_san_pham'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) as $tok) {
                     if (isset($seen[$tok]) || mb_strlen($tok, 'UTF-8') < 3 || in_array($tok, $generic, true)) continue;
                     $seen[$tok] = true;
                     if (isset($words[$tok])) $hits++;

@@ -2,7 +2,7 @@
 // Kiểm tra câu trả lời của AI trước khi Syna đăng công khai trong chat live.
 // Chỉ nhận khi: độ dài hợp lệ, không URL/email/SĐT, không nhắc hãng ngoài phiên,
 // không lời khẳng định y tế, mọi số tiền khớp giá thật, mọi id sản phẩm thuộc danh sách đã gửi.
-require_once __DIR__ . '/SupportKnowledge.php';
+require_once __DIR__ . '/LiveText.php';
 
 final class LiveSynaGuard
 {
@@ -57,7 +57,7 @@ final class LiveSynaGuard
             return false;
         }
 
-        $folded = SupportKnowledge::fold(str_replace('₫', 'đ', $answer));
+        $folded = LiveText::fold(str_replace('₫', 'đ', $answer));
         if (preg_match('/(?<![a-z0-9])[a-z0-9\-]+\.(?:vn|com|net|org|io|me|shop)(?![a-z0-9])/', $folded)) {
             return false;
         }
@@ -76,7 +76,7 @@ final class LiveSynaGuard
         }
         foreach ($foreignBrands as $brand) {
             $brand = trim((string)$brand);
-            $b = SupportKnowledge::fold($brand);
+            $b = LiveText::fold($brand);
             if (mb_strlen($b, 'UTF-8') < 3) {
                 continue;
             }
@@ -106,13 +106,13 @@ final class LiveSynaGuard
         if (preg_match('/^\p{Lu}{2,4}$/u', $brand)) {
             return true;
         }
-        return in_array(SupportKnowledge::fold($brand), self::AMBIGUOUS_BRANDS, true);
+        return in_array(LiveText::fold($brand), self::AMBIGUOUS_BRANDS, true);
     }
 
     /** @return list<int> các số tiền (VND) xuất hiện trong câu trả lời */
     public static function amounts(string $answer): array
     {
-        $folded = SupportKnowledge::fold(str_replace('₫', 'đ', $answer));
+        $folded = LiveText::fold(str_replace('₫', 'đ', $answer));
         $out = [];
         if (preg_match_all(self::MONEY, $folded, $m, PREG_SET_ORDER)) {
             foreach ($m as $hit) {

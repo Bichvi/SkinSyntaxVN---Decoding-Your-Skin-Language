@@ -278,7 +278,7 @@ foreach (['f5_buoi_sang' => 'klairs dùng buổi sáng được không', 'f5_co_
     $check($n, $res['source'] === 'ai' && $ai->calls === 1);
 }
 $check('f5_cach_dung_still_rule', !LiveSynaResponder::isAdvice('klairs cach dung the nao'));
-$check('f5_isAdvice_punct', LiveSynaResponder::isAdvice(SupportKnowledge::fold('klairs dùng được không?')));
+$check('f5_isAdvice_punct', LiveSynaResponder::isAdvice(LiveText::fold('klairs dùng được không?')));
 
 // F12: brand list failure is visible but fail-open
 $logFile = sys_get_temp_dir() . '/live_syna_responder_' . getmypid() . '.log';
@@ -306,7 +306,7 @@ $check('f13_invalid_utf8_still_answers', $res['source'] === 'ai' && $ai->calls =
 foreach (['mua ngay được không', 'đặt hàng được không', 'thanh toán cod được không', 'mua 2 klairs được không', 'ship bao lâu'] as $q) {
     $ai = new FakeAi(); [$r] = $make($ai);
     $res = $run($r, $q, fn() => 'CHECKOUT_GUIDE');
-    $check('buy_intent_rule_' . $q, $res['source'] === 'rule' && $res['answer'] === 'CHECKOUT_GUIDE' && $ai->calls === 0 && !LiveSynaResponder::isAdvice(SupportKnowledge::fold($q)));
+    $check('buy_intent_rule_' . $q, $res['source'] === 'rule' && $res['answer'] === 'CHECKOUT_GUIDE' && $ai->calls === 0 && !LiveSynaResponder::isAdvice(LiveText::fold($q)));
 }
 
 // Task 1: free-form question about one session product goes to AI, AI sees only that product
