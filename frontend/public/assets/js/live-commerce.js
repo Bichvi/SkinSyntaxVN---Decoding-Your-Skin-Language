@@ -428,8 +428,7 @@
             element.appendChild(waitingLabel);
         }
         if (message.is_ai && message.chatbot_handoff) {
-            const products = Array.isArray(message.chatbot_handoff.products) ? message.chatbot_handoff.products : [];
-            const handoff = button('Hỏi chatbot Syna', () => window.openSynaChat?.(products.length ? {products} : undefined));
+            const handoff = button('Hỏi chatbot Syna', () => window.openSynaChat?.());
             handoff.classList.add('ss-syna-handoff');
             element.appendChild(handoff);
         } else if (message.is_ai && message.message.includes('mời bạn mở Chat với Syna')) {
