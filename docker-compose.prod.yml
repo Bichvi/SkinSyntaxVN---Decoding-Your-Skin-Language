@@ -22,6 +22,9 @@ services:
   ai-service:
     ports: !reset []
 
+  live-syna-service:
+    ports: !reset []
+
   voice-service:
     ports: !reset []
 

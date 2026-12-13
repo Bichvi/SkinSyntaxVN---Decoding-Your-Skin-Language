@@ -1,0 +1,19 @@
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+COPY live-syna-service/requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+COPY live-syna-service/ /app/
+
+RUN useradd --system --no-create-home --uid 10001 livesyna \
+    && chown -R livesyna:livesyna /app
+USER livesyna
+
+EXPOSE 5004
+CMD ["gunicorn", "--bind", "0.0.0.0:5004", "--workers", "2", "--threads", "8", "--timeout", "30", "app:app"]

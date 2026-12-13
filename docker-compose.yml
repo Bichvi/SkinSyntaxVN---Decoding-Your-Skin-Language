@@ -189,6 +189,26 @@ services:
     networks:
       - skinsyntax-net
 
+  live-syna-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.live-syna
+    image: skinsyntax-live-syna:local
+    container_name: skinsyntax-live-syna
+    restart: unless-stopped
+    ports:
+      - "5004:5004"
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5004/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - skinsyntax-net
+
   # U03: gom sự kiện tìm kiếm từ Redis Stream search:events:v1 -> Mongo search_events (lô 500 / 5s).
   # Dùng chung image Dockerfile.ai (không thêm thư viện); mount code như ai-service nên sửa code chỉ cần restart.
   search-worker:
@@ -358,6 +378,7 @@ services:
       FRONTEND_ROOT: /var/www/frontend
       APP_URL: ${APP_URL:-http://localhost}
       AI_CHAT_ENDPOINT: http://ai-service:5001/api/chat/auto
+      LIVE_SYNA_AI_ENDPOINT: http://live-syna-service:5004/api/live/syna/answer
       AI_CHAT_STREAM_ENDPOINT: http://ai-service:5001/api/chat/stream
       # Chat agent v2 (PHP -> Flask SSE). Cổng nội bộ của ai-service là 5001 (CHATBOT_PORT / gunicorn_config.py).
       AI_AGENT_ENDPOINT: http://ai-service:5001/api/agent/chat

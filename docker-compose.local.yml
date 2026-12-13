@@ -622,6 +622,30 @@ services: !override
         target: /chroma/chroma
         type: volume
         volume: {}
+  live-syna-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.live-syna
+    container_name: skinsyntax-live-syna
+    env_file:
+      - path: .env
+        required: true
+    healthcheck:
+      interval: 15s
+      retries: 3
+      start_period: 10s
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:5004/health', timeout=3)
+      timeout: 5s
+    image: skinsyntax-live-syna:local
+    networks:
+      skinsyntax-net: null
+      skinsyntax-ai-egress:
+        gw_priority: 1
+    restart: unless-stopped
   livekit-voice-agent:
     build:
       context: ./livekit-voice-agent
@@ -813,6 +837,7 @@ services: !override
       - FRONTEND_ROOT=/var/www/frontend
       - HOME_GRAPH_ENABLED=0
       - HOME_RECOMMEND_ENDPOINT=http://ai-service:5001/api/home/recommend
+      - LIVE_SYNA_AI_ENDPOINT=http://live-syna-service:5004/api/live/syna/answer
       - MAIL_DEMO_MODE=${MAIL_DEMO_MODE:-1}
       - MONGO_DB=${MONGO_DB:-skinsyntax}
       - MONGO_DB_NAME=${MONGO_DB_NAME:-skinsyntax}
