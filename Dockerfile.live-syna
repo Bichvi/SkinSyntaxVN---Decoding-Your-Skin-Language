@@ -11,8 +11,8 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
 COPY live-syna-service/ /app/
 
-RUN useradd --system --no-create-home --uid 10001 livesyna \
-    && chown -R livesyna:livesyna /app
+# Code stays root-owned and read-only for the service user; the app writes nothing under /app.
+RUN useradd --system --no-create-home --uid 10001 livesyna
 USER livesyna
 
 EXPOSE 5004
