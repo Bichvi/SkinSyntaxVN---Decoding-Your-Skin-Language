@@ -13,7 +13,8 @@ from test_graph import claims, output
 @pytest.fixture(autouse=True)
 def hermetic_rules(monkeypatch):
     real = conflicts.load_rule_set
-    monkeypatch.setattr(conflicts, 'load_rule_set', lambda *a, **k: real(include_custom=False))
+    # An explicit path loads only the reviewed YAML rules, never the admin rules stored in the database.
+    monkeypatch.setattr(conflicts, 'load_rule_set', lambda *a, **k: real(conflicts.CONFLICT_RULES_PATH))
 
 
 def _ctx():

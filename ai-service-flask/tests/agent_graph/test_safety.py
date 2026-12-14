@@ -1,8 +1,9 @@
 """Safety notes injected into the agent prompt; pure YAML rules, no database or model."""
 from agent_graph.safety import build_safety_notes
-from graph_sync.conflicts import expand_pairs, load_rule_set
+from graph_sync.conflicts import CONFLICT_RULES_PATH, expand_pairs, load_rule_set
 
-PAIRS = expand_pairs(load_rule_set(include_custom=False))
+# An explicit path loads only the reviewed YAML rules, never the admin rules stored in the database.
+PAIRS = expand_pairs(load_rule_set(CONFLICT_RULES_PATH))
 
 
 def notes(message, recent=(), history_present=False, pairs=PAIRS):
