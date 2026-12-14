@@ -27,7 +27,7 @@ Service `live-syna-service` (container `skinsyntax-live-syna`, cổng 5004). Ch�
 docker compose up -d --no-deps live-syna-service
 ```
 
-Chạy trực tiếp: `gunicorn -b 0.0.0.0:5004 app:app`.
+Chạy trực tiếp trong container hoặc Linux: `gunicorn -b 0.0.0.0:5004 app:app`. `gunicorn` chỉ chạy trên Linux (container); trên Windows hãy chạy từ thư mục này bằng `../.venv/Scripts/python.exe -m flask --app app run --port 5004` (đặt thêm `LIVE_SYNA_SERVICE_TOKEN` và các khóa LLM nếu cần; nếu container `skinsyntax-live-syna` đang chiếm cổng 5004 thì dùng cổng khác). Compose chỉ mở cổng này ở `127.0.0.1:5004` trên máy chủ.
 
 ## Test
 

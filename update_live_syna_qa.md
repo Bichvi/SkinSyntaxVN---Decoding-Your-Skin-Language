@@ -98,8 +98,8 @@ Playwright chưa cài nên phần giao diện được kiểm bằng trình duy�
 | TC09 | Tư vấn chung | PASS | E: gợi ý trong số sản phẩm của phiên |
 | TC10 | Sản phẩm ngoài phiên | PASS | E: "Tiếc quá, hôm nay phiên live chưa có Cosrx Advanced Snail…" kèm handoff, 0,25 giây |
 | TC11 | Nhiều sản phẩm ngoài phiên | PASS | E: nêu 3 tên Cosrx |
-| TC12 | Mở chatbot từ nút | PASS | B: widget hiện thẻ Cosrx, câu hỏi lại, 3 nút; chưa gọi chatbot trước khi bấm |
-| TC13 | Bấm nút nhanh | PASS | B: gửi "Xuất xứ của Cosrx Advanced Snail 96 Mucin Power Essence là ở đâu?" và chatbot trả lời |
+| TC12 | Mở chatbot từ nút | PASS | B: widget hiện thẻ Cosrx, câu hỏi lại, 3 nút; chưa gọi chatbot trước khi bấm. Kết quả mong đợi mới từ 13/12/2026: nút chỉ mở chatbot, không truyền sản phẩm. Kiểm lại trên trình duyệt ngày 14/12/2026: PASS (hỏi Cosrx, widget mở trống, 0 thẻ sản phẩm, 0 `livepick`, nút "Chat với Syna" vẫn mở widget) |
+| TC13 | Bấm nút nhanh | PASS | B: gửi "Xuất xứ của Cosrx Advanced Snail 96 Mucin Power Essence là ở đâu?" và chatbot trả lời. Từ 13/12/2026 ca này không còn áp dụng vì widget không còn nút nhanh theo sản phẩm; kiểm lại trên trình duyệt ngày 14/12/2026 xác nhận widget mở trống, không có nút nhanh |
 | TC14 | Câu ngoài chủ đề | PASS | E: câu ngắn mời hỏi về sản phẩm trong phiên |
 | TC15 | AI lỗi | PASS | E (server AI tắt): câu dự phòng từ danh mục. Sau quyết định M2 ngày 12/12, kết quả mong đợi đổi thành: `ai_status=staff`, không có câu trả lời của Syna, câu hỏi ở trạng thái failed. Lần chạy 8 PASS (3 607 ms) |
 | TC16 | AI ghi sai giá | PASS | U: `rejects_wrong_price`, `f6_*` (199 000 đ, 199.000 đồng, 1,2 triệu) |
