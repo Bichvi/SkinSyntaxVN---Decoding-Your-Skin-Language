@@ -33,7 +33,7 @@ def _split_keys(raw: str) -> tuple[str, ...]:
 @dataclass(frozen=True)
 class Settings:
     service_token: str
-    groq_api_key: str
+    groq_api_keys: tuple[str, ...]
     google_api_keys: tuple[str, ...]
     llm_budget_s: float
 
@@ -42,7 +42,7 @@ class Settings:
         env = os.environ if env is None else env
         return cls(
             service_token=_clean(env, "LIVE_SYNA_SERVICE_TOKEN"),
-            groq_api_key=_clean(env, "LIVE_SYNA_GROQ_API_KEY"),
+            groq_api_keys=_split_keys(_clean(env, "LIVE_SYNA_GROQ_API_KEY")),
             google_api_keys=_split_keys(_clean(env, "LIVE_SYNA_GOOGLE_API_KEYS")),
             llm_budget_s=_budget(_clean(env, "LIVE_SYNA_LLM_BUDGET_S")),
         )

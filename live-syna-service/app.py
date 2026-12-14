@@ -17,7 +17,7 @@ logger = logging.getLogger("live_syna")
 def create_app(settings: Settings | None = None, service: LiveSynaService | None = None) -> Flask:
     settings = settings or Settings.from_env()
     if service is None:
-        clients = build_clients(settings.groq_api_key, settings.google_api_keys)
+        clients = build_clients(settings.groq_api_keys, settings.google_api_keys)
         if not clients:
             logger.warning("live syna has no LLM client configured; answers will be llm_unavailable")
         pool = LlmPool(clients)

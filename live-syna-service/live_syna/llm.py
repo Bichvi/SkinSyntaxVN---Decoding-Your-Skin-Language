@@ -15,24 +15,25 @@ GEMINI_MODELS = ("gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-
 COOLDOWN_S = 300
 
 
-def build_clients(groq_api_key: str, google_api_keys: Sequence[str]) -> list:
+def build_clients(groq_api_keys: Sequence[str], google_api_keys: Sequence[str]) -> list:
     clients: list = []
-    if groq_api_key:
+    if groq_api_keys:
         try:
             from langchain_openai import ChatOpenAI
 
-            for model in GROQ_MODELS:
-                try:
-                    clients.append(ChatOpenAI(
-                        openai_api_key=groq_api_key,
-                        openai_api_base=GROQ_BASE_URL,
-                        model_name=model,
-                        temperature=0,
-                        max_tokens=4096,
-                        max_retries=0,
-                    ))
-                except Exception as exc:
-                    logger.warning("live syna groq client skipped: %s", type(exc).__name__)
+            for key in groq_api_keys:
+                for model in GROQ_MODELS:
+                    try:
+                        clients.append(ChatOpenAI(
+                            openai_api_key=key,
+                            openai_api_base=GROQ_BASE_URL,
+                            model_name=model,
+                            temperature=0,
+                            max_tokens=4096,
+                            max_retries=0,
+                        ))
+                    except Exception as exc:
+                        logger.warning("live syna groq client skipped: %s", type(exc).__name__)
         except Exception as exc:
             logger.warning("live syna groq provider unavailable: %s", type(exc).__name__)
     if google_api_keys:
