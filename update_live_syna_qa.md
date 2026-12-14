@@ -67,12 +67,12 @@ Sửa (chỉ các đoạn của tính năng này; các file này còn thay đổ
 |---|---|---|
 | `LIVE_SYNA_AI_ENABLED` | 1 | Tắt (0) thì @syna trả lời bằng luật như trước |
 | `LIVE_SYNA_HANDOFF_ENABLED` | 1 | Câu "Tiếc quá…" và nút Hỏi chatbot Syna |
-| `LIVE_SYNA_AI_ENDPOINT` | rỗng | Rỗng thì suy từ `AI_CHAT_ENDPOINT` |
+| `LIVE_SYNA_AI_ENDPOINT` | `http://127.0.0.1:5004/api/live/syna/answer` | Địa chỉ của `live-syna-service`; trong Docker là `http://live-syna-service:5004/api/live/syna/answer` |
 | `LIVE_SYNA_AI_TIMEOUT_MS` | 14000 | Bị giới hạn trong khoảng 1000 đến 25000 |
 | `LIVE_SYNA_AI_CONNECT_TIMEOUT_MS` | 1500 | |
 | `LIVE_SYNA_LLM_BUDGET_S` | 12 | Thời gian tối đa của Flask cho một câu |
 
-Xác thực PHP gọi Flask dùng `SEARCH_INTERNAL_TOKEN` có sẵn.
+Xác thực PHP gọi `live-syna-service` dùng token riêng `LIVE_SYNA_SERVICE_TOKEN` (header `X-Internal-Token`); thiếu token thì AI của livestream tắt và @syna trả lời bằng luật. Từ 14/12/2026 không còn dùng `SEARCH_INTERNAL_TOKEN` và không còn suy địa chỉ từ `AI_CHAT_ENDPOINT`. Chi tiết ở `update_live_syna_service.md`.
 
 ## Kết quả kiểm tra TC01 đến TC41
 
@@ -127,7 +127,7 @@ Playwright chưa cài nên phần giao diện được kiểm bằng trình duy�
 | TC38 | Chỉ nêu loại sản phẩm | PASS | U: test TC38 trong `LiveSynaResponderTest` |
 | TC39 | AI khuyên kiểu y khoa | PASS | U: `rejects_medical`, `f2_chua_khoi_cured_rejected`; "chưa khỏi thì gặp bác sĩ" không bị loại oan |
 | TC40 | Câu trả lời có dấu hỏi | PASS | E và U `reply_flags_question_reply_not_question` |
-| TC41 | Câu tư vấn kèm giá | PASS | E: AI trả giá live 439.000 đ, không dùng giá niêm yết |
+| TC41 | Câu tư vấn kèm giá | PASS | E: AI trả giá live 439.000 đ, không dùng giá niêm yết. Chạy lại ngày 14/12/2026 với AI là `live-syna-service` (cổng 5004): PASS, tổng 29 PASS, 0 FAIL, 19 NOT RUN |
 
 E2E HTTP chạy 2 lần: trước đợt sửa sau review là 21 PASS, sau đợt sửa (phòng mới 1715315559) là 22 PASS, 0 FAIL, 20 ca không thuộc E2E HTTP (đã kiểm ở U hoặc B như bảng trên). Tổng cộng khoảng 20 lần gọi AI thật.
 
