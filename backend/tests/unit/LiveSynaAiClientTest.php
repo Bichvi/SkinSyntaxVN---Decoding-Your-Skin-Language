@@ -31,9 +31,19 @@ $check('null_on_transport_error', $make(['status' => 0, 'body' => '', 'error' =>
 
 putenv('LIVE_SYNA_AI_ENABLED=1');
 putenv('LIVE_SYNA_AI_ENDPOINT=');
-putenv('AI_CHAT_ENDPOINT=http://127.0.0.1:5001/api/chat/auto');
+putenv('LIVE_SYNA_SERVICE_TOKEN=t');
+putenv('AI_CHAT_ENDPOINT=http://example:5001/api/chat/auto');
 $c = LiveSynaAiClient::fromEnv();
-$check('from_env_derives_url', $c !== null && $c->url() === 'http://127.0.0.1:5001/api/live/syna/answer');
+$check('from_env_default_url', $c !== null && $c->url() === 'http://127.0.0.1:5004/api/live/syna/answer');
+putenv('LIVE_SYNA_AI_ENDPOINT=http://live-syna-service:5004/api/live/syna/answer');
+$c = LiveSynaAiClient::fromEnv();
+$check('from_env_uses_endpoint', $c !== null && $c->url() === 'http://live-syna-service:5004/api/live/syna/answer');
+putenv('LIVE_SYNA_AI_ENDPOINT=');
+putenv('LIVE_SYNA_SERVICE_TOKEN=');
+putenv('SEARCH_INTERNAL_TOKEN=s');
+$check('from_env_null_without_token', LiveSynaAiClient::fromEnv() === null);
+putenv('LIVE_SYNA_SERVICE_TOKEN=t');
+putenv('SEARCH_INTERNAL_TOKEN');
 putenv('LIVE_SYNA_AI_ENABLED=0');
 $check('from_env_disabled', LiveSynaAiClient::fromEnv() === null);
 

@@ -1,7 +1,7 @@
 <?php
-// Client PHP -> Flask POST /api/live/syna/answer (Syna trả lời câu hỏi sản phẩm trong phiên live).
+// Client PHP -> live-syna-service POST /api/live/syna/answer (Syna trả lời câu hỏi sản phẩm trong phiên live).
 // Không retry, không circuit breaker; trả null khi lỗi để LiveSynaResponder dùng đường dự phòng.
-// Không log câu hỏi hay token.
+// Token riêng LIVE_SYNA_SERVICE_TOKEN, URL từ LIVE_SYNA_AI_ENDPOINT (mặc định cổng 5004). Không log câu hỏi hay token.
 
 final class LiveSynaAiClient
 {
@@ -18,7 +18,7 @@ final class LiveSynaAiClient
         $this->transport = $transport;
     }
 
-    /** null nếu LIVE_SYNA_AI_ENABLED tắt hoặc không xác định được URL. */
+    /** null nếu LIVE_SYNA_AI_ENABLED tắt hoặc LIVE_SYNA_SERVICE_TOKEN rỗng. */
     public static function fromEnv(): ?self
     {
         $env = function (string $k, string $d = ''): string {
@@ -31,18 +31,15 @@ final class LiveSynaAiClient
         if (in_array(strtolower($env('LIVE_SYNA_AI_ENABLED', '1')), ['0', 'false', 'off', 'no'], true)) {
             return null;
         }
-        $url = $env('LIVE_SYNA_AI_ENDPOINT');
-        if ($url === '') {
-            $chat = $env('AI_CHAT_ENDPOINT', 'http://127.0.0.1:5001/api/chat/auto');
-            $p = parse_url($chat);
-            if (!is_array($p) || empty($p['host'])) {
-                return null;
-            }
-            $url = ($p['scheme'] ?? 'http') . '://' . $p['host'] . (isset($p['port']) ? ':' . $p['port'] : '') . '/api/live/syna/answer';
+        $token = $env('LIVE_SYNA_SERVICE_TOKEN');
+        if ($token === '') {
+            error_log('[LIVE_SYNA_AI] disabled: LIVE_SYNA_SERVICE_TOKEN not set');
+            return null;
         }
+        $url = $env('LIVE_SYNA_AI_ENDPOINT', 'http://127.0.0.1:5004/api/live/syna/answer');
         return new self(
             $url,
-            $env('SEARCH_INTERNAL_TOKEN'),
+            $token,
             max(1000, min(25000, (int)$env('LIVE_SYNA_AI_TIMEOUT_MS', '14000'))),
             max(100, (int)$env('LIVE_SYNA_AI_CONNECT_TIMEOUT_MS', '1500'))
         );
