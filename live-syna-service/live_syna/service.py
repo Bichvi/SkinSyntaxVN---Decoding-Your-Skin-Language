@@ -9,6 +9,7 @@ import re
 import time
 from typing import Callable
 
+from . import llm as llm_gateway
 from .prompt import build_prompt
 
 logger = logging.getLogger("live_syna")
@@ -46,21 +47,6 @@ def parse_output(text: str) -> dict | None:
     return None
 
 
-def _content_text(response) -> str:
-    content = getattr(response, "content", response)
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        parts = []
-        for block in content:
-            if isinstance(block, str):
-                parts.append(block)
-            elif isinstance(block, dict) and isinstance(block.get("text"), str):
-                parts.append(block["text"])
-        return "".join(parts)
-    return ""
-
-
 class LiveSynaService:
     def __init__(self, llm_provider: Callable[[], list], budget_s: float,
                  on_rate_limit: Callable[[object], None] | None = None):
@@ -74,12 +60,6 @@ class LiveSynaService:
         deadline = started + budget
         prompt = build_prompt(question, products)
         try:
-            from langchain_core.messages import HumanMessage
-
-            messages = [HumanMessage(content=prompt)]
-        except Exception:  # langchain absent (tests with fake LLMs)
-            messages = [prompt]
-        try:
             llms = list(self._provider() or [])
         except Exception as exc:
             logger.error("live syna llm provider failed: %s", type(exc).__name__)
@@ -90,33 +70,37 @@ class LiveSynaService:
             remaining = deadline - time.time()
             if remaining <= 0:
                 break
+            model = llm_gateway.model_name(llm)
+            call_started = time.time()
             executor = _cf.ThreadPoolExecutor(max_workers=1)
             try:
-                future = executor.submit(llm.invoke, messages)
+                future = executor.submit(llm_gateway.complete, llm, prompt)
                 try:
-                    response = future.result(timeout=remaining)
+                    raw = future.result(timeout=remaining)
                 except _cf.TimeoutError:
-                    logger.warning("live syna llm timeout")
+                    logger.warning("live syna llm timeout model=%s elapsed_ms=%d", model,
+                                   int((time.time() - call_started) * 1000))
                     break
                 finally:
                     executor.shutdown(wait=False)
-                text = _THINK_RE.sub("", _content_text(response)).strip()
+                text = _THINK_RE.sub("", raw).strip()
                 if not text:
                     continue
                 got_text = True
                 parsed = parse_output(text)
                 if parsed:
+                    logger.info("live syna llm ok model=%s took_ms=%d", model,
+                                int((time.time() - started) * 1000))
                     return {"ok": True, "answer": parsed["answer"], "product_ids": parsed["product_ids"],
                             "took_ms": int((time.time() - started) * 1000)}
                 break  # one successful call only; output unusable
             except Exception as exc:
-                low = str(exc).lower()
-                if "429" in low or "resource_exhausted" in low or "quota" in low:
+                if llm_gateway.is_rate_limited(exc):
                     if self._on_rate_limit:
                         try:
                             self._on_rate_limit(llm)
                         except Exception as cb_exc:
                             logger.error("live syna rate-limit callback failed: %s", type(cb_exc).__name__)
-                logger.warning("live syna llm failed: %s", type(exc).__name__)
+                logger.warning("live syna llm failed model=%s elapsed_ms=%d error=%s", model,
+                               int((time.time() - call_started) * 1000), llm_gateway.error_summary(exc))
         return {"ok": False, "reason": "invalid_output" if got_text else "llm_unavailable"}
-

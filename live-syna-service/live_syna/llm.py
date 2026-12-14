@@ -1,4 +1,4 @@
-"""LLM client construction and a cooldown-aware pool (no network at build time)."""
+"""LLM gateway: client factory, cooldown-aware pool, and the provider-specific call helpers."""
 
 from __future__ import annotations
 
@@ -15,8 +15,10 @@ GEMINI_MODELS = ("gemini-2.5-flash", "gemini-flash-lite-latest")
 COOLDOWN_S = 300
 
 
-def build_clients(groq_api_keys: Sequence[str], google_api_keys: Sequence[str]) -> list:
+def build_clients(groq_api_keys: Sequence[str], google_api_keys: Sequence[str],
+                  timeout_s: float | None = None) -> list:
     clients: list = []
+    timeout_kwargs = {"timeout": timeout_s} if timeout_s else {}
     if groq_api_keys:
         try:
             from langchain_openai import ChatOpenAI
@@ -31,6 +33,7 @@ def build_clients(groq_api_keys: Sequence[str], google_api_keys: Sequence[str]) 
                             temperature=0,
                             max_tokens=4096,
                             max_retries=0,
+                            **timeout_kwargs,
                         ))
                     except Exception as exc:
                         logger.warning("live syna groq client skipped: %s", type(exc).__name__)
@@ -56,6 +59,7 @@ def build_clients(groq_api_keys: Sequence[str], google_api_keys: Sequence[str]) 
                             max_retries=0,
                             google_api_key=key,
                             safety_settings=safety,
+                            **timeout_kwargs,
                         ))
                     except Exception as exc:
                         logger.warning("live syna gemini client skipped: %s", type(exc).__name__)
@@ -81,3 +85,43 @@ class LlmPool:
     def mark_cooldown(self, client) -> None:
         with self._lock:
             self._until[id(client)] = self._clock() + self._cooldown_s
+
+
+def _content_text(response) -> str:
+    content = getattr(response, "content", response)
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for block in content:
+            if isinstance(block, str):
+                parts.append(block)
+            elif isinstance(block, dict) and isinstance(block.get("text"), str):
+                parts.append(block["text"])
+        return "".join(parts)
+    return ""
+
+
+def complete(client, prompt: str) -> str:
+    """Send one prompt to a client and return the plain text of its reply."""
+    from langchain_core.messages import HumanMessage
+
+    return _content_text(client.invoke([HumanMessage(content=prompt)]))
+
+
+def is_rate_limited(exc: BaseException) -> bool:
+    low = str(exc).lower()
+    return "429" in low or "resource_exhausted" in low or "quota" in low
+
+
+def model_name(client) -> str:
+    return str(getattr(client, "model_name", None) or getattr(client, "model", None) or "unknown")
+
+
+def error_summary(exc: BaseException) -> str:
+    """Exception class plus an integer HTTP status when exposed; never the message text."""
+    status = getattr(exc, "status_code", None)
+    if not isinstance(status, int) or isinstance(status, bool):
+        status = getattr(exc, "code", None)
+    name = type(exc).__name__
+    return f"{name} status={status}" if isinstance(status, int) and not isinstance(status, bool) else name

@@ -1,3 +1,6 @@
+import logging
+from pathlib import Path
+
 from live_syna.prompt import build_prompt
 from live_syna.service import LiveSynaService, parse_output
 
@@ -107,3 +110,35 @@ def test_rate_limit_callback_error_is_contained():
                           budget_s=5, on_rate_limit=boom)
     out = svc.answer("q", [P])
     assert out["ok"] is True and out["answer"] == "Chào"
+
+
+def test_service_module_has_no_provider_import():
+    import live_syna.service as service_module
+
+    source = Path(service_module.__file__).read_text(encoding="utf-8")
+    assert "langchain" not in source
+
+
+class NamedLLM(FakeLLM):
+    model_name = "openai/test-model"
+
+
+def test_success_logs_model_and_no_question_text(caplog):
+    caplog.set_level(logging.INFO, logger="live_syna")
+    svc = LiveSynaService(lambda: [NamedLLM(GOOD)], budget_s=5)
+    assert svc.answer("câu hỏi bí mật", [P])["ok"] is True
+    text = caplog.text
+    assert "openai/test-model" in text and "took_ms" in text
+    assert "câu hỏi bí mật" not in text and "Chào" not in text
+
+
+def test_failure_logs_model_class_and_status_but_not_message(caplog):
+    class HttpError(Exception):
+        status_code = 503
+
+    caplog.set_level(logging.INFO, logger="live_syna")
+    svc = LiveSynaService(lambda: [NamedLLM(exc=HttpError("key=sk-SECRET"))], budget_s=5)
+    assert svc.answer("q", [P])["ok"] is False
+    text = caplog.text
+    assert "openai/test-model" in text and "HttpError" in text and "503" in text
+    assert "sk-SECRET" not in text
