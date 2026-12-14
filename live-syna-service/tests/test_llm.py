@@ -18,11 +18,17 @@ def test_build_clients_empty_without_keys():
 
 def test_build_clients_order():
     clients = build_clients(("g1", "g2"), ("k1",))
-    assert len(clients) == 2 * 2 + 1 * 3
+    n_groq = 2 * len(GROQ_MODELS)
+    assert len(clients) == n_groq + 1 * len(GEMINI_MODELS)
     names = [getattr(c, "model_name", None) or getattr(c, "model") for c in clients]
-    assert names[:4] == list(GROQ_MODELS) * 2
-    assert all(n.endswith(m) for n, m in zip(names[4:], GEMINI_MODELS))
-    groq_keys = [c.openai_api_key.get_secret_value() for c in clients[:4]]
+    assert names[:n_groq] == list(GROQ_MODELS) * 2
+    assert all(n.endswith(m) for n, m in zip(names[n_groq:], GEMINI_MODELS))
+    groq_keys = [c.openai_api_key.get_secret_value() for c in clients[:n_groq]]
     assert groq_keys == ["g1"] * 2 + ["g2"] * 2
-    keys = [c.google_api_key.get_secret_value() for c in clients[4:]]
-    assert keys == ["k1"] * 3
+    keys = [c.google_api_key.get_secret_value() for c in clients[n_groq:]]
+    assert keys == ["k1"] * len(GEMINI_MODELS)
+
+
+def test_gemini_models_skip_slow_model():
+    assert GEMINI_MODELS == ("gemini-2.5-flash", "gemini-flash-lite-latest")
+    assert "gemini-flash-latest" not in GEMINI_MODELS

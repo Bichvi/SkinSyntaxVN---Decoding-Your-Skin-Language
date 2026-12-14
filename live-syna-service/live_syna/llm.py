@@ -11,7 +11,7 @@ logger = logging.getLogger("live_syna")
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 GROQ_MODELS = ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
-GEMINI_MODELS = ("gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash")
+GEMINI_MODELS = ("gemini-2.5-flash", "gemini-flash-lite-latest")
 COOLDOWN_S = 300
 
 
