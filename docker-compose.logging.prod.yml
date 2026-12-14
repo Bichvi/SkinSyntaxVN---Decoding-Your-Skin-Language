@@ -24,3 +24,4 @@ services:
   voice-service: { logging: *production-logging }
   livekit-voice-agent: { logging: *production-logging }
   caddy: { logging: *production-logging }
+  live-syna-service: { logging: *production-logging }
