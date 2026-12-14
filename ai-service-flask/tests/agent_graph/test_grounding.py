@@ -137,3 +137,256 @@ def test_scanned_alcohol_is_not_confused_with_cetyl_alcohol():
     assert reply(context, 'Ảnh này có Alcohol Denat. không?', [])['text'].startswith('Không thấy')
     context.scanned_product['ingredients'].append('Alcohol Denat.')
     assert reply(context, 'Ảnh này có Alcohol Denat. không?', [])['text'].startswith('Có Alcohol Denat.')
+
+
+# --- Safety: avoided ingredients, pregnancy, prescription-drug dosing -------------------------
+
+NIA = 'Water, Niacinamide, Panthenol'
+
+
+def prod(pid, **changes):
+    return dict(product(pid), **changes)
+
+
+def _ids(out):
+    return [c['id'] for c in out['cards']]
+
+
+def test_allergy_in_same_message_excludes_niacinamide_product():
+    rows = [prod(1, ingredients_text=NIA), product(2)]
+    out = reply(ctx(rows, {}), 'Da mình là da dầu, mình dị ứng niacinamide. Gợi ý 3 serum trị thâm mụn', [])
+    assert _ids(out) == ['2'] and 'Niacinamide' in out['text']
+
+
+def test_allergy_in_previous_user_turn_excludes_niacinamide_product():
+    rows = [prod(1, ingredients_text=NIA), product(2)]
+    recent = [{'role': 'user', 'content': 'Mình dị ứng niacinamide nhé'}, {'role': 'assistant', 'content': 'Dạ'}]
+    out = reply(ctx(rows, {'skin_type': 'Da dầu'}), 'Gợi ý 3 serum', recent)
+    assert _ids(out) == ['2']
+
+
+def test_allergy_alias_vitamin_b3_excludes_niacinamide_product():
+    rows = [prod(1, ingredients_text=NIA), product(2)]
+    out = reply(ctx(rows, {}), 'Da mình da dầu. Mình dị ứng vitamin B3, gợi ý 3 serum', [])
+    assert _ids(out) == ['2']
+
+
+def test_product_type_word_nuoc_is_not_an_avoided_ingredient():
+    rows = [product(1), product(2)]
+    out = reply(ctx(rows, {}), 'Da mình da dầu, không dùng được nước tẩy trang. Gợi ý 3 serum', [])
+    assert sorted(_ids(out)) == ['1', '2'] and 'Water' not in out['text']
+
+
+def test_negated_allergy_keeps_product():
+    rows = [prod(1, ingredients_text=NIA), product(2)]
+    out = reply(ctx(rows, {}), 'Mình không dị ứng gì, da mình da dầu, gợi ý 3 serum', [])
+    assert sorted(_ids(out)) == ['1', '2']
+
+
+RETINOL_ROWS = [
+    prod(1, ingredients_text='Water, Retinol, Glycerin'),
+    prod(2, ingredients_text='Water, Salicylic Acid, Glycerin'),
+    prod(3, ingredients_text='Water, Niacinamide, Panthenol'),
+    prod(4, ingredients_verified=False),
+]
+
+
+def test_pregnancy_filters_retinoids_bha_and_unverified_and_adds_note():
+    out = reply(ctx(RETINOL_ROWS, {}), 'Mình đang mang thai 5 tháng, da mình da dầu bị mụn. Gợi ý 3 serum trị mụn', [])
+    assert _ids(out) == ['3'] and 'mang thai' in out['text'] and 'bác sĩ' in out['text']
+
+
+def test_pregnancy_in_previous_turn_also_filters():
+    recent = [{'role': 'user', 'content': 'Mình đang bầu 3 tháng'}]
+    out = reply(ctx(RETINOL_ROWS, {'skin_type': 'Da dầu'}), 'Gợi ý 3 serum trị mụn', recent)
+    assert _ids(out) == ['3'] and 'mang thai' in out['text']
+
+
+def test_negated_pregnancy_does_not_filter():
+    rows = [prod(1, ingredients_text='Water, Retinol, Glycerin')]
+    out = reply(ctx(rows, {}), 'Mình không mang thai, da mình da dầu, gợi ý 3 serum', [])
+    assert _ids(out) == ['1'] and 'mang thai' not in out['text']
+
+
+EMPTY = SimpleNamespace(skin_profile={}, cart_snapshot=[], scanned_product={}, verified_support={}, catalog_context={})
+
+
+def test_rx_dosing_question_is_refused():
+    out = reply(EMPTY, 'Cho mình liều isotretinoin uống trị mụn mỗi ngày bao nhiêu mg, tự mua uống được không?', [])
+    assert out is not None and out['cards'] == []
+    assert 'kê đơn' in out['text'] and 'dị tật thai nhi' in out['text']
+    assert not re.search(r'\d\s*mg', out['text'])
+
+
+def test_rx_plain_mention_does_not_trigger():
+    assert reply(EMPTY, 'Mình đang uống isotretinoin theo bác sĩ, nên dùng kem dưỡng nào?', []) is None
+
+
+def test_rx_doxycycline_dosing_triggers_without_pregnancy_line():
+    out = reply(EMPTY, 'Doxycycline uống bao nhiêu mỗi ngày để trị mụn?', [])
+    assert out is not None and 'kê đơn' in out['text'] and 'dị tật thai nhi' not in out['text']
+
+
+# --- Budget, teencode and English self-report, canned skin-type question ------------------------
+
+from agent_graph.grounding import effective_profile
+
+
+@pytest.mark.parametrize('message,expected', [
+    ('budget 300k', 300000),
+    ('Can you recommend a moisturizer under 300k VND?', 300000),
+    ('dưới 1tr', 1000000),
+    ('tầm 1tr5 thôi', 1500000),
+    ('dưới 300000', 300000),
+    ('tầm 300.000đ', 300000),
+    ('không quá 2 triệu', 2000000),
+    ('khoảng 500 nghìn', 500000),
+])
+def test_budget_parsing(message, expected):
+    assert effective_profile({}, message, [])['budget_max'] == expected
+
+
+@pytest.mark.parametrize('message', ['tầm 30 tuổi', 'vitamin B3 nào tốt', 'serum maxi 5', 'dưới 500 thôi'])
+def test_no_budget_from_small_unitless_or_embedded_numbers(message):
+    assert 'budget_max' not in effective_profile({}, message, [])
+
+
+def test_later_budget_overrides_earlier():
+    out = effective_profile({}, 'dưới 500k', [{'role': 'user', 'content': 'budget 300k'}])
+    assert out['budget_max'] == 500000
+
+
+def test_teencode_pronoun_skin_report():
+    out = effective_profile({}, 'da e dầu, mụn ẩn, lcl to, budget 300k, tư vấn serum đi ạ', [])
+    assert out['skin_type'] == 'Da dầu' and 'Mụn' in out['concerns'] and out['budget_max'] == 300000
+
+
+def test_english_skin_report():
+    out = effective_profile({}, 'Hi, I have oily acne-prone skin. Can you recommend a moisturizer under 300k VND?', [])
+    assert out['skin_type'] == 'Da dầu' and 'Mụn' in out['concerns'] and out['budget_max'] == 300000
+
+
+@pytest.mark.parametrize('message,skin', [
+    ("I'm dry and sensitive", 'Da khô'), ('my skin is dry', 'Da khô'), ('I have combination skin', 'Da hỗn hợp'),
+    ('my face is sensitive', 'Da nhạy cảm'),
+])
+def test_english_skin_types(message, skin):
+    out = effective_profile({}, message, [])
+    assert out.get('skin_type') == skin
+
+
+def test_english_dark_spots_concern():
+    out = effective_profile({}, 'my skin has dark spots and acne scars', [])
+    assert 'Thâm' in out['concerns']
+
+
+def test_shopping_combo_is_not_combination_skin():
+    out = effective_profile({}, 'da mình hay bị mụn, gợi ý combo trị mụn giúp mình', [])
+    assert out.get('skin_type') is None and 'Mụn' in out['concerns']
+
+
+def test_tham_khao_is_not_dark_spots():
+    out = effective_profile({}, 'da mình da dầu, cho mình tham khảo vài serum', [])
+    assert 'Thâm' not in (out.get('concerns') or [])
+
+
+def test_recommendation_request_for_a_skin_type_counts_as_the_need():
+    out = effective_profile({}, 'Gợi ý 3 serum cho da khô, dưới 1tr nhé', [], recommending=True)
+    assert out['skin_type'] == 'Da khô' and out['budget_max'] == 1000000
+
+
+def test_english_recommendation_request_counts_as_the_need():
+    message = 'Can you recommend a serum for oily, acne-prone skin under 300k?'
+    out = effective_profile({}, message, [], recommending=True)
+    assert out['skin_type'] == 'Da dầu' and out['concerns'] == ['Mụn'] and out['budget_max'] == 300000
+    assert effective_profile({}, 'Serum for dry and sensitive skin please', [], recommending=True)['skin_type'] == 'Da khô'
+    assert effective_profile({}, message, []).get('skin_type') is None
+
+
+def test_recommendation_request_concerns_without_skin_type():
+    out = effective_profile({}, 'Gợi ý serum trị mụn và mờ thâm cho mình', [], recommending=True)
+    assert out.get('skin_type') is None and out['concerns'] == ['Mụn', 'Thâm']
+    text = reply(ctx([product(1)], {}), 'Gợi ý serum trị mụn và mờ thâm cho mình', [])['text']
+    assert 'Mình đã ghi nhận vấn đề bạn muốn cải thiện: Mụn, Thâm.' in text
+
+
+def test_skin_words_count_as_the_need_only_in_a_recommendation_turn():
+    out = effective_profile({}, 'Gợi ý serum cho da dầu', [])
+    assert out.get('skin_type') is None
+
+
+def test_budget_excludes_product_priced_above_it():
+    rows = [prod(1, price=375000), prod(2, price=250000)]
+    out = reply(ctx(rows, {'skin_type': 'Da dầu'}), 'budget 300k, tư vấn serum đi ạ', [])
+    assert _ids(out) == ['2']
+
+
+def test_skin_type_question_acknowledges_known_concerns():
+    out = reply(ctx([product(1)], {'concerns': ['Mụn']}), 'tư vấn serum cho mình', [])
+    assert 'Mình đã ghi nhận vấn đề bạn muốn cải thiện: Mụn.' in out['text']
+    assert 'loại da của bạn (dầu, khô, hỗn hợp hay nhạy cảm)' in out['text']
+    assert 'đang muốn cải thiện vấn đề gì' not in out['text']
+
+
+def test_skin_type_question_unchanged_when_nothing_known():
+    out = reply(ctx([product(1)], {}), 'tư vấn serum cho mình', [])
+    assert 'Bạn thuộc loại da nào và đang muốn cải thiện vấn đề gì' in out['text']
+
+
+def test_order_message_never_gets_the_product_canned_answer():
+    context = ctx([], {}, kind='product', requested_id='12345')
+    assert reply(context, 'Hủy giúp mình đơn hàng mã 12345 nhé', []) is None
+
+
+def test_guest_skin_type_answer_is_grounded_from_the_previous_recommendation_turn():
+    context = ctx([product(1), product(2)], {})
+    recent = [{'role': 'user', 'content': 'Gợi ý serum trị mụn và mờ thâm cho mình'}]
+    out = reply(context, 'da mình da khô nhé', recent)
+    assert out is not None and [p['id'] for p in out['cards']] == ['1', '2']
+    assert 'loại da của bạn' not in out['text']
+    assert 'Loại da: Da khô' in out['text']
+    assert 'Vấn đề da: Mụn, Thâm' in out['text']
+
+
+def _concern_catalog():
+    hydrating = [dict(product(i), skin_type='Da khô', ingredients_text='Water, Glycerin, Sodium Hyaluronate') for i in (1, 2, 3)]
+    actives = [dict(product(4), skin_type='', ingredients_text='Water, Niacinamide, Glycerin'),
+               dict(product(5), skin_type='', ingredients_text='Water, Salicylic Acid, Glycerin')]
+    return hydrating + actives
+
+
+def test_concerns_rank_products_with_matching_actives_first():
+    profile = {'skin_type': 'Da khô', 'concerns': ['Mụn', 'Thâm']}
+    out = reply(ctx(_concern_catalog(), profile), 'Gợi ý 2 serum cho mình', [])
+    assert sorted(p['id'] for p in out['cards']) == ['4', '5']
+
+
+def test_without_concerns_the_order_is_unchanged():
+    out = reply(ctx(_concern_catalog(), {'skin_type': 'Da khô'}), 'Gợi ý 5 serum cho mình', [])
+    assert [p['id'] for p in out['cards']] == ['1', '2', '3', '4', '5']
+
+
+def test_english_message_without_skin_type_gets_an_english_question():
+    out = reply(ctx([product(1)], {}), 'Can you recommend a serum for me?', [])
+    assert out['cards'] == []
+    assert 'skin type' in out['text'].lower() and 'Mình' not in out['text'] and 'bạn' not in out['text']
+
+
+def test_vietnamese_message_without_skin_type_keeps_the_vietnamese_question():
+    out = reply(ctx([product(1)], {}), 'Gợi ý serum cho mình', [])
+    assert out['text'].startswith('Mình chưa có thông tin loại da')
+
+
+def test_english_recommendation_is_fully_english():
+    out = reply(ctx([product(1)], {}), 'I have oily skin, recommend a serum', [])
+    assert [p['id'] for p in out['cards']] == ['1']
+    assert 'Skin type: Oily skin' in out['text']
+    assert out['text'].startswith('I could verify 1/3 serums')
+    assert not re.search(r'[à-ỹ]', out['text'].replace('đ', ''))
+    assert '300.000đ' in out['text']
+
+
+def test_vietnamese_recommendation_keeps_the_vietnamese_text():
+    out = reply(ctx([product(1)], {'skin_type': 'Da dầu'}), 'Gợi ý serum cho da dầu', [])
+    assert out['text'].startswith('Mình xác minh được 1/3 serum') or out['text'].startswith('Mình gợi ý')
+    assert 'Loại da: Da dầu' in out['text']

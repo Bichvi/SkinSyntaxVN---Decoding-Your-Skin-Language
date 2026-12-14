@@ -17,6 +17,14 @@ $check(ChatCatalogContext::requestedBrands('Gợi ý la roche posay', $brandOpti
 $check(ChatCatalogContext::requestedBrands('Gợi ý simplest', $brandOptions) === [], 'whole brand name');
 $check(ChatCatalogContext::productId('Hỏi kỹ hơn Skin1004 (mã 2334)', '191') === '2334', 'SKU wins over page context');
 $check(ChatCatalogContext::productId('Klairs Vitamin C mã 191', null) === '191', 'Vietnamese SKU');
+$check(ChatCatalogContext::productId('Hủy giúp mình đơn hàng mã 12345 nhé', '191') === null, 'order code is not a product id nor the page product');
+$check(ChatCatalogContext::productId('kiểm tra đơn #555', null) === null, 'order hash code');
+$check(ChatCatalogContext::productId('đơn hàng mã 12345 có sản phẩm mã 191 không', null) === '191', 'product code after an order code');
+$check(ChatCatalogContext::productId('Serum London mã 191', null) === '191', 'order word must be a whole word');
+$check(ChatCatalogContext::category('recommend a moisturizer under 300k') === 'Kem / Gel / Dầu Dưỡng', 'English moisturizer');
+$check(ChatCatalogContext::category('best cleanser for oily skin') === 'Sữa Rửa Mặt', 'English cleanser');
+$check(ChatCatalogContext::category('which sunscreen do you have') === 'Chống Nắng Da Mặt', 'English sunscreen');
+$check(ChatCatalogContext::category('micellar water please') === 'Tẩy Trang Mặt', 'English micellar');
 $row = ['ten_san_pham'=>'Serum', 'gia_ban'=>300000, 'so_luong_ton_kho'=>2];
 $facts = ChatCatalogContext::facts('191', $row, []);
 $check($facts['ingredients_verified'] === false && $facts['ingredients_text'] === '', 'missing INCI never verified');
@@ -38,4 +46,25 @@ $check(($context['requested_brands'] ?? []) === ['Simple'], 'resolved brand rema
 $brandFilter = $db->san_pham->filter['$and'][1]['$or'] ?? [];
 $check(($brandFilter[1]['ma_thuong_hieu']['$in'] ?? []) === [12, '12'], 'brand ID filter covers stored numeric and string IDs before the candidate limit');
 $check(isset($brandFilter[0]['thuong_hieu']) && $brandFilter[0]['thuong_hieu']->getPattern() === '^(?:Simple)$', 'legacy brand text is exact, not a substring');
+$prev = 'Gợi ý serum trị mụn và mờ thâm cho mình';
+foreach (['da mình da khô nhé', 'da tui dầu', 'da hỗn hợp, hay bị mụn', 'khô', 'dầu nha', 'hỗn hợp', 'nhạy cảm ạ', 'mình da dầu',
+          'oily skin', 'dry skin', 'combination skin', 'sensitive skin', 'my skin is oily', 'i have oily skin', 'da của mình là da khô'] as $answer) {
+    $check(ChatCatalogContext::isRecommendationFollowUp($answer, $prev), "skin-type follow-up: $answer");
+}
+foreach (['cho mình hỏi phí ship', 'shop ở đâu', 'thêm vào giỏ', 'da mình da khô mã 191', 'Gợi ý serum cho da khô',
+          'da mình da khô nhé, cho mình hỏi thêm về chính sách đổi trả của shop mình với nhé các bạn ơi'] as $answer) {
+    $check(!ChatCatalogContext::isRecommendationFollowUp($answer, $prev), "not a follow-up: $answer");
+}
+$check(!ChatCatalogContext::isRecommendationFollowUp('da mình da khô nhé', null), 'follow-up needs a previous message');
+$check(!ChatCatalogContext::isRecommendationFollowUp('da mình da khô nhé', ''), 'follow-up needs a non-empty previous message');
+$check(!ChatCatalogContext::isRecommendationFollowUp('da mình da khô nhé', 'shop mở cửa mấy giờ'), 'previous must be a recommendation');
+$check(!ChatCatalogContext::isRecommendationFollowUp('da mình da khô nhé', 'Gợi ý serum mã 191'), 'previous with a product code is not a recommendation request');
+$db->san_pham->filter = [];
+$context = ChatCatalogContext::load($db, 'da mình da khô nhé', null, [], $prev);
+$check(($context['kind'] ?? '') === 'recommend' && ($context['category'] ?? '') === 'Serum / Tinh Chất', 'follow-up becomes a serum recommendation');
+$check(isset($db->san_pham->filter['$or'][0]['loai_san_pham']), 'follow-up filters by the previous category');
+$check(ChatCatalogContext::load($db, 'da mình da khô nhé', null, []) === [], 'same answer without previous stays empty');
+$check(ChatCatalogContext::load($db, 'da mình da khô nhé', null, [], 'shop mở cửa mấy giờ') === [], 'non-recommendation previous stays empty');
+$context = ChatCatalogContext::load($db, 'da mình da khô nhé', '191', [], $prev);
+$check(($context['kind'] ?? '') === 'recommend' && array_key_exists('requested_id', $context) && $context['requested_id'] === null, 'product page does not turn the follow-up into a product lookup');
 echo "PASS: $n catalog context contracts\n";

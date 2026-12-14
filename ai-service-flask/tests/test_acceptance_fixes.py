@@ -102,8 +102,8 @@ class AcceptanceFixes(unittest.TestCase):
         )
         formatted = routes.format_search_results([product])
         self.assertNotIn('ưu đãi giảm đến', formatted)
-        self.assertIn('Giá gốc thị trường: Chưa có dữ liệu', formatted)
-        self.assertIn('Tiền tiết kiệm: Chưa có dữ liệu', formatted)
+        self.assertIn('Khuyến mãi: Không có', formatted)
+        self.assertNotIn('Chưa có dữ liệu', formatted)
 
     def test_retinal_and_retinol_remain_distinct(self):
         docs = [doc('retinal', loai_san_pham='Serum / Tinh Chất', thanh_phan_day_du='Aqua, Retinal'),

@@ -68,10 +68,10 @@ final class SupportKnowledge
         return array_values(array_filter($item['details'], static fn($detail) => is_string($detail) && $detail !== ''));
     }
 
-    /** Single source for hotline/email/hours. Never throws: unreadable file -> empty values. */
+    /** Single source for hotline/email/hours/address. Never throws: unreadable file -> empty values. */
     public static function contact(): array
     {
-        $empty = ['phone' => '', 'email' => '', 'hours' => ''];
+        $empty = ['phone' => '', 'email' => '', 'hours' => '', 'address' => ''];
         try {
             $contact = (new self())->data['contact'] ?? [];
         } catch (Throwable $error) {
@@ -82,6 +82,7 @@ final class SupportKnowledge
             'phone' => is_string($contact['phone'] ?? null) ? $contact['phone'] : '',
             'email' => is_string($contact['email'] ?? null) ? $contact['email'] : '',
             'hours' => is_string($contact['hours'] ?? null) ? $contact['hours'] : '',
+            'address' => is_string($contact['address'] ?? null) ? $contact['address'] : '',
         ];
     }
 

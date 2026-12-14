@@ -19,8 +19,10 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import ValidationError
 
 from .config import MAX_STEPS, TURN_TIMEOUT_S
+from .language import is_english
 from .prompts import AGENT_PROMPT, render
 from .router import RouterOutput, classify, fold
+from .safety import build_safety_notes, reroute_knowledge
 from .state import ConvState, StateStore, product_price
 from .tools import ToolContext, _wrapped, build_tools
 
@@ -256,6 +258,72 @@ def correct_product_prices(text: str, book: list[dict], keep_amounts: set[int] |
     return text
 
 
+_MUTATING_TOOLS = frozenset({"add_to_cart", "remove_from_cart", "prepare_order_draft", "reorder_from_order"})
+
+
+def cards_named_in(text: str, cards: list[dict]) -> list[dict]:
+    """Thẻ có tên xuất hiện trong ``text``, theo thứ tự xuất hiện; mỗi chỗ nhắc tên chỉ chọn một thẻ."""
+
+    words = _words(text or "")
+    found: list[tuple[int, int, int, int, dict]] = []  # (start, end, run, thứ tự tìm thấy, thẻ)
+    for index, card in enumerate(cards):
+        name_words = [word for word, _, _ in _words(str(card.get("name") or ""))]
+        if len(name_words) < 2:
+            continue
+        run, start, end = _name_match(words, name_words)
+        if run >= min(_MIN_NAME_RUN, len(name_words)):
+            found.append((start, end, run, index, card))
+    chosen: list[tuple[int, int, int, int, dict]] = []
+    for item in sorted(found, key=lambda m: (-m[2], m[3])):
+        # Hai thẻ cùng khớp một đoạn chữ (vd. khác dung tích): giữ thẻ khớp dài hơn, rồi thẻ có giá được nêu.
+        rivals = [c for c in chosen if item[0] < c[1] and c[0] < item[1]]
+        if not rivals:
+            chosen.append(item)
+        elif rivals[0][2] == item[2]:
+            price = product_price(item[4])
+            if price is not None and any(price == _price_amount(m) for m in _PRICE_RE.finditer(text[item[1]:item[1] + 60])):
+                chosen.remove(rivals[0])
+                chosen.append(item)
+    chosen.sort(key=lambda m: m[0])
+    seen: set[str] = set()
+    result = []
+    for *_, card in chosen:
+        pid = str(card.get("id") or "")
+        if pid and pid not in seen:
+            seen.add(pid)
+            result.append(card)
+    return result
+
+
+def _flush_cards(state: GraphState, text: str | None = None) -> None:
+    """Phát thẻ đã giữ lại: chỉ những sản phẩm ``text`` nhắc tên; không khớp cái nào thì phát hết."""
+
+    ctx = state["ctx"]
+    pending, ctx.pending_cards = ctx.pending_cards, []
+    if not pending:
+        return
+    cards = (cards_named_in(text, pending) if text else []) or pending
+    unique, seen = [], set()
+    for card in cards:
+        pid = str(card.get("id") or "")
+        if pid not in seen:
+            seen.add(pid)
+            unique.append(card)
+    _emit(state, "ui", {"kind": "product_list", "payload": {"tool": "find_products", "ok": True,
+                                                            "count": len(unique), "products": unique}})
+    # Lượt sau ("cái thứ 2") phải tham chiếu đúng danh sách khách đang thấy.
+    ctx.state.last_shown_products = [_shown_card(i, c) for i, c in enumerate(unique, 1)]
+    ctx.turn_shown_ids.update(str(c.get("id")) for c in unique)
+
+
+def _shown_card(idx: int, card: dict) -> dict:
+    entry = {"idx": idx, "id": str(card.get("id")), "name": str(card.get("name") or "")}
+    price = product_price(card)
+    if price is not None:
+        entry["price"] = price
+    return entry
+
+
 Event = tuple[str, dict]
 
 
@@ -339,6 +407,17 @@ def _publish_terminal(state: GraphState, event: Event) -> bool:
 
 
 def _emit(state: GraphState, kind: str, payload: dict) -> None:
+    if kind == "token":
+        text = payload.get("text")
+        if isinstance(text, str) and text and not text[0].isspace():
+            earlier = next(
+                (data.get("text") for event_kind, data in reversed(state.get("events") or [])
+                 if event_kind == "token" and isinstance(data, dict) and data.get("text")),
+                None,
+            )
+            if isinstance(earlier, str) and not earlier[-1].isspace():
+                # Two answers in one turn (legacy part + agent part) must not be glued together.
+                payload = {**payload, "text": "\n\n" + text}
     _publish(state, (kind, payload))
 
 
@@ -406,6 +485,10 @@ def _agent_messages(state: GraphState) -> list[BaseMessage]:
         ),
         scanned_product=_wrapped(scanned) if scanned else "none",
         now_vn=datetime.now(VIETNAMESE_TIMEZONE).isoformat(),
+        reply_language="tiếng Anh" if is_english(state["message"]) else "tiếng Việt",
+        safety_notes=build_safety_notes(
+            state["message"], state.get("recent_turns") or [], history_present=bool(state.get("history"))
+        ),
     )
     return [SystemMessage(content=prompt), *state["history"], HumanMessage(content=state["message"])]
 
@@ -594,10 +677,18 @@ def _run_agent(state: GraphState) -> None:
     tool_map = {tool.name: tool for tool in tools}
     messages = _agent_messages(state)
     shown_at_start = copy.deepcopy(ctx.state.last_shown_products)
+    ctx.defer_cards = True
 
     def finalize(text: str) -> str:
         guarded = _guard_text(ctx, text, batch)
         return guarded if guarded != text else _checked_prices(state, messages, shown_at_start, text)
+
+    def say(text: str) -> str:
+        """Phát thẻ khớp với lời văn rồi mới phát lời văn."""
+        final = finalize(text)
+        _flush_cards(state, final)
+        _emit(state, "token", {"text": final})
+        return final
 
     last_text = ""
     stopped = False
@@ -632,7 +723,7 @@ def _run_agent(state: GraphState) -> None:
                 last_text = ""
                 continue
             if last_text:
-                _emit(state, "token", {"text": finalize(last_text)})
+                say(last_text)
             break
 
         for call in tool_calls:
@@ -658,6 +749,8 @@ def _run_agent(state: GraphState) -> None:
                 messages.append(ToolMessage(content=_tool_error("invalid_args"), tool_call_id=call_id or name))
                 _count_step(state)
                 continue
+            if name in _MUTATING_TOOLS:
+                _flush_cards(state)  # thẻ tìm được hiện trước thẻ đơn/giỏ như trước đây
             try:
                 completed, result = _bounded(state, lambda: tool.invoke(args))
             except (ValidationError, TypeError, ValueError):
@@ -682,15 +775,31 @@ def _run_agent(state: GraphState) -> None:
         summary = _final_no_tools_summary(state, messages, last_text)
         guarded = finalize(summary) if summary else summary
         if guarded and (summary != last_text or guarded != summary):
+            _flush_cards(state, guarded)
             _emit(state, "token", {"text": guarded})
         _emit_timeout(state)
     elif stopped and not _cancelled(state):
         if last_text:
-            _emit(state, "token", {"text": finalize(last_text)})
+            say(last_text)
         _emit_timeout(state)
+    _flush_cards(state, last_text)  # còn thẻ chưa phát (không có lời văn cuối): phát như cũ
 
     state["intent_queue"] = state["intent_queue"][batch_size:]
     ctx.state.intent_queue = list(state["intent_queue"])
+
+
+def _drop_agent_covered_legacy(queue: list[str]) -> list[str]:
+    """The agent answers knowledge/smalltalk/survey parts itself; do not also run the legacy bot for them."""
+    if "ADVISE" not in queue and "PRODUCT_INFO" not in queue:
+        return queue
+    kept: list[str] = []
+    for label in queue:
+        if label in ("KNOWLEDGE", "SMALLTALK", "SKIN_SURVEY"):
+            continue
+        if kept and kept[-1] == label:
+            continue
+        kept.append(label)
+    return kept
 
 
 def _remember_legacy_products(ctx: ToolContext, products: Any) -> list[dict]:
@@ -764,6 +873,8 @@ def build_graph(router_llm, agent_llm_factory, legacy: Callable[[str, dict], dic
             _emit_timeout(state)
             return {"halted": True, "intent_queue": []}
         queue = [intent.label for intent in routed.intents]
+        queue = reroute_knowledge(queue, state["message"], state.get("recent_turns") or [])
+        queue = _drop_agent_covered_legacy(queue)
         if ctx.state.pending == "checkout_collecting" and not any(label in ("BUY", "CART") for label in queue):
             ctx.state.pending = "none"
         clarification = routed.needs_clarification

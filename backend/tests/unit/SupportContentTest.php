@@ -24,10 +24,15 @@ $check('itemDetails: rác -> []', SupportKnowledge::itemDetails(null) === [] && 
 
 // ---------- contact() ----------
 $contact = SupportKnowledge::contact();
-$check('contact: đúng 3 khóa phone/email/hours', is_array($contact) && array_keys($contact) === ['phone', 'email', 'hours']);
+$check('contact: đúng 4 khóa phone/email/hours/address', is_array($contact) && array_keys($contact) === ['phone', 'email', 'hours', 'address']);
+$storeAddress = '12 Nguyễn Văn Bảo, Gò Vấp, TP. Hồ Chí Minh';
+$check('contact: địa chỉ cửa hàng duy nhất', ($contact['address'] ?? '') === $storeAddress);
 $check('contact: hotline 0398606281', ($contact['phone'] ?? '') === '0398606281');
 $check('contact: email cskh@skinsyntax.com', ($contact['email'] ?? '') === 'cskh@skinsyntax.com');
-$check('contact: giờ hỗ trợ chưa công bố (không có khung giờ cụ thể)', !preg_match('/\d{1,2}:\d{2}/', (string)($contact['hours'] ?? '')) && str_contains((string)$contact['hours'], 'chưa được công bố'));
+$officialHours = '8:00 - 20:00 hằng ngày';
+$check('contact: giờ hỗ trợ 8:00 - 20:00 hằng ngày', str_contains((string)($contact['hours'] ?? ''), $officialHours) && !str_contains((string)$contact['hours'], 'chưa được công bố'));
+$lienHe = (new SupportKnowledge())->article('lien-he');
+$check('lien-he: nêu giờ hỗ trợ 8:00 - 20:00, không còn "chưa được công bố"', str_contains(json_encode($lienHe, JSON_UNESCAPED_UNICODE), $officialHours) && !str_contains(json_encode($lienHe, JSON_UNESCAPED_UNICODE), 'chưa được công bố'));
 
 // ---------- schema support.json ----------
 $knowledge = new SupportKnowledge();
@@ -164,7 +169,8 @@ foreach ($guides as $guide) {
         }
     }
     if (stripos($blob . json_encode($sources), 'lichsuchat') !== false) $guideProblems[] = "$slug:lichsuchat";
-    if (str_contains($blob, '1900') || preg_match('/\b\d{1,2}:\d{2}\b/', $blob)) $guideProblems[] = "$slug:có-giờ-hoặc-1900";
+    // Only the published hours 8:00 - 20:00 may appear; any other clock time would be invented.
+    if (str_contains($blob, '1900') || preg_match('/\b\d{1,2}:\d{2}\b/', str_replace('8:00 - 20:00', '', $blob))) $guideProblems[] = "$slug:có-giờ-hoặc-1900";
 }
 $check('guide: route_sources/updated/triggers đã fold/độ dài/liên hệ đúng' . ($guideProblems ? ' [' . implode('; ', $guideProblems) . ']' : ''), $guideProblems === []);
 $guideSlugs = array_column($guides, 'slug');
@@ -176,6 +182,17 @@ foreach ($data['articles'] as $article) foreach ((array)$article['triggers'] as 
 $dupTriggers = [];
 foreach ($triggerOwners as $trigger => $owners) if (count($owners) > 1 && array_intersect($owners, $guideSlugs)) $dupTriggers[] = $trigger . ' => ' . implode(',', $owners);
 $check('guide: không có trigger trùng với bài khác' . ($dupTriggers ? ' [' . implode('; ', $dupTriggers) . ']' : ''), $dupTriggers === []);
+
+// ---------- bài cửa hàng duy nhất (he-thong-cua-hang) ----------
+$storeMatchOk = true; $storeMatchBad = [];
+foreach (['shop ở đâu vậy', 'Địa chỉ cửa hàng ở đâu', 'shop có chi nhánh không', 'mình muốn ghé shop', 'địa chỉ của shop là gì'] as $storeQuestion) {
+    if ((($knowledge->match($storeQuestion)['slug'] ?? '')) !== 'he-thong-cua-hang') { $storeMatchOk = false; $storeMatchBad[] = $storeQuestion; }
+}
+$check('match: câu hỏi địa chỉ/chi nhánh shop -> he-thong-cua-hang' . ($storeMatchBad ? ' [' . implode('; ', $storeMatchBad) . ']' : ''), $storeMatchOk);
+$storeArticle = $knowledge->article('he-thong-cua-hang');
+$check('he-thong-cua-hang: answer chứa địa chỉ', str_contains((string)($storeArticle['answer'] ?? ''), $storeAddress));
+$check('he-thong-cua-hang: không còn "chưa công bố cửa hàng"', !str_contains(json_encode($storeArticle, JSON_UNESCAPED_UNICODE), 'chưa công bố cửa hàng'));
+$check('he-thong-cua-hang: mở cửa 8:00 - 20:00 hằng ngày, không còn "chưa được công bố"', str_contains((string)($storeArticle['answer'] ?? ''), 'mở cửa ' . $officialHours) &&!str_contains(json_encode($storeArticle, JSON_UNESCAPED_UNICODE), 'chưa được công bố'));
 
 // ---------- tương thích ngược: dữ liệu cũ vẫn là chuỗi ----------
 $old = new SupportKnowledge();

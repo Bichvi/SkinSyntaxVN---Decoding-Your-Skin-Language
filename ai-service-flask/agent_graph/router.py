@@ -79,16 +79,38 @@ def _checkout_reply(text: str) -> RouterOutput | None:
     return None
 
 
+_ORDER_CODE_RE = re.compile(r"(?<!\w)#?dh\d+(?!\w)")
+# "đơn" meaning a prescription, "simple", a unit... or the act of placing an order is not an order-status question.
+_NOT_ORDER_RE = re.compile(
+    r"\b(?:don (?:gian|thuoc|bac si|le|vi|dieu|thuan|phuong|sac)|ke don|theo don(?! hang)|co don(?! hang)"
+    r"|(?:dat|len|chot|tao) (?:(?:1|mot) )?don(?: hang)?)\b"
+)
+_ORDER_STATUS_RE = re.compile(
+    r"\bdon hang\b|\bma don\b|\bdon (?:so|ma)\b|\bdon #"
+    r"|\bdon (?:cua )?(?:toi|minh|tui|em|e|t|mk|mik|ban)\b"
+    r"|\b(?:tra|tra cuu|xem|kiem tra|check|huy|theo doi|tim) (?:giup |dum |ho )?(?:lai )?(?:minh |toi |tui |em )?don\b"
+    r"|\bdon (?:da|vua|moi) dat\b"
+    r"|\bdon\b.{0,30}\b(?:giao|toi dau|dau roi|o dau|trang thai|van chuyen|ship)\b"
+)
+
+
+def is_order_request(message: str) -> bool:
+    """True only for unambiguous order-status phrasing; anything doubtful is left to the LLM router."""
+    text = fold(message)
+    if _ORDER_CODE_RE.search(text):
+        return True
+    if not re.search(r"\b(?:đơn|don)\b", message, re.IGNORECASE):
+        return False
+    return bool(_ORDER_STATUS_RE.search(_NOT_ORDER_RE.sub(" ", text)))
+
+
 def fast_route(message: str, state: ConvState) -> RouterOutput | None:
     text = fold(message)
     if state.pending == "checkout_collecting":
         reply = _checkout_reply(text)
         if reply is not None:
             return reply
-    has_order_word = bool(re.search(r"\b(?:đơn|don)\b", message, re.IGNORECASE))
-    if re.search(r"(?<!\w)#?dh\d+(?!\w)", text) or (
-        has_order_word and re.search(r"\b(?:don(?: hang)?|cua toi|toi dau|dau roi)\b", text)
-    ):
+    if is_order_request(message):
         return _result("ORDER_STATUS")
     if state.pending.startswith("draft_open") and re.search(
         r"\b(?:dia chi|cod|vnpay|chuyen khoan|voucher|ma giam|so luong)\b", text

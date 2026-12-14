@@ -10,10 +10,10 @@ final class ChatCatalogContext
         $types = [
             'Serum / Tinh Chất' => '/\b(serum|tinh chat)\b/u',
             'Toner / Nước Cân Bằng Da' => '/\b(toner|nuoc can bang)\b/u',
-            'Sữa Rửa Mặt' => '/\b(sua rua mat)\b/u',
-            'Tẩy Trang Mặt' => '/\b(tay trang)\b/u',
-            'Chống Nắng Da Mặt' => '/\b(chong nang)\b/u',
-            'Kem / Gel / Dầu Dưỡng' => '/\b(kem duong|gel duong)\b/u',
+            'Sữa Rửa Mặt' => '/\b(sua rua mat|cleanser|face wash)\b/u',
+            'Tẩy Trang Mặt' => '/\b(tay trang|makeup remover|micellar)\b/u',
+            'Chống Nắng Da Mặt' => '/\b(chong nang|sunscreen|sunblock)\b/u',
+            'Kem / Gel / Dầu Dưỡng' => '/\b(kem duong|gel duong|moisturizer|moisturiser)\b/u',
             'Mặt Nạ Giấy' => '/\b(mat na giay)\b/u',
             'Hỗ Trợ Trị Mụn' => '/\b(ho tro tri mun)\b/u',
         ];
@@ -26,6 +26,21 @@ final class ChatCatalogContext
         $text = SupportKnowledge::fold($message);
         return preg_match('/\b(goi y|rcm|recommend|tim giup|tim cho|de xuat|chon giup|gioi thieu|tu van.*san pham)\b/', $text) === 1
             || (self::category($message) !== null && preg_match('/\b(tu van|cho toi|cho tui|can mua)\b/', $text) === 1);
+    }
+
+    /** A short skin-type answer ("da mình da khô nhé") to the previous turn's recommendation request. */
+    public static function isRecommendationFollowUp(string $message, ?string $previousMessage): bool
+    {
+        if ($previousMessage === null || trim($previousMessage) === '') return false;
+        if (!self::isRecommendation($previousMessage) || self::productId($previousMessage, null) !== null) return false;
+        if (self::isRecommendation($message) || self::productId($message, null) !== null) return false;
+        $text = SupportKnowledge::fold($message);
+        if ($text === '' || count(preg_split('/\s+/u', trim($message), -1, PREG_SPLIT_NO_EMPTY) ?: []) > 15) return false;
+        $type = '(?:dau|kho|hon hop|nhay cam|thuong|mun)';
+        $particle = '(?:nha|nhe|nhen|a|ah|ne|day|ha|di|ak)';
+        return preg_match('/^da (?:cua )?(?:(?:minh|toi|tui|em|e|t|mk|mik|mjk) )?(?:(?:la|thuoc|hoi|bi|kieu) )?(?:da )?'.$type.'\b/', $text) === 1
+            || preg_match('/^(?:(?:minh|toi|tui|em|e|t|mk|mik|mjk) )?(?:da )?'.$type.'(?: '.$particle.')?$/', $text) === 1
+            || preg_match('/^(?:(?:my skin is|i have|i am|im) )?(?:oily|dry|combination|sensitive|normal)(?: skin)?\b/', $text) === 1;
     }
 
     public static function requestedBrands(string $message, array $options): array
@@ -42,8 +57,18 @@ final class ChatCatalogContext
 
     public static function productId(string $message, ?string $currentId): ?string
     {
-        if (preg_match('/(?:\b(?:mã|ma|sku|id)\s*[:#]?\s*|#)(\d{1,12})\b/iu', $message, $m)) return $m[1];
-        return $currentId;
+        $found = preg_match_all('/(?:\b(?:mã|ma|sku|id)\s*[:#]?\s*|#)(\d{1,12})\b/iu', $message, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        $skippedOrderCode = false;
+        for ($i = 0; $i < (int)$found; $i++) {
+            $before = substr($message, 0, (int)$matches[$i][0][1]);
+            // "đơn hàng mã 12345" / "đơn #555" is an order code, never a product code.
+            if (preg_match('/(?<![\p{L}\p{N}])(?:đơn|don|order|vận đơn|van don)(?:\s+(?:hàng|hang))?\s*$/iu', $before) === 1) {
+                $skippedOrderCode = true;
+                continue;
+            }
+            return $matches[$i][1][0];
+        }
+        return $skippedOrderCode ? null : $currentId;
     }
 
     public static function facts(string $id, array $row, array $full): array
@@ -72,7 +97,7 @@ final class ChatCatalogContext
         ];
     }
 
-    public static function load($db, string $message, ?string $currentId, array $cart): array
+    public static function load($db, string $message, ?string $currentId, array $cart, ?string $previousMessage = null): array
     {
         if ($db === null) return [];
         $category = self::category($message);
@@ -80,6 +105,14 @@ final class ChatCatalogContext
         $id = self::productId($message, $currentId);
         $brands = [];
         $cartRequest = preg_match('/\b(phan tich|kiem tra|xung dot|co gi|xem)\b.*\bgio(?: hang)?\b|\bgio hang.*\b(phan tich|xung dot)\b/', SupportKnowledge::fold($message));
+        $brandText = $message;
+        if (!$recommend && !$cartRequest && self::isRecommendationFollowUp($message, $previousMessage)) {
+            // The guest answered the skin-type question: keep the earlier request's category/brands.
+            $recommend = true;
+            $id = null;
+            $category = $category ?? self::category((string)$previousMessage);
+            $brandText = $previousMessage.' '.$message;
+        }
         if (!$recommend && !$id && !$cartRequest) return [];
         try {
             require_once __DIR__.'/../models/SanPham.php';
@@ -91,7 +124,7 @@ final class ChatCatalogContext
             elseif ($recommend) {
                 $ids = [];
                 $brandOptions = $model->getBrands();
-                $brands = self::requestedBrands($message, $brandOptions);
+                $brands = self::requestedBrands($brandText, $brandOptions);
                 // Select small candidate IDs once; do not recount/paginate the entire catalog on
                 // every chat turn. Visibility is still enforced below by the storefront model.
                 $filter = [];

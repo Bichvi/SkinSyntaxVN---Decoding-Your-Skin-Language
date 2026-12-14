@@ -26,7 +26,7 @@ TOOLS = {
 def test_prompt_version_set():
     from agent_graph.prompts import PROMPT_VERSION
 
-    assert PROMPT_VERSION == "2026-11-17.1"
+    assert PROMPT_VERSION == "2026-12-14.2"
 
 
 def test_agent_prompt_has_no_create_order_promise():
@@ -205,3 +205,20 @@ def test_agent_prompt_scanned_product_none_when_absent():
     state = {"ctx": _scan_ctx({}), "history": [], "message": "xin chào", "intent_queue": []}
     prompt = _agent_messages(state)[0].content
     assert "có thể không bán tại shop): none" in prompt
+
+
+def test_router_prompt_has_prescription_and_hypothetical_budget_rules():
+    from agent_graph.prompts import ROUTER_PROMPT
+
+    assert "không phải đơn hàng, không phải ORDER_STATUS" in ROUTER_PROMPT
+    assert "mà không yêu cầu thêm giỏ hay đặt hàng → ADVISE, không phải BUY" in ROUTER_PROMPT
+
+
+def test_agent_prompt_reply_language_follows_the_customer_message():
+    from agent_graph.graph import _agent_messages
+
+    for message, expected in (("Can you recommend a moisturizer for dry skin?", "tiếng Anh"), ("da mình khô", "tiếng Việt")):
+        state = {"ctx": _scan_ctx({}), "history": [], "message": message, "intent_queue": []}
+        prompt = _agent_messages(state)[0].content
+        assert f"Ngôn ngữ trả lời lượt này: {expected}" in prompt
+    assert "Viết kết luận bằng tiếng Việt" not in prompt

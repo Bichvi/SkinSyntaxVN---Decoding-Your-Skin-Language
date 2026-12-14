@@ -53,6 +53,7 @@ $helpLinks = isset($helpLinks) && is_array($helpLinks) ? $helpLinks : [];
     font-size: 1.24rem;
     font-weight: 900;
     margin-bottom: 6px;
+    overflow-wrap: anywhere;
   }
 
   .store-network__stat span {
@@ -218,7 +219,7 @@ $helpLinks = isset($helpLinks) && is_array($helpLinks) ? $helpLinks : [];
       <aside class="store-network__aside">
         <section class="store-network__card">
           <h3>Lưu ý về hệ thống cửa hàng</h3>
-          <p class="store-network__note">SkinSyntax hiện công bố trước các kênh phục vụ số, hotline và hỗ trợ trên website. Khi có cửa hàng hoặc điểm hỗ trợ trực tiếp được mở mới, thông tin khu vực, thời gian hoạt động và hình thức phục vụ sẽ được cập nhật tại chính trang này.</p>
+          <p class="store-network__note">Cửa hàng mở cửa 8:00 - 20:00 hằng ngày; cần hỏi thêm trước khi ghé, bạn gọi hotline. Nếu SkinSyntax mở thêm cửa hàng hoặc điểm hỗ trợ trực tiếp, thông tin khu vực, thời gian hoạt động và hình thức phục vụ sẽ được cập nhật tại chính trang này.</p>
         </section>
 
         <section class="store-network__card">

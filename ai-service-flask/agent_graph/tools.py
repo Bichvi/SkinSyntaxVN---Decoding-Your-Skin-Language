@@ -48,6 +48,9 @@ class ToolContext:
     scanned_product: dict[str, Any] = field(default_factory=dict)
     # Product ids already shown as search cards in this turn (a ToolContext lives for one turn).
     turn_shown_ids: set[str] = field(default_factory=set)
+    # Khi bật (graph agent), thẻ của search_products được giữ lại để chỉ hiện đúng sản phẩm mà câu trả lời nhắc tên.
+    defer_cards: bool = False
+    pending_cards: list[dict] = field(default_factory=list)
     # The customer's message of this turn (used to keep the open draft's receiver when it is not mentioned).
     message: str = ""
     current_product_id: str | None = None
@@ -531,7 +534,9 @@ def _search(ctx: ToolContext, args: SearchArgs) -> Any:
         {key: value for key, value in all_cards[str(item["id"])].items() if not str(key).startswith("_")}
         for item in fresh if str(item["id"]) in all_cards
     ]
-    if cards:
+    if cards and ctx.defer_cards:
+        ctx.pending_cards.extend(cards)
+    elif cards:
         ctx.emit("ui", {"kind": "product_list", "payload": {**result, "count": len(cards), "products": cards}})
     shown = list(ctx.state.last_shown_products) if earlier_in_turn else []
     shown += [_shown_entry(len(shown) + i, p) for i, p in enumerate(fresh, 1)]

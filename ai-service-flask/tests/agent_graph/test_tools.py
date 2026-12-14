@@ -998,7 +998,7 @@ def test_error_without_php_code_has_no_code_key_but_keeps_message():
 def test_prompt_tells_agent_to_change_only_one_thing_and_not_invent_numbers():
     from agent_graph.prompts import AGENT_PROMPT, PROMPT_VERSION, TOOL_DOCS
 
-    assert PROMPT_VERSION == "2026-11-17.1"
+    assert PROMPT_VERSION == "2026-12-14.2"
     section = AGENT_PROMPT.split("# Chuẩn bị đơn", 1)[1].split("# Tra đơn", 1)[0]
     assert "chỉ thay đổi" in section and 'address_choice "new"' in section
     assert "1–20" in section and "không tự bịa" in section

@@ -1164,7 +1164,7 @@ def test_logged_in_buy_momo_lets_agent_answer_without_payment_text():
 def test_mixed_store_support_and_advise_gives_payment_text_then_agent():
     model, legacy_calls, events = _route_run(["STORE_SUPPORT", "ADVISE"], "trả góp được không, và tư vấn serum")
     tokens = [payload["text"] for kind, payload in events if kind == "token"]
-    assert tokens == [PAYMENT_SUPPORT_TEXT, "agent trả lời"]
+    assert tokens == [PAYMENT_SUPPORT_TEXT, "\n\nagent trả lời"]
     assert legacy_calls == []
 
 
@@ -1412,3 +1412,112 @@ def test_open_draft_wins_over_checkout_collecting_when_saving():
     assert _state_to_save({"snapshot_box": {"value": snap}, "ctx": None}).pending == "draft_open:D5"
     keep = ConvState(pending="checkout_collecting")
     assert _state_to_save({"snapshot_box": {"value": keep}, "ctx": None}).pending == "checkout_collecting"
+
+
+# ---- thẻ sản phẩm phải khớp đúng các sản phẩm câu trả lời nhắc tên
+_ROUTINE_NAMES = {
+    "266": "Gel Rửa Mặt Eucerin Cho Da Nhờn Mụn 400ml",
+    "1000": "Gel Rửa Mặt Eucerin Cho Da Nhờn Mụn 75ml",
+    "4365": "Gel Rửa Mặt Cosrx Tràm Trà pH Thấp 150ml",
+    "12": "Kem Dưỡng La Roche Posay Cicaplast B5 40ml",
+    "151": "Lotion Hada Labo Gokujyun Dưỡng Ẩm 170ml",
+}
+
+
+def _routine_ctx() -> ToolContext:
+    def text_search(request):
+        ids = ["266", "1000", "4365"] if "rửa mặt" in request.q else ["151", "12"]
+        return {"sections": [{"items": [{"id": i, "name": _ROUTINE_NAMES[i]} for i in ids]}]}
+
+    return ToolContext(
+        claims=None, php=None, cart_snapshot=[], emit=lambda *_args: None, state=ConvState(),
+        graph_tools=SimpleNamespace(
+            deps=SimpleNamespace(facts=lambda ids: {i: {"name": _ROUTINE_NAMES[i], "price": 100000} for i in ids}),
+            vocab=None,
+        ),
+        text_search=text_search,
+    )
+
+
+def _run_routine(final_text: str):
+    model = ScriptedChatModel(responses=[
+        scripted_tool_call("search_products", {"query": "gel rửa mặt"}, "s1"),
+        scripted_tool_call("search_products", {"query": "kem dưỡng"}, "s2"),
+        AIMessage(content=final_text),
+    ])
+    graph = build_graph(ScriptedRouter(output("ADVISE")), lambda tools: model.bind_tools(tools),
+                        lambda *_args: {"answer": "legacy"})
+    return list(run_turn(graph, message="Xếp routine sáng/tối cho da của mình", ctx=_routine_ctx(), history=[],
+                         recent_turns=[], legacy_payload={}))
+
+
+def _card_ids(events):
+    return [[p["id"] for p in payload["payload"]["products"]]
+            for kind, payload in events if kind == "ui" and payload["kind"] == "product_list"]
+
+
+def test_routine_cards_are_exactly_the_products_named_in_the_answer_in_text_order():
+    text = ("Sáng: Kem Dưỡng La Roche Posay Cicaplast B5 40ml.\n"
+            "Tối: Gel Rửa Mặt Cosrx Tràm Trà pH Thấp 150ml.")
+    events = _run_routine(text)
+    assert _card_ids(events) == [["12", "4365"]]
+    # thẻ hiện trước lời văn
+    kinds = [k for k, p in events if k == "token" or (k == "ui" and p["kind"] == "product_list")]
+    assert kinds == ["ui", "token"]
+
+
+def test_routine_cards_follow_up_state_matches_shown_cards():
+    ctx_events = _run_routine("Dùng Gel Rửa Mặt Cosrx Tràm Trà pH Thấp 150ml buổi tối.")
+    assert _card_ids(ctx_events) == [["4365"]]
+
+
+def test_cards_fall_back_to_all_search_results_when_answer_names_none():
+    events = _run_routine("Bạn xem các gợi ý bên dưới nhé.")
+    assert _card_ids(events) == [["266", "1000", "4365", "12", "151"]]
+
+
+def _two_part_turn(labels, legacy_calls, agent_text="Niacinamide là vitamin B3."):
+    router = ScriptedRouter(output(*labels))
+    model = ScriptedChatModel(responses=[AIMessage(content=agent_text)])
+
+    def legacy(message: str, payload: dict) -> dict:
+        legacy_calls.append(message)
+        return {"answer": "Shop giao toàn quốc nhé!"}
+
+    graph = build_graph(router, lambda tools: model.bind_tools(tools), legacy)
+    events = list(run_turn(
+        graph,
+        message="Niacinamide là gì, shop có serum niacinamide nào không?",
+        ctx=context(),
+        history=[],
+        recent_turns=[],
+        legacy_payload={},
+    ))
+    return events, model
+
+
+def test_knowledge_plus_product_info_is_answered_once_by_the_agent():
+    legacy_calls: list[str] = []
+    events, model = _two_part_turn(("KNOWLEDGE", "PRODUCT_INFO"), legacy_calls)
+
+    assert legacy_calls == []
+    assert len(model.calls) == 1
+    assert [data["text"] for kind, data in events if kind == "token"] == ["Niacinamide là vitamin B3."]
+
+
+def test_legacy_and_agent_answers_are_separated_by_a_blank_line():
+    legacy_calls: list[str] = []
+    events, _model = _two_part_turn(("STORE_SUPPORT", "ADVISE"), legacy_calls)
+
+    assert len(legacy_calls) == 1
+    text = "".join(data["text"] for kind, data in events if kind == "token")
+    assert text == "Shop giao toàn quốc nhé!\n\nNiacinamide là vitamin B3."
+
+
+def test_single_knowledge_intent_still_goes_to_legacy_only():
+    legacy_calls: list[str] = []
+    events, model = _two_part_turn(("KNOWLEDGE",), legacy_calls)
+
+    assert len(legacy_calls) == 1
+    assert not model.calls
+    assert [data["text"] for kind, data in events if kind == "token"] == ["Shop giao toàn quốc nhé!"]

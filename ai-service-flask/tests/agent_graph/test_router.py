@@ -5,7 +5,7 @@ import json
 import pytest
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from agent_graph.router import RouterOutput, classify, fast_route
+from agent_graph.router import RouterOutput, classify, fast_route, is_order_request
 from agent_graph.state import ConvState, StateStore
 
 
@@ -297,3 +297,32 @@ def test_ok_without_checkout_pending_is_not_fast_routed():
 @pytest.mark.parametrize("message", ["không, đổi địa chỉ", "không", "đổi địa chỉ giúp mình", "ok nhưng đổi sang vnpay nhé mình muốn"])
 def test_checkout_collecting_negation_or_change_is_not_fast_routed(message):
     assert fast_route(message, ConvState(pending="checkout_collecting")) is None
+
+
+@pytest.mark.parametrize("message", [
+    "Mình đang uống isotretinoin theo đơn bác sĩ, nên dùng kem dưỡng ẩm nào?",
+    "cho mình routine đơn giản cho da dầu",
+    "bác sĩ kê đơn tretinoin, mình dùng kèm serum gì",
+    "đơn thuốc của mình có doxycycline, bôi BHA được không",
+    "tôi muốn đặt đơn sữa rửa mặt",
+])
+def test_fast_route_leaves_ambiguous_don_to_the_llm(message):
+    assert fast_route(message, ConvState()) is None
+
+
+@pytest.mark.parametrize("message", [
+    "đơn của tôi đâu rồi",
+    "tra đơn #DH99",
+    "DH123 tới đâu rồi",
+    "tôi muốn hủy đơn đã đặt",
+    "Hủy giúp mình đơn hàng mã 12345 nhé, của bạn mình đặt.",
+    "Xem giúp mình đơn hàng gần nhất của mình đang giao tới đâu rồi?",
+    "kiểm tra đơn mã 555",
+    "don hang cua toi giao chua",
+    "Mình có đơn hàng nào đang giao không?",
+    "theo dõi đơn hàng giúp mình",
+])
+def test_fast_route_order_status_phrasing(message):
+    result = fast_route(message, ConvState())
+    assert result is not None and result.intents[0].label == "ORDER_STATUS"
+    assert is_order_request(message)

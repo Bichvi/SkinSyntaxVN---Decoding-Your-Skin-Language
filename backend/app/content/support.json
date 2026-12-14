@@ -28,13 +28,20 @@
       "dat-hang": [
         "mua nhu the nao",
         "dat hang can gi"
+      ],
+      "he-thong-cua-hang": [
+        "dia chi cua shop",
+        "shop co chi nhanh",
+        "ghe shop",
+        "ghe cua hang"
       ]
     }
   },
   "contact": {
     "phone": "0398606281",
     "email": "cskh@skinsyntax.com",
-    "hours": "Khung giờ có nhân viên trực chưa được công bố. Bạn có thể gửi yêu cầu bất cứ lúc nào; thời điểm gửi không đồng nghĩa với thời điểm có nhân viên phản hồi."
+    "hours": "Bộ phận hỗ trợ làm việc 8:00 - 20:00 hằng ngày. Ngoài khung giờ này bạn vẫn có thể gửi yêu cầu qua email; thời điểm gửi không đồng nghĩa với thời điểm có nhân viên phản hồi.",
+    "address": "12 Nguyễn Văn Bảo, Gò Vấp, TP. Hồ Chí Minh"
   },
   "groups": {
     "legal": {
@@ -307,7 +314,7 @@
           "title": "Tiếp nhận và xác minh",
           "items": [
             "Gửi mã đơn, thời điểm mua/nhận hàng, mô tả vấn đề và tài liệu liên quan tới email hỗ trợ hoặc hotline. Không gửi OTP, mật khẩu, số thẻ đầy đủ hay giấy tờ cá nhân không cần thiết.",
-            "Mục tiêu phản hồi ban đầu: trong 24 giờ làm việc kể từ khi bộ phận hỗ trợ tiếp nhận. Khung giờ có nhân viên trực chưa được công bố; thời gian xác minh và giải quyết phụ thuộc vụ việc, cần được thông báo riêng.",
+            "Mục tiêu phản hồi ban đầu: trong 24 giờ làm việc kể từ khi bộ phận hỗ trợ tiếp nhận. Bộ phận hỗ trợ làm việc 8:00 - 20:00 hằng ngày; thời gian xác minh và giải quyết phụ thuộc vụ việc, cần được thông báo riêng.",
             "Chatbot cung cấp hướng dẫn và đường dẫn, chưa thay thế việc gửi yêu cầu tới bộ phận hỗ trợ và không tự khẳng định đã lập phiếu hay phê duyệt hoàn tiền."
           ]
         },
@@ -889,7 +896,7 @@
       "group": "contact",
       "title": "Liên hệ bộ phận hỗ trợ",
       "summary": "Hotline 0398606281 · cskh@skinsyntax.com",
-      "answer": "Bạn gọi 0398606281 hoặc gửi email tới cskh@skinsyntax.com. Website có khung chat hỗ trợ; chatbot tư vấn không bảo đảm có nhân viên trực ngay. Giờ làm việc chưa được công bố. Với vấn đề đơn hàng, gửi mã đơn và mô tả ngắn gọn, che thông tin thanh toán nhạy cảm. Đừng gửi OTP hoặc mật khẩu.",
+      "answer": "Bạn gọi 0398606281 hoặc gửi email tới cskh@skinsyntax.com. Website có khung chat hỗ trợ; chatbot tư vấn không bảo đảm có nhân viên trực ngay. Bộ phận hỗ trợ làm việc 8:00 - 20:00 hằng ngày. Với vấn đề đơn hàng, gửi mã đơn và mô tả ngắn gọn, che thông tin thanh toán nhạy cảm. Đừng gửi OTP hoặc mật khẩu.",
       "triggers": [
         "lien he",
         "hotline",
@@ -913,7 +920,8 @@
           "title": "Kênh tiếp nhận",
           "items": [
             "Hotline: 0398606281. Email: cskh@skinsyntax.com. Chat hỗ trợ có trên website; việc mở khung chat không bảo đảm đang có nhân viên trực.",
-            "Giờ hỗ trợ chính thức chưa được công bố. Bạn có thể gửi nội dung để bộ phận hỗ trợ tiếp nhận; không xem phản hồi tự động là xác nhận đã giải quyết."
+            "Cửa hàng duy nhất: 12 Nguyễn Văn Bảo, Gò Vấp, TP. Hồ Chí Minh.",
+            "Giờ hỗ trợ: 8:00 - 20:00 hằng ngày. Ngoài khung giờ này bạn vẫn có thể gửi nội dung để bộ phận hỗ trợ tiếp nhận; không xem phản hồi tự động là xác nhận đã giải quyết."
           ]
         },
         {
@@ -1019,7 +1027,7 @@
       "group": "guide",
       "title": "Trò chuyện với Syna, trợ lý AI",
       "summary": "Mở khung chat với trợ lý, bấm nút có sẵn, thêm vào giỏ và bắt đầu hoặc xóa cuộc trò chuyện.",
-      "answer": "Bấm nút Chat với Syna ở góc màn hình, nhập câu hỏi rồi bấm Gửi, hoặc bấm một nút gợi ý như Phân tích giỏ hàng. Bạn chat được cả khi chưa đăng nhập; khi đăng nhập sẽ có thêm cột Cuộc hội thoại và nút Gợi ý theo hồ sơ da. Thẻ sản phẩm Syna gợi ý có nút Thêm vào giỏ hàng, chỉ đưa sản phẩm vào giỏ chứ chưa tạo đơn. Nút thùng rác (Xóa lịch sử) làm trống khung chat hiện tại để bắt đầu cuộc mới.",
+      "answer": "Bấm nút Chat với Syna ở góc màn hình, nhập câu hỏi rồi bấm Gửi, hoặc bấm một nút gợi ý như Phân tích giỏ hàng. Bạn chat được cả khi chưa đăng nhập; khi đăng nhập sẽ có thêm cột Cuộc hội thoại và nút Gợi ý theo hồ sơ da. Thẻ sản phẩm Syna gợi ý có nút Thêm vào giỏ hàng, chỉ đưa sản phẩm vào giỏ chứ chưa tạo đơn. Nút Hội thoại mới (biểu tượng cây bút) ở đầu khung chat làm trống khung chat hiện tại để bắt đầu cuộc mới.",
       "triggers": [
         "chat voi syna",
         "tro chuyen voi syna",
@@ -1076,7 +1084,7 @@
           "items": [
             "Khi đã đăng nhập, cột Cuộc hội thoại bên trái liệt kê các cuộc chat: bấm một cuộc để mở lại, bấm Hội thoại mới để bắt đầu cuộc mới.",
             "Để xóa một cuộc trong danh sách, bấm biểu tượng thùng rác (Xóa) cạnh cuộc đó và xác nhận «Bạn có chắc chắn muốn xóa cuộc trò chuyện này?».",
-            "Biểu tượng thùng rác ở đầu khung chat (Xóa lịch sử) chỉ làm trống khung chat hiện tại và bắt đầu cuộc mới; nó không xóa các cuộc đã lưu trong danh sách."
+            "Nút Hội thoại mới (biểu tượng cây bút) ở đầu khung chat chỉ làm trống khung chat hiện tại và bắt đầu cuộc mới; nó không xóa các cuộc đã lưu trong danh sách."
           ]
         },
         {
@@ -1678,8 +1686,8 @@
       "slug": "he-thong-cua-hang",
       "group": "guide",
       "title": "Hệ thống cửa hàng SkinSyntax",
-      "summary": "SkinSyntax phục vụ toàn quốc qua kênh online; thông tin điểm hỗ trợ trực tiếp sẽ cập nhật khi có.",
-      "answer": "SkinSyntax hiện vận hành theo mô hình online-first: tra cứu sản phẩm, tư vấn routine, hỗ trợ đơn hàng và xử lý sau mua ngay trên website, phạm vi phục vụ toàn quốc qua kênh online. Trang Hệ thống cửa hàng chưa công bố cửa hàng hay điểm hỗ trợ trực tiếp; khi có, khu vực, thời gian hoạt động và hình thức phục vụ sẽ được cập nhật tại chính trang đó. Khi cần hỗ trợ, bạn xem bài Liên hệ bộ phận hỗ trợ.",
+      "summary": "Một cửa hàng duy nhất tại 12 Nguyễn Văn Bảo, Gò Vấp, TP. Hồ Chí Minh, không có chi nhánh khác; vẫn bán toàn quốc online.",
+      "answer": "SkinSyntax có một cửa hàng duy nhất tại 12 Nguyễn Văn Bảo, Gò Vấp, TP. Hồ Chí Minh. Hiện không có chi nhánh nào khác. Ngoài cửa hàng, SkinSyntax vẫn bán hàng và hỗ trợ toàn quốc qua website: tra cứu sản phẩm, tư vấn routine, đặt hàng và theo dõi đơn ngay trên website. Cửa hàng mở cửa 8:00 - 20:00 hằng ngày; cần hỏi thêm trước khi ghé, bạn gọi hotline 0398606281.",
       "triggers": [
         "he thong cua hang",
         "cua hang o dau",
@@ -1688,17 +1696,30 @@
         "mua truc tiep",
         "chi nhanh",
         "cua hang gan nhat",
-        "diem ho tro truc tiep"
+        "diem ho tro truc tiep",
+        "shop o dau",
+        "shop nam o dau",
+        "dia chi shop",
+        "cua hang nam o dau"
       ],
       "questions": [
         "SkinSyntax có cửa hàng trực tiếp không?",
-        "Hệ thống cửa hàng SkinSyntax phục vụ khu vực nào?"
+        "Hệ thống cửa hàng SkinSyntax phục vụ khu vực nào?",
+        "Địa chỉ cửa hàng SkinSyntax ở đâu?",
+        "Shop có chi nhánh nào khác không?"
       ],
       "sections": [
         {
-          "title": "Kênh phục vụ",
+          "title": "Cửa hàng duy nhất",
           "items": [
-            "Mua sắm online tập trung: tra cứu danh mục, so sánh thành phần, kiểm tra giá bán và đặt hàng ngay trên website.",
+            "Địa chỉ: 12 Nguyễn Văn Bảo, Gò Vấp, TP. Hồ Chí Minh. SkinSyntax không có chi nhánh nào khác.",
+            "Giờ mở cửa: 8:00 - 20:00 hằng ngày. Cần hỏi thêm trước khi ghé, bạn gọi hotline 0398606281."
+          ]
+        },
+        {
+          "title": "Kênh phục vụ online",
+          "items": [
+            "Mua sắm online toàn quốc: tra cứu danh mục, so sánh thành phần, kiểm tra giá bán và đặt hàng ngay trên website.",
             "Tư vấn AI và chat hỗ trợ: hỏi AI về routine, thành phần, sản phẩm phù hợp hoặc mở khung chat hỗ trợ để trao đổi với bộ phận chăm sóc khách hàng.",
             "Theo dõi đơn hàng: trạng thái rõ ràng từ lúc đặt đơn, thanh toán đến hoàn tất và hậu mãi."
           ]
@@ -1719,7 +1740,7 @@
       "route_sources": [
         "he_thong_cua_hang"
       ],
-      "updated": "2026-10-23"
+      "updated": "2026-12-14"
     }
   ]
 }

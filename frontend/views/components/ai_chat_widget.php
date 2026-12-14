@@ -2908,8 +2908,8 @@ $aiLabelScanOn = function_exists('ss_env')
             conversationId: activeConversationId,
             currentProductId: currentProductId,
             scanMessageId: (messages.filter(function (item) { return item.labelScan && item.id; }).slice(-1)[0] || {}).id,
-            recentUserMessages: !userLoggedIn ? messages.filter(function (item) { return item.role === 'user'; })
-              .slice(0, -1).slice(-3).map(function (item) { return String(item.content || '').slice(0, 400); }) : undefined,
+            recentUserMessages: messages.filter(function (item) { return item.role === 'user'; })
+              .slice(0, -1).slice(-3).map(function (item) { return String(item.content || '').slice(0, 400); }),
             onMeta: function (payload) {
               if (!isCurrentAgentSend()) return;
               if (payload.conversation_id && activeConversationId !== payload.conversation_id) {

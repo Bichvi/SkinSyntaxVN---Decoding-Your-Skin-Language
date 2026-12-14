@@ -545,6 +545,15 @@ final class ChatAgentController
         return (string)file_get_contents('php://input', false, null, 0, 8193);
     }
 
+    /** Authored support is forwarded for policy keywords and for the store article (address/branch questions). */
+    public static function forwardsVerifiedSupport(string $message, ?array $policy): bool
+    {
+        return $policy !== null && (
+            preg_match('/\b(doi tra|hoan tien|voucher|ma giam|phi ship|van chuyen|chinh sach)\b/', SupportKnowledge::fold($message)) === 1
+            || ($policy['support_topic'] ?? null) === 'he-thong-cua-hang'
+        );
+    }
+
     /**
      * Builds the JSON body sent to the agent service. The skin profile is resolved server-side
      * from the logged-in account; any client-supplied `profile` is ignored.
@@ -585,12 +594,14 @@ final class ChatAgentController
         if ($scanned !== null) {
             $outboundBody['scanned_product'] = $scanned;
         }
-        $catalog = ChatCatalogContext::load($this->db, $message, $outboundBody['current_product_id'] ?? null, $outboundBody['cart_snapshot']);
+        $recentUser = is_array($body['recent_user_messages'] ?? null) ? array_values(array_filter($body['recent_user_messages'], 'is_string')) : [];
+        $previousUser = $recentUser !== [] ? mb_substr((string)end($recentUser), 0, 400, 'UTF-8') : null;
+        $catalog = ChatCatalogContext::load($this->db, $message, $outboundBody['current_product_id'] ?? null, $outboundBody['cart_snapshot'], $previousUser);
         if ($catalog !== []) $outboundBody['catalog_context'] = $catalog;
         // Authored policy is a server fact, never accepted from the browser/model.
         $support = new SupportKnowledge();
         $policy = $support->answer($message, defined('BASE_URL') ? BASE_URL : '');
-        if ($policy !== null && preg_match('/\b(doi tra|hoan tien|voucher|ma giam|phi ship|van chuyen|chinh sach)\b/', SupportKnowledge::fold($message))) {
+        if (self::forwardsVerifiedSupport($message, $policy)) {
             $article = $support->article($policy['support_topic']);
             $parts = [$policy['answer']];
             foreach ($article['sections'] ?? [] as $section) {

@@ -1383,12 +1383,16 @@ class HomeController {
     }
 
     public function storeNetwork(): void {
+        $storeAddress = SupportKnowledge::contact()['address'];
         $this->render('info/store-network', [
             'title' => 'Hệ thống cửa hàng SkinSyntax',
-            'summary' => 'SkinSyntax đang vận hành theo mô hình online-first: ưu tiên tra cứu sản phẩm, tư vấn routine, hỗ trợ đơn hàng và xử lý sau mua ngay trên website. Thông tin điểm hỗ trợ trực tiếp sẽ được cập nhật theo từng giai đoạn mở rộng.',
+            'summary' => $storeAddress !== ''
+                ? 'SkinSyntax có một cửa hàng duy nhất tại ' . $storeAddress . ' và không có chi nhánh khác. Ngoài cửa hàng, SkinSyntax phục vụ toàn quốc qua website: tra cứu sản phẩm, tư vấn routine, hỗ trợ đơn hàng và xử lý sau mua.'
+                : 'SkinSyntax phục vụ toàn quốc qua website: tra cứu sản phẩm, tư vấn routine, hỗ trợ đơn hàng và xử lý sau mua.',
             'stats' => [
+                ...($storeAddress !== '' ? [['value' => $storeAddress, 'label' => 'Cửa hàng duy nhất (mở cửa 8:00 - 20:00 hằng ngày)']] : []),
                 ['value' => 'Toàn quốc', 'label' => 'Phạm vi phục vụ qua kênh online'],
-                ['value' => SupportKnowledge::contact()['phone'] ?: 'Trung tâm hỗ trợ', 'label' => 'Hotline tiếp nhận (giờ hỗ trợ chưa được công bố)'],
+                ['value' => SupportKnowledge::contact()['phone'] ?: 'Trung tâm hỗ trợ', 'label' => 'Hotline hỗ trợ (8:00 - 20:00 hằng ngày)'],
             ],
             'channels' => [
                 [

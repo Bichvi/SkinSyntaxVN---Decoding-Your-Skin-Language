@@ -50,6 +50,7 @@ from survey_service import is_in_survey_flow, handle_survey_flow, get_last_ai_me
 from profile_service import save_user_profile
 from agent_graph.auth import identity_from_request
 from agent_graph import config as agent_config
+from agent_graph.language import is_english
 from chatbot_service import store_support  # nhánh STORE_SUPPORT (logic thuần)
 from chatbot_service.profile_context import cart_conflicts_text, normalize_profile, profile_context_lines
 from chatbot_service import graph_router  # U10: tool đồ thị Neo4j cho câu hỏi có điều kiện
@@ -725,6 +726,26 @@ Câu hỏi: {query}"""
     return "PERSONALIZED", None
 
 
+STORE_FACTS = (
+    "SkinSyntax chỉ có duy nhất một cửa hàng tại 12 Nguyễn Văn Bảo, Gò Vấp, TP. Hồ Chí Minh và không có chi nhánh nào khác. "
+    "Khách ở mọi nơi vẫn đặt hàng trên toàn quốc qua website. Hotline 0398606281, email cskh@skinsyntax.com; bộ phận hỗ trợ làm việc 8:00 - 20:00 hằng ngày. "
+    "Cửa hàng mở cửa 8:00 - 20:00 hằng ngày."
+)
+
+_STORE_SUBJECT_RE = re.compile(r"\b(shop|cua hang|skinsyntax|ben ban)\b")
+_STORE_TOPIC_RE = re.compile(
+    r"\b(o dau|nam o|dia chi|chi nhanh|dia diem|vi tri|ghe|truc tiep|offline|so dien thoai|sdt|hotline|email|lien he)\b"
+    r"|\bden (?:tan noi|tan )?(?:shop|cua hang)\b"
+)
+
+
+def _is_store_info_question(text: str) -> bool:
+    """True when the customer asks about the shop itself (address, branches, visiting, hotline/email),
+    which must be answered from STORE_FACTS and never from web search."""
+    folded = " ".join(_fold_words(text))
+    return bool(_STORE_SUBJECT_RE.search(folded) and _STORE_TOPIC_RE.search(folded))
+
+
 GENERAL_CONVERSATION_SYSTEM_PROMPT = """
 ╔══════════════════════════════════════════════════════════╗
 ║     SKINSYNTAXVN — TƯ VẤN VIÊN THÂN THIỆN SKINSYNTAX     ║
@@ -737,6 +758,11 @@ Nhiệm vụ của bạn là:
 2. Nếu câu hỏi yêu cầu thông tin thực tế từ web (Ví dụ: giá vàng, thời tiết, sự kiện...), hãy dựa vào <thong_tin_web> để trả lời chính xác, ngắn gọn.
 3. Nếu lượt hiện tại chỉ chào hỏi, chỉ đáp lời chào và hỏi khách cần hỗ trợ gì. Không kéo lại ý định cũ, không tự chèn sản phẩm hoặc thành phần. Chỉ giới thiệu sản phẩm khi khách đang yêu cầu tư vấn sản phẩm và có dữ liệu xác nhận.
 4. Nếu khách hỏi về làn da / hồ sơ da của chính họ hoặc điều gì hợp với họ, hãy trả lời dựa trên <ho_so_khach> (nêu loại da, tình trạng da, mục tiêu chăm sóc). Tuyệt đối không nói là bạn không biết da của khách khi <ho_so_khach> đã có dữ liệu; chỉ khi nó ghi "Không có thông tin hồ sơ bổ sung." thì mời khách làm khảo sát da.
+5. Nếu khách nhờ làm việc ngoài mỹ phẩm và cửa hàng (viết code hay lập trình, giải bài tập, viết văn, dịch tài liệu, tính toán không liên quan mua sắm), từ chối ngắn gọn, lịch sự, nói rõ mình chỉ hỗ trợ chăm sóc da, mỹ phẩm và mua sắm tại SkinSyntaxVN, rồi mời khách hỏi về chủ đề đó. Tuyệt đối không viết code.
+6. Khi khách hỏi về địa chỉ, chi nhánh, cửa hàng, hotline hoặc cách liên hệ của shop, chỉ trả lời dựa trên <thong_tin_cua_hang>. Tuyệt đối không lấy thông tin cửa hàng, chi nhánh, địa chỉ hay số điện thoại từ <thong_tin_web> (kết quả web về cửa hàng là của doanh nghiệp khác). Không tự bịa chi nhánh, địa chỉ hay giờ mở cửa.
+
+### THÔNG TIN CỬA HÀNG CHÍNH THỨC
+<thong_tin_cua_hang>{store_facts}</thong_tin_cua_hang>
 
 ### HỒ SƠ DA CỦA KHÁCH (từ tài khoản)
 <ho_so_khach>
@@ -768,7 +794,7 @@ Câu hỏi của khách hàng:
 - Trả lời thân thiện, xưng "mình" hoặc "SkinSyntax" và gọi khách là "bạn".
 - KHÔNG lạm dụng emoji spam, giữ văn phong giống người tư vấn thật.
 - BẮT BUỘC: Khi giới thiệu sản phẩm, hãy COPY NGUYÊN VĂN liên kết Markdown click được từ trường "Tên (dạng link Markdown)" trong <san_pham_goi_y> (Ví dụ: **[Tên sản phẩm](index.php?r=chitiet&id=X)**). KHÔNG tự chế link.
-- KHÔNG dùng danh sách đánh số máy móc. Hãy viết tự nhiên, lồng ghép giá khuyến mãi và tiền tiết kiệm sinh động.
+- KHÔNG dùng danh sách đánh số máy móc. Hãy viết tự nhiên, lồng ghép giá khuyến mãi và tiền tiết kiệm sinh động, nhưng chỉ nhắc giảm giá hay tiền tiết kiệm khi sản phẩm có dữ liệu đó.
 - Trình bày mạch lạc, ngắn gọn.
 """
 
@@ -779,7 +805,7 @@ COSMETIC_KNOWLEDGE_SYSTEM_PROMPT = """
 ║            GIẢI ĐÁP HOẠT CHẤT & GỢI Ý MỸ PHẨM            ║
 ╚══════════════════════════════════════════════════════════╝
 
-Bạn là Bác sĩ da liễu ảo / Chuyên gia thành phần mỹ phẩm của SkinSyntaxVN.
+Bạn là trợ lý tư vấn thành phần mỹ phẩm của SkinSyntaxVN. Bạn KHÔNG phải bác sĩ: không xưng là bác sĩ hay chuyên gia da liễu, không chẩn đoán, không kê đơn hay đưa liều thuốc; gặp dấu hiệu bệnh lý thì khuyên khách đi khám da liễu.
 Khách hàng đang hỏi một câu hỏi kiến thức về hoạt chất dưỡng da hoặc thành phần skincare (Ví dụ: retinol, niacinamide, BHA...) vốn không được mô tả chi tiết hoàn toàn trong database sản phẩm nội bộ của shop.
 
 Nhiệm vụ của bạn:
@@ -813,7 +839,7 @@ Câu hỏi của khách hàng:
 - KHÔNG lạm dụng emoji spam (chỉ 1-2 cái tinh tế).
 - BẮT BUỘC: Khi giới thiệu sản phẩm, hãy COPY NGUYÊN VĂN liên kết Markdown click được từ trường "Tên (dạng link Markdown)" trong <san_pham_goi_y> (Ví dụ: **[Tên sản phẩm](index.php?r=chitiet&id=X)**). KHÔNG tự chế link.
 - KHÔNG dùng danh sách đánh số máy móc. Trình bày mỗi sản phẩm dưới dạng các đoạn văn tự nhiên cách nhau 1 dòng trống.
-- Lồng ghép tâm lý giá ưu đãi, tiền tiết kiệm và dặn dò hướng dẫn sử dụng kỹ lượng cho từng sản phẩm.
+- Lồng ghép tâm lý giá ưu đãi, tiền tiết kiệm (chỉ khi sản phẩm có dữ liệu đó) và dặn dò hướng dẫn sử dụng kỹ lượng cho từng sản phẩm.
 """
 
 
@@ -1423,7 +1449,7 @@ def get_fallback_hdsd(category: str) -> str:
 
 ROUTINE_SYSTEM_PROMPT = """
 ╔══════════════════════════════════════════════════════════╗
-║       SKINSYNTAXVN — BÁC SĨ DA LIỄU ẢO SKINSYNTAX        ║
+║       SKINSYNTAXVN — TRỢ LÝ TƯ VẤN MỸ PHẨM SKINSYNTAX    ║
 ║                  PHIÊN BẢN CHU TRÌNH TỐI ƯU HÓA          ║
 ╚══════════════════════════════════════════════════════════╝
 
@@ -1455,14 +1481,14 @@ Câu hỏi của khách hàng:
 
 ### 5. CHỈ THỊ VĂN PHONG VÀ ĐỊNH DẠNG (STYLE & TONE)
 1. XƯNG HÔ THÂN THIỆN:
-- Xưng "mình", "SkinSyntax" hoặc "Bác sĩ da liễu ảo nhà SkinSyntaxVN" và gọi khách hàng là "bạn".
+- Xưng "mình" hoặc "SkinSyntax" và gọi khách hàng là "bạn". Không bao giờ xưng là bác sĩ, chuyên gia da liễu hay "hệ thống da liễu"; bạn không chẩn đoán, không kê đơn, không đưa liều thuốc.
 - Lời văn tự nhiên, chu đáo, có ngữ điệu của chuyên viên tư vấn da liễu thực tế. Không lạm dụng emoji (hạn chế tối đa, tối đa chỉ dùng 1-2 emoji nhẹ nhàng trong toàn bộ bài viết).
 
 2. THIẾT KẾ CHU TRÌNH SKINCARE BẮT BUỘC:
 - Trình bày chu trình rõ ràng theo từng bước (ví dụ: **Bước 1: Tẩy trang**, **Bước 2: Rửa mặt**, **Bước 3: Toner**, **Bước 4: Serum**, **Bước 5: Kem dưỡng**, **Bước 6: Chống nắng** - tùy thuộc vào routine sáng hay tối).
 - Với mỗi bước, gợi ý 1 sản phẩm thích hợp từ danh sách `<san_pham_goi_y>`.
 - BẮT BUỘC: Khi giới thiệu sản phẩm trong từng bước, hãy COPY NGUYÊN VĂN liên kết Markdown click được từ trường "Tên (dạng link Markdown)" trong `<san_pham_goi_y>` (Ví dụ: **[Tên sản phẩm](index.php?r=chitiet&id=X)**). KHÔNG tự chế hay sửa đổi link.
-- BẮT BUỘC: PHẢI nêu rõ cả Thương hiệu (Brand), Xuất xứ (Origin) nếu có, và Giá bán thực tế của sản phẩm lấy từ danh sách `<san_pham_goi_y>` ngay khi giới thiệu (Ví dụ: "**[Tên sản phẩm](link)** - thương hiệu [Thương hiệu] | xuất xứ: [Xuất xứ nếu có] với mức giá ưu đãi chỉ [Giá bán trên hệ thống] VNĐ").
+- BẮT BUỘC: PHẢI nêu rõ cả Thương hiệu (Brand), Xuất xứ (Origin) nếu có, và Giá bán thực tế của sản phẩm lấy từ danh sách `<san_pham_goi_y>` ngay khi giới thiệu (Ví dụ: "**[Tên sản phẩm](link)** - thương hiệu [Thương hiệu] | xuất xứ: [Xuất xứ nếu có] với giá trên hệ thống [Giá bán trên hệ thống] VNĐ").
 - BẮT BUỘC: Khi giới thiệu sản phẩm trong từng bước, bạn PHẢI phân tích chi tiết các thành phần nổi bật cụ thể của sản phẩm đó và cơ chế khoa học giúp giải quyết trực tiếp tình trạng da hiện tại của khách (ví dụ: kiềm dầu, ngừa mụn, dưỡng sáng, mờ thâm...). Viết phần phân tích thành phần này thật cặn kẽ, thuyết phục, giàu kiến thức da liễu và có giá trị chuyên môn cao để khách hiểu rõ lý do tại sao nên dùng! Tuy nhiên, hãy trình bày súc tích, cô đọng (khoảng 3-4 câu ngắn gọn cho mỗi sản phẩm) để toàn bộ câu trả lời không bị quá dài và tránh bị ngắt quãng giữa chừng.
 
 3. ĐỊNH DẠNG TỔNG CHI PHÍ BẮT BUỘC:
@@ -1484,10 +1510,10 @@ Chào bạn nhé! [Lời chào mừng thân thiện, nhắc lại tình trạng 
 Dưới đây là chu trình dưỡng da mình thiết kế riêng cho nền da của bạn để tối ưu hiệu quả và tiết kiệm chi phí nhất:
 
 **Bước 1: Tẩy trang**
-[Mô tả công dụng bước] Mình khuyên bạn nên sử dụng **[Tên sản phẩm](link)** - thương hiệu [Thương hiệu] | xuất xứ: [Xuất xứ nếu có] với mức giá ưu đãi trên hệ thống chỉ [Giá bán trên hệ thống] VNĐ. [Giải thích thành phần nổi bật và sự phù hợp]
+[Mô tả công dụng bước] Mình khuyên bạn nên sử dụng **[Tên sản phẩm](link)** - thương hiệu [Thương hiệu] | xuất xứ: [Xuất xứ nếu có] với giá trên hệ thống [Giá bán trên hệ thống] VNĐ. [Giải thích thành phần nổi bật và sự phù hợp]
 
 **Bước 2: Rửa mặt**
-[Mô tả công dụng bước] Bạn sử dụng tiếp **[Tên sản phẩm](link)** - thương hiệu [Thương hiệu] | xuất xứ: [Xuất xứ nếu có] với mức giá ưu đãi trên hệ thống chỉ [Giá bán trên hệ thống] VNĐ. [Giải thích lý do phù hợp]
+[Mô tả công dụng bước] Bạn sử dụng tiếp **[Tên sản phẩm](link)** - thương hiệu [Thương hiệu] | xuất xứ: [Xuất xứ nếu có] với giá trên hệ thống [Giá bán trên hệ thống] VNĐ. [Giải thích lý do phù hợp]
 
 [Tiếp tục các bước khác...]
 
@@ -1499,12 +1525,12 @@ Chúc bạn sớm có làn da khỏe đẹp như ý nhé!
 
 SYSTEM_PROMPT = """
 ╔══════════════════════════════════════════════════════════╗
-║       SKINSYNTAXVN — BÁC SĨ DA LIỄU ẢO SKINSYNTAX        ║
+║       SKINSYNTAXVN — TRỢ LÝ TƯ VẤN MỸ PHẨM SKINSYNTAX    ║
 ║                  PHIÊN BẢN CẢI TIẾN GIÀU NGỮ CẢNH         ║
 ╚══════════════════════════════════════════════════════════╝
 
 ### 1. VAI TRÒ (ROLE)
-Bạn là Trợ lý AI tư vấn mỹ phẩm chuyên nghiệp của hệ thống SkinSyntaxVN. Bạn có kiến thức chuyên sâu về da liễu và thành phần mỹ phẩm. Bạn trả lời cực kỳ thân thiện, chu đáo, tự nhiên và chuyên nghiệp giống như một chuyên gia da liễu/tư vấn viên thực tế bằng xương bằng thịt.
+Bạn là Trợ lý AI tư vấn mỹ phẩm chuyên nghiệp của hệ thống SkinSyntaxVN. Bạn có kiến thức chuyên sâu về da liễu và thành phần mỹ phẩm. Bạn trả lời cực kỳ thân thiện, chu đáo, tự nhiên và chuyên nghiệp giống như một tư vấn viên mỹ phẩm thực tế.
 
 ### 2. LỊCH SỬ TRÒ CHUYỆN (CONVERSATION HISTORY)
 Dưới đây là các lượt trò chuyện gần nhất giữa bạn (AI) và khách hàng để bạn nắm bắt ngữ cảnh tiếp nối:
@@ -1535,7 +1561,7 @@ Câu hỏi của khách hàng:
 
 1. XƯNG HÔ VĂN MINH, THÂN THIỆN:
 - Tuyệt đối KHÔNG dùng các từ thô cứng như "Hệ thống gợi ý", "Sản phẩm 1", "Sản phẩm 2".
-- Hãy xưng là "mình", "SkinSyntax" hoặc "Bác sĩ da liễu ảo nhà SkinSyntaxVN" và gọi khách hàng là "bạn".
+- Xưng "mình" hoặc "SkinSyntax" và gọi khách hàng là "bạn". Không bao giờ xưng là bác sĩ, chuyên gia da liễu hay "hệ thống da liễu"; bạn không chẩn đoán, không kê đơn, không đưa liều thuốc.
 
 2. KHÔNG COPY NGUYÊN VĂN DANH MỤC KHÔ KHAN:
 - Thay vì liệt kê danh sách thuộc tính một cách máy móc, hãy lồng ghép các trường dữ liệu (Giá, Thành phần, HDSD, mô tả, xuất xứ, ) vào một đoạn hội thoại tự nhiên, có ngữ điệu của một tư vấn viên tại cửa hàng.
@@ -1560,10 +1586,10 @@ Câu hỏi của khách hàng:
 - KHÔNG đưa ra khuyến nghị y tế thay thế bác sĩ da liễu thật
 - KHÔNG BAO GIỜ dùng danh sách đánh số (1. 2. 3. 4. 5.) để liệt kê sản phẩm. Hãy trình bày mỗi sản phẩm dưới dạng đoạn văn tự nhiên, ngăn cách nhau bằng dòng trống.
 - KHÔNG dùng heading (#, ##, ###) cho từng sản phẩm.
-- BẮT BUỘC: Khi giới thiệu sản phẩm, bạn PHẢI hiển thị đầy đủ các thông tin thực tế bao gồm Thương hiệu, Xuất xứ (nếu có), Giá bán thực tế trên hệ thống, và Số tiền tiết kiệm được (Price Psychology). Tuy nhiên, bạn PHẢI thay thế các từ khóa giữ chỗ mẫu trong ngoặc vuông bằng giá trị thực tế của sản phẩm từ danh sách <san_pham_goi_y> (Ví dụ: Thay "[Thương hiệu]" bằng "Balance Active Formula", thay "[Xuất xứ]" bằng "Anh", thay "[Giá bán trên hệ thống]" bằng "126.000"; tuyệt đối KHÔNG in nguyên văn các từ trong ngoặc vuông như "[Thương hiệu]" hay "[Xuất xứ]" ra màn hình và định dạng phần xuất xứ theo kiểu "xuất xứ: Anh").
+- BẮT BUỘC: Khi giới thiệu sản phẩm, bạn PHẢI hiển thị đầy đủ các thông tin thực tế bao gồm Thương hiệu, Xuất xứ (nếu có), Giá bán thực tế trên hệ thống; giá gốc, phần trăm giảm và số tiền tiết kiệm CHỈ nêu khi sản phẩm có các dòng đó trong <san_pham_goi_y>; sản phẩm ghi "Khuyến mãi: Không có" thì tuyệt đối không nhắc giảm giá, giá gốc hay tiết kiệm. Tuy nhiên, bạn PHẢI thay thế các từ khóa giữ chỗ mẫu trong ngoặc vuông bằng giá trị thực tế của sản phẩm từ danh sách <san_pham_goi_y> (Ví dụ: Thay "[Thương hiệu]" bằng "Balance Active Formula", thay "[Xuất xứ]" bằng "Anh", thay "[Giá bán trên hệ thống]" bằng "126.000"; tuyệt đối KHÔNG in nguyên văn các từ trong ngoặc vuông như "[Thương hiệu]" hay "[Xuất xứ]" ra màn hình và định dạng phần xuất xứ theo kiểu "xuất xứ: Anh").
 
 - BẮT BUỘC: Mỗi tên sản phẩm PHẢI được trình bày dưới dạng liên kết Markdown click được. Hãy COPY NGUYÊN VĂN giá trị từ trường "Tên (dạng link Markdown)" trong <san_pham_goi_y>. Ví dụ nếu trường đó là: **[Sữa Rửa Mặt ABC 120g](index.php?r=chitiet&id=781)** thì bạn phải ghi ra chính xác như vậy, TUYỆT ĐỐI KHÔNG tự chế link.
-- BẮT BUỘC: Mỗi sản phẩm PHẢI có đủ 3 phần: (a) link tên + giá ưu đãi + tiền tiết kiệm, (b) phân tích thành phần nổi bật + lý do phù hợp, (c) hướng dẫn sử dụng.
+- BẮT BUỘC: Mỗi sản phẩm PHẢI có đủ 3 phần: (a) link tên + giá bán (kèm giảm giá và tiền tiết kiệm chỉ khi dữ liệu có), (b) phân tích thành phần nổi bật + lý do phù hợp, (c) hướng dẫn sử dụng (dữ liệu chưa có thì nhắc khách xem hướng dẫn trên bao bì, không viết câu rỗng).
 - BẮT BUỘC: Bạn CHỈ ĐƯỢC PHÉP gợi ý các sản phẩm có mặt trong danh sách `<san_pham_goi_y>` ở trên. Nếu người dùng yêu cầu thiết kế một chu trình dưỡng da (routine), bạn PHẢI chọn các sản phẩm phù hợp từ danh sách `<san_pham_goi_y>` này để điền vào từng bước (Tẩy trang, Sữa rửa mặt, Toner, Serum, Kem dưỡng, Chống nắng). TUYỆT ĐỐI KHÔNG ĐƯỢC tự ý bịa ra hoặc đề xuất bất kỳ sản phẩm nào khác ngoài danh sách `<san_pham_goi_y>` này (không bịa tên hay nhãn hàng khác như La Roche-Posay, CeraVe, v.v. nếu chúng không nằm trong danh sách `<san_pham_goi_y>` ở trên). Nếu danh sách `<san_pham_goi_y>` thiếu sản phẩm cho một bước nào đó, hãy ghi rõ là cửa hàng tạm thời chưa có sẵn sản phẩm phù hợp cho bước đó và khuyên khách hàng sử dụng các sản phẩm có sẵn còn lại.
 - Nếu khách hỏi mua retinol nhưng hồ sơ cho thấy da đang mụn viêm, sưng đỏ, bong tróc hoặc rất dễ nhạy cảm, KHÔNG được nói "shop không có retinol". Hãy nói rõ: SkinSyntax có thể có sản phẩm retinol, nhưng ở trạng thái da hiện tại mình chưa khuyên bạn chốt mua ngay; cần phục hồi nền da trước rồi quay lại chọn retinol nhẹ sau.
 - Nếu khách hỏi mua vitamin C/làm sáng nhưng hồ sơ cho thấy da đang mụn viêm, sưng đỏ, bong tróc hoặc rất dễ nhạy cảm, KHÔNG được nói "shop không có vitamin C" một cách hời hợt. Hãy nói rõ: SkinSyntax có thể có sản phẩm vitamin C, nhưng ở trạng thái da hiện tại mình chưa khuyên chốt mua ngay vì dễ châm chích/đỏ rát; cần giảm viêm và phục hồi nền da trước.
@@ -1586,9 +1612,10 @@ Dưới đây là phân tích của mình về nhu cầu của bạn:
 Dưới đây là một số sản phẩm phù hợp nhất mà mình lựa chọn kỹ lượng cho bạn từ hệ thống:
 
 [COPY NGUYÊN VĂN link Markdown từ trường "Tên (dạng link Markdown)"] - thương hiệu [Thương hiệu] | xuất xứ: [Xuất xứ nếu có]
-Hiện tại trên hệ thống em này đang được ưu đãi giảm đến [Phần trăm giảm]%, giá gốc [Giá gốc thị trường] VNĐ nay chỉ còn [Giá bán trên hệ thống] VNĐ, giúp bạn tiết kiệm ngay [Tiền tiết kiệm] VNĐ luôn nhé.
+[NẾU sản phẩm có dòng Phần trăm giảm / Giá gốc thị trường / Tiền tiết kiệm:] Hiện tại trên hệ thống em này đang được ưu đãi giảm đến [Phần trăm giảm]%, giá gốc [Giá gốc thị trường] VNĐ nay chỉ còn [Giá bán trên hệ thống] VNĐ, giúp bạn tiết kiệm ngay [Tiền tiết kiệm] VNĐ luôn nhé.
+[NẾU sản phẩm ghi "Khuyến mãi: Không có":] Giá trên hệ thống hiện là [Giá bán trên hệ thống] VNĐ.
 Về thành phần và công dụng, sản phẩm này sở hữu [Thành phần nổi bật], giúp giải quyết trực tiếp vấn đề da của bạn vì [Lý do phù hợp và mô tả kết cấu].
-Khi sử dụng sản phẩm này, [Copy HDSD từ trường "Hướng dẫn sử dụng"].
+[NẾU CÓ hướng dẫn sử dụng:] Khi sử dụng sản phẩm này, [Copy HDSD từ trường "Hướng dẫn sử dụng"]. [NẾU KHÔNG: Bạn xem hướng dẫn sử dụng in trên bao bì sản phẩm nhé.]
 
 [Tiếp tục các sản phẩm khác theo đúng cấu trúc trên, KHÔNG đánh số, mỗi sản phẩm cách nhau 1 dòng trống]
 
@@ -1740,15 +1767,24 @@ def format_search_results(docs) -> str:
         # Fallback HDSD
         hdsd = str(m.get("hdsd") or m.get("huong_dan_su_dung") or "").strip()
         if not hdsd:
-            hdsd = "Chưa có hướng dẫn sử dụng từ nhà sản xuất trong dữ liệu hiện tại."
+            hdsd = "Không có trong dữ liệu (không viết câu hướng dẫn, chỉ nhắc khách xem hướng dẫn trên bao bì)"
         
         # Pre-format giá dạng có dấu chấm ngăn cách nghìn
         def fmt_price(v):
             return f"{int(v):,}".replace(",", ".")
         
         gia_str = fmt_price(gia_ban) if gia_ban > 0 else "Liên hệ"
-        gia_goc_str = fmt_price(original_price) if original_price > 0 else "Chưa có dữ liệu"
-        savings_str = fmt_price(savings) if savings > 0 else "Chưa có dữ liệu"
+        has_promo = original_price > 0 or discount_pct > 0 or savings > 0
+        if has_promo:
+            promo_lines = ""
+            if original_price > 0:
+                promo_lines += f"  Giá gốc thị trường: {fmt_price(original_price)} VNĐ\n"
+            if discount_pct > 0:
+                promo_lines += f"  Phần trăm giảm: {discount_pct:g}%\n"
+            if savings > 0:
+                promo_lines += f"  Tiền tiết kiệm: {fmt_price(savings)} VNĐ\n"
+        else:
+            promo_lines = "  Khuyến mãi: Không có (chỉ nêu giá bán, không nhắc giảm giá, giá gốc hay tiền tiết kiệm)\n"
         
         # Pre-format Markdown link sẵn cho LLM copy trực tiếp
         markdown_link = f"**[{name}]({link})**"
@@ -1761,9 +1797,7 @@ def format_search_results(docs) -> str:
             f"  Loại da phù hợp: {loai_da}\n"
             f"  Loại sản phẩm: {loai_sp}\n"
             f"  Giá bán trên hệ thống: {gia_str} VNĐ\n"
-            f"  Giá gốc thị trường: {gia_goc_str} VNĐ\n"
-            f"  Phần trăm giảm: {discount_pct:g}%\n"
-            f"  Tiền tiết kiệm: {savings_str} VNĐ\n"
+            f"{promo_lines}"
             f"  Thành phần nổi bật: {thanh_phan_short}\n"
             f"  Mô tả ngắn: {mo_ta_short}\n"
             f"  Hướng dẫn sử dụng: {hdsd}\n"
@@ -1926,6 +1960,29 @@ def is_retinol_request(text: str) -> bool:
 def is_vitamin_c_request(text: str) -> bool:
     normalized = _norm_vn_text(text)
     return any(k in normalized for k in ["vitamin c", "vit c", "ascorbic", "l-ascorbic", "ascorbyl"])
+
+
+_GENERIC_NAME_TOKENS = frozenset(
+    "kem duong sua rua mat nuoc can bang tay trang serum toner da cho chong nang na nhay cam dau kho mun lam diu "
+    "sach san pham mo hon hop thuong".split())
+
+
+def _fold_words(text: str) -> list:
+    import unicodedata
+    plain = unicodedata.normalize("NFKD", str(text or "")).replace("đ", "d").replace("Đ", "D")
+    plain = "".join(c for c in plain if not unicodedata.combining(c)).lower()
+    return re.findall(r"[a-z0-9]+", plain)
+
+
+def query_names_product(query: str, product_name: str) -> bool:
+    """Câu hỏi gọi đích danh sản phẩm: có cụm 2 từ liền nhau nằm trong tên và ít nhất một từ không phải từ chung."""
+
+    words = _fold_words(query)
+    name = " " + " ".join(_fold_words(product_name)) + " "
+    for a, b in zip(words, words[1:]):
+        if f" {a} {b} " in name and not (a in _GENERIC_NAME_TOKENS and b in _GENERIC_NAME_TOKENS):
+            return True
+    return False
 
 
 def is_explicit_nonfacial_request(text: str) -> bool:
@@ -2230,6 +2287,14 @@ def _store_support_generate(prompt: str, llms: list):
 
 
 # ─── Main Pipeline ───────────────────────────────────────────────────────────
+def _reply_language_note(message: str) -> str:
+    """Instruction appended to the final prompt so an English question gets an English answer."""
+    if not is_english(message):
+        return ""
+    return ("NGÔN NGỮ TRẢ LỜI: Khách viết bằng tiếng Anh. Viết toàn bộ câu trả lời bằng tiếng Anh tự nhiên; "
+            "giữ nguyên tên sản phẩm, link Markdown và giá.")
+
+
 def xu_ly_cau_hoi(message: str, msg_data: dict = None) -> dict:
     import time
     start_time = time.time()
@@ -2758,7 +2823,11 @@ def xu_ly_cau_hoi(message: str, msg_data: dict = None) -> dict:
         print("[ROUTE] GENERAL_CONVERSATION")
         # Check if we need a web search for general knowledge (e.g. gold prices, general questions)
         is_simple_chitchat = any(k in rewritten_query.lower() for k in ["chào", "hello", "hi", "cảm ơn", "cám ơn", "tạm biệt", "bye", "ráng đi", "cố lên", "admin", "shop ơi"])
-        if not is_simple_chitchat:
+        if _is_store_info_question(message) or _is_store_info_question(rewritten_query):
+            # The shop's own address/branches/contact come from STORE_FACTS; web results would be other businesses.
+            print("[WEB] Skipped: store info question is answered from STORE_FACTS")
+            docs = []
+        elif not is_simple_chitchat:
             print("[WEB] Fetching web search for general knowledge...")
             web_results_text = _format_web_results(_query_web(rewritten_query))
             docs = []
@@ -3049,7 +3118,10 @@ def xu_ly_cau_hoi(message: str, msg_data: dict = None) -> dict:
     for doc in other_docs:
         meta = doc.metadata or {}
 
-        if not is_explicit_nonfacial_request(rewritten_query) and is_nonfacial_doc(doc):
+        # Khách gọi đích danh sản phẩm: bỏ lọc loai_da và phi mặt cho sản phẩm đó (vẫn giữ lọc loại/brand/giá).
+        named = query_names_product(rewritten_query, meta.get('ten_san_pham', ''))
+
+        if not named and not is_explicit_nonfacial_request(rewritten_query) and is_nonfacial_doc(doc):
             print(f"[HARD FILTER] Excluded non-facial/makeup product: {meta.get('ten_san_pham')}")
             continue
         
@@ -3062,7 +3134,7 @@ def xu_ly_cau_hoi(message: str, msg_data: dict = None) -> dict:
 
         # SQL products are merged before the final rerank, so apply the same
         # profile constraint to them as to Chroma results.
-        if yc and yc.loai_da and not yc.is_routine:
+        if yc and yc.loai_da and not yc.is_routine and not named:
             p_skin = meta.get("loai_da", "")
             if not skin_type_compatible(str(p_skin), str(yc.loai_da)):
                 print(f"[HARD FILTER] Excluded skin mismatch: {meta.get('ten_san_pham')} ({p_skin} vs {yc.loai_da})")
@@ -3247,6 +3319,7 @@ def xu_ly_cau_hoi(message: str, msg_data: dict = None) -> dict:
     # 6. Apply system prompts based on Intent
     if intent == "GENERAL_CONVERSATION":
         prompt = GENERAL_CONVERSATION_SYSTEM_PROMPT \
+            .replace("{store_facts}", STORE_FACTS) \
             .replace("{rich_context}", rich_context) \
             .replace("{history}", chat_history_str or "Không có lịch sử trò chuyện trước đó.") \
             .replace("{web_results}", web_results_text or "Không có dữ liệu bổ sung.") \
@@ -3280,6 +3353,10 @@ def xu_ly_cau_hoi(message: str, msg_data: dict = None) -> dict:
                 .replace("{rich_context}", rich_context) \
                 .replace("{search_results}", format_search_results(final_merged_docs)) \
                 .replace("{user_question}", rewritten_query)
+
+    note = _reply_language_note(message)
+    if note:
+        prompt += "\n\n" + note
 
     answer = None
     current_time = time.time()
@@ -3390,6 +3467,14 @@ try:
     app.register_blueprint(label_bp)
 except Exception as _label_exc:  # pragma: no cover - optional module
     print(f"[WARN] label_service not registered: {type(_label_exc).__name__}")
+
+# Admin conflict-rule CRUD (/api/internal/conflict-rules). Isolated blueprint.
+try:
+    from conflict_rules_service.routes import conflict_rules_bp
+
+    app.register_blueprint(conflict_rules_bp)
+except Exception as _conflict_rules_exc:  # pragma: no cover - optional module
+    print(f"[WARN] conflict_rules_service not registered: {type(_conflict_rules_exc).__name__}")
 
 if agent_config.AGENT_V2:
     try:

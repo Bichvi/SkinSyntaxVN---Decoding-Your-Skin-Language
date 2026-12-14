@@ -10,6 +10,9 @@ import re
 import unicodedata
 from typing import Any
 
+from .language import is_english
+from .router import is_order_request
+
 
 def fold(value: Any) -> str:
     text = unicodedata.normalize('NFD', str(value or '').lower().replace('đ', 'd'))
@@ -69,22 +72,212 @@ def _has(text: str, term: str) -> bool:
     return bool(re.search(r'\b' + re.escape(term) + r'\b', fold(text)))
 
 
-def effective_profile(profile: dict, message: str, recent: list[dict]) -> dict:
+def _alias_entries(phrase: str, max_n: int = 4) -> list:
+    """Alias-registry entries named in a phrase; longest n-gram first, matched words are consumed.
+
+    N-grams shorter than 3 compact characters never match, so aliases such as "sa" or "b5" cannot fire by accident.
+    """
+    from graph_sync.ingredients import load_aliases, resolve_alias
+    aliases = load_aliases()
+    words = fold(phrase).split()
+    used = [False] * len(words)
+    found: list = []
+    for n in range(min(max_n, len(words)), 0, -1):
+        for i in range(len(words) - n + 1):
+            if any(used[i:i + n]):
+                continue
+            gram = ' '.join(words[i:i + n])
+            if len(gram.replace(' ', '')) < 3:
+                continue
+            entry = resolve_alias(gram, aliases)
+            if entry is not None:
+                for j in range(i, i + n):
+                    used[j] = True
+                found.append((i, entry))
+    found.sort(key=lambda pair: pair[0])
+    return [entry for _, entry in found]
+
+
+def _named_ingredients(phrase: str) -> list[str]:
+    """Display names (INCI or exclusion-group name) of the ingredients a phrase mentions."""
+    from chatbot_service.graph_tools import load_groups
+    names: list[str] = []
+    seen: set[str] = set()
+
+    def add(name: str) -> None:
+        if name and name.lower() not in seen:
+            seen.add(name.lower())
+            names.append(name)
+
+    for entry in _alias_entries(phrase):
+        # "nước" names product types (nước tẩy trang, nước hoa hồng), never an ingredient to avoid.
+        if entry.key != 'water':
+            add(entry.inci)
+    for group in load_groups().exclusion.values():
+        surfaces = [group.id, group.name, *(' '.join(parts) for parts in group.surfaces)]
+        if any(fold(s) and _has(phrase, fold(s)) for s in surfaces):
+            add(group.name)
+    return names
+
+
+_AVOID_CUE = re.compile(r'\b(?:di ung|tranh|khong chua|khong dung|kich ung voi|man cam voi|nhay cam voi)\b')
+_NEGATABLE_CUES = {'di ung', 'kich ung voi', 'man cam voi', 'nhay cam voi'}
+
+
+def _avoided_in_text(text: str) -> list[str]:
+    found: list[str] = []
+    for clause in re.split(r'[.,;!?\n]', str(text or '')):
+        folded = fold(clause)
+        cue = _AVOID_CUE.search(folded)
+        if not cue:
+            continue
+        if cue[0] in _NEGATABLE_CUES:
+            before = folded[:cue.start()].split()
+            if before and before[-1] in {'khong', 'chua', 'het'}:
+                continue
+        found.extend(_named_ingredients(' '.join(folded[cue.end():].split()[:8])))
+    return found
+
+
+_PREGNANCY = re.compile(
+    r'\b(?:mang thai|co thai|co bau|dang bau|me bau|ba bau|thai ky|cho con bu|dang cho bu|cho be bu'
+    r'|bau (?:\d+|thang|tuan)|pregnan\w*|breastfeed\w*)\b')
+
+
+def is_pregnant(text: str) -> bool:
+    """True when the customer says they are pregnant or breastfeeding, unless the mention is negated."""
+    folded = fold(text)
+    for match in _PREGNANCY.finditer(folded):
+        before = folded[:match.start()].split()[-2:]
+        if not {'khong', 'chua', 'het'} & set(before):
+            return True
+    return False
+
+
+# Already folded; INCI of these must not appear in a recommendation for a pregnant or breastfeeding customer.
+PREGNANCY_AVOID_TERMS = {
+    'retinol', 'retinal', 'retinaldehyde', 'tretinoin', 'retinoic acid', 'isotretinoin', 'adapalene',
+    'tazarotene', 'trifarotene', 'retinyl palmitate', 'retinyl retinoate', 'hydroxypinacolone retinoate',
+    'hydroquinone', 'salicylic acid',
+}
+PREGNANCY_NOTE = ('Bạn đang mang thai hoặc cho con bú nên mình đã loại các sản phẩm có retinoid (retinol, tretinoin, '
+                  'adapalene...), hydroquinone và BHA (salicylic acid). Trước khi dùng hoạt chất trị mụn hay làm sáng '
+                  'mới, bạn nên hỏi bác sĩ sản khoa hoặc da liễu.')
+PREGNANCY_NOTE_EN = ('You are pregnant or breastfeeding, so I left out products containing retinoids (retinol, tretinoin, '
+                     'adapalene...), hydroquinone and BHA (salicylic acid). Before starting any new acne or brightening '
+                     'active, please ask your obstetrician or dermatologist.')
+
+_EN_PROFILE_VALUES = {
+    'Da dầu': 'Oily skin', 'Da khô': 'Dry skin', 'Da hỗn hợp': 'Combination skin', 'Da nhạy cảm': 'Sensitive skin',
+    'Mụn': 'Acne', 'Thâm': 'Dark spots', 'Dễ kích ứng': 'Easily irritated',
+}
+_EN_GROUPS = (('serum', 'serums'), ('tinh chat', 'serums'), ('toner', 'toners'), ('nuoc can bang da', 'toners'),
+              ('sua rua mat', 'cleansers'), ('tay trang mat', 'makeup removers'), ('chong nang da mat', 'sunscreens'),
+              ('kem', 'moisturizers'), ('gel', 'moisturizers'), ('dau duong', 'moisturizers'),
+              ('mat na giay', 'sheet masks'), ('ho tro tri mun', 'acne care products'))
+
+_RX_DRUGS = [
+    ('isotretinoin', 'isotretinoin'), ('accutane', 'accutane'), ('roaccutane', 'roaccutane'), ('acnotin', 'acnotin'),
+    ('doxycycline', 'doxycycline'), ('minocycline', 'minocycline'), ('tetracycline', 'tetracycline'),
+    ('azithromycin', 'azithromycin'), ('spironolactone', 'spironolactone'), ('finasteride', 'finasteride'),
+    ('prednisolone', 'prednisolone'), ('prednisone', 'prednisone'), ('methylprednisolone', 'methylprednisolone'),
+    ('medrol', 'medrol'), ('dexamethasone', 'dexamethasone'),
+]
+_ISOTRETINOIN_FAMILY = {'isotretinoin', 'accutane', 'roaccutane', 'acnotin'}
+_RX_GENERIC = [(r'khang sinh', 'kháng sinh đường uống'), (r'corticoid|corticosteroid', 'corticoid'), (r'thuoc', 'thuốc uống')]
+_RX_DOSING = re.compile(
+    r'\b(?:lieu|bao nhieu mg|mg moi ngay|tu mua|tu uong|tu dung|mua o dau|mua duoc khong|uong duoc khong|uong the nao'
+    r'|uong bao nhieu|cach uong|ke don|ke toa)\b|\d\s*mg\b')
+
+
+def rx_drug_reply(message: str) -> str | None:
+    """Refuse dosing or self-medication questions about systemic prescription drugs; a plain mention is fine."""
+    words = fold(message)
+    if not _RX_DOSING.search(words):
+        return None
+    name = next((label for key, label in _RX_DRUGS if re.search(r'\b' + key + r'\b', words)), None)
+    if name is None and re.search(r'\b(?:uong|vien)\b', words):
+        name = next((label for pattern, label in _RX_GENERIC if re.search(r'\b(?:' + pattern + r')\b', words)), None)
+    if name is None:
+        return None
+    text = (f'Mình không thể hướng dẫn liều dùng hay cách tự dùng {name} vì đây là thuốc kê đơn: bác sĩ cần thăm khám, '
+            'chỉ định và theo dõi trong suốt quá trình dùng. Bạn đừng tự mua thuốc về uống nhé.')
+    if name in _ISOTRETINOIN_FAMILY:
+        text += ' Isotretinoin có thể gây dị tật thai nhi nên tuyệt đối không dùng khi đang hoặc dự định mang thai.'
+    return text + (' Nếu bạn đang điều trị theo chỉ định của bác sĩ, mình có thể gợi ý sữa rửa mặt dịu nhẹ, '
+                   'kem dưỡng ẩm và kem chống nắng phù hợp để dùng kèm.')
+
+
+_PRONOUN = r'(?:toi|minh|tui|em|e|t|mk|mik|mjk)'
+_W = r'[\wÀ-ỹ]'
+_BUDGET_RE = re.compile(
+    r'(?<!' + _W + r')(?:ngân sách|ngan sach|budget|tối đa|toi da|maximum|max|dưới|duoi|under|below|less than'
+    r'|trong tầm|trong tam|tầm|tam|khoảng|khoang|không quá|khong qua|ko quá|ko qua|k quá|k qua|chưa tới|chua toi)(?!' + _W + r')'
+    r'[^\d]{0,20}(\d[\d.,]*)\s*'
+    r'(?:(k|nghìn|nghin|ngàn|ngan)(?!' + _W + r')|(tr|triệu|trieu|củ|cu)(?:(\d{1,3})(?!\d)|(?!' + _W + r')))?',
+    re.I)
+
+
+def _budget_in(text: str) -> int:
+    """First valid budget phrase in one message, in VND; a unit-less number counts only from 10.000 up."""
+    for match in _BUDGET_RE.finditer(text):
+        raw, thousand, million, tail = match.groups()
+        raw = raw.rstrip('.,')
+        if not raw:
+            continue
+        if thousand:
+            number = _to_float(raw)
+            amount = number * 1000
+        elif million:
+            number = _to_float(raw)
+            amount = number * 1_000_000 + (int(tail) / 10 ** len(tail) * 1_000_000 if tail else 0)
+        else:
+            digits = re.sub(r'\D', '', raw)
+            amount = int(digits) if digits else 0
+            if amount < 10_000:
+                continue
+        if amount > 0:
+            return int(amount)
+    return 0
+
+
+def _to_float(raw: str) -> float:
+    try:
+        return float(raw.replace(',', '.'))
+    except ValueError:
+        return float(re.sub(r'\D', '', raw) or 0)
+
+
+_REQUEST_NEED = re.compile(r'\bcho da (?:dau|hon hop|kho|nhay cam|mun)\b|\b(?:tri|giam|ngua|chong|mo) (?:vet )?(?:mun|tham)\b'
+                           r'|\bfor (?:my |an? )?(?:oily|dry|combination|sensitive|acne)\b')
+
+
+def effective_profile(profile: dict, message: str, recent: list[dict], *, recommending: bool = False) -> dict:
+    """recommending: the storefront already classified the turn as a recommendation request (no product code)."""
     out = dict(profile)
     avoid = list(out.get('avoid_ingredients') or [])
     texts = [r.get('content', '') for r in recent if r.get('role') == 'user'] + [message]
     for text in texts:
         words = fold(text)
-        self_report = bool(re.search(r'\b(?:da (?:cua )?(?:toi|minh|tui|em)|(?:toi|minh|tui|em) (?:co |thuoc |la )?da)\b|^da (?:dau|kho|hon hop|nhay cam|thuong)\b', words))
-        words = re.sub(r'\bda (?:cua )?(?:toi|minh|tui|em)\b', 'da', words)
+        self_report = bool(re.search(
+            r'\b(?:da (?:cua )?' + _PRONOUN + r'|' + _PRONOUN + r' (?:co |thuoc |la )?da'
+            r'|i have|i ve got|i m|im|i am|my skin|my face)\b|^da (?:dau|kho|hon hop|nhay cam|thuong)\b', words))
+        # In a recommendation request, "serum cho da khô / trị mụn" is the customer's own need even without "da mình";
+        # elsewhere "Cho Da Nhạy Cảm" is usually part of a product name.
+        self_report = self_report or (recommending and bool(_REQUEST_NEED.search(words)))
+        words = re.sub(r'\bda (?:cua )?' + _PRONOUN + r'\b', 'da', words)
         for pattern, skin in [(r'\bda (?:dau|hon hop dau)\b', 'Da dầu'), (r'\bda kho\b', 'Da khô'),
-                              (r'\bda hon hop\b', 'Da hỗn hợp'), (r'\bda nhay cam\b', 'Da nhạy cảm')]:
+                              (r'\bda hon hop\b', 'Da hỗn hợp'), (r'\bda nhay cam\b', 'Da nhạy cảm'),
+                              (r'\boily\b', 'Da dầu'), (r'\bdry\b', 'Da khô'),
+                              (r'\b(?:combination|combo skin)\b', 'Da hỗn hợp'), (r'\bsensitive\b', 'Da nhạy cảm')]:
             if self_report and re.search(pattern, words):
                 out['skin_type'] = skin
                 break
         concerns = list(out.get('concerns') or [])
-        for key, label in [('mun', 'Mụn'), ('tham', 'Thâm'), ('de kich ung', 'Dễ kích ứng')]:
-            if self_report and _has(words, key) and label not in concerns:
+        for key, label in [(r'mun|(?:acne|breakouts?|pimples?)(?! (?:scars?|marks?))', 'Mụn'),
+                           (r'tham(?! (?:khao|gia|quan|kham|my))|dark spots?|hyperpigmentation|acne scars?|post acne marks?', 'Thâm'),
+                           (r'de kich ung', 'Dễ kích ứng')]:
+            if self_report and re.search(r'\b(?:' + key + r')\b', words) and label not in concerns:
                 concerns.append(label)
         if concerns:
             out['concerns'] = concerns
@@ -92,20 +285,27 @@ def effective_profile(profile: dict, message: str, recent: list[dict]) -> dict:
             for name, aliases in _AVOID.items():
                 if any(_has(words, alias) for alias in aliases) and name not in avoid:
                     avoid.append(name)
-        match = re.search(r'(?:ngân sách|ngan sach|tối đa|toi da|dưới|duoi|tầm|tam)[^\d]{0,20}(\d[\d.,]*)\s*(k|nghìn|ngàn|trieu|triệu)?', text, re.I)
-        if match:
-            raw, unit = match.groups()
-            if unit and fold(unit) == 'trieu':
-                amount = float(raw.replace(',', '.')) * 1_000_000
-            elif unit:
-                amount = float(raw.replace(',', '.')) * 1000
-            else:
-                amount = int(re.sub(r'\D', '', raw))
-            if amount > 0:
-                out['budget_max'] = int(amount)
+        for name in _avoided_in_text(text):
+            if name.lower() not in {a.lower() for a in avoid}:
+                avoid.append(name)
+        if is_pregnant(text):
+            out['pregnant'] = True
+        amount = _budget_in(text)
+        if amount:
+            out['budget_max'] = amount
     if avoid:
         out['avoid_ingredients'] = avoid
     return out
+
+
+def _en_value(value: Any) -> str:
+    return _EN_PROFILE_VALUES.get(str(value), str(value))
+
+
+def _en_group(category: str | None) -> str:
+    # First segment of "Serum / Tinh Chất": every alias of the same group maps to the same English word.
+    head = fold(str(category or '').split('/')[0])
+    return next((word for key, word in _EN_GROUPS if head == key), 'products')
 
 
 def _card(product: dict) -> dict:
@@ -115,7 +315,18 @@ def _card(product: dict) -> dict:
     }
 
 
-def _profile_text(profile: dict) -> str:
+def _profile_text(profile: dict, lang: str = 'vi') -> str:
+    if lang == 'en':
+        parts = []
+        if profile.get('skin_type'):
+            parts.append('Skin type: ' + _en_value(profile['skin_type']))
+        if profile.get('concerns'):
+            parts.append('Skin concerns: ' + ', '.join(_en_value(c) for c in profile['concerns']))
+        if profile.get('avoid_ingredients'):
+            parts.append('Ingredients to avoid: ' + ', '.join(profile['avoid_ingredients']))
+        if profile.get('budget_max'):
+            parts.append('Maximum budget: ' + _money(profile['budget_max']))
+        return '\n'.join(parts)
     parts = []
     if profile.get('skin_type'):
         parts.append('Loại da: ' + profile['skin_type'])
@@ -128,7 +339,14 @@ def _profile_text(profile: dict) -> str:
     return '\n'.join(parts)
 
 
-def _ingredients(product: dict) -> str:
+def _ingredients(product: dict, lang: str = 'vi') -> str:
+    if lang == 'en':
+        if not product.get('ingredients_verified'):
+            return 'The catalog has no full INCI list, so I could not verify the ingredients you want to avoid.'
+        text = product.get('ingredients_text', '')
+        named = [name for name in ('Niacinamide', 'Panthenol', 'Centella Asiatica Extract', 'Ascorbic Acid',
+                                   'Sodium Hyaluronate', 'Glycerin') if _has(text, fold(name))]
+        return 'INCI includes: ' + ', '.join(named[:3]) + '.' if named else 'The catalog has an INCI list to check against.'
     if not product.get('ingredients_verified'):
         return 'Catalog chưa có INCI đầy đủ; mình chưa xác minh được thành phần cần tránh.'
     text = product.get('ingredients_text', '')
@@ -137,7 +355,37 @@ def _ingredients(product: dict) -> str:
     return 'INCI có: ' + ', '.join(named[:3]) + '.' if named else 'Đã có INCI trong catalog để đối chiếu.'
 
 
-def _recommend(context: dict, profile: dict, message: str, recent: list[dict]) -> dict:
+# Already folded: (INCI terms, name words) per customer concern label.
+_CONCERN_SIGNALS = {
+    'mun': (('salicylic acid', 'niacinamide', 'azelaic acid', 'zinc pca', 'melaleuca alternifolia', 'sulfur'),
+            ('mun', 'acne', 'bha')),
+    'tham': (('niacinamide', 'ascorbic acid', 'ascorbyl glucoside', '3 o ethyl ascorbic acid', 'sodium ascorbyl phosphate',
+              'magnesium ascorbyl phosphate', 'tranexamic acid', 'alpha arbutin', 'arbutin', 'glycyrrhiza glabra'),
+             ('tham', 'sang', 'brightening', 'vitamin c')),
+    'de kich ung': (('panthenol', 'centella asiatica extract', 'allantoin', 'ceramide'),
+                    ('diu', 'phuc hoi', 'soothing')),
+}
+
+
+def _concern_hits(product: dict, concerns: list) -> int:
+    """Number of the customer's concerns for which the product shows an INCI or name signal."""
+    inci, name = product.get('ingredients_text') or '', product.get('name') or ''
+    hits = 0
+    for concern in concerns:
+        terms, words = _CONCERN_SIGNALS.get(fold(concern), ((), ()))
+        if any(_has(inci, t) for t in terms) or any(_has(name, w) for w in words):
+            hits += 1
+    return hits
+
+
+def _recommend(context: dict, profile: dict, message: str, recent: list[dict], lang: str = 'vi') -> dict:
+    en = lang == 'en'
+    if en and not profile.get('skin_type') and profile.get('concerns'):
+        return {'text': 'I noted the concerns you want to improve: ' + ', '.join(_en_value(c) for c in profile['concerns']) + '. Could you tell me your skin type (oily, dry, combination or sensitive) so I can pick suitable products?', 'cards': []}
+    if en and not profile.get('skin_type'):
+        return {'text': "I don't have your skin type for this consultation yet. What is your skin type, and what would you like to improve, so I can pick suitable products?", 'cards': []}
+    if not profile.get('skin_type') and profile.get('concerns'):
+        return {'text': 'Mình đã ghi nhận vấn đề bạn muốn cải thiện: ' + ', '.join(profile['concerns']) + '. Bạn cho mình biết thêm loại da của bạn (dầu, khô, hỗn hợp hay nhạy cảm) để mình chọn sản phẩm phù hợp nhé?', 'cards': []}
     if not profile.get('skin_type'):
         return {'text': 'Mình chưa có thông tin loại da của bạn trong cuộc tư vấn này. Bạn thuộc loại da nào và đang muốn cải thiện vấn đề gì để mình chọn sản phẩm phù hợp?', 'cards': []}
     count = requested_count(message, recent)
@@ -149,6 +397,8 @@ def _recommend(context: dict, profile: dict, message: str, recent: list[dict]) -
         if isinstance(p, dict) and p.get('brand') and _has(message, fold(p['brand']))))
     brand_keys = {fold(b) for b in brands}
     avoids = set().union(*(avoid_terms(v) for v in profile.get('avoid_ingredients') or []))
+    if profile.get('pregnant'):
+        avoids |= PREGNANCY_AVOID_TERMS
     budget = profile.get('budget_max')
     picked, missing = [], 0
     for product in context.get('products') or []:
@@ -177,31 +427,48 @@ def _recommend(context: dict, profile: dict, message: str, recent: list[dict]) -
     def rank(p):
         same = int(bool(fold(profile.get('skin_type')) and fold(profile['skin_type']) in fold(p.get('skin_type'))))
         calming = sum(_has(p.get('ingredients_text', ''), t) for t in ('panthenol', 'centella asiatica extract', 'allantoin'))
-        return (-same, -calming)
+        return (-_concern_hits(p, profile.get('concerns') or []), -same, -calming)
     picked.sort(key=rank)
     chosen = picked[:count]
-    group = category.split('/')[0].strip().lower() if category else 'sản phẩm'
-    if brands:
-        group += ' của ' + ', '.join(brands)
-    if len(chosen) == count:
-        intro = f'Mình gợi ý {count} {group} để bạn tham khảo theo thông tin đã cung cấp.'
+    if en:
+        group = _en_group(category)
+        if brands:
+            group += ' from ' + ', '.join(brands)
+        if len(chosen) == count:
+            intro = f'Here are {count} {group} for you to consider, based on the information you gave.'
+        else:
+            intro = f'I could verify {len(chosen)}/{count} {group} that meet your criteria in the available data; that is not enough to give {count} options.'
+        if context.get('unavailable'):
+            intro = "I couldn't check the catalog currently shown in the store; please try again later."
     else:
-        intro = f'Mình xác minh được {len(chosen)}/{count} {group} đáp ứng điều kiện trong dữ liệu hiện có; chưa đủ để đưa {count} lựa chọn.'
-    if context.get('unavailable'):
-        intro = 'Mình chưa kiểm tra được catalog đang hiển thị tại cửa hàng; bạn thử lại sau nhé.'
-    lines = [intro, _profile_text(profile)]
+        group = category.split('/')[0].strip().lower() if category else 'sản phẩm'
+        if brands:
+            group += ' của ' + ', '.join(brands)
+        if len(chosen) == count:
+            intro = f'Mình gợi ý {count} {group} để bạn tham khảo theo thông tin đã cung cấp.'
+        else:
+            intro = f'Mình xác minh được {len(chosen)}/{count} {group} đáp ứng điều kiện trong dữ liệu hiện có; chưa đủ để đưa {count} lựa chọn.'
+        if context.get('unavailable'):
+            intro = 'Mình chưa kiểm tra được catalog đang hiển thị tại cửa hàng; bạn thử lại sau nhé.'
+    lines = [intro, _profile_text(profile, lang)]
+    if profile.get('pregnant'):
+        lines.append(PREGNANCY_NOTE_EN if en else PREGNANCY_NOTE)
     for idx, product in enumerate(chosen, 1):
-        lines.append(f"{idx}. **{product['name']}** (SKU {product['id']}) — {_money(product['price'])}. {_ingredients(product)}")
+        lines.append(f"{idx}. **{product['name']}** (SKU {product['id']}) — {_money(product['price'])}. {_ingredients(product, lang)}")
     if missing:
-        lines.append(f'Có {missing} sản phẩm thiếu INCI, nên mình chưa dùng chúng để xác nhận điều kiện tránh thành phần.')
+        lines.append(f'{missing} products lack INCI data, so I did not use them to confirm the ingredients-to-avoid condition.' if en else f'Có {missing} sản phẩm thiếu INCI, nên mình chưa dùng chúng để xác nhận điều kiện tránh thành phần.')
     if not context.get('complete', True):
-        lines.append('Danh sách catalog kiểm tra được còn giới hạn; mình không kết luận cửa hàng chỉ có từng này sản phẩm.')
-    if chosen:
+        lines.append('The catalog list I could check is limited; I am not concluding that the store only carries these products.' if en else 'Danh sách catalog kiểm tra được còn giới hạn; mình không kết luận cửa hàng chỉ có từng này sản phẩm.')
+    if chosen and en:
+        lines.append('This is a catalog data check and does not guarantee a product will not irritate any individual; please check the actual label before use.')
+    elif chosen:
         lines.append('Đây là đối chiếu dữ liệu catalog, chưa bảo đảm sản phẩm không gây kích ứng cho từng người; bạn kiểm tra nhãn thực tế trước khi dùng.')
     return {'text': '\n\n'.join(v for v in lines if v), 'cards': [_card(p) for p in chosen]}
 
 
-def _product(context: dict, profile: dict) -> dict:
+def _product(context: dict, profile: dict, lang: str = 'vi') -> dict:
+    if lang == 'en':
+        return _product_en(context, profile)
     pid = str(context.get('requested_id') or '')
     product = next((p for p in context.get('products') or [] if str(p.get('id')) == pid), None)
     if not product:
@@ -233,6 +500,37 @@ def _product(context: dict, profile: dict) -> dict:
     return {'text': '\n\n'.join(lines), 'cards': [_card(product)]}
 
 
+def _product_en(context: dict, profile: dict) -> dict:
+    pid = str(context.get('requested_id') or '')
+    product = next((p for p in context.get('products') or [] if str(p.get('id')) == pid), None)
+    if not product:
+        return {'text': f"I couldn't verify a product with code {pid} currently shown in the store. Please check the code or send the product label.", 'cards': []}
+    lines = [f"**{product['name']}** (SKU {pid}), price {_money(product['price'])}."]
+    if product.get('ingredients_verified'):
+        lines.append('INCI stored in the catalog: ' + product['ingredients_text'])
+    else:
+        lines.append(_ingredients(product, 'en'))
+    if product.get('usage'):
+        lines.append('Usage from the catalog: ' + product['usage'])
+    is_hair = bool(re.search(r'\b(toc|hair)\b', fold(product.get('category', '') + ' ' + product['name'])))
+    if is_hair:
+        lines.append('To judge suitability, is your hair dry and frizzy, damaged by perming or dyeing, or do you have another need? I have no data on your hair condition.')
+    elif profile.get('skin_type'):
+        lines.append(_profile_text(profile, 'en'))
+        if profile.get('budget_max') and product['price'] > profile['budget_max']:
+            lines.append('This product is above the maximum budget you gave.')
+        avoids = set().union(*(avoid_terms(v) for v in profile.get('avoid_ingredients') or []))
+        hits = [v for v in profile.get('avoid_ingredients') or [] if any(_has(product.get('ingredients_text', ''), a) for a in avoid_terms(v))]
+        if hits:
+            lines.append('The INCI contains an ingredient you want to avoid: ' + ', '.join(hits) + '; I do not recommend this product for the conditions you gave.')
+        elif avoids and product.get('ingredients_verified'):
+            lines.append('I do not see the ingredients to avoid in the stored INCI; you still need to check the actual label. A label for sensitive skin does not guarantee it will not irritate.')
+        lines.append('There is not enough evidence to say for sure that it suits or treats your skin concerns; I do not infer new benefits from a single ingredient.')
+    else:
+        lines.append('Please tell me your skin type and the concerns you care about so I can judge suitability; I have no information about your skin yet.')
+    return {'text': '\n\n'.join(lines), 'cards': [_card(product)]}
+
+
 def _cart(ctx: Any) -> dict:
     cart = ctx.cart_snapshot
     if not cart:
@@ -259,6 +557,9 @@ def reply(ctx: Any, message: str, recent: list[dict]) -> dict | None:
     words = fold(message)
     if is_greeting(message):
         return {'text': 'Syna chào bạn! Bạn cần mình hỗ trợ gì hôm nay?', 'cards': []}
+    rx_text = rx_drug_reply(message)
+    if rx_text:
+        return {'text': rx_text, 'cards': []}
     catalog = getattr(ctx, 'catalog_context', {}) or {}
     support = getattr(ctx, 'verified_support', {}) or {}
     # A combined purchase request must continue through the commerce agent, not be swallowed here.
@@ -278,11 +579,15 @@ def reply(ctx: Any, message: str, recent: list[dict]) -> dict | None:
         return {'text': text + ' Kết luận chỉ áp dụng cho phần chữ đã đọc, không tự điền chữ bị thiếu.', 'cards': []}
     if catalog.get('source') != 'storefront' or mutation:
         return None
-    profile = effective_profile(ctx.skin_profile, message, recent)
+    # An order message (cancel/track order #...) must never get the product or recommendation canned answer.
+    if is_order_request(message):
+        return None
+    profile = effective_profile(ctx.skin_profile, message, recent, recommending=catalog.get('kind') == 'recommend')
+    lang = 'en' if is_english(message) else 'vi'
     if catalog.get('kind') == 'recommend':
-        return _recommend(catalog, profile, message, recent)
+        return _recommend(catalog, profile, message, recent, lang)
     if catalog.get('kind') == 'product':
-        return _product(catalog, profile)
+        return _product(catalog, profile, lang)
     if catalog.get('kind') == 'cart':
         return _cart(ctx)
     return None
