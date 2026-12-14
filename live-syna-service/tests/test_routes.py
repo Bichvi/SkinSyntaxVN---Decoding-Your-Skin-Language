@@ -1,3 +1,5 @@
+import logging
+
 import pytest
 
 from app import create_app
@@ -28,7 +30,7 @@ class BoomService:
 @pytest.fixture
 def make_client():
     def _make(service, token=TOKEN):
-        return create_app(Settings(token, "", (), 12.0), service=service).test_client()
+        return create_app(Settings(token, (), (), 12.0), service=service).test_client()
 
     return _make
 
@@ -62,7 +64,7 @@ def test_non_json_body_400(make_client):
 
 
 def test_no_llm_keys_returns_llm_unavailable():
-    c = create_app(Settings("t", "", (), 12.0)).test_client()
+    c = create_app(Settings("t", (), (), 12.0)).test_client()
     r = c.post(URL, json={"question": "q", "products": [P]}, headers={"X-Internal-Token": "t"})
     assert r.status_code == 200 and r.get_json() == {"ok": False, "reason": "llm_unavailable"}
 
@@ -119,3 +121,62 @@ def test_skin_type_kept_truncated_and_defaulted(make_client):
     assert len(svc.seen[1][0]["skin_type"]) == 120
     client.post(URL, json={"question": "q", "products": [P]}, headers=AUTH)
     assert svc.seen[1][0]["skin_type"] == ""
+
+
+def test_empty_service_token_logs_warning(caplog):
+    caplog.set_level(logging.WARNING, logger="live_syna")
+    create_app(Settings("", (), (), 12.0), service=FakeService())
+    assert "LIVE_SYNA_SERVICE_TOKEN" in caplog.text and "401" in caplog.text
+
+
+def test_token_set_logs_no_token_warning(caplog):
+    caplog.set_level(logging.WARNING, logger="live_syna")
+    create_app(Settings("t", (), (), 12.0), service=FakeService())
+    assert "LIVE_SYNA_SERVICE_TOKEN" not in caplog.text
+
+
+class _RateLimited:
+    model_name = "first"
+
+    def __init__(self):
+        self.calls = 0
+
+    def invoke(self, messages):
+        self.calls += 1
+        raise RuntimeError("Error code: 429 - rate limit")
+
+
+class _Good:
+    model_name = "second"
+
+    def __init__(self):
+        self.calls = 0
+
+    def invoke(self, messages):
+        self.calls += 1
+
+        class R:
+            content = '{"answer": "Chào", "product_ids": ["103"]}'
+
+        return R()
+
+
+def test_create_app_wires_pool_cooldown(monkeypatch):
+    import app as app_module
+
+    first, second = _RateLimited(), _Good()
+    seen = {}
+
+    def fake_build(groq, google, timeout_s=None):
+        seen["timeout_s"] = timeout_s
+        return [first, second]
+
+    monkeypatch.setattr(app_module, "build_clients", fake_build)
+    client = create_app(Settings(TOKEN, ("g",), (), 9.0)).test_client()
+    body = {"question": "q", "products": [P]}
+    r1 = client.post(URL, json=body, headers=AUTH)
+    assert r1.get_json()["ok"] is True and r1.get_json()["answer"] == "Chào"
+    r2 = client.post(URL, json=body, headers=AUTH)
+    assert r2.get_json()["ok"] is True
+    assert first.calls == 1 and second.calls == 2
+    assert seen["timeout_s"] == 9.0
