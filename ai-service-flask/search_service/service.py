@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import sys
 import threading
 import time
 import unicodedata
@@ -116,10 +117,28 @@ def _on_invalidate(message: dict) -> None:
     logger.info("search caches invalidated scope=%s ids=%d", message.get("scope"), len(message.get("ids") or []))
 
 
+CONFLICT_RULE_SCOPES = frozenset({"conflict_rules", "*"})
+
+
+def _on_conflict_rules_invalidate(message: dict) -> None:
+    """Admin edited the conflict rules (any worker): drop this process's rule set and what was built from it."""
+
+    if message.get("scope") not in CONFLICT_RULE_SCOPES:
+        return
+    from graph_sync.conflicts import invalidate_rule_set_cache
+
+    invalidate_rule_set_cache()
+    graph_router = sys.modules.get("chatbot_service.graph_router")
+    if graph_router is not None:                       # its ToolDeps hold a RuleSet; rebuild lazily
+        graph_router._runtime = None
+    logger.info("conflict rule set invalidated scope=%s", message.get("scope"))
+
+
 def start_invalidation_listener() -> None:
     """Subscribe this worker process to ``cache:invalidate`` (idempotent per process)."""
 
     pubsub.register_handler(_on_invalidate)
+    pubsub.register_handler(_on_conflict_rules_invalidate)
     pubsub.start_listener()
 
 

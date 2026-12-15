@@ -227,6 +227,7 @@ require_once $backendRoot . '/app/controllers/AdminInventoryController.php';
 require_once $backendRoot . '/app/controllers/AdminTagController.php';
 require_once $backendRoot . '/app/controllers/AdminSearchOpsController.php';
 require_once $backendRoot . '/app/controllers/LiveController.php';
+require_once $backendRoot . '/app/controllers/AdminConflictRuleController.php';
 if (is_file($backendRoot . '/app/services/VnpayService.php')) {
     require_once $backendRoot . '/app/services/VnpayService.php';
 }
@@ -912,6 +913,14 @@ switch ($r) {
         break;
 
     case 'admin_sp_xoa':
+    case 'admin_conflict_rules':
+        (new AdminConflictRuleController($pdo))->index();
+        break;
+
+    case 'admin_conflict_rules_api':
+        (new AdminConflictRuleController($pdo))->api();
+        break;
+
     case 'admin_sp_delete': // alias: form Xóa của danhsachSP.php gọi tên này
         (new QuanTriController($pdo))->adminProductDelete();
         break;

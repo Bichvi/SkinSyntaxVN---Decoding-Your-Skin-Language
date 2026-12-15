@@ -102,6 +102,13 @@ $menuGroups = [
                 'active' => strpos($currentRoute, 'admin_search_ops') === 0,
             ],
             [
+                'route' => 'admin_conflict_rules',
+                'icon' => 'bi bi-exclamation-triangle-fill',
+                'label' => 'Xung đột thành phần',
+                'meta' => 'Luật cảnh báo giỏ hàng',
+                'active' => strpos($currentRoute, 'admin_conflict_rules') === 0,
+            ],
+            [
                 'route' => 'admin_inventory_batches',
                 'icon' => 'bi bi-calendar2-range-fill',
                 'label' => 'Kho & Lô hàng',

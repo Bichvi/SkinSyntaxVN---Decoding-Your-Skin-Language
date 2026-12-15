@@ -188,23 +188,32 @@ def run_ids(args: argparse.Namespace, settings: Settings) -> int:
     return _run_ids(args, settings)
 
 
+def compute_conflict_pairs() -> tuple[list[Any], dict[str, str], Any]:
+    """Merged rule set (YAML + enabled admin rules) -> (pairs, ``{key: inci}`` names, rule set).
+    Shared by ``--conflicts-only`` and ``conflict_apply.apply_conflict_rules``."""
+
+    from .conflicts import load_rule_set, validate_keys
+
+    rule_set = load_rule_set()
+    pairs = conflict_pairs()
+    aliases = load_aliases()
+    names = {e.key: e.inci for e in aliases.values()}
+    unknown = validate_keys(rule_set, aliases.keys())
+    if unknown:
+        log.warning("conflict rules use ingredient keys missing from ingredient_aliases.yaml: %s", sorted(unknown))
+    return pairs, names, rule_set
+
+
 def run_conflicts_only(args: argparse.Namespace, settings: Settings) -> int:
     """``--conflicts-only`` (U09): rewrite just the CONFLICTS_WITH edges. A small targeted write (~60 edges,
     no product or SIMILAR_TO traffic - the Neo4j container sits near its memory limit); idempotent; Mongo is not read."""
 
-    from .conflicts import load_rule_set, validate_keys
-
     started = time.perf_counter()
-    pairs = conflict_pairs()
-    aliases = load_aliases()
-    names = {e.key: e.inci for e in aliases.values()}
-    unknown = validate_keys(load_rule_set(), aliases.keys())
-    if unknown:
-        log.warning("conflict rules use ingredient keys missing from ingredient_aliases.yaml: %s", sorted(unknown))
+    pairs, names, rule_set = compute_conflict_pairs()
     by_severity: dict[str, int] = {}
     for pair in pairs:
         by_severity[pair.severity] = by_severity.get(pair.severity, 0) + 1
-    summary: dict[str, Any] = {"rules": len(load_rule_set().rules), "conflict_pairs": len(pairs),
+    summary: dict[str, Any] = {"rules": len(rule_set.rules), "conflict_pairs": len(pairs),
                                "by_severity": dict(sorted(by_severity.items()))}
     if not args.dry_run:
         driver = _driver(settings)

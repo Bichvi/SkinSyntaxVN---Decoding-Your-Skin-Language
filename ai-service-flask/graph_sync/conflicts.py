@@ -7,9 +7,12 @@ older ``CONFLICT_RULES`` of ``recommendation_service/knowledge/ingredient_rules.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import logging
+import time
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 from typing import Any, Iterable, Mapping, Sequence
 
 import yaml
@@ -21,6 +24,9 @@ SEVERITIES = ("low", "medium", "high")          # ascending
 TIMINGS = ("same_routine", "same_session", "ok_alternate_days")
 EVIDENCE_LEVELS = ("limited", "moderate", "strong")
 NO_RANK_LIMIT = 10_000
+RULESET_TTL_SECONDS = 60
+
+log = logging.getLogger(__name__)
 
 
 class RuleError(ValueError):
@@ -88,9 +94,35 @@ def _load_raw(path: str) -> dict[str, Any]:
         return yaml.safe_load(handle) or {}
 
 
-def load_rule_set(path: Path | str | None = None) -> RuleSet:
+def rule_field_errors(item: Mapping[str, Any]) -> dict[str, str]:
+    """Field -> message for the severity/timing/evidence/advice_vi/source checks shared by YAML and admin rules."""
+
+    errors: dict[str, str] = {}
+    severity, timing = str(item.get("severity")), str(item.get("timing"))
+    evidence = str(item.get("evidence") or "moderate")
+    if severity not in SEVERITIES:
+        errors["severity"] = f"bad severity {severity!r}"
+    if timing not in TIMINGS:
+        errors["timing"] = f"bad timing {timing!r}"
+    if evidence not in EVIDENCE_LEVELS:
+        errors["evidence"] = f"bad evidence {evidence!r}"
+    for needed in ("advice_vi", "source"):
+        if not str(item.get(needed) or "").strip():
+            errors[needed] = f"{needed} is required"
+    return errors
+
+
+def yaml_groups(raw: Mapping[str, Any]) -> dict[str, list[str]]:
+    return {str(k): [str(x) for x in (v or [])] for k, v in (raw.get("groups") or {}).items()}
+
+
+def load_yaml_groups() -> dict[str, list[str]]:
+    return yaml_groups(_load_raw(str(CONFLICT_RULES_PATH)))
+
+
+def _load_yaml_rule_set(path: Path | str | None = None) -> RuleSet:
     raw = _load_raw(str(path or CONFLICT_RULES_PATH))
-    groups = {str(k): [str(x) for x in (v or [])] for k, v in (raw.get("groups") or {}).items()}
+    groups = yaml_groups(raw)
     rules: list[ConflictRule] = []
     seen: set[str] = set()
     for item in raw.get("rules") or []:
@@ -98,21 +130,13 @@ def load_rule_set(path: Path | str | None = None) -> RuleSet:
         if not rid or rid in seen:
             raise RuleError(f"duplicate or missing rule id: {rid!r}")
         seen.add(rid)
-        severity, timing = str(item.get("severity")), str(item.get("timing"))
-        if severity not in SEVERITIES:
-            raise RuleError(f"{rid}: bad severity {severity!r}")
-        if timing not in TIMINGS:
-            raise RuleError(f"{rid}: bad timing {timing!r}")
-        evidence = str(item.get("evidence") or "moderate")
-        if evidence not in EVIDENCE_LEVELS:
-            raise RuleError(f"{rid}: bad evidence {evidence!r}")
-        for needed in ("advice_vi", "source"):
-            if not str(item.get(needed) or "").strip():
-                raise RuleError(f"{rid}: {needed} is required")
+        for message in rule_field_errors(item).values():
+            raise RuleError(f"{rid}: {message}")
         rules.append(ConflictRule(
             id=rid, a=_expand(item.get("a"), groups, f"{rid}.a"), b=_expand(item.get("b"), groups, f"{rid}.b"),
-            severity=severity, timing=timing, advice_vi=str(item["advice_vi"]).strip(),
-            source=str(item["source"]).strip(), evidence=evidence,
+            severity=str(item.get("severity")), timing=str(item.get("timing")),
+            advice_vi=str(item["advice_vi"]).strip(), source=str(item["source"]).strip(),
+            evidence=str(item.get("evidence") or "moderate"),
         ))
     return RuleSet(
         rules=tuple(rules),
@@ -120,6 +144,88 @@ def load_rule_set(path: Path | str | None = None) -> RuleSet:
         ignore_categories=frozenset(str(x) for x in (raw.get("ignore_categories") or [])),
         rinse_off_categories=frozenset(str(x) for x in (raw.get("rinse_off_categories") or [])),
     )
+
+
+FALLBACK_TTL_SECONDS = 10      # YAML-only fallback after a Mongo failure: retry soon
+CUSTOM_FIND_MAX_MS = 500       # cap on the custom rules query
+
+_rule_set_cache: tuple[float, RuleSet] | None = None     # (expires_at monotonic, rule set)
+_rule_set_lock = Lock()                                  # guards the cache slot (held only for swaps)
+_refresh_lock = Lock()                                   # one thread rebuilds at a time
+
+
+_generation = 0
+
+
+def invalidate_rule_set_cache() -> None:
+    global _rule_set_cache, _generation
+    with _rule_set_lock:
+        _rule_set_cache = None
+        _generation += 1
+
+
+def _build_rule_set(path: Path | str | None) -> tuple[RuleSet, bool]:
+    """``(rule set, custom_ok)``; ``custom_ok`` False when Mongo failed and only YAML rules are returned."""
+
+    base = _load_yaml_rule_set(path)
+    try:
+        from . import custom_rules
+        from .ingredients import load_aliases
+
+        db = custom_rules.get_db()
+        if db is not None:
+            known = {entry.key for entry in load_aliases().values()}
+            custom = custom_rules.load_custom_rules(db, load_yaml_groups(), known)
+            if custom:
+                return replace(base, rules=base.rules + tuple(custom)), True
+    except Exception as exc:  # Mongo down / bad data: YAML rules only
+        log.warning("custom conflict rules unavailable: %s", type(exc).__name__)
+        return base, False
+    return base, True
+
+
+def _fresh_cache() -> RuleSet | None:
+    cached = _rule_set_cache
+    if cached is not None and time.monotonic() < cached[0]:
+        return cached[1]
+    return None
+
+
+def load_rule_set(path: Path | str | None = None, *, include_custom: bool | None = None) -> RuleSet:
+    """YAML rules, then (when ``include_custom``; default = no explicit ``path``) the admin rules from Mongo.
+
+    Cached for ``RULESET_TTL_SECONDS`` (``FALLBACK_TTL_SECONDS`` after a Mongo failure). Stale-while-revalidate:
+    once expired, one thread rebuilds while the others keep the previous value; only the first load (or the first
+    after an invalidation) waits for the rebuild.
+    """
+
+    global _rule_set_cache
+    if include_custom is None:
+        include_custom = path is None
+    if not include_custom:
+        return _load_yaml_rule_set(path)
+    fresh = _fresh_cache()
+    if fresh is not None:
+        return fresh
+    stale = _rule_set_cache
+    if stale is not None:
+        if not _refresh_lock.acquire(blocking=False):
+            return stale[1]                      # another thread is refreshing
+    else:
+        _refresh_lock.acquire()                  # nothing to serve: wait for the refresher
+    try:
+        fresh = _fresh_cache()
+        if fresh is not None:                    # refreshed while we waited
+            return fresh
+        started = _generation
+        merged, ok = _build_rule_set(path)
+        ttl = RULESET_TTL_SECONDS if ok else FALLBACK_TTL_SECONDS
+        with _rule_set_lock:
+            if started == _generation:           # not invalidated while building
+                _rule_set_cache = (time.monotonic() + ttl, merged)
+        return merged
+    finally:
+        _refresh_lock.release()
 
 
 def expand_pairs(rule_set: RuleSet | None = None) -> list[Pair]:

@@ -323,9 +323,17 @@ class CartAnalyzeService:
         self.catalog = catalog
         self.cache = cache
         self.text_loader = text_loader
-        self.rule_set = rule_set or load_rule_set()
+        self._rule_set = rule_set          # None = follow the (TTL-cached, admin-editable) shared rule set
         self.routine = routine or load_routine()
         self.co_purchase_enabled = config.SEARCH_CO_PURCHASE_ENABLED if co_purchase_enabled is None else co_purchase_enabled
+
+    @property
+    def rule_set(self) -> RuleSet:
+        return self._rule_set if self._rule_set is not None else load_rule_set()
+
+    @rule_set.setter
+    def rule_set(self, value: RuleSet | None) -> None:
+        self._rule_set = value
 
     # -- categories
     def _categories(self, ids: Sequence[str]) -> dict[str, list[str]]:
