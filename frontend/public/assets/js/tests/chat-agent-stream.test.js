@@ -117,6 +117,18 @@ test('sends the current product context with each agent turn', async () => {
   assert.equal(body.scan_message_id, 'ls-a-1');
 });
 
+test('sends the shown product ids only when given', async () => {
+  const bodies = [];
+  const { agent } = loadAgent((_url, options) => {
+    bodies.push(JSON.parse(options.body));
+    return Promise.resolve({ ok: true, body: new ReadableStream({ start(c) { c.close(); } }) });
+  });
+  await agent.send({ message: 'cái thứ 2 dùng được không?', recentShownProductIds: ['11', '22'] });
+  await agent.send({ message: 'hi' });
+  assert.deepEqual(bodies[0].recent_shown_product_ids, ['11', '22']);
+  assert.equal('recent_shown_product_ids' in bodies[1], false);
+});
+
 test('clarification keeps options without repeating a question already in the bubble', () => {
   const { agent, document } = loadAgent();
   const target = document.createElement('div');

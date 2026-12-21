@@ -1,6 +1,6 @@
 """U09: ``POST /api/cart/analyze`` - ingredient conflicts between cart products + missing routine steps.
 
-* Conflicts: Neo4j ``CONFLICTS_WITH`` edges (``graph_sync --conflicts-only`` from ``data/graph/conflict_rules.yaml``).
+* Conflicts: Neo4j ``CONFLICTS_WITH`` edges (``graph_sync --conflicts-only`` from ``data/graph/conflict_rules.json``).
   Neo4j down -> the same rules evaluated in Python on ingredient text read from Mongo, and as a last resort the
   older ``recommendation_service.knowledge`` rules; ``degraded=true``.
 * Routine: category chains (catalog snapshot, graph as backup) against ``data/graph/routine_steps.yaml``.
@@ -87,7 +87,7 @@ def cache_digest(req: CartRequest) -> str:
 
 def adjust_severity(severity: str, chain_a: Iterable[str], chain_b: Iterable[str], rule_set: RuleSet) -> str | None:
     """Wash-off products touch the skin briefly: if either product is wash-off the conflict is one level lower
-    (``None`` = dropped). Heuristic documented in conflict_rules.yaml."""
+    (``None`` = dropped). Heuristic documented in conflict_rules.json."""
 
     if (set(chain_a) | set(chain_b)) & rule_set.rinse_off_categories:
         return lower_severity(severity)

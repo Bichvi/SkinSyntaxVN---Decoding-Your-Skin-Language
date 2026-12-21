@@ -1,0 +1,128 @@
+{
+  "version": "1.1.0",
+  "compiled_on": "2026-12-21",
+  "medical_review": "not_independently_reviewed",
+  "scope_vi": "Lưu ý khi định dùng hai sản phẩm riêng trên cùng vùng da. Không suy ra độ an toàn của công thức phối hợp hoặc thay đổi chỉ định điều trị.",
+  "method_vi": "SkinSyntax tổng hợp từ các nguồn bên dưới. Mức ưu tiên, thời điểm, vị trí thành phần và cách giảm mức cho sản phẩm rửa trôi là quy ước của hệ thống. Vị trí không cho biết nồng độ.",
+  "groups": {
+    "retinoids": ["retinol", "retinal", "tretinoin", "adapalene"],
+    "cosmetic_retinoids": ["retinol", "retinal"],
+    "ahas": ["aha", "glycolic_acid", "lactic_acid", "mandelic_acid"],
+    "bha": ["salicylic_acid"],
+    "exfoliating_acids": ["aha", "glycolic_acid", "lactic_acid", "mandelic_acid", "salicylic_acid"],
+    "vitamin_c": ["ascorbic_acid"],
+    "benzoyl_peroxide": ["benzoyl_peroxide"]
+  },
+  "rank_limits": {
+    "aha": 14, "glycolic_acid": 14, "lactic_acid": 10, "mandelic_acid": 14,
+    "salicylic_acid": 20, "ascorbic_acid": 12, "copper_tripeptide_1": 15
+  },
+  "ignore_categories": ["cham_soc_toc_va_da_dau", "trang_diem", "duong_moi"],
+  "rinse_off_categories": ["sua_rua_mat", "tay_trang", "mat_na_rua", "sua_tam", "xa_phong", "dau_goi_va_dau_xa", "tay_te_bao_chet_moi"],
+  "rules": [
+    {
+      "id": "retinoid_aha",
+      "a": ["retinoids"], "b": ["ahas"],
+      "severity": "high", "timing": "same_routine", "evidence": "moderate",
+      "advice_vi": "Nếu sản phẩm AHA dùng để tẩy tế bào chết, dùng thêm khi đang dùng retinoid có thể khiến da khô và dễ kích ứng hơn.",
+      "basis_vi": "AAD hướng dẫn về tẩy da chết khi dùng retinol hoặc retinoid kê đơn. Áp dụng theo nhóm, chưa xét nồng độ từng AHA.",
+      "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home"
+    },
+    {
+      "id": "retinoid_bha",
+      "a": ["retinoids"], "b": ["salicylic_acid"],
+      "severity": "high", "timing": "same_routine", "evidence": "moderate",
+      "advice_vi": "Bôi axit salicylic và retinoid lên cùng vùng da có thể gây kích ứng. Nếu đang điều trị, hãy hỏi bác sĩ trước khi phối hợp.",
+      "basis_vi": "DermNet lưu ý khi phối hợp axit salicylic với retinoid bôi tại chỗ trên cùng vùng da.",
+      "source": "https://dermnetnz.org/topics/salicylic-acid"
+    },
+    {
+      "id": "tretinoin_benzoyl_peroxide",
+      "a": ["tretinoin"], "b": ["benzoyl_peroxide"],
+      "severity": "medium", "timing": "same_session", "evidence": "moderate",
+      "advice_vi": "Benzoyl peroxide có thể làm giảm độ ổn định của một số công thức tretinoin khi có ánh sáng. Hãy kiểm tra hướng dẫn của từng sản phẩm.",
+      "basis_vi": "Martin và cộng sự (1998) thử độ ổn định của các công thức cụ thể trong phòng thí nghiệm. Không áp dụng kết quả này cho adapalene.",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/9990414/"
+    },
+    {
+      "id": "retinoid_benzoyl_peroxide",
+      "a": ["cosmetic_retinoids"], "b": ["benzoyl_peroxide"],
+      "severity": "medium", "timing": "same_session", "evidence": "limited",
+      "advice_vi": "Bôi benzoyl peroxide cùng lúc với retinol hoặc retinal có thể làm da đỏ, khô, bong tróc và giảm hiệu quả sản phẩm. Nếu cần dùng cả hai, có thể tách benzoyl peroxide buổi sáng, retinol buổi tối.",
+      "basis_vi": "British Skin Foundation khuyên không bôi cùng lúc benzoyl peroxide và retinol. Nguồn chỉ nêu retinol, nhóm áp dụng thêm cho retinal vì cùng nhóm retinoid mỹ phẩm.",
+      "source": "https://www.britishskinfoundation.org.uk/resources/which-pharmaceutical-skincare-you-shouldnt-mix-and-why"
+    },
+    {
+      "id": "aha_bha_stack",
+      "a": ["ahas"], "b": ["salicylic_acid"],
+      "severity": "medium", "timing": "same_session", "evidence": "limited",
+      "advice_vi": "Nếu cả hai sản phẩm đều tẩy tế bào chết, dùng chồng AHA và BHA có thể khiến da đỏ rát. Hãy kiểm tra tần suất dùng trên nhãn.",
+      "basis_vi": "Suy ra từ hướng dẫn chung của AAD về tránh tẩy tế bào chết quá mức.",
+      "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home"
+    },
+    {
+      "id": "aha_aha_stack",
+      "a": ["ahas"], "b": ["ahas"],
+      "severity": "low", "timing": "same_session", "evidence": "limited",
+      "advice_vi": "Hai sản phẩm có AHA khác nhau. Nếu cả hai đều tẩy tế bào chết, dùng chồng có thể làm da dễ kích ứng.",
+      "basis_vi": "Suy ra từ hướng dẫn chung của AAD về tránh tẩy tế bào chết quá mức.",
+      "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home"
+    },
+    {
+      "id": "vitamin_c_acids",
+      "a": ["ascorbic_acid"], "b": ["exfoliating_acids"],
+      "severity": "low", "timing": "same_session", "evidence": "limited",
+      "advice_vi": "Nếu da dễ châm chích, hãy lưu ý khi dùng vitamin C dạng axit ascorbic cùng sản phẩm tẩy da chết chứa axit.",
+      "basis_vi": "Khuyến nghị của The Ordinary về vitamin C trực tiếp và axit tẩy da chết. Không mở rộng sang dẫn xuất vitamin C.",
+      "source": "https://theordinary.com/en-gb/blog/vitamin-c-skincare.html"
+    },
+    {
+      "id": "benzoyl_peroxide_vitamin_c",
+      "a": ["benzoyl_peroxide"], "b": ["ascorbic_acid"],
+      "severity": "medium", "timing": "same_session", "evidence": "limited",
+      "advice_vi": "Benzoyl peroxide có thể oxy hóa vitamin C dạng axit ascorbic khi bôi cùng lúc, làm giảm hiệu quả của vitamin C.",
+      "basis_vi": "Bác sĩ da liễu Zoe Diana Draelos (Dermatology Times, 2016) khuyên không bôi vitamin C và benzoyl peroxide cùng lúc. Đây là ý kiến chuyên gia, chưa phải thử nghiệm lâm sàng.",
+      "source": "https://dermatologytimes.com/view/facial-care-advice-patients-acne"
+    },
+    {
+      "id": "benzoyl_peroxide_acids",
+      "a": ["benzoyl_peroxide"], "b": ["ahas"],
+      "severity": "low", "timing": "same_session", "evidence": "limited",
+      "advice_vi": "Nếu đang dùng benzoyl peroxide, tẩy tế bào chết bằng AHA có thể khiến da khô hơn.",
+      "basis_vi": "Áp dụng hướng dẫn chung của AAD về tẩy tế bào chết khi dùng benzoyl peroxide.",
+      "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home"
+    },
+    {
+      "id": "benzoyl_peroxide_bha",
+      "a": ["benzoyl_peroxide"], "b": ["salicylic_acid"],
+      "severity": "medium", "timing": "same_session", "evidence": "moderate",
+      "advice_vi": "Bôi benzoyl peroxide và axit salicylic lên cùng vùng da có thể gây kích ứng. Nếu đang điều trị, hãy hỏi bác sĩ trước khi phối hợp.",
+      "basis_vi": "DermNet nêu cụ thể benzoyl peroxide trong lưu ý khi dùng axit salicylic.",
+      "source": "https://dermnetnz.org/topics/salicylic-acid"
+    },
+    {
+      "id": "retinoid_vitamin_c",
+      "a": ["cosmetic_retinoids"], "b": ["ascorbic_acid"],
+      "severity": "low", "timing": "same_session", "evidence": "limited",
+      "advice_vi": "Với da nhạy cảm, bôi cùng lúc retinol hoặc retinal và vitamin C dạng axit ascorbic có thể gây châm chích.",
+      "basis_vi": "Khuyến nghị của The Ordinary về khả năng dung nạp khi dùng retinoid mỹ phẩm với vitamin C trực tiếp.",
+      "source": "https://theordinary.com/en-be/blog/definitive-guide-using-retinoids.html"
+    },
+    {
+      "id": "retinoid_retinoid",
+      "a": ["cosmetic_retinoids"], "b": ["cosmetic_retinoids"],
+      "severity": "low", "timing": "same_session", "evidence": "limited",
+      "advice_vi": "Retinol và retinal cùng thuộc nhóm retinoid. Dùng chồng hai sản phẩm có thể làm da dễ kích ứng.",
+      "basis_vi": "Khuyến nghị của The Ordinary về dùng nhiều retinoid trong cùng quy trình chăm sóc da.",
+      "source": "https://theordinary.com/en-be/blog/definitive-guide-using-retinoids.html"
+    },
+    {
+      "id": "copper_peptide_vitamin_c",
+      "a": ["copper_tripeptide_1"], "b": ["ascorbic_acid"],
+      "severity": "low", "timing": "same_session", "evidence": "limited",
+      "advice_vi": "Một số serum peptide đồng có hướng dẫn dùng riêng với vitamin C dạng axit ascorbic. Hãy đối chiếu hướng dẫn của hãng trên sản phẩm của bạn.",
+      "basis_vi": "Ví dụ từ hướng dẫn Multi-Peptide + Copper Peptides 1% của The Ordinary. Khả năng phối hợp phụ thuộc công thức.",
+      "source": "https://theordinary.com/en-us/multi-peptide-copper-peptides-1-serum-100625.html"
+    }
+  ]
+}

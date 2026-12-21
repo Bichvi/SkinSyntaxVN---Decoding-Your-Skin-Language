@@ -1,7 +1,9 @@
-"""Active-ingredient conflict rules (U09): YAML -> ingredient-key pairs, plus the pure evaluation used by
+"""Active-ingredient conflict rules (U09): JSON -> ingredient-key pairs, plus the pure evaluation used by
 the cart analysis. No database access.
 
-``data/graph/conflict_rules.yaml`` is the reviewed source. ``rules.conflict_pairs()`` merges it with the
+``data/graph/conflict_rules.json`` is the base source: every rule carries a public ``source`` link and ``basis_vi`` (what
+that source says). It is compiled by the team, not reviewed by a dermatologist. JSON is read by the YAML parser (YAML is
+a superset), so tests may still pass small YAML files. ``rules.conflict_pairs()`` merges it with the
 older ``CONFLICT_RULES`` of ``recommendation_service/knowledge/ingredient_rules.py`` (kept compatible).
 """
 
@@ -19,7 +21,7 @@ import yaml
 
 from .normalize import DATA_DIR
 
-CONFLICT_RULES_PATH = DATA_DIR / "conflict_rules.yaml"
+CONFLICT_RULES_PATH = DATA_DIR / "conflict_rules.json"
 SEVERITIES = ("low", "medium", "high")          # ascending
 TIMINGS = ("same_routine", "same_session", "ok_alternate_days")
 EVIDENCE_LEVELS = ("limited", "moderate", "strong")

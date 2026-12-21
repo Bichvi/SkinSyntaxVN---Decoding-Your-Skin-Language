@@ -172,6 +172,31 @@ _SCAN_VERDICTS = {"good", "caution", "avoid", "neutral", "unknown"}
 _SCAN_PRODUCT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 
 
+def _guest_shown_products(value: Any) -> list[dict]:
+    """Validated product cards a guest's widget says were just shown (a guest has no stored state)."""
+    if not isinstance(value, list):
+        return []
+    shown: list[dict] = []
+    for item in value:
+        if not isinstance(item, dict):
+            continue
+        idx, product_id, name = item.get("idx"), item.get("id"), item.get("name")
+        if isinstance(idx, bool) or not isinstance(idx, int) or idx < 1:
+            continue
+        if not isinstance(product_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", product_id):
+            continue
+        if not isinstance(name, str):
+            continue
+        entry: dict = {"idx": idx, "id": product_id, "name": name[:200]}
+        price = item.get("price")
+        if isinstance(price, (int, float)) and not isinstance(price, bool) and price >= 0:
+            entry["price"] = price
+        shown.append(entry)
+        if len(shown) == 6:
+            break
+    return shown
+
+
 def _scanned_product(value: Any) -> dict:
     """Strict sanitizer for the ingredient-label scan summary forwarded by PHP; {} when invalid or empty."""
     if not isinstance(value, dict):
@@ -485,6 +510,9 @@ def chat_agent():
         verified_support=data.get("verified_support") if isinstance(data.get("verified_support"), dict) else {},
         checkout_turns=conversation_checkout_turns(conversation),
     )
+    guest_shown = _guest_shown_products(data.get("shown_products")) if claims is None else []
+    if guest_shown:
+        context.state.last_shown_products = guest_shown
 
     def generate() -> Iterator[str]:
         started = False
@@ -494,7 +522,8 @@ def chat_agent():
             yield from _stream_turn(
                 graph=None, context=context, message=message, history=history,
                 recent_turns=recent_turns, legacy_payload=legacy_payload,
-                conversation_id=conversation_id, profile=profile, state_store=_get_state_store(),
+                conversation_id=conversation_id, profile=profile,
+                state_store=None if guest_shown else _get_state_store(),
             )
         finally:
             if not started and claims is not None and claims.em.strip() and conversation_id:

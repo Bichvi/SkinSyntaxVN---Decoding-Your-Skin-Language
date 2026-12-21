@@ -26,7 +26,16 @@ TOOLS = {
 def test_prompt_version_set():
     from agent_graph.prompts import PROMPT_VERSION
 
-    assert PROMPT_VERSION == "2026-12-14.2"
+    assert PROMPT_VERSION == "2026-12-15.1"
+
+
+def test_agent_prompt_forbids_whole_store_superlatives_from_partial_search():
+    from agent_graph.prompts import AGENT_PROMPT
+
+    assert "không phải toàn bộ cửa hàng" in AGENT_PROMPT
+    for claim in ('"rẻ nhất"', '"duy nhất"', '"bán chạy nhất"'):
+        assert claim in AGENT_PROMPT
+    assert "trong các sản phẩm mình tìm được" in AGENT_PROMPT and "among the products I found" in AGENT_PROMPT
 
 
 def test_agent_prompt_has_no_create_order_promise():

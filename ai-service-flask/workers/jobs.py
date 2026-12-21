@@ -29,7 +29,7 @@ logger = logging.getLogger("ops_jobs")
 
 SERVICE_ROOT = Path(__file__).resolve().parents[1]            # /app in the container
 GRAPH_DIR = SERVICE_ROOT / "data" / "graph"
-CONFLICT_RULES = GRAPH_DIR / "conflict_rules.yaml"
+CONFLICT_RULES = GRAPH_DIR / "conflict_rules.json"
 DICTIONARY_FILES = ("synonyms.yaml", "ingredient_aliases.yaml", "ingredient_groups.yaml", "ingredient_rules.yaml")
 EXIT_LOCKED = 3
 _COUNT_LINE = re.compile(r"^\s*([a-z_]+):\s*(-?\d+(?:\.\d+)?)\s*$")
@@ -289,7 +289,7 @@ def _sha256(path: Path) -> str:
 
 
 def config_watch() -> dict[str, Any]:
-    """YAML changed -> conflict rules: ``--conflicts-only`` + invalidate; dictionary/aliases: invalidate (reload)."""
+    """File changed -> conflict rules: ``--conflicts-only`` + invalidate; dictionary/aliases: invalidate (reload)."""
 
     detail: dict[str, Any] = {"conflict_rules": "unchanged", "dictionary": "unchanged"}
     if CONFLICT_RULES.is_file():

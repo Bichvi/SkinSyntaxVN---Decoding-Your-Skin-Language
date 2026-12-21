@@ -35,6 +35,9 @@ $idolRoutes = [
     'admin_ai_idol_toggle_reward_campaign' => ['POST', 'toggleRewardCampaign'],
     'admin_ai_idol_live_deals' => ['GET', 'liveDeals'],
     'admin_ai_idol_save_live_deal' => ['POST', 'saveLiveDeal'],
+    'admin_ai_idol_reruns' => ['GET', 'reruns'],
+    'admin_ai_idol_rerun_start' => ['POST', 'startRerun'],
+    'admin_ai_idol_rerun_stop' => ['POST', 'stopRerun'],
 ];
 if (!isset($idolRoutes[$r])) {
     return false;

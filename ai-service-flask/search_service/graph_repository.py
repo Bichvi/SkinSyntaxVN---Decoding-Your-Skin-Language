@@ -145,7 +145,7 @@ ORDER BY same_leaf DESC, s.score DESC LIMIT $limit
 """
 
 # (6) U09 cart analysis. Conflicts between cart products through (Ingredient)-[:CONFLICTS_WITH]-(Ingredient)
-# edges (graph_sync --conflicts-only, data/graph/conflict_rules.yaml). Same result as UNWIND ids x ids with
+# edges (graph_sync --conflicts-only, data/graph/conflict_rules.json). Same result as UNWIND ids x ids with
 # id1 < id2, but anchored on the id lists so the planner seeks both products by id. Ranks come back so
 # cart_analyze can drop pH-adjuster-style hits (rank_limits of the rules file); grouping/severity is Python.
 CART_CONFLICTS = """

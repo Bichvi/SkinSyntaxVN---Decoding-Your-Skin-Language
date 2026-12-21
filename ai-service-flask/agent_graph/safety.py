@@ -13,9 +13,10 @@ from .grounding import _alias_entries, effective_profile, fold, is_pregnant
 
 logger = logging.getLogger(__name__)
 
-_IRRITATION_CUES = re.compile(r'\b(?:do rat|chau chich|bong rat|rat bong|chay nang|sung do|noi man do|nong rat)\b')
+_IRRITATION_CUES = re.compile(r'\b(?:do rat|chau chich|bong rat|rat bong|chay nang|sung do|noi man do|nong rat'
+                           r'|rat do|bong troc|ri dich|sung dau|sau (?:khi )?(?:lan kim|vi kim|peel|laser|tay da hoa hoc))\b')
 _SEVERITY_ORDER = {'high': 0, 'medium': 1, 'low': 2}
-# Meaning of conflict_rules.yaml "timing", spelled out: models read a bare "same routine" as "same evening".
+# Meaning of conflict_rules.json "timing", spelled out: models read a bare "same routine" as "same evening".
 _TIMING_VI = {
     'same_routine': 'không dùng cả hai trong cùng một ngày, kể cả khi tách sáng và tối; chỉ dùng xen kẽ theo ngày',
     'same_session': 'không bôi chồng trong cùng một buổi; tách sáng và tối là được',

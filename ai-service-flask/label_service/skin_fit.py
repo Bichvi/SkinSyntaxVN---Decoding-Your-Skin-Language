@@ -113,7 +113,7 @@ def normalize_profile(raw: Mapping | None, override: Mapping | None = None) -> P
 class Matcher:
     keys: frozenset[str]
     rank_max: int | None = None
-    key_limits: Mapping[str, int] | None = None   # per-key limits (conflict_rules.yaml rank_limits)
+    key_limits: Mapping[str, int] | None = None   # per-key limits (conflict_rules.json rank_limits)
 
     def hit(self, key: str, rank: int | None) -> bool:
         if key not in self.keys:
@@ -186,7 +186,7 @@ def _yaml(path: Path | str) -> dict[str, Any]:
 
 
 def group_table() -> dict[str, tuple[str, ...]]:
-    """Group name -> ingredient keys: conflict_rules.yaml ``groups`` plus ingredient_groups.yaml ``exclusion_groups``.
+    """Group name -> ingredient keys: conflict_rules.json ``groups`` plus ingredient_groups.yaml ``exclusion_groups``.
 
     Exclusion groups expand keys/roles/key_contains/key_suffix against ingredient_aliases.yaml (see its header).
     """

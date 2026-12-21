@@ -1521,3 +1521,43 @@ def test_single_knowledge_intent_still_goes_to_legacy_only():
     assert len(legacy_calls) == 1
     assert not model.calls
     assert [data["text"] for kind, data in events if kind == "token"] == ["Shop giao toàn quốc nhé!"]
+
+
+_IRRITATED_MESSAGE = "Da mình đang bong tróc, rát đỏ sau khi lăn kim hôm qua, tối nay bôi vitamin C 20% với AHA được không?"
+
+
+@pytest.fixture
+def hermetic_rules(monkeypatch):
+    from graph_sync import conflicts
+    real = conflicts.load_rule_set
+    # An explicit path loads only the reviewed YAML rules, never the admin rules stored in the database.
+    monkeypatch.setattr(conflicts, "load_rule_set", lambda *a, **k: real(conflicts.CONFLICT_RULES_PATH))
+
+
+def _run_routine_with(message: str, final_text: str):
+    model = ScriptedChatModel(responses=[
+        scripted_tool_call("search_products", {"query": "gel rửa mặt"}, "s1"),
+        scripted_tool_call("search_products", {"query": "kem dưỡng"}, "s2"),
+        AIMessage(content=final_text),
+    ])
+    graph = build_graph(ScriptedRouter(output("ADVISE")), lambda tools: model.bind_tools(tools),
+                        lambda *_args: {"answer": "legacy"})
+    ctx = _routine_ctx()
+    events = list(run_turn(graph, message=message, ctx=ctx, history=[], recent_turns=[], legacy_payload={}))
+    return events, ctx
+
+
+def test_safety_concern_and_answer_naming_no_card_emits_no_product_list(hermetic_rules):
+    events, _ctx = _run_routine_with(_IRRITATED_MESSAGE, "Bạn nên ngưng vitamin C và AHA, dùng B5, centella, ceramide.")
+    assert _card_ids(events) == []
+
+
+def test_neutral_message_and_answer_naming_no_card_still_emits_all_cards(hermetic_rules):
+    events, _ctx = _run_routine_with("Xếp routine sáng/tối cho da của mình", "Bạn xem các gợi ý bên dưới nhé.")
+    assert _card_ids(events) == [["266", "1000", "4365", "12", "151"]]
+
+
+def test_safety_concern_and_answer_naming_one_card_emits_only_that_card(hermetic_rules):
+    events, _ctx = _run_routine_with(
+        _IRRITATED_MESSAGE, "Bạn có thể dùng Gel Rửa Mặt Cosrx Tràm Trà pH Thấp 150ml để làm dịu da.")
+    assert _card_ids(events) == [["4365"]]

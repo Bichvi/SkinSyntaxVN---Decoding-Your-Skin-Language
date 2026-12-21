@@ -22,7 +22,7 @@ from .config import MAX_STEPS, TURN_TIMEOUT_S
 from .language import is_english
 from .prompts import AGENT_PROMPT, render
 from .router import RouterOutput, classify, fold
-from .safety import build_safety_notes, reroute_knowledge
+from .safety import build_safety_notes, has_safety_concern, reroute_knowledge
 from .state import ConvState, StateStore, product_price
 from .tools import ToolContext, _wrapped, build_tools
 
@@ -302,7 +302,12 @@ def _flush_cards(state: GraphState, text: str | None = None) -> None:
     pending, ctx.pending_cards = ctx.pending_cards, []
     if not pending:
         return
-    cards = (cards_named_in(text, pending) if text else []) or pending
+    cards = cards_named_in(text, pending) if text else []
+    if not cards:
+        # An answer that names no product while the customer has a safety concern must not attach unvetted cards.
+        if has_safety_concern(state["message"], state.get("recent_turns") or []):
+            return
+        cards = pending
     unique, seen = [], set()
     for card in cards:
         pid = str(card.get("id") or "")

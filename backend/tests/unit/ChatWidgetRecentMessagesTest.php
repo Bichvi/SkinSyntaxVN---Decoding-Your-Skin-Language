@@ -20,4 +20,11 @@ $check('recentUserMessages is not conditioned on userLoggedIn', !str_contains($o
 $check('recentUserMessages keeps the last 3 previous messages cut to 400 chars',
     str_contains($option, '.slice(0, -1).slice(-3)') && str_contains($option, '.slice(0, 400)'));
 
+$pos = strpos($view, 'recentShownProductIds:');
+$check('widget sends recentShownProductIds', $pos !== false);
+$option = $pos === false ? '' : substr($view, $pos, 700);
+$check('recentShownProductIds is sent to guests only', str_contains($option, '!userLoggedIn'));
+$check('recentShownProductIds reads the latest product list, max 6 ids',
+    str_contains($option, '.products') && str_contains($option, '.slice(0, 6)') && str_contains($option, 'String('));
+
 exit($fail === 0 ? 0 : 1);

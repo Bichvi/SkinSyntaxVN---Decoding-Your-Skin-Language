@@ -111,6 +111,7 @@
         conversation_id: options.conversationId || undefined,
         current_product_id: options.currentProductId || undefined,
         recent_user_messages: options.recentUserMessages || undefined,
+        recent_shown_product_ids: options.recentShownProductIds || undefined,
         scan_message_id: options.scanMessageId || undefined
       })
     }).then(readResponse).catch(function (error) {

@@ -198,6 +198,7 @@ if (in_array($r, [
     'admin_ai_idol_publish_video', 'admin_ai_idol_toggle_publish',
     'admin_ai_idol_reward_campaign', 'admin_ai_idol_save_reward_campaign', 'admin_ai_idol_toggle_reward_campaign',
     'admin_ai_idol_live_deals', 'admin_ai_idol_save_live_deal',
+    'admin_ai_idol_reruns', 'admin_ai_idol_rerun_start', 'admin_ai_idol_rerun_stop',
     'admin_ai_idol_products_query', 'admin_ai_idol_approve_platform', 'admin_ai_product_videos',
     'admin_ai_idol_job_retry_repair', 'admin_ai_idol_job_rewrite', 'admin_ai_idol_job_cancel'
 ], true)) {
@@ -226,8 +227,8 @@ require_once $backendRoot . '/app/controllers/QuanTriController.php';
 require_once $backendRoot . '/app/controllers/AdminInventoryController.php';
 require_once $backendRoot . '/app/controllers/AdminTagController.php';
 require_once $backendRoot . '/app/controllers/AdminSearchOpsController.php';
-require_once $backendRoot . '/app/controllers/LiveController.php';
 require_once $backendRoot . '/app/controllers/AdminConflictRuleController.php';
+require_once $backendRoot . '/app/controllers/LiveController.php';
 if (is_file($backendRoot . '/app/services/VnpayService.php')) {
     require_once $backendRoot . '/app/services/VnpayService.php';
 }
@@ -912,7 +913,6 @@ switch ($r) {
         (new AdminSearchOpsController($pdo))->index();
         break;
 
-    case 'admin_sp_xoa':
     case 'admin_conflict_rules':
         (new AdminConflictRuleController($pdo))->index();
         break;
@@ -921,6 +921,7 @@ switch ($r) {
         (new AdminConflictRuleController($pdo))->api();
         break;
 
+    case 'admin_sp_xoa':
     case 'admin_sp_delete': // alias: form Xóa của danhsachSP.php gọi tên này
         (new QuanTriController($pdo))->adminProductDelete();
         break;

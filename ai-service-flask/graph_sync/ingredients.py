@@ -14,7 +14,7 @@ from .normalize import DATA_DIR, slugify
 
 ALIASES_PATH = DATA_DIR / "ingredient_aliases.yaml"
 MAX_INGREDIENTS = 30
-# Actives whose conflict rules have no rank limit (data/graph/conflict_rules.yaml): a 0.1% retinol cream lists retinol
+# Actives whose conflict rules have no rank limit (data/graph/conflict_rules.json): a 0.1% retinol cream lists retinol
 # far down the INCI list, so these are kept even after the first MAX_INGREDIENTS entries.
 ALWAYS_KEPT = frozenset({"retinol", "retinal", "tretinoin", "adapalene", "benzoyl_peroxide"})
 MAX_WORDS = 6        # longer fragments are descriptive sentences, not ingredient names

@@ -22,7 +22,7 @@
           "ingredients": {"type": "array", "maxItems": 4, "items": {"type": "string"}},
           "rule_id": {"type": "string"},
           "advice_code": {"type": "string", "description": "same as rule_id"},
-          "advice_vi": {"type": "string", "description": "Vietnamese advice text from conflict_rules.yaml (escape in views)"},
+          "advice_vi": {"type": "string", "description": "Vietnamese advice text from conflict_rules.json (escape in views)"},
           "evidence": {"type": "string", "enum": ["", "limited", "moderate", "strong"]}
         }
       }

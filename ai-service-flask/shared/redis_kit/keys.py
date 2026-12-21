@@ -52,7 +52,7 @@ def ops_job_fails(name: str) -> str:
 
 
 def ops_filehash(name: str) -> str:
-    """``ops:filehash:<name>`` - STRING sha256 của file cấu hình đã xử lý lần cuối (conflict_rules.yaml...), TTL 30 ngày."""
+    """``ops:filehash:<name>`` - STRING sha256 của file cấu hình đã xử lý lần cuối (conflict_rules.json...), TTL 30 ngày."""
 
     return f"ops:filehash:{_part(name)}"
 

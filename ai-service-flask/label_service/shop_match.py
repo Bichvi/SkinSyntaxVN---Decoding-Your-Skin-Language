@@ -147,17 +147,21 @@ def identify(*, name: str, brand: str, net_size: str, scan_keys: Sequence[str],
              products: Sequence[Mapping[str, Any]], type_categories: frozenset[str] | None,
              text_loader: Callable[[Sequence[str]], Mapping[str, Mapping[str, str]]],
              aliases: Mapping[str, Any],
-             search: Callable[[str], Sequence[str]] | None = None) -> Identification:
+             search: Callable[[str], Sequence[str]] | None = None,
+             formula_pool: Callable[[frozenset[str] | None], Mapping[str, frozenset[str]]] | None = None
+             ) -> Identification:
     """Dòng sản phẩm của shop khớp nhãn quét. Không bao giờ raise: lỗi nghĩa là "none"."""
 
     try:
-        return _identify(name, brand, net_size, scan_keys, products, type_categories, text_loader, aliases, search)
+        return _identify(name, brand, net_size, scan_keys, products, type_categories, text_loader, aliases, search,
+                         formula_pool)
     except Exception as exc:
         logger.warning("label shop match skipped: %s", type(exc).__name__)
         return NONE
 
 
-def _identify(name, brand, net_size, scan_keys, products, type_categories, text_loader, aliases, search):
+def _identify(name, brand, net_size, scan_keys, products, type_categories, text_loader, aliases, search,
+              formula_pool=None):
     if not scan_keys:
         return NONE
     by_id = {_pid(p): p for p in products if _pid(p)}
@@ -179,6 +183,20 @@ def _identify(name, brand, net_size, scan_keys, products, type_categories, text_
         except Exception as exc:
             logger.warning("label shop search skipped: %s", type(exc).__name__)
     pool = {pid: p for pid, p in pool.items() if in_type(p)}
+    # Không brand hoặc tìm kiếm không ra gì: lấy ứng viên theo công thức từ chỉ mục INCI (nếu đã dựng xong).
+    if formula_pool is not None and (not scan_brand or not pool):
+        try:
+            scored = []
+            for pid, keys in formula_pool(type_categories).items():
+                if pid in by_id and pid not in pool:
+                    jac = _jaccard(list(scan_keys), list(keys))
+                    if jac >= HIGH_JACCARD:
+                        scored.append((jac, pid))
+            for _, pid in sorted(scored, reverse=True)[:SEARCH_TOP_K]:
+                if in_type(by_id[pid]):
+                    pool[pid] = by_id[pid]
+        except Exception as exc:
+            logger.warning("label formula pool skipped: %s", type(exc).__name__)
     if not pool:
         return NONE
 

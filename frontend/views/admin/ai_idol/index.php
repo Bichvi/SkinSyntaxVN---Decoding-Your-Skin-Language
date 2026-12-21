@@ -9,7 +9,7 @@ $studioAssetUrl = static function (string $path) use ($studioAssets): string {
     return BASE_URL . '/assets/' . $path . '?v=' . (file_exists($file) ? (int)filemtime($file) : 0);
 };
 // Load order matters: pure logic -> shared core -> manual wizard -> auto flow -> activity panel.
-$studioScripts = ['ai-idol-approval.js', 'studio-logic.js', 'studio-core.js', 'studio-manual.js', 'studio-auto.js', 'admin-mascot-deals.js', 'studio-activity.js'];
+$studioScripts = ['ai-idol-approval.js', 'studio-logic.js', 'studio-core.js', 'studio-manual.js', 'studio-auto.js', 'admin-mascot-deals.js', 'admin-syna-rerun.js', 'studio-activity.js'];
 $studioCsrf = (string)($csrfToken ?? (class_exists('AdminAiIdolController', false) ? AdminAiIdolController::getCsrfToken() : ''));
 $studioJsonFlags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE;
 
@@ -90,6 +90,7 @@ $wzRadios = static function (string $name, array $options) use ($wzEsc, $wzNumbe
         <div class="studio-sync" id="syncStatus" role="status"><span class="sync-dot"></span> Đang kết nối</div>
     </div>
     <div class="idol-health" id="idolHealth" role="status" aria-live="polite" aria-label="Tình trạng dịch vụ"><span class="health-title">Dịch vụ</span><span class="health-note">Đang kiểm tra…</span></div>
+    <section class="studio-panel" id="synaRerunPanel" aria-label="Phát lại livestream" style="margin:0 0 24px"></section>
     <div class="studio-layout">
         <div class="studio-main">
             <div class="studio-flow-switch" role="tablist" aria-label="Chọn cách tạo chương trình">

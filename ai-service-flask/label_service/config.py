@@ -69,3 +69,6 @@ def gemini_key() -> str:
     if key:
         return key
     return next((k.strip() for k in os.getenv("GOOGLE_API_KEYS", "").split(",") if k.strip()), "")
+# Vision báo "partial" nhưng chữ đã chép đủ thành phần nhận ra được thì vẫn phân tích.
+PARTIAL_MIN_REFS = 8
+PARTIAL_MIN_RECOGNIZED_RATIO = 0.6

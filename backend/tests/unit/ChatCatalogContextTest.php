@@ -67,4 +67,31 @@ $check(ChatCatalogContext::load($db, 'da mình da khô nhé', null, []) === [], 
 $check(ChatCatalogContext::load($db, 'da mình da khô nhé', null, [], 'shop mở cửa mấy giờ') === [], 'non-recommendation previous stays empty');
 $context = ChatCatalogContext::load($db, 'da mình da khô nhé', '191', [], $prev);
 $check(($context['kind'] ?? '') === 'recommend' && array_key_exists('requested_id', $context) && $context['requested_id'] === null, 'product page does not turn the follow-up into a product lookup');
+// Guest follow-up chain: recommendation -> correction -> budget refinement.
+$anchor = 'Gợi ý serum cho da khô';
+$fix = 'à nhầm, da mình là da dầu';
+$check(ChatCatalogContext::isRecommendationFollowUp($fix, $anchor), 'correction + skin type is a follow-up');
+foreach (['nhầm, da mình dầu', 'à không, da dầu nhé', 'không phải, da mình là da dầu', 'xin lỗi, da hỗn hợp', 'sorry, oily skin'] as $answer) {
+    $check(ChatCatalogContext::isRecommendationFollowUp($answer, $anchor), "correction follow-up: $answer");
+}
+foreach (['thế cái nào dưới 300k?', 'dưới 300k thì sao', 'ngân sách 200k thôi', 'under 300k?', 'tầm 2 triệu thôi', 'tối đa 500 nghìn', 'không quá 150k nhé', 'below 1tr'] as $answer) {
+    $check(ChatCatalogContext::isRecommendationFollowUp($answer, $anchor), "budget follow-up: $answer");
+}
+foreach (['dưới 300k mã 191', 'cho mình serum dưới 300k', 'dưới 300k thì cho mình hỏi thêm về chính sách đổi trả của shop với nhé', 'phí ship dưới 300k', 'xin lỗi, shop ở đâu'] as $answer) {
+    $check(!ChatCatalogContext::isRecommendationFollowUp($answer, $anchor), "not a budget/correction follow-up: $answer");
+}
+$check(ChatCatalogContext::isRecommendationFollowUp('thế cái nào dưới 300k?', [$anchor, $fix]), 'budget after correction reaches the anchor');
+$check(ChatCatalogContext::isRecommendationFollowUp('thế cái nào dưới 300k?', ['shop ở đâu', $anchor, $fix]), 'older unrelated message is not reached');
+$check(!ChatCatalogContext::isRecommendationFollowUp('thế cái nào dưới 300k?', [$anchor, 'shop ở đâu']), 'unrelated message breaks the chain');
+$check(!ChatCatalogContext::isRecommendationFollowUp('thế cái nào dưới 300k?', [$anchor, 'shop ở đâu', $fix]), 'unrelated message in the middle breaks the chain');
+$check(!ChatCatalogContext::isRecommendationFollowUp('thế cái nào dưới 300k?', []), 'budget refinement with no anchor');
+$check(!ChatCatalogContext::isRecommendationFollowUp('thế cái nào dưới 300k?', [$fix]), 'follow-ups alone are not an anchor');
+$check(!ChatCatalogContext::isRecommendationFollowUp('thế cái nào dưới 300k?', ['Gợi ý serum mã 191']), 'anchor with a product code is rejected');
+$check(ChatCatalogContext::isRecommendationFollowUp('da mình da khô nhé', [$prev]), 'array of one equals the string form');
+$context = ChatCatalogContext::load($db, $fix, null, [], [$anchor]);
+$check(($context['kind'] ?? '') === 'recommend' && ($context['category'] ?? '') === 'Serum / Tinh Chất', 'turn 2 correction stays a serum recommendation');
+$context = ChatCatalogContext::load($db, 'thế cái nào dưới 300k?', null, [], [$anchor, $fix]);
+$check(($context['kind'] ?? '') === 'recommend' && ($context['category'] ?? '') === 'Serum / Tinh Chất', 'turn 3 budget refinement stays a serum recommendation');
+$check(ChatCatalogContext::load($db, 'thế cái nào dưới 300k?', null, [], []) === [], 'budget refinement with no anchor is not a recommendation');
+$check(ChatCatalogContext::load($db, 'thế cái nào dưới 300k?', null, [], [$anchor, 'shop ở đâu']) === [], 'broken chain stays empty');
 echo "PASS: $n catalog context contracts\n";

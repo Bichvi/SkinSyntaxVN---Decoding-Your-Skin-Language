@@ -22,6 +22,7 @@ from search_service.active_overlaps import MAX_OVERLAPS, OVERLAP_GROUP_LABELS, a
 from search_service.cart_analyze import _ID_RE, conflicts_from_ingredients
 
 from . import config, equivalents, schedule, shop_match, summary
+from .inci_index import InciIndex, start_warmup
 from .skin_fit import Profile, evaluate, load_rules, normalize_profile
 from .vision import VisionUnavailable, looks_like_label, read_label
 
@@ -276,7 +277,8 @@ class LabelAnalyzeService:
                  text_loader: Callable[[Sequence[str]], Mapping[str, Mapping[str, str]]] | None = None,
                  saver: Callable[..., Any] | None = None, aliases: Mapping[str, Any] | None = None,
                  rules: Any = None, clock: Callable[[], float] = time.monotonic,
-                 search: Callable[[str], Sequence[str]] | None = None) -> None:
+                 search: Callable[[str], Sequence[str]] | None = None, formula_index: Any = None) -> None:
+        self.formula_index = formula_index
         self.cart_service = cart_service
         self.catalog = catalog
         self.vision = vision
@@ -313,6 +315,15 @@ class LabelAnalyzeService:
 
         return mongo_text_loader
 
+    def _formula_pool(self) -> Callable[..., Any] | None:
+        """Chỉ mục công thức khi đã dựng xong, không thì None (giữ hành vi cũ)."""
+
+        idx = self.formula_index
+        try:
+            return idx.keys_for if idx is not None and idx.ready() else None
+        except Exception:
+            return None
+
     def _cart_name(self, pid: str) -> str:
         try:
             product = self.catalog.get(pid) if self.catalog is not None else None
@@ -320,11 +331,21 @@ class LabelAnalyzeService:
             product = None
         return str((product or {}).get("ten_san_pham") or (product or {}).get("name") or "")
 
+    def _partial_text_usable(self, text: str) -> bool:
+        try:
+            refs = parse_ingredients((text or "")[: config.MAX_INGREDIENTS_TEXT], self.aliases())
+        except Exception:
+            return False
+        if len(refs) < config.PARTIAL_MIN_REFS:
+            return False
+        return sum(1 for r in refs if r.inci is not None) / len(refs) >= config.PARTIAL_MIN_RECOGNIZED_RATIO
+
     def _analyze(self, req: LabelRequest, cid: str, usage: list) -> dict:
         warnings: list[str] = []
         # 1. text source
         name, brand, ptype = req.product_name, req.brand, req.product_type or "other"
         net_size = req.net_size
+        partial_ok = False
         if req.ingredients_text:
             text, source = req.ingredients_text, "user_edit"
         else:
@@ -345,7 +366,10 @@ class LabelAnalyzeService:
                 word in identity for word in ("purified drinking water", "drinking water", "nước uống", "aquafina")
             ):
                 return _blank("out_of_scope", name, brand, ptype)
-            if getattr(label, "text_status", "unknown") in {"partial", "unreadable"} or (
+            status_txt = getattr(label, "text_status", "unknown")
+            # "partial" chỉ coi là không đọc được khi chữ chép ra quá ít/vỡ; đủ thành phần thì phân tích tiếp
+            partial_ok = status_txt == "partial" and self._partial_text_usable(label.ingredients_text)
+            if status_txt == "unreadable" or (status_txt == "partial" and not partial_ok) or (
                 label.is_label and len(label.ingredients_text) < config.MIN_INGREDIENTS_TEXT
             ):
                 partial = _blank("unreadable", name, brand, ptype)
@@ -382,7 +406,8 @@ class LabelAnalyzeService:
             products = []
         ident = shop_match.identify(name=name, brand=brand, net_size=net_size, scan_keys=[k for k, _ in pairs],
                                     products=products, type_categories=type_categories,
-                                    text_loader=self._text_loader(), aliases=aliases, search=self.search)
+                                    text_loader=self._text_loader(), aliases=aliases, search=self.search,
+                                    formula_pool=self._formula_pool())
         match_status = ident.status
         matched_id: str | None = None
         match_score: float | None = None
@@ -411,7 +436,7 @@ class LabelAnalyzeService:
         else:
             match_status = "none"
         ratio = recognized / total if total else 0.0
-        if total < 5 or ratio < 0.6:
+        if total < 5 or ratio < 0.6 or partial_ok:
             warnings.append("low_recognition")
 
         # 4. cart
@@ -648,6 +673,14 @@ def get_label_service() -> LabelAnalyzeService:
             def hybrid_search(q: str) -> list[str]:
                 return [str(h.product["id"]) for h in get_parts()["memo"].hits(q)]
 
-            _service = LabelAnalyzeService(cart_service=get_cart_service(), catalog=get_parts().get("catalog"),
-                                           search=_timed_search(hybrid_search))
+            from search_service.cart_analyze import mongo_text_loader
+
+            catalog = get_parts().get("catalog")
+            index = (InciIndex(products=catalog.products, text_loader=mongo_text_loader, aliases=_default_aliases)
+                     if catalog is not None else None)
+            _service = LabelAnalyzeService(cart_service=get_cart_service(), catalog=catalog,
+                                           search=_timed_search(hybrid_search), formula_index=index)
+            if index is not None:
+                index.start()      # dựng chỉ mục công thức nền
+            start_warmup(get_parts)   # làm nóng tìm kiếm lai nền
     return _service

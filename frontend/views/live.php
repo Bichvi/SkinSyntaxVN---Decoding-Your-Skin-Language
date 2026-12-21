@@ -39,6 +39,21 @@ $statusLabels = [
     'recording_failed' => ['Lưu video lỗi', 'danger'],
 ];
 [$statusLabel, $statusTone] = $statusLabels[$liveStatus] ?? $statusLabels['none'];
+$sessionLabelsForViewer = [
+    'scheduled' => ['Sắp phát', 'scheduled'],
+    'ready' => ['Sắp phát', 'scheduled'],
+    'live' => ['ĐANG PHÁT', 'live'],
+    'interrupted' => ['Tạm gián đoạn', 'warning'],
+    'replay_ready' => ['Xem lại', 'replay'],
+    'processing' => ['Đang xử lý bản ghi', 'processing'],
+];
+$isClosedStatus = in_array($liveStatus, ['ended', 'processing', 'replay_ready', 'recording_failed'], true);
+$chatTitle = $isClosedStatus ? 'Bình luận trong phiên' : 'Trò chuyện trực tiếp';
+$chatBadge = $isLive ? 'Đang mở' : ($isClosedStatus ? 'Đã kết thúc' : 'Chưa mở');
+$chatOfflineHint = $isClosedStatus ? 'Phiên đã kết thúc, bình luận đã đóng.' : 'Trò chuyện mở khi phiên phát trực tiếp bắt đầu.';
+$dealBadgeText = $isLive ? 'Ưu đãi của phiên phát' : ($isClosedStatus ? 'Ưu đãi đã kết thúc' : 'Ưu đãi khi phiên bắt đầu');
+$regularPrice = (float)($pinned['gia_ban'] ?? $pinnedPrice);
+$shownPrice = $isLive ? $pinnedPrice : $regularPrice;
 $recordingAvailable = !empty($live['recording_available']);
 $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
 ?>
@@ -87,7 +102,7 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
   .ss-player__actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}.ss-player__actions button,.ss-player__actions a{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.42);color:#fff;border-radius:999px;padding:6px 10px;font-size:12px;text-decoration:none}.ss-player__actions button:hover,.ss-player__actions a:hover{background:rgba(255,255,255,.15)}
   .ss-streamer{display:flex;align-items:center;gap:10px}.ss-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#d9efe2;color:#176b45;font-weight:800}.ss-streamer strong{display:block;font-size:14px}.ss-streamer small{display:block;color:#d2e1d7;font-size:12px;margin-top:2px}
   .ss-live-controls{display:flex;align-items:center;gap:7px;pointer-events:auto;margin-left:auto}.ss-live-control{width:38px;height:38px;border:1px solid rgba(255,255,255,.28);border-radius:50%;display:grid;place-items:center;background:rgba(7,18,12,.72);color:#fff;cursor:pointer;transition:background .18s ease,transform .18s ease}.ss-live-control:hover{background:rgba(23,107,69,.92);transform:translateY(-1px)}.ss-live-control:focus-visible{outline:3px solid #9be5b7;outline-offset:2px}.ss-live-control--deals{width:auto;border-radius:999px;padding:0 12px;grid-auto-flow:column;gap:7px;font-weight:800}.ss-live-control__count{min-width:19px;height:19px;border-radius:999px;display:grid;place-items:center;background:#f5c542;color:#17231d;font-size:11px}.ss-live-settings{position:absolute;right:16px;bottom:72px;z-index:20;width:min(260px,calc(100% - 32px));padding:12px;border-radius:12px;background:rgba(7,18,12,.96);border:1px solid rgba(255,255,255,.18);color:#fff;box-shadow:0 14px 36px rgba(0,0,0,.38)}.ss-live-settings strong{display:block;font-size:13px;margin-bottom:5px}.ss-live-settings small{display:block;color:#cfe0d5;line-height:1.45}.ss-live-deals-drawer{position:absolute;z-index:19;right:12px;top:70px;bottom:70px;width:min(380px,calc(100% - 24px));display:flex;flex-direction:column;background:#fff;color:var(--ss-ink);border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.4);overflow:hidden}.ss-live-deals-drawer__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--ss-line)}.ss-live-deals-drawer__head h2{font-size:15px;margin:0}.ss-live-deals-drawer__close{width:34px;height:34px;border:0;border-radius:50%;background:#edf3ef;color:var(--ss-ink);cursor:pointer}.ss-live-deals-drawer .ss-product-list{display:flex;flex-direction:column;overflow:auto;margin:0;padding:12px}.ss-cart-toast{position:fixed;z-index:1080;right:22px;bottom:22px;max-width:min(360px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:13px;background:#123d2c;color:#fff;box-shadow:0 14px 38px rgba(13,63,44,.28);font-size:13px;font-weight:700}.ss-cart-toast i{color:#9be5b7}.header-cart-badge.is-updated{animation:ss-cart-pop .45s ease-out}.ss-message{animation:ss-chat-in .22s cubic-bezier(.2,.8,.2,1) both}@keyframes ss-chat-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes ss-cart-pop{50%{transform:scale(1.35)}}
-  .ss-product{padding:18px;margin-top:14px}.ss-product__head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.ss-kicker{color:#c3344d;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.ss-product__body{display:flex;gap:14px;align-items:center}.ss-product__image{width:78px;height:78px;object-fit:cover;border:1px solid var(--ss-line);border-radius:12px;background:#f5f7f5}.ss-product__image--empty{display:grid;place-items:center;color:#8a988e;font-size:24px}.ss-product__info{min-width:0;flex:1}.ss-product__brand{color:var(--ss-green);font-size:12px;font-weight:750}.ss-product__name{font-weight:750;margin:3px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ss-price{color:var(--ss-green);font-size:20px;font-weight:850}.ss-old-price{color:#8c968e;text-decoration:line-through;font-size:12px;margin-left:8px}.ss-product__cta{display:flex;gap:8px;align-items:center}.ss-btn{border:0;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}.ss-btn--primary{background:var(--ss-green-dark);color:#fff}.ss-btn--primary:hover{background:#176b45;color:#fff}.ss-btn--ghost{background:#edf5ef;color:var(--ss-green)}.ss-btn[disabled]{opacity:.55;cursor:not-allowed}.ss-empty-product{padding:20px;text-align:center;color:var(--ss-muted);border:1px dashed var(--ss-line);border-radius:12px}
+  .ss-product{padding:18px;margin-top:14px}.ss-product__head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.ss-kicker{color:#c3344d;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.ss-product__body{display:flex;gap:14px;align-items:center}.ss-product__image{width:78px;height:78px;object-fit:cover;border:1px solid var(--ss-line);border-radius:12px;background:#f5f7f5}.ss-product__image--empty{display:grid;place-items:center;color:#8a988e;font-size:24px}.ss-product__info{min-width:0;flex:1}.ss-product__brand{color:var(--ss-green);font-size:12px;font-weight:750}.ss-product__name{font-weight:750;margin:3px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ss-price{color:var(--ss-green);font-size:20px;font-weight:850}.ss-old-price{color:#5d6f66;text-decoration:line-through;font-size:12px;margin-left:8px}.ss-product__cta{display:flex;gap:8px;align-items:center}.ss-btn{border:0;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}.ss-btn--primary{background:var(--ss-green-dark);color:#fff}.ss-btn--primary:hover{background:#176b45;color:#fff}.ss-btn--ghost{background:#edf5ef;color:var(--ss-green)}.ss-btn[disabled]{opacity:.55;cursor:not-allowed}.ss-empty-product{padding:20px;text-align:center;color:var(--ss-muted);border:1px dashed var(--ss-line);border-radius:12px}
   .ss-live-product-modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:18px;background:rgba(9,28,18,.58)}.ss-live-product-modal[hidden]{display:none}.ss-live-product-modal__card{width:min(520px,100%);background:#fff;border:1px solid var(--ss-line);border-radius:18px;box-shadow:0 24px 70px rgba(9,28,18,.28);padding:20px}.ss-live-product-modal__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.ss-live-product-modal__close{width:34px;height:34px;border:0;border-radius:50%;background:#edf5ef;color:var(--ss-ink);cursor:pointer}.ss-live-product-modal__body{display:flex;gap:16px;align-items:center;margin-top:16px}.ss-live-product-modal__image{width:120px;height:120px;object-fit:cover;border-radius:14px;background:#f5f7f5}.ss-live-product-modal__name{font-size:18px;font-weight:800;line-height:1.35}.ss-live-product-modal__meta{color:var(--ss-muted);font-size:12px;margin-top:5px}
   dialog.ss-live-product-modal{display:none;inset:clamp(64px,11vh,110px) 16px 16px auto;margin:0;border:1px solid #d9e5dc;border-radius:18px;padding:0;width:min(450px,calc(100% - 32px));max-height:none;background:#fff;color:var(--ss-ink);box-shadow:0 16px 44px #091c1833;overflow:auto;z-index:1080}
   dialog.ss-live-product-modal[open]{display:block}
@@ -106,8 +121,8 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
   #liveChatExpand{justify-self:end}
   #liveChatExpand[hidden],#liveChatPanel[hidden]{display:none}
   .ss-products{padding:18px;margin-top:14px}.ss-products h2,.ss-session-title{font-size:16px;margin:0;font-weight:800}.ss-product-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}.ss-deal{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--ss-line);border-radius:13px;background:#fbfdfb;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease}.ss-deal:focus-visible,.ss-deal.is-preview-ready{outline:none;border-color:#75a98a;box-shadow:0 0 0 3px rgba(45,106,79,.12)}.ss-deal.is-preview-ready .ss-deal__meta::after{content:'Sẵn sàng xem';display:block;color:var(--ss-green);font-size:10px;font-weight:800;margin-top:3px}.ss-deal img{width:54px;height:54px;object-fit:cover;border-radius:9px}.ss-deal__meta{min-width:0;flex:1}.ss-deal__meta strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ss-deal__meta small{display:block;color:var(--ss-muted);font-size:11px;margin-top:3px}.ss-deal .ss-btn{padding:7px 10px;font-size:11px}
-  .ss-chat{position:sticky;top:86px;overflow:hidden}.ss-chat__head{padding:16px;border-bottom:1px solid var(--ss-line)}.ss-chat__title{display:flex;align-items:center;justify-content:space-between;gap:8px}.ss-chat__title h2{font-size:16px;margin:0;font-weight:800}.ss-chat__tabs{display:flex;gap:6px;margin-top:13px}.ss-chat__tabs button{border:1px solid var(--ss-line);background:#fff;border-radius:999px;padding:6px 10px;font-size:11px;color:var(--ss-muted);cursor:pointer}.ss-chat__tabs button.is-active{background:#e8f3eb;border-color:#b9dbc4;color:var(--ss-green);font-weight:800}.ss-chat__body{height:430px;overflow:auto;padding:14px;background:#f9fbf9}.ss-chat__notice{font-size:12px;line-height:1.45;color:var(--ss-muted);background:#eef6ef;border-radius:10px;padding:10px;margin-bottom:10px}.ss-message{padding:9px 10px;border-radius:11px;background:#fff;border:1px solid var(--ss-line);margin-bottom:8px;font-size:13px;line-height:1.45}.ss-message--ai{background:#eaf5ed;border-color:#c8e2cf}.ss-message__meta{font-size:11px;color:var(--ss-muted);margin-bottom:3px}.ss-message__meta strong{color:var(--ss-green)}.ss-message__pill{font-size:10px;background:#fbe5a7;color:#6f5100;border-radius:999px;padding:2px 5px;margin-left:5px}.ss-chat__footer{padding:14px;border-top:1px solid var(--ss-line)}.ss-chat__footer input{border:1px solid var(--ss-line);border-radius:999px;padding:10px 13px;width:100%;font-size:13px;outline:none}.ss-chat__footer input:focus{border-color:#8cc09d;box-shadow:0 0 0 3px #e8f3eb}.ss-chat__row{display:flex;gap:7px}.ss-chat__row .ss-btn{width:42px;padding:0}.ss-chat__helper{font-size:11px;color:var(--ss-muted);margin:8px 2px 0}.ss-chat__locked{padding:12px;border-radius:10px;background:#f0f3f0;color:#6e7b72;font-size:12px;text-align:center}
-  .ss-sessions{margin-top:36px}.ss-session-toolbar{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:14px}.ss-session-toolbar p{color:var(--ss-muted);font-size:12px;margin:5px 0 0}.ss-filters{display:flex;gap:6px;flex-wrap:wrap}.ss-filters button{border:1px solid var(--ss-line);background:#fff;color:var(--ss-muted);border-radius:999px;padding:7px 11px;font-size:11px;cursor:pointer}.ss-filters button.is-active{background:var(--ss-green);color:#fff;border-color:var(--ss-green)}.ss-session-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ss-session{overflow:hidden;min-width:0}.ss-session__thumb{height:150px;background:linear-gradient(135deg,#e8f1eb,#b8d6c1);position:relative}.ss-session__thumb img{width:100%;height:100%;object-fit:cover}.ss-session__thumb--empty{display:grid;place-items:center;color:#6f8c78;font-size:25px}.ss-session__thumb .ss-badge{position:absolute;top:10px;left:10px}.ss-session__body{padding:13px}.ss-session__body strong{display:block;font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}.ss-session__body small{display:block;color:var(--ss-muted);margin:7px 0 12px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ss-session__body .ss-btn{width:100%;padding:8px 10px;font-size:11px}
+  .ss-chat{position:sticky;top:86px;overflow:hidden}.ss-chat__head{padding:16px;border-bottom:1px solid var(--ss-line)}.ss-chat__title{display:flex;align-items:center;justify-content:space-between;gap:8px}.ss-chat__title h2{font-size:16px;margin:0;font-weight:800}.ss-chat__tabs{display:flex;gap:6px;margin-top:13px}.ss-chat__tabs button{border:1px solid var(--ss-line);background:#fff;border-radius:999px;padding:6px 10px;font-size:11px;color:var(--ss-muted);cursor:pointer}.ss-chat__tabs button.is-active{background:#e8f3eb;border-color:#b9dbc4;color:var(--ss-green);font-weight:800}.ss-chat__body{height:430px;overflow:auto;padding:14px;background:#f9fbf9}.ss-chat__notice{font-size:12px;line-height:1.45;color:var(--ss-muted);background:#eef6ef;border-radius:10px;padding:10px;margin-bottom:10px}.ss-message{padding:9px 10px;border-radius:11px;background:#fff;border:1px solid var(--ss-line);margin-bottom:8px;font-size:13px;line-height:1.45}.ss-message--ai{background:#eaf5ed;border-color:#c8e2cf}.ss-message__meta{font-size:11px;color:var(--ss-muted);margin-bottom:3px}.ss-message__meta strong{color:var(--ss-green)}.ss-message__pill{font-size:10px;background:#fbe5a7;color:#6f5100;border-radius:999px;padding:2px 5px;margin-left:5px}.ss-chat__footer{padding:14px;border-top:1px solid var(--ss-line)}.ss-chat__footer input{border:1px solid var(--ss-line);border-radius:999px;padding:10px 13px;width:100%;font-size:13px;outline:none}.ss-chat__footer input:focus{border-color:#8cc09d;box-shadow:0 0 0 3px #e8f3eb}.ss-chat__row{display:flex;gap:7px}.ss-chat__row .ss-btn{width:42px;padding:0}.ss-chat__helper{font-size:11px;color:var(--ss-muted);margin:8px 2px 0}.ss-chat__locked{padding:12px;border-radius:10px;background:#f0f3f0;color:#5d6f66;font-size:12px;text-align:center}
+  .ss-sessions{margin-top:36px}.ss-session-toolbar{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:14px}.ss-session-toolbar p{color:var(--ss-muted);font-size:12px;margin:5px 0 0}.ss-filters{display:flex;gap:6px;flex-wrap:wrap}.ss-filters button{border:1px solid var(--ss-line);background:#fff;color:var(--ss-muted);border-radius:999px;padding:7px 11px;font-size:11px;cursor:pointer}.ss-filters button.is-active{background:var(--ss-green);color:#fff;border-color:var(--ss-green)}.ss-session-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ss-session{overflow:hidden;min-width:0}.ss-session__thumb{height:150px;background:linear-gradient(135deg,#e8f1eb,#b8d6c1);position:relative}.ss-session__thumb img{width:100%;height:100%;object-fit:cover}.ss-session__thumb--empty{display:grid;place-items:center;color:#6f8c78;font-size:25px}.ss-session__thumb .ss-badge{position:absolute;top:10px;left:10px}.ss-session__body{padding:13px}.ss-session__body strong{display:block;font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}.ss-session__body small{display:block;color:var(--ss-muted);margin:7px 0 12px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ss-session__body .ss-btn{width:100%;padding:8px 10px;font-size:11px}
   .ss-empty{padding:68px 24px;text-align:center}.ss-empty i{font-size:42px;color:#7b9984}.ss-empty h2{font-size:22px;margin:15px 0 8px}.ss-empty p{max-width:520px;margin:0 auto;color:var(--ss-muted);line-height:1.6}
   .ss-preview-tag{position:absolute;z-index:6;left:16px;top:62px;display:inline-flex;align-items:center;gap:6px;background:rgba(10,23,17,.78);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;letter-spacing:.04em}.ss-preview-tag[hidden]{display:none}.ss-preview-tag i{font-size:8px;color:#f5c542}.ss-preview-tag.is-live{background:#e23b4e;border-color:#e23b4e}.ss-preview-tag.is-live i{color:#fff}
   .ss-studio{margin-top:14px;padding:16px;border-color:#1c3c2a}.ss-studio__head{font-size:15px;font-weight:800;color:#183B2B;margin-bottom:12px}.ss-studio__head i{color:#2D6A4F;margin-right:6px}
@@ -179,8 +194,27 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
     color: #fff;
   }
   .ss-live-hero--discovery::before { content:""; position:absolute; inset:0; z-index:0; background:linear-gradient(90deg,rgba(8,37,26,.94) 0%,rgba(12,51,36,.84) 48%,rgba(16,59,41,.55) 100%); }
-  .ss-live-hero__backdrop { position:absolute; inset:0; z-index:-1; overflow:hidden; }
-  .ss-live-hero__backdrop img { width:100%; height:100%; object-fit:cover; object-position:center 38%; opacity:.46; }
+  .ss-session__time { display:block; color:var(--ss-muted); font-size:12px; margin:-4px 0 12px; }
+  .ss-session__time i { margin-right:5px; }
+  .ss-product__cta .ss-btn { white-space:nowrap; }
+  .ss-session-more { text-align:center; margin-top:16px; }
+  #liveSessionEmpty .ss-btn { margin-left:8px; }
+  @media (max-width:767.98px) {
+    .ss-live-page .ss-live-hero.ss-live-hero--discovery { min-height:0; padding:10px 0; }
+    .ss-live-page .ss-live-hero--discovery .container { min-height:0; }
+    .ss-live-page .ss-live-hero--discovery h1 { font-size:17px; line-height:1.3; margin:0; }
+    .ss-live-page .ss-live-hero--discovery p { font-size:12px; line-height:1.4; }
+    .ss-live-page .ss-discovery { gap:10px; }
+    .ss-live-page .ss-discovery__syna { width:48px; height:48px; }
+    .ss-live-page .ss-discovery__nav { padding-left:0; }
+  }
+  @media (max-width:399.98px) {
+    .ss-product__body { flex-wrap:wrap; }
+    .ss-product__cta { width:100%; margin-left:0; }
+    .ss-product__info { flex-basis:calc(100% - 94px); }
+    .ss-product__cta .ss-btn, .ss-product__cta form { flex:1; }
+    .ss-product__cta form .ss-btn { width:100%; }
+  }
   .ss-live-hero--discovery .container { position:relative; z-index:1; min-height:140px; }
   .ss-live-hero--discovery h1 { color:#fff; font-size:clamp(1.7rem,3vw,2.45rem); letter-spacing:-.025em; }
   .ss-live-hero--discovery p { color:#e0eee5; }
@@ -215,13 +249,8 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
   .ss-player--replay video { width:100%; max-width:100%; }
   @media (prefers-reduced-motion:reduce) { .ss-session,.ss-session__thumb img { transition:none!important; } .ss-session:hover,.ss-session:hover .ss-session__thumb img { transform:none; } }
   @media (max-width: 620px) {
-    .ss-discovery { gap: 8px; }
-    .ss-discovery h1 { font-size: 1.15rem; }
-    .ss-discovery__syna { width: 56px; height: 67px; }
-    .ss-discovery__nav { width: 100%; padding-left: 64px; }
+    .ss-discovery__nav { width: 100%; }
     .ss-discovery__nav .ss-btn { padding: 8px 10px; }
-    .ss-live-hero.ss-live-hero--discovery { min-height: 160px; padding: 16px 0; }
-    .ss-live-hero--discovery .container { min-height: 126px; }
     .ss-live-hero--discovery::before { background:linear-gradient(90deg,rgba(8,37,26,.94),rgba(12,51,36,.72)); }
   }
   @media (max-width: 620px) {
@@ -299,9 +328,7 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
 <main class="ss-live-page" id="ssLivePage" data-live-id="<?= h($live['id'] ?? '') ?>" data-live-status="<?= h($liveStatus) ?>" data-signed-in="<?= is_logged_in() ? '1' : '0' ?>" data-is-studio="<?= $canPublish ? '1' : '0' ?>" data-moderate="<?= $canModerate ? '1' : '0' ?>" data-ai-enabled="<?= !empty($live['bat_ai_cohost']) ? '1' : '0' ?>" data-csrf="<?= h($_SESSION['live_csrf'] ?? '') ?>" data-base-url="<?= h(BASE_URL) ?>">
   <span id="liveFavoriteState" data-ids="<?= h(json_encode(array_map('strval', $liveFavoriteIds ?? []))) ?>" hidden></span>
   <?php if (!$isStudio): ?>
-  <?php $liveHeroImage = (string)($live['thumbnail'] ?? ''); ?>
   <section class="ss-live-hero ss-live-hero--discovery">
-    <?php if ($liveHeroImage !== ''): ?><div class="ss-live-hero__backdrop" aria-hidden="true"><img src="<?= h($liveHeroImage) ?>" alt=""></div><?php endif; ?>
     <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
       <div class="ss-discovery">
         <img class="ss-discovery__syna" src="<?= h(BASE_URL . '/assets/images/syna_greeting.png') ?>" alt="" width="78" height="90">
@@ -361,7 +388,7 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
              data-duration="<?= h((string)(float)$aiIdolLive['duration_seconds']) ?>">
       <div class="ai-idol-live__stage">
         <video id="aiIdolLiveVideo" class="ai-idol-live__video" muted autoplay playsinline loop preload="auto"
-               src="<?= h(BASE_URL . '/index.php?r=ai_idol_live_video&id=' . rawurlencode((string)$aiIdolLive['id'])) ?>"></video>
+               src="<?= h(!empty($aiIdolLive['video_url']) ? (string)$aiIdolLive['video_url'] : BASE_URL . '/index.php?r=ai_idol_live_video&id=' . rawurlencode((string)$aiIdolLive['id'])) ?>"></video>
         <span class="ai-idol-live__badge">LIVE</span>
         <span class="ai-idol-live__name"><?= h($aiIdolLive['name']) ?></span>
         <div class="ai-idol-live__controls">
@@ -452,7 +479,7 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
                   <?= h(mb_strtoupper(mb_substr($displayStreamer, 0, 2))) ?>
                   <img id="liveStreamerAvatar" alt="" <?= !empty($live['streamer_avatar']) ? 'src="' . h($live['streamer_avatar']) . '"' : 'hidden' ?>>
                 </div>
-                <div><strong><?= h($displayStreamer) ?></strong><small><?= h($live['title'] ?? '') ?></small></div>
+                <div><strong><?= h($displayStreamer) ?></strong></div>
               </div>
               <div class="ss-live-controls" aria-label="Điều khiển trình phát">
                 <button type="button" class="ss-live-control" id="btnLiveMute" aria-label="Bật âm thanh" aria-pressed="false"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></button>
@@ -595,7 +622,7 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
           </section>
           <?php endif; ?>
           <?php if ($isReplayView): ?>
-          <div class="ss-replay-meta"><div class="ss-avatar"><?= h(mb_strtoupper(mb_substr($displayStreamer, 0, 2))) ?></div><div class="ss-replay-meta__text"><strong><?= h($displayStreamer) ?></strong><small><?= h($live['title'] ?? '') ?></small></div></div>
+          <div class="ss-replay-meta"><div class="ss-avatar"><?= h(mb_strtoupper(mb_substr($displayStreamer, 0, 2))) ?></div><div class="ss-replay-meta__text"><strong><?= h($displayStreamer) ?></strong></div></div>
           <?php endif; ?>
 
           <?php if ($isStudio && in_array($liveStatus, ['ready', 'live', 'interrupted'], true)): ?>
@@ -637,12 +664,13 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
           <?php endif; ?>
 
           <section class="ss-card ss-product" aria-label="Sản phẩm đang giới thiệu trong phiên phát">
-            <div class="ss-product__head"><span class="ss-kicker"><i class="fa-solid fa-thumbtack"></i> Sản phẩm đang giới thiệu</span><span class="ss-badge ss-badge--neutral" id="flashDealTimer">Ưu đãi của phiên phát</span></div>
+            <div class="ss-product__head"><span class="ss-kicker"><i class="fa-solid fa-thumbtack"></i> Sản phẩm đang giới thiệu</span><span class="ss-badge ss-badge--neutral" id="flashDealTimer"><?= h($dealBadgeText) ?></span></div>
               <div class="ss-product__body" id="livePinnedBody" <?= $pinned ? '' : 'hidden' ?>>
                 <img id="livePinnedImg" class="ss-product__image" <?= $pinnedImage !== '' ? 'src="' . h($pinnedImage) . '"' : 'hidden' ?> alt="<?= h($pinnedName) ?>">
-                <div class="ss-product__info"><div id="livePinnedBrand" class="ss-product__brand"><?= h($pinnedBrand) ?></div><div id="livePinnedName" class="ss-product__name"><?= h($pinnedName) ?></div><div><span id="livePinnedPrice" class="ss-price"><?= vnd($pinnedPrice) ?></span><span id="livePinnedMarketPrice" class="ss-old-price" <?= $discount ? '' : 'hidden' ?>><?= vnd($marketPrice) ?></span><span id="livePinnedDiscountBadge" class="ss-badge ss-badge--danger ms-2" <?= $discount ? '' : 'hidden' ?>>-<?= $discount ?>%</span></div><small id="livePinCountdown" class="d-block mt-1 text-muted" hidden></small></div>
+                <div class="ss-product__info"><div id="livePinnedBrand" class="ss-product__brand"><?= h($pinnedBrand) ?></div><div id="livePinnedName" class="ss-product__name"><?= h($pinnedName) ?></div><div><span id="livePinnedPrice" class="ss-price"><?= vnd($shownPrice) ?></span><span id="livePinnedMarketPrice" class="ss-old-price" <?= $isLive && $discount ? '' : 'hidden' ?>><?= vnd($marketPrice) ?></span><span id="livePinnedDiscountBadge" class="ss-badge ss-badge--danger ms-2" <?= $isLive && $discount ? '' : 'hidden' ?>>-<?= $discount ?>%</span></div><small id="livePinCountdown" class="d-block mt-1 text-muted" hidden></small></div>
                 <div class="ss-product__cta">
-                  <form id="liveBuyNowForm" action="<?= BASE_URL ?>/index.php?r=api_live_add_to_cart" method="post"><input type="hidden" name="live_id" value="<?= h($live['id']) ?>"><input type="hidden" name="csrf" value="<?= h($_SESSION['live_csrf'] ?? '') ?>"><input type="hidden" name="deal_id" value="pinned"><input type="hidden" name="product_id" id="livePinnedProductId" value="<?= h($pinnedId) ?>"><button class="ss-btn ss-btn--primary" type="submit" <?= $isLive ? '' : 'disabled' ?>><i class="fa-solid fa-bag-shopping"></i> Thêm vào giỏ</button></form>
+                  <form id="liveBuyNowForm" action="<?= BASE_URL ?>/index.php?r=api_live_add_to_cart" method="post" <?= $isLive ? '' : 'hidden' ?>><input type="hidden" name="live_id" value="<?= h($live['id']) ?>"><input type="hidden" name="csrf" value="<?= h($_SESSION['live_csrf'] ?? '') ?>"><input type="hidden" name="deal_id" value="pinned"><input type="hidden" name="product_id" id="livePinnedProductId" value="<?= h($pinnedId) ?>"><button class="ss-btn ss-btn--primary" type="submit" <?= $isLive ? '' : 'disabled' ?>><i class="fa-solid fa-bag-shopping"></i> Thêm vào giỏ</button></form>
+                  <a class="ss-btn ss-btn--primary" id="livePinnedProductLink" href="<?= h(BASE_URL . '/index.php?r=chitiet&id=' . rawurlencode($pinnedId)) ?>" <?= $isLive ? 'hidden' : '' ?>>Xem sản phẩm</a>
                   <button class="ss-btn ss-btn--ghost" id="livePinnedLink" type="button" data-price="<?= h((string)$pinnedPrice) ?>">Xem nhanh</button>
                 </div>
               </div>
@@ -667,8 +695,8 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
         </section>
 
         <button type="button" id="liveChatExpand" class="ss-btn ss-btn--ghost" aria-controls="liveChatPanel" hidden><i class="fa-solid fa-comments" aria-hidden="true"></i> Mở chat</button>
-        <aside class="ss-card ss-chat" id="liveChatPanel" aria-label="Trò chuyện trực tiếp">
-          <div class="ss-chat__head"><div class="ss-chat__title"><h2><i class="fa-solid fa-comments text-success me-2"></i>Trò chuyện trực tiếp</h2><button class="ss-btn ss-btn--ghost" type="button" id="liveChatCollapse" aria-label="Thu gọn chat" aria-controls="liveChatPanel"><i class="fa-solid fa-minus" aria-hidden="true"></i></button><span class="ss-badge ss-badge--<?= $isLive ? 'ready' : 'neutral' ?>" id="chatConnectionState"><?= $isLive ? 'Đang mở' : 'Chưa mở' ?></span></div><div class="ss-chat__tabs" role="tablist"><button type="button" class="is-active" data-chat-mode="all">Tất cả</button><button type="button" data-chat-mode="featured">Nổi bật</button><button type="button" data-chat-mode="qa">Hỏi đáp</button></div></div>
+        <aside class="ss-card ss-chat" id="liveChatPanel" aria-label="<?= h($chatTitle) ?>">
+          <div class="ss-chat__head"><div class="ss-chat__title"><h2><i class="fa-solid fa-comments text-success me-2"></i><span id="liveChatTitle"><?= h($chatTitle) ?></span></h2><button class="ss-btn ss-btn--ghost" type="button" id="liveChatCollapse" aria-label="Thu gọn chat" aria-controls="liveChatPanel"><i class="fa-solid fa-minus" aria-hidden="true"></i></button><span class="ss-badge ss-badge--<?= $isLive ? 'ready' : 'neutral' ?>" id="chatConnectionState"><?= h($chatBadge) ?></span></div><div class="ss-chat__tabs" id="liveChatTabs" role="tablist"<?= $isLive ? '' : 'hidden' ?>><button type="button" class="is-active" data-chat-mode="all">Tất cả</button><button type="button" data-chat-mode="featured">Nổi bật</button><button type="button" data-chat-mode="qa">Hỏi đáp</button></div></div>
           <!-- PINNED COMMENT BANNER -->
           <div id="livePinnedCommentBanner" class="ss-chat-pinned-comment" hidden>
             <i class="fa-solid fa-thumbtack text-warning me-1.5"></i>
@@ -687,7 +715,7 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
             </div>
             <div id="liveChatLocked" class="ss-chat__locked" <?= $canChat ? 'hidden' : '' ?>>
               <i class="fa-solid fa-lock me-1"></i>
-              <span id="liveChatOfflineHint" <?= $isLive ? 'hidden' : '' ?>>Trò chuyện mở khi phiên phát trực tiếp bắt đầu.</span>
+              <span id="liveChatOfflineHint" <?= $isLive ? 'hidden' : '' ?>><?= h($chatOfflineHint) ?></span>
               <span id="liveChatGuestHint" <?= $isLive && !is_logged_in() ? '' : 'hidden' ?>><button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-bs-toggle="modal" data-bs-target="#authModal" data-auth-tab="login">Đăng nhập để bình luận</button></span>
             </div>
           </div>
@@ -722,9 +750,21 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
           <?php endif; ?>
           <?php foreach ($liveSessions as $session):
             $sessionStatus = (string)($session['status'] ?? 'scheduled');
+            if (!$isStaff && !isset($sessionLabelsForViewer[$sessionStatus])) continue;
             $sessionImage = (string)($session['thumbnail'] ?? '');
             $sessionStreamer = trim((string)preg_replace('/\s*&?\s*AI\s*Co[-\s]?Host\b/iu', '', (string)($session['streamer'] ?? '')));
-            [$sessionLabel, $sessionTone] = $statusLabels[$sessionStatus] ?? $statusLabels['none'];
+            [$sessionLabel, $sessionTone] = ($isStaff ? $statusLabels : $sessionLabelsForViewer)[$sessionStatus] ?? $statusLabels['none'];
+            $sessionTimeText = '';
+            if (in_array($sessionStatus, ['scheduled', 'ready'], true)) {
+                $rawStart = trim((string)($session['khung_gio_bat_dau'] ?? ''));
+                if ($rawStart !== '') {
+                    $startTs = strtotime($rawStart);
+                    $sessionTimeText = $startTs ? 'Phát lúc ' . date('H:i', $startTs) . ' · ' . date('d/m', $startTs) : $rawStart;
+                }
+            } elseif (in_array($sessionStatus, ['replay_ready', 'ended'], true)) {
+                $discoveryTs = (int)($session['discovery_time'] ?? 0);
+                if ($discoveryTs > 0) $sessionTimeText = 'Phát ngày ' . date('d/m/Y', $discoveryTs);
+            }
             $topic = (string)($session['discovery_topic'] ?? '');
             $action = match ($sessionStatus) {
                 'live' => 'Xem ngay', 'replay_ready' => 'Mở bản ghi', default => 'Xem chi tiết',
@@ -738,13 +778,15 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
               <div class="ss-session__body">
                 <strong><?= h($session['title'] ?? '') ?></strong>
                 <small><?= h($sessionStreamer ?: 'SkinSyntax') ?><?php if ($sessionStatus === 'live'): ?> · <?= (int)($session['viewers'] ?? 0) ?> đang xem<?php endif; ?></small>
+                <?php if ($sessionTimeText !== ''): ?><span class="ss-session__time"><i class="fa-regular fa-clock" aria-hidden="true"></i><?= h($sessionTimeText) ?></span><?php endif; ?>
                 <?php if ($topic !== ''): ?><span class="ss-session__match">Theo hồ sơ · <?= h($topic) ?></span><?php endif; ?>
                 <a class="ss-btn <?= $sessionStatus === 'live' ? 'ss-btn--primary' : 'ss-btn--ghost' ?>" href="<?= h(BASE_URL . '/index.php?r=live&id=' . rawurlencode((string)$session['id'])) ?>"><?= h($action) ?></a>
               </div>
             </article>
           <?php endforeach; ?>
         </div>
-        <p id="liveSessionEmpty" class="mt-3" role="status" <?= empty($liveSessions) && empty($aiIdolLive) ? '' : 'hidden' ?>>Chưa có phiên nào trong mục này.</p>
+        <div class="ss-session-more"><button type="button" class="ss-btn ss-btn--ghost" id="liveSessionMore" hidden>Xem thêm phiên</button></div>
+        <p id="liveSessionEmpty" class="mt-3" role="status" <?= empty($liveSessions) && empty($aiIdolLive) ? '' : 'hidden' ?>><span id="liveSessionEmptyText">Chưa có phiên nào trong mục này.</span><button type="button" class="ss-btn ss-btn--ghost" id="liveSessionEmptyAction" hidden></button></p>
       </section>
     <?php endif; ?>
   </div>
@@ -755,25 +797,52 @@ $recordingUrl = $recordingAvailable ? (string)($live['url_ban_ghi'] ?? '') : '';
   const directory = document.getElementById('live-sessions');
   if (directory) {
     const controls = directory.querySelectorAll('[data-session-filter]');
-    const sessions = directory.querySelectorAll('.ss-session');
+    const sessions = Array.from(directory.querySelectorAll('.ss-session'));
     const emptyState = document.getElementById('liveSessionEmpty');
+    const emptyText = document.getElementById('liveSessionEmptyText');
+    const emptyAction = document.getElementById('liveSessionEmptyAction');
+    const moreButton = document.getElementById('liveSessionMore');
+    const mobileQuery = window.matchMedia('(max-width: 767.98px)');
+    const pageSize = () => (mobileQuery.matches ? 4 : 9);
+    const emptyCopy = {
+      live: ['Hiện chưa có phiên đang phát.', 'Xem lịch sắp phát', 'scheduled,ready'],
+      'scheduled,ready': ['Chưa có phiên sắp phát.', 'Xem bản ghi', 'replay_ready'],
+      replay_ready: ['Chưa có bản ghi.', '', ''],
+      profile: ['Chưa có phiên khớp hồ sơ da của bạn.', 'Xem tất cả', 'all'],
+      all: ['Chưa có phiên nào trong mục này.', '', ''],
+    };
+    let activeFilter = 'all';
+    let limit = pageSize();
     if (sessions.length) directory.querySelector('.ss-filters').hidden = false;
-    controls.forEach(control => control.addEventListener('click', () => {
-      const filter = control.dataset.sessionFilter;
-      let shown = 0;
-      sessions.forEach(session => {
-        const visible = filter === 'all' || (filter === 'profile'
-          ? session.dataset.skinMatch === '1'
-          : filter.split(',').includes(session.dataset.status));
-        session.hidden = !visible;
-        if (visible) shown++;
-      });
+    const matches = session => activeFilter === 'all' || (activeFilter === 'profile'
+      ? session.dataset.skinMatch === '1'
+      : activeFilter.split(',').includes(session.dataset.status));
+    const render = () => {
+      const matched = sessions.filter(matches);
+      sessions.forEach(session => { session.hidden = true; });
+      matched.slice(0, limit).forEach(session => { session.hidden = false; });
       controls.forEach(item => {
-        item.classList.toggle('is-active', item === control);
-        item.setAttribute('aria-pressed', String(item === control));
+        const active = item.dataset.sessionFilter === activeFilter;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
       });
-      emptyState.hidden = shown > 0;
-    }));
+      if (moreButton) moreButton.hidden = matched.length <= limit;
+      if (emptyState) {
+        emptyState.hidden = matched.length > 0;
+        const copy = emptyCopy[activeFilter] || emptyCopy.all;
+        if (emptyText) emptyText.textContent = copy[0];
+        if (emptyAction) {
+          emptyAction.hidden = !copy[1];
+          emptyAction.textContent = copy[1];
+          emptyAction.dataset.target = copy[2];
+        }
+      }
+    };
+    const setFilter = filter => { activeFilter = filter; limit = pageSize(); render(); };
+    controls.forEach(control => control.addEventListener('click', () => setFilter(control.dataset.sessionFilter)));
+    emptyAction?.addEventListener('click', () => setFilter(emptyAction.dataset.target || 'all'));
+    moreButton?.addEventListener('click', () => { limit += pageSize(); render(); });
+    render();
   }
   document.getElementById('liveDiscoveryAsk')?.addEventListener('click', () => {
     const ask = document.getElementById('liveAskSyna');

@@ -175,7 +175,7 @@ def test_ingredient_conflict_retinol_bha_is_high_with_expert_note():
     assert result["conflict_found"] and result["count"] == 1
     pair = result["pairs"][0]
     assert pair["severity"] == "high" and pair["timing"] == "same_routine" and pair["rule"] == "retinoid_bha"
-    assert "xen kẽ" in pair["advice"]
+    assert "kích ứng" in pair["advice"] and "bác sĩ" in pair["advice"]
     assert result["consult_expert"] and "bác sĩ da liễu" in result["safety_note"]
 
 

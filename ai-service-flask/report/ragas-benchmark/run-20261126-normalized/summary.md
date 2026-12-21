@@ -1,22 +1,22 @@
 # RAGAS benchmark: semantic vs hybrid_rrf vs hybrid_rerank
 
-- Date: 2026-11-27
+- Date: 2026-12-12
 - n = 30 queries x 3 configs (90 samples)
 - Judge LLM: gemini-3.5-flash-lite (temperature 0); embeddings for Answer Relevancy: models/gemini-embedding-001
-- Judge-scored samples: 62/90 (the rest got no judge score, e.g. API quota; rerun resumes them)
+- Judge-scored samples: 90/90 (the rest got no judge score, e.g. API quota; rerun resumes them)
 - Generator: gemini-2.5-flash (1 answers), openai/gpt-oss-120b (89 answers)
 - ragas 0.4.4, langchain-google-genai 4.5.0, langchain-core 1.8.1
 
 | Metric | semantic | hybrid_rrf | hybrid_rerank |
 |---|---|---|---|
-| Context Precision (RAGAS, LLM) | 0.593 (n=20/30) | 0.592 (n=20/30) | 0.472 (n=19/30) |
+| Context Precision (RAGAS, LLM) | 0.629 | 0.604 | 0.621 |
 | Precision@5 (labels) | 0.353 | 0.400 | 0.447 |
 | Recall@10 (labels) | 0.340 | 0.367 | 0.397 |
 | Hit@5 | 0.667 | 0.700 | 0.733 |
 | MRR@10 | 0.541 | 0.641 | 0.555 |
 | nDCG@10 | 0.357 | 0.409 | 0.411 |
-| Answer Relevancy | 0.637 (n=21/30) | 0.553 (n=21/30) | 0.581 (n=20/30) |
-| Faithfulness | 0.648 (n=21/30) | 0.681 (n=19/30) | 0.704 (n=18/30) |
+| Answer Relevancy | 0.682 | 0.595 | 0.628 |
+| Faithfulness | 0.648 | 0.663 | 0.683 |
 | Retrieval latency, mean s/query | 0.02 | 0.08 | 5.28 |
 
 NaN / failed judge scores are excluded from the mean; where any exist the cell shows n_valid/n.

@@ -763,7 +763,23 @@
         $('liveChatLocked').hidden = chatOpen;
         if ($('liveChatGuestHint')) $('liveChatGuestHint').hidden = signedIn || status !== 'live';
         if ($('liveChatOfflineHint')) $('liveChatOfflineHint').hidden = status === 'live';
-        if ($('chatConnectionState')) $('chatConnectionState').textContent = status === 'live' ? 'Đang mở' : 'Chưa mở';
+        const closedStatus = ['ended', 'processing', 'replay_ready', 'recording_failed'].includes(status);
+        if ($('chatConnectionState')) {
+            $('chatConnectionState').textContent = status === 'live' ? 'Đang mở' : closedStatus ? 'Đã kết thúc' : 'Chưa mở';
+            $('chatConnectionState').className = 'ss-badge ss-badge--' + (status === 'live' ? 'ready' : 'neutral');
+        }
+        if ($('liveChatOfflineHint')) $('liveChatOfflineHint').textContent = closedStatus
+            ? 'Phiên đã kết thúc, bình luận đã đóng.' : 'Trò chuyện mở khi phiên phát trực tiếp bắt đầu.';
+        const chatTitle = closedStatus ? 'Bình luận trong phiên' : 'Trò chuyện trực tiếp';
+        if ($('liveChatTitle')) $('liveChatTitle').textContent = chatTitle;
+        $('liveChatPanel')?.setAttribute('aria-label', chatTitle);
+        const chatTabs = $('liveChatTabs');
+        if (chatTabs) chatTabs.hidden = status !== 'live';
+        if ($('liveBuyNowForm')) $('liveBuyNowForm').hidden = status !== 'live';
+        if ($('livePinnedProductLink')) $('livePinnedProductLink').hidden = status === 'live';
+        const dealBadge = $('flashDealTimer');
+        if (dealBadge) dealBadge.textContent = status === 'live' ? 'Ưu đãi của phiên phát'
+            : closedStatus ? 'Ưu đãi đã kết thúc' : 'Ưu đãi khi phiên bắt đầu';
         document.querySelectorAll('#btnModalBuyNow, #btnModalAddToCart').forEach(control => {
             control.disabled = status !== 'live' || cartRequests.has($('liveProductModal'));
         });
@@ -1636,14 +1652,17 @@
         if (pinned) {
             $('livePinnedName').textContent = pinned.ten_san_pham;
             $('livePinnedBrand').textContent = pinned.thuong_hieu;
-            $('livePinnedPrice').textContent = vnd(data.gia_uu_dai_live || data.gia_ban_goc);
+            const pinnedIsLive = data.status === 'live';
+            $('livePinnedPrice').textContent = vnd(pinnedIsLive ? (data.gia_uu_dai_live || data.gia_ban_goc) : (data.gia_ban_goc || data.gia_uu_dai_live));
+            const pinnedLink = $('livePinnedProductLink');
+            if (pinnedLink && pinned.ma_san_pham) pinnedLink.href = baseUrl + '/index.php?' + new URLSearchParams({r: 'chitiet', id: pinned.ma_san_pham});
             $('livePinnedProductId').value = pinned.ma_san_pham;
             $('livePinnedImg').hidden = !pinned.link_hinh_anh;
             if (pinned.link_hinh_anh) $('livePinnedImg').src = pinned.link_hinh_anh;
             $('livePinnedImg').alt = pinned.ten_san_pham;
-            $('livePinnedMarketPrice').hidden = !data.discount_percent;
+            $('livePinnedMarketPrice').hidden = !pinnedIsLive || !data.discount_percent;
             $('livePinnedMarketPrice').textContent = vnd(data.gia_thi_truong);
-            $('livePinnedDiscountBadge').hidden = !data.discount_percent;
+            $('livePinnedDiscountBadge').hidden = !pinnedIsLive || !data.discount_percent;
             $('livePinnedDiscountBadge').textContent = '-' + data.discount_percent + '%';
         }
         updatePinnedCountdown();

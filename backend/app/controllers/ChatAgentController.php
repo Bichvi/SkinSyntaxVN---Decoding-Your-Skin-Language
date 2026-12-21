@@ -554,6 +554,34 @@ final class ChatAgentController
         );
     }
 
+    /** Product ids a guest's widget reports as just shown; logged-in users keep their stored state instead. */
+    public static function guestShownProductIds(array $body, bool $loggedIn): array
+    {
+        if ($loggedIn || !is_array($body['recent_shown_product_ids'] ?? null)) return [];
+        $ids = [];
+        foreach ($body['recent_shown_product_ids'] as $id) {
+            if ((is_string($id) || is_int($id)) && preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', (string)$id) === 1) $ids[(string)$id] = true;
+        }
+        return array_map('strval', array_slice(array_keys($ids), 0, 6));
+    }
+
+    /** The previous user messages (oldest to newest), at most 3, each cut to 400 characters. */
+    public static function recentUserList(array $body): array
+    {
+        if (!is_array($body['recent_user_messages'] ?? null)) return [];
+        return array_values(array_map(
+            static fn($text) => mb_substr($text, 0, 400, 'UTF-8'),
+            array_slice(array_values(array_filter($body['recent_user_messages'], 'is_string')), -3)
+        ));
+    }
+
+    /** "Is 21h open?" note for the store/contact articles, from the single contact-hours source. */
+    public static function visitTimeNoteFor(string $message, ?array $policy): ?string
+    {
+        if (!in_array($policy['support_topic'] ?? null, ['he-thong-cua-hang', 'lien-he'], true)) return null;
+        return SupportKnowledge::visitTimeNote($message, SupportKnowledge::contact()['hours']);
+    }
+
     /**
      * Builds the JSON body sent to the agent service. The skin profile is resolved server-side
      * from the logged-in account; any client-supplied `profile` is ignored.
@@ -594,16 +622,20 @@ final class ChatAgentController
         if ($scanned !== null) {
             $outboundBody['scanned_product'] = $scanned;
         }
-        $recentUser = is_array($body['recent_user_messages'] ?? null) ? array_values(array_filter($body['recent_user_messages'], 'is_string')) : [];
-        $previousUser = $recentUser !== [] ? mb_substr((string)end($recentUser), 0, 400, 'UTF-8') : null;
-        $catalog = ChatCatalogContext::load($this->db, $message, $outboundBody['current_product_id'] ?? null, $outboundBody['cart_snapshot'], $previousUser);
+        $catalog = ChatCatalogContext::load($this->db, $message, $outboundBody['current_product_id'] ?? null, $outboundBody['cart_snapshot'], self::recentUserList($body));
         if ($catalog !== []) $outboundBody['catalog_context'] = $catalog;
+        // A guest has no stored conversation state: tell the agent which cards it just saw ("cái thứ 2").
+        $shownIds = self::guestShownProductIds($body, $loggedIn);
+        $shown = $shownIds ? ChatCatalogContext::shownProducts($this->db, $shownIds) : [];
+        if ($shown !== []) $outboundBody['shown_products'] = $shown;
         // Authored policy is a server fact, never accepted from the browser/model.
         $support = new SupportKnowledge();
         $policy = $support->answer($message, defined('BASE_URL') ? BASE_URL : '');
         if (self::forwardsVerifiedSupport($message, $policy)) {
             $article = $support->article($policy['support_topic']);
             $parts = [$policy['answer']];
+            $visitNote = self::visitTimeNoteFor($message, $policy);
+            if ($visitNote !== null) array_unshift($parts, $visitNote);
             foreach ($article['sections'] ?? [] as $section) {
                 $lines = [];
                 foreach ($section['items'] ?? [] as $item) {

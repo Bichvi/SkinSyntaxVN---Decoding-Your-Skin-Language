@@ -4,7 +4,7 @@ python -m graph_sync --full                  # load all + deactivate missing + s
 python -m graph_sync --since 2026-10-01T00:00:00Z [--no-similarity]
 python -m graph_sync --dry-run               # no Neo4j writes, report only
 python -m graph_sync --similarity-only
-python -m graph_sync --conflicts-only [--dry-run]   # only (Ingredient)-[:CONFLICTS_WITH]->(Ingredient) from conflict_rules.yaml; no Mongo
+python -m graph_sync --conflicts-only [--dry-run]   # only (Ingredient)-[:CONFLICTS_WITH]->(Ingredient) from conflict_rules.json; no Mongo
 python -m graph_sync --ids 1496,462 [--no-similarity] [--dry-run]   # U11: just these products (+ local SIMILAR_TO)
 python -m graph_sync --derive co_purchase --days 90 [--dry-run]   # CO_PURCHASED from orders
 
@@ -271,7 +271,7 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--similarity-only", action="store_true", help="recompute SIMILAR_TO only")
     mode.add_argument("--derive", choices=["co_purchase"], help="derive relationships from orders")
     mode.add_argument("--conflicts-only", action="store_true",
-                      help="rewrite only CONFLICTS_WITH from data/graph/conflict_rules.yaml (no Mongo, small write)")
+                      help="rewrite only CONFLICTS_WITH from data/graph/conflict_rules.json (no Mongo, small write)")
     parser.add_argument("--days", type=int, default=90, help="order window for --derive (default 90)")
     parser.add_argument("--dry-run", action="store_true", help="no Neo4j writes; print report")
     parser.add_argument("--no-similarity", action="store_true", help="skip SIMILAR_TO (with --since/--full)")

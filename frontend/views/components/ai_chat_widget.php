@@ -2908,6 +2908,12 @@ $aiLabelScanOn = function_exists('ss_env')
             conversationId: activeConversationId,
             currentProductId: currentProductId,
             scanMessageId: (messages.filter(function (item) { return item.labelScan && item.id; }).slice(-1)[0] || {}).id,
+            // A guest has no stored conversation state: say which cards were last shown so "cái thứ 2" resolves.
+            recentShownProductIds: !userLoggedIn ? (function () {
+              var lastList = messages.filter(function (item) { return Array.isArray(item.products) && item.products.length; }).slice(-1)[0];
+              return lastList ? lastList.products.slice(0, 6).map(function (product) { return String(product && product.id || ''); })
+                .filter(function (id) { return id !== ''; }) : undefined;
+            })() : undefined,
             recentUserMessages: messages.filter(function (item) { return item.role === 'user'; })
               .slice(0, -1).slice(-3).map(function (item) { return String(item.content || '').slice(0, 400); }),
             onMeta: function (payload) {

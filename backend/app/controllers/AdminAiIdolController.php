@@ -1760,4 +1760,205 @@ class AdminAiIdolController {
             $this->liveDealJson(['ok' => false, 'message' => 'Không lưu được deal. Vui lòng thử lại.'], 500);
         }
     }
+
+    // ------------------------------------------------------------------ Phát lại livestream (Syna rerun)
+
+    /** @var array{store?:object,campaign?:callable,liveExists?:callable,eligible?:callable,now?:callable,input?:callable} */
+    private array $rerunDeps = [];
+
+    /** Tiêm phụ thuộc cho phát lại livestream (dùng cho test): store(active/start/stop), campaign(id), liveExists(), eligible(), now(), input(). */
+    public function setRerunDeps(array $deps): void {
+        $this->rerunDeps = $deps;
+    }
+
+    private function rerunStore(): object {
+        if (isset($this->rerunDeps['store'])) return $this->rerunDeps['store'];
+        require_once __DIR__ . '/../services/SynaRerun.php';
+        return new SynaRerun($this->pdo);
+    }
+
+    private function rerunNow(): int {
+        return isset($this->rerunDeps['now']) ? (int)($this->rerunDeps['now'])() : time();
+    }
+
+    private function rerunAdminId(): string {
+        $user = $_SESSION['user'] ?? [];
+        return trim((string)($user['ma_nv'] ?? $user['id'] ?? $user['email'] ?? ''));
+    }
+
+    /** Campaign dạng mảng thuần (platforms, status, replay, name, started_at_ts, ends_at_ts, duration_seconds) hoặc null. */
+    private function rerunCampaign(string $campaignId): ?array {
+        if (isset($this->rerunDeps['campaign'])) return ($this->rerunDeps['campaign'])($campaignId);
+        try {
+            $doc = $this->pdo->ai_idol_campaigns->findOne(
+                ['_id' => new MongoDB\BSON\ObjectId($campaignId)],
+                ['typeMap' => ['root' => 'array', 'document' => 'array', 'array' => 'array']]
+            );
+            if (!$doc) return null;
+            $toTs = static function ($v): int {
+                return $v instanceof MongoDB\BSON\UTCDateTime ? intdiv((int)(string)$v, 1000) : 0;
+            };
+            return [
+                'name' => (string)($doc['name'] ?? ''),
+                'status' => (string)($doc['status'] ?? ''),
+                'platforms' => is_array($doc['platforms'] ?? null) ? array_values($doc['platforms']) : [],
+                'replay' => is_array($doc['replay'] ?? null) ? $doc['replay'] : [],
+                'started_at_ts' => $toTs($doc['started_at'] ?? null),
+                'ends_at_ts' => $toTs($doc['ends_at'] ?? null),
+                'duration_seconds' => (int)($doc['duration_seconds'] ?? 0),
+            ];
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+
+    /** Có campaign LIVE thật đang trong giờ trên kênh nội bộ (cùng bộ lọc với LiveController::findAiIdolLive). */
+    private function rerunLiveExists(): bool {
+        if (isset($this->rerunDeps['liveExists'])) return (bool)($this->rerunDeps['liveExists'])();
+        try {
+            return $this->pdo->ai_idol_campaigns->countDocuments([
+                'status' => 'LIVE',
+                'platforms' => 'internal',
+                'master_video_path' => ['$nin' => [null, '']],
+                'ends_at' => ['$gt' => new MongoDB\BSON\UTCDateTime(time() * 1000)],
+            ], ['limit' => 1]) > 0;
+        } catch (Throwable $e) {
+            // Không xác định được thì coi như đang bận để không chồng phiên.
+            return true;
+        }
+    }
+
+    /** @return array<int,array{id:string,name:string,completed_at_ts:int}> 20 campaign phát lại được, mới nhất trước. */
+    private function rerunEligible(): array {
+        if (isset($this->rerunDeps['eligible'])) return ($this->rerunDeps['eligible'])();
+        $out = [];
+        try {
+            $cursor = $this->pdo->ai_idol_campaigns->find([
+                'platforms' => 'internal',
+                'status' => ['$in' => ['COMPLETED', 'PARTIAL_FAILURE']],
+                'replay.video_url' => ['$exists' => true, '$nin' => [null, '']],
+            ], [
+                'sort' => ['completed_at' => -1],
+                'limit' => 20,
+                'projection' => ['name' => 1, 'completed_at' => 1],
+            ]);
+            foreach ($cursor as $doc) {
+                $at = $doc['completed_at'] ?? null;
+                $out[] = [
+                    'id' => (string)$doc['_id'],
+                    'name' => (string)($doc['name'] ?? ''),
+                    'completed_at_ts' => $at instanceof MongoDB\BSON\UTCDateTime ? intdiv((int)(string)$at, 1000) : 0,
+                ];
+            }
+        } catch (Throwable $e) {
+            return [];
+        }
+        return $out;
+    }
+
+    /** GET: phiên phát lại đang chạy (nếu có) và các campaign có thể phát lại. */
+    public function reruns(): void {
+        $this->checkAdmin();
+        if (session_status() === PHP_SESSION_ACTIVE && !isset($this->rerunDeps['now'])) {
+            session_write_close();
+        }
+        try {
+            $now = $this->rerunNow();
+            $active = $this->rerunStore()->active($now);
+            $activeView = null;
+            if ($active !== null) {
+                $base = $this->rerunCampaign((string)($active['campaign_id'] ?? ''));
+                $activeView = [
+                    'rerun_id' => (string)($active['id'] ?? ''),
+                    'campaign_id' => (string)($active['campaign_id'] ?? ''),
+                    'name' => (string)($base['name'] ?? ''),
+                    'ends_at_ts' => (int)($active['ends_at_ts'] ?? 0),
+                ];
+            }
+            $this->liveDealJson([
+                'ok' => true,
+                'now' => $now,
+                'active' => $activeView,
+                'campaigns' => $this->rerunEligible(),
+            ]);
+        } catch (Throwable $e) {
+            error_log('Admin reruns failed: ' . get_class($e));
+            $this->liveDealJson(['ok' => false, 'message' => 'Không tải được danh sách. Vui lòng thử lại.'], 500);
+        }
+    }
+
+    /** POST: bắt đầu một phiên Syna chạy lại từ campaign đã kết thúc. */
+    public function startRerun(): void {
+        $this->checkAdmin();
+        $input = isset($this->rerunDeps['input'])
+            ? ($this->rerunDeps['input'])()
+            : json_decode((string)file_get_contents('php://input'), true);
+        if (!is_array($input)) {
+            $this->liveDealJson(['ok' => false, 'message' => 'Dữ liệu không hợp lệ.'], 400);
+            return;
+        }
+        $this->verifyCsrf($input);
+
+        $campaignId = trim((string)($input['campaign_id'] ?? ''));
+        if (!self::liveDealValidId($campaignId)) {
+            $this->liveDealJson(['ok' => false, 'message' => 'Mã chiến dịch không hợp lệ.'], 400);
+            return;
+        }
+        $campaign = $this->rerunCampaign($campaignId);
+        if (!$campaign) {
+            $this->liveDealJson(['ok' => false, 'message' => 'Không tìm thấy chiến dịch.'], 404);
+            return;
+        }
+        require_once __DIR__ . '/../services/SynaRerun.php';
+        if (!SynaRerun::isEligible($campaign)) {
+            $this->liveDealJson(['ok' => false, 'message' => 'Chiến dịch này chưa có bản ghi để phát lại.'], 422);
+            return;
+        }
+        try {
+            $store = $this->rerunStore();
+            $now = $this->rerunNow();
+            $busy = 'Đang có phiên Syna phát trên kênh nội bộ. Hãy kết thúc phiên đó trước.';
+            if ($this->rerunLiveExists() || $store->active($now) !== null) {
+                $this->liveDealJson(['ok' => false, 'message' => $busy], 409);
+                return;
+            }
+            try {
+                $store->ensureIndexes();
+            } catch (Throwable $e) {
+                error_log('Admin rerun ensureIndexes failed: ' . get_class($e));
+            }
+            $campaign['id'] = $campaignId;
+            $rerun = $store->start($campaign, $this->rerunAdminId(), $now);
+            $this->liveDealJson(['ok' => true, 'rerun' => $rerun]);
+        } catch (Throwable $e) {
+            error_log('Admin start rerun failed: ' . get_class($e));
+            $this->liveDealJson(['ok' => false, 'message' => 'Không bắt đầu được phiên. Vui lòng thử lại.'], 500);
+        }
+    }
+
+    /** POST: kết thúc sớm một phiên phát lại; phiên đã hết giờ vẫn trả 200. */
+    public function stopRerun(): void {
+        $this->checkAdmin();
+        $input = isset($this->rerunDeps['input'])
+            ? ($this->rerunDeps['input'])()
+            : json_decode((string)file_get_contents('php://input'), true);
+        if (!is_array($input)) {
+            $this->liveDealJson(['ok' => false, 'message' => 'Dữ liệu không hợp lệ.'], 400);
+            return;
+        }
+        $this->verifyCsrf($input);
+
+        $rerunId = trim((string)($input['rerun_id'] ?? ''));
+        if (!self::liveDealValidId($rerunId)) {
+            $this->liveDealJson(['ok' => false, 'message' => 'Mã phiên không hợp lệ.'], 400);
+            return;
+        }
+        try {
+            $this->rerunStore()->stop($rerunId, $this->rerunAdminId(), $this->rerunNow());
+            $this->liveDealJson(['ok' => true]);
+        } catch (Throwable $e) {
+            error_log('Admin stop rerun failed: ' . get_class($e));
+            $this->liveDealJson(['ok' => false, 'message' => 'Không kết thúc được phiên. Vui lòng thử lại.'], 500);
+        }
+    }
 }

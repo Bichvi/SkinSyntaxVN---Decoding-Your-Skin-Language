@@ -105,7 +105,7 @@ def test_k02_cart_with_retinol_high_conflict_and_schedule():
     assert c["cart_product_id"] == "456" and c["cart_product_name"] == "Retinol Serum"
     assert any("Retinol" in n for n in c["ingredients"])
     assert out["schedule"][0]["cart_product_id"] == "456"
-    # retinoid_aha is timing same_routine in conflict_rules.yaml -> alternate days (not an AM/PM split)
+    # retinoid_aha is timing same_routine in conflict_rules.json -> alternate days (not an AM/PM split)
     assert out["schedule"][0]["kind"] == "alternate_days" and out["schedule"][0]["scan_slot"] is None
     assert "profile_missing" in out["warnings"] and "cart_empty" not in out["warnings"]
     assert "Retinol Serum" in out["summary_vi"]
@@ -610,3 +610,38 @@ def test_timed_search_cancels_and_skips_when_pool_saturated():
     time.sleep(0.05)
     assert svc_mod._SEARCH_SLOTS.acquire(blocking=False)  # slots are free again once workers finish
     svc_mod._SEARCH_SLOTS.release()
+
+
+# ---- text_status "partial" nhưng chép đủ INCI thì vẫn phân tích
+TUBE_INCI = ("Aqua, Potassium Azeloyl Diglycinate, Niacinamide, Polysorbate 20, Carbomer, Centella Asiatica Extract, "
+             "D-Panthenol, Glycolic Acid, Lactic Acid, Sodium Hydroxide, Zinc PCA, Hyaluronic Acid, Salicylic Acid, "
+             "EDTA, Parfum, Phenoxyethanol, Ethylhexylglycerin")
+MAYBELLINE_INCI = ("Aqua / Water, Cyclopentasiloxane, Isohexadecane, Isopropyl Palmitate, Panthenol, "
+                   "Dipotassium Phosphate, Poloxamer 184, Polyaminopropyl Biguanide, Potassium Phosphate, "
+                   "Sodium Chloride, CI 61565 / Green 6")
+
+
+def _partial(text, **kw):
+    return LabelText(True, kw.get("name", "X"), "", kw.get("ptype", "other"), text, "en", "groq", (), "label", "partial")
+
+
+@pytest.mark.parametrize("text", [TUBE_INCI, MAYBELLINE_INCI])
+def test_partial_status_with_full_inci_is_analyzed_with_low_recognition_warning(text):
+    s, _ = make(lt=_partial(text))
+    out = s.analyze(req())
+    assert out["status"] == "ok"
+    assert "low_recognition" in out["warnings"]
+    assert out["skin_fit"]["verdict"] != "good"
+
+
+def test_partial_status_with_short_garbled_text_stays_unreadable():
+    s, _ = make(lt=_partial("Aqua, Glycer, Niac"))
+    out = s.analyze(req())
+    assert out["status"] == "unreadable"
+    assert out["ingredients"]["raw_text"] == "Aqua, Glycer, Niac"
+
+
+def test_unreadable_status_stays_unreadable_even_with_text():
+    lt = LabelText(True, "X", "", "other", TUBE_INCI, "en", "groq", (), "label", "unreadable")
+    s, _ = make(lt=lt)
+    assert s.analyze(req())["status"] == "unreadable"

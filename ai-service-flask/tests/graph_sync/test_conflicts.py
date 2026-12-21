@@ -1,9 +1,9 @@
-"""U09: data/graph/conflict_rules.yaml - integrity, expansion, compatibility with the old CONFLICT_RULES."""
+"""U09: data/graph/conflict_rules.json - integrity, expansion, compatibility with the old CONFLICT_RULES."""
 
 import pytest
 
-from graph_sync.conflicts import (RuleError, RuleSet, evaluate_pair, expand_pairs, load_rule_set, lower_severity,
-                                  validate_keys)
+from graph_sync.conflicts import (CONFLICT_RULES_PATH, RuleError, RuleSet, evaluate_pair, expand_pairs, load_rule_set,
+                                  lower_severity, validate_keys)
 from graph_sync.ingredients import load_aliases
 from graph_sync.rules import conflict_pairs
 
@@ -89,3 +89,26 @@ def test_evaluate_pair_ignores_same_ingredient_and_orders_by_severity():
 def test_lower_severity():
     assert (lower_severity("high"), lower_severity("medium"), lower_severity("low")) == ("medium", "low", None)
     assert isinstance(RULES, RuleSet)
+
+
+def test_base_rule_file_documents_every_source():
+    import json
+
+    raw = json.loads(CONFLICT_RULES_PATH.read_text(encoding="utf-8"))
+    assert raw["version"] and raw["medical_review"] == "not_independently_reviewed"
+    for rule in raw["rules"]:
+        assert rule["source"].startswith("https://") and rule["basis_vi"], rule["id"]
+
+
+def test_groups_read_by_other_modules_are_present():
+    # skin_fit_rules.yaml, search_service.active_overlaps and the admin rule form refer to these by name.
+    from graph_sync.conflicts import load_yaml_groups
+    from search_service.active_overlaps import overlap_groups
+
+    groups = load_yaml_groups()
+    assert {"retinoids", "ahas", "bha", "exfoliating_acids", "vitamin_c", "benzoyl_peroxide"} <= set(groups)
+    assert all(overlap_groups().values())
+
+
+def test_no_pair_falls_back_to_a_legacy_rule():
+    assert not [p for p in conflict_pairs() if p.rule_id.startswith("legacy_")]

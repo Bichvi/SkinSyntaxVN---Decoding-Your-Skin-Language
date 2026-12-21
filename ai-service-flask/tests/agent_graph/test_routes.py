@@ -512,3 +512,61 @@ def test_scanned_product_reaches_tool_context(route_app, monkeypatch):
     response = app.test_client().post("/api/agent/chat", headers=_headers(), json={"message": "hi", "scanned_product": "junk"})
     _ = response.data
     assert captured["ctx"].scanned_product == {}
+
+
+def _shown_turn(route_app, monkeypatch, body, claims=None):
+    app, routes = route_app
+    captured = {}
+    sentinel_store = object()
+    monkeypatch.setattr(routes, "_get_state_store", lambda: sentinel_store)
+    monkeypatch.setattr(routes, "identity_from_request", lambda _request: claims)
+
+    def fake_run_turn(_graph, **kwargs):
+        captured.update(kwargs)
+        captured["state_at_start"] = list(kwargs["ctx"].state.last_shown_products)
+        yield "done", {}
+
+    monkeypatch.setattr(routes, "run_turn", fake_run_turn)
+    response = app.test_client().post("/api/agent/chat", headers=_headers(), json=body)
+    _ = response.data
+    captured["sentinel"] = sentinel_store
+    return captured
+
+
+def test_guest_shown_products_seed_the_turn_state(route_app, monkeypatch):
+    shown = [
+        {"idx": 1, "id": "11", "name": "Serum A", "price": 250000},
+        {"idx": 2, "id": "22", "name": "N" * 300},
+        {"idx": 0, "id": "33", "name": "bad idx"},
+        {"idx": 3, "id": "<x>", "name": "bad id"},
+        {"idx": 4, "id": "44", "name": 5},
+        {"idx": 5, "id": "55", "name": "neg", "price": -1},
+        "junk",
+    ]
+    captured = _shown_turn(route_app, monkeypatch, {"message": "cái thứ 2 dùng được không?", "shown_products": shown})
+    state = captured["state_at_start"]
+    assert [p["id"] for p in state] == ["11", "22", "55"]
+    assert state[0] == {"idx": 1, "id": "11", "name": "Serum A", "price": 250000}
+    assert len(state[1]["name"]) == 200
+    assert "price" not in state[2]
+    # run_turn would reload/reset a guest's state when given a store; guests must not pass one.
+    assert captured["state_store"] is None
+
+
+def test_guest_shown_products_are_capped_at_six(route_app, monkeypatch):
+    shown = [{"idx": i, "id": str(i), "name": f"P{i}"} for i in range(1, 10)]
+    captured = _shown_turn(route_app, monkeypatch, {"message": "hi", "shown_products": shown})
+    assert [p["id"] for p in captured["state_at_start"]] == ["1", "2", "3", "4", "5", "6"]
+
+
+def test_guest_without_shown_products_keeps_the_state_store(route_app, monkeypatch):
+    captured = _shown_turn(route_app, monkeypatch, {"message": "hi", "shown_products": "junk"})
+    assert captured["state_at_start"] == []
+    assert captured["state_store"] is captured["sentinel"]
+
+
+def test_logged_in_ignores_shown_products(route_app, monkeypatch):
+    captured = _shown_turn(route_app, monkeypatch,
+                           {"message": "hi", "shown_products": [{"idx": 1, "id": "11", "name": "A"}]}, claims=_claims())
+    assert captured["state_at_start"] == []
+    assert captured["state_store"] is captured["sentinel"]

@@ -28,19 +28,75 @@ final class ChatCatalogContext
             || (self::category($message) !== null && preg_match('/\b(tu van|cho toi|cho tui|can mua)\b/', $text) === 1);
     }
 
-    /** A short skin-type answer ("da mình da khô nhé") to the previous turn's recommendation request. */
-    public static function isRecommendationFollowUp(string $message, ?string $previousMessage): bool
+    /**
+     * A short skin-type answer ("da mình da khô nhé", optionally after a correction like "à nhầm,") or a
+     * budget refinement ("thế cái nào dưới 300k?") to an earlier recommendation request.
+     * $previous is the previous user message, or all of them oldest to newest.
+     */
+    public static function isRecommendationFollowUp(string $message, string|array|null $previous): bool
     {
-        if ($previousMessage === null || trim($previousMessage) === '') return false;
-        if (!self::isRecommendation($previousMessage) || self::productId($previousMessage, null) !== null) return false;
+        return self::followUpAnchor($message, $previous) !== null;
+    }
+
+    /** The earlier recommendation request a follow-up message refines, or null when there is none. */
+    public static function followUpAnchor(string $message, string|array|null $previous): ?string
+    {
+        $list = is_array($previous) ? $previous : [$previous];
+        $list = array_values(array_filter($list, static fn($item) => is_string($item) && trim($item) !== ''));
+        if (!$list || !self::followUpShape($message)) return null;
+        for ($i = count($list) - 1; $i >= 0; $i--) {
+            $candidate = $list[$i];
+            if (self::isRecommendation($candidate)) return self::productId($candidate, null) === null ? $candidate : null;
+            if (!self::followUpShape($candidate)) return null;
+        }
+        return null;
+    }
+
+    private static function followUpShape(string $message): bool
+    {
         if (self::isRecommendation($message) || self::productId($message, null) !== null) return false;
         $text = SupportKnowledge::fold($message);
-        if ($text === '' || count(preg_split('/\s+/u', trim($message), -1, PREG_SPLIT_NO_EMPTY) ?: []) > 15) return false;
+        $words = count(preg_split('/\s+/u', trim($message), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        if ($text === '' || $words > 15) return false;
         $type = '(?:dau|kho|hon hop|nhay cam|thuong|mun)';
         $particle = '(?:nha|nhe|nhen|a|ah|ne|day|ha|di|ak)';
-        return preg_match('/^da (?:cua )?(?:(?:minh|toi|tui|em|e|t|mk|mik|mjk) )?(?:(?:la|thuoc|hoi|bi|kieu) )?(?:da )?'.$type.'\b/', $text) === 1
-            || preg_match('/^(?:(?:minh|toi|tui|em|e|t|mk|mik|mjk) )?(?:da )?'.$type.'(?: '.$particle.')?$/', $text) === 1
-            || preg_match('/^(?:(?:my skin is|i have|i am|im) )?(?:oily|dry|combination|sensitive|normal)(?: skin)?\b/', $text) === 1;
+        $answer = preg_replace('/^(?:(?:a|ah|oh|uh) )?(?:nham|khong phai|khong|xin loi|sorry|oops)\b[ ,.]*/', '', $text) ?? $text;
+        if (preg_match('/^da (?:cua )?(?:(?:minh|toi|tui|em|e|t|mk|mik|mjk) )?(?:(?:la|thuoc|hoi|bi|kieu) )?(?:da )?'.$type.'\b/', $answer) === 1
+            || preg_match('/^(?:(?:minh|toi|tui|em|e|t|mk|mik|mjk) )?(?:da )?'.$type.'(?: '.$particle.')?$/', $answer) === 1
+            || preg_match('/^(?:(?:my skin is|i have|i am|im) )?(?:oily|dry|combination|sensitive|normal)(?: skin)?\b/', $answer) === 1) return true;
+        return $words <= 12 && self::category($message) === null
+            && preg_match('/\b(?:duoi|tam|toi da|khong qua|ngan sach|under|below)\s*\d+(?:[.,]\d+)?\s*(?:k|nghin|ngan|tr|trieu)\b/', $text) === 1
+            && preg_match('/\b(?:ship|phi|van chuyen|don hang|giao)\b/', $text) !== 1;
+    }
+
+    /**
+     * Product cards a guest's widget says it just showed, resolved against the storefront so name and
+     * price never come from the browser. Order is kept (idx 1..n); unknown or hidden ids are dropped.
+     *
+     * @return list<array{idx:int,id:string,name:string,price:int}>
+     */
+    public static function shownProducts($db, array $ids): array
+    {
+        if ($db === null) return [];
+        $clean = [];
+        foreach ($ids as $id) {
+            if ((is_string($id) || is_int($id)) && preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', (string)$id) === 1) $clean[(string)$id] = true;
+        }
+        $clean = array_map('strval', array_slice(array_keys($clean), 0, 6));
+        if (!$clean) return [];
+        try {
+            require_once __DIR__.'/../models/SanPham.php';
+            $rows = (new SanPham($db))->findVisibleByIds($clean);
+        } catch (Throwable $e) {
+            error_log('[SYNA] shown products unavailable: '.get_class($e));
+            return [];
+        }
+        $shown = [];
+        foreach ($rows as $row) {
+            $fact = self::facts((string)$row['ma_san_pham'], $row, []);
+            $shown[] = ['idx'=>count($shown) + 1, 'id'=>$fact['id'], 'name'=>$fact['name'], 'price'=>$fact['price']];
+        }
+        return $shown;
     }
 
     public static function requestedBrands(string $message, array $options): array
@@ -97,7 +153,7 @@ final class ChatCatalogContext
         ];
     }
 
-    public static function load($db, string $message, ?string $currentId, array $cart, ?string $previousMessage = null): array
+    public static function load($db, string $message, ?string $currentId, array $cart, string|array|null $previousMessage = null): array
     {
         if ($db === null) return [];
         $category = self::category($message);
@@ -106,12 +162,13 @@ final class ChatCatalogContext
         $brands = [];
         $cartRequest = preg_match('/\b(phan tich|kiem tra|xung dot|co gi|xem)\b.*\bgio(?: hang)?\b|\bgio hang.*\b(phan tich|xung dot)\b/', SupportKnowledge::fold($message));
         $brandText = $message;
-        if (!$recommend && !$cartRequest && self::isRecommendationFollowUp($message, $previousMessage)) {
-            // The guest answered the skin-type question: keep the earlier request's category/brands.
+        $anchor = !$recommend && !$cartRequest ? self::followUpAnchor($message, $previousMessage) : null;
+        if ($anchor !== null) {
+            // The guest answered the skin-type question or refined the budget: keep the earlier request's category/brands.
             $recommend = true;
             $id = null;
-            $category = $category ?? self::category((string)$previousMessage);
-            $brandText = $previousMessage.' '.$message;
+            $category = $category ?? self::category($anchor);
+            $brandText = $anchor.' '.$message;
         }
         if (!$recommend && !$id && !$cartRequest) return [];
         try {

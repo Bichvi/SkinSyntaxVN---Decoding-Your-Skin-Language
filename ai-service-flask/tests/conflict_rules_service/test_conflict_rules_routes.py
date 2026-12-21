@@ -87,7 +87,7 @@ def test_unauthorized(env):
 def test_get_lists(env):
     c, _, _ = env
     data = c.get(URL, headers=TOKEN).get_json()
-    assert len(data["base_rules"]) == 11
+    assert len(data["base_rules"]) == 13
     assert data["custom_rules"] == [] and data["groups"] and data["ingredients"]
     assert set(data["ingredients"][0]) == {"key", "inci", "name_vi"}
 

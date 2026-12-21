@@ -268,6 +268,7 @@ class LiveController {
                 'discovery_time' => LiveDiscovery::timestamp($st === 'replay_ready'
                     ? ($live['recording_ended_at'] ?: ($live['updated_at'] ?? $live['created_at'] ?? ''))
                     : ($live['created_at'] ?? '')),
+                'khung_gio_bat_dau' => (string)($live['khung_gio_bat_dau'] ?? ''),
                 'streamer' => (string)($live['streamer'] ?? ''),
                 'streamer_avatar' => account_avatar_url([
                     'avatar_key' => $live['publisher_avatar_key'] ?? '',
@@ -411,33 +412,72 @@ class LiveController {
                 $filter['_id'] = new MongoDB\BSON\ObjectId($campaignId);
             }
             $doc = $mongoDb->ai_idol_campaigns->findOne($filter, ['sort' => ['started_at' => -1]]);
-            if (!$doc) {
-                return null;
+            $live = $doc ? $this->aiIdolLiveFromDoc($doc) : null;
+            if ($live !== null) {
+                return $live;
             }
-            $toTs = static function ($v): int {
-                return $v instanceof MongoDB\BSON\UTCDateTime ? (int)floor(((int)(string)$v) / 1000) : 0;
-            };
-            $pids = [];
-            foreach ((array)($doc['product_ids'] ?? []) as $pid) {
-                $pid = trim((string)$pid);
-                if ($pid !== '') {
-                    $pids[] = $pid;
+            // Không có phiên LIVE thật: thử phiên phát lại đang chạy (Syna rerun).
+            // Nếu một campaign khác đang LIVE thật thì phiên LIVE thật luôn thắng, không trả rerun.
+            if ($campaignId !== '') {
+                $anyFilter = $filter;
+                unset($anyFilter['_id']);
+                $anyRealLive = $mongoDb->ai_idol_campaigns->findOne($anyFilter, ['projection' => ['_id' => 1]]) !== null;
+                if ($anyRealLive) {
+                    return null;
                 }
             }
-            return [
-                'id' => (string)$doc['_id'],
-                'name' => (string)($doc['name'] ?? ''),
-                'started_at_ts' => $toTs($doc['started_at'] ?? null),
-                'ends_at_ts' => $toTs($doc['ends_at'] ?? null),
-                'duration_seconds' => (float)($doc['duration_seconds'] ?? 0),
-                'product_ids' => $pids,
-                'numbers' => $this->aiIdolShowNumbers($doc),
-                'status' => (string)($doc['status'] ?? ''),
-                'program' => $this->aiIdolProgramPlain($doc['program'] ?? null),
-            ];
+            require_once __DIR__ . '/../services/SynaRerun.php';
+            $rerun = (new SynaRerun($mongoDb))->active(time(), $campaignId);
+            $rerunBase = null;
+            if ($rerun !== null && $rerun['campaign_id'] !== '') {
+                $baseDoc = $mongoDb->ai_idol_campaigns->findOne(['_id' => new MongoDB\BSON\ObjectId($rerun['campaign_id'])]);
+                $rerunBase = $baseDoc ? $this->aiIdolLiveFromDoc($baseDoc) : null;
+            }
+            return self::resolveAiIdolLive(null, $rerun, $rerunBase);
         } catch (Throwable $e) {
             return null;
         }
+    }
+
+    /**
+     * Phiên LIVE thật thắng; nếu không có thì dùng phiên phát lại đã dựng trên campaign gốc; thiếu một trong hai thì null.
+     */
+    public static function resolveAiIdolLive(?array $liveBase, ?array $rerun, ?array $rerunBase, bool $anyRealLive = false): ?array {
+        if ($liveBase !== null) {
+            return $liveBase;
+        }
+        if ($anyRealLive) {
+            return null;
+        }
+        if ($rerun === null || $rerunBase === null) {
+            return null;
+        }
+        return SynaRerun::liveView($rerun, $rerunBase);
+    }
+
+    /** Map một tài liệu ai_idol_campaigns sang mảng phiên live cho trang /live. */
+    private function aiIdolLiveFromDoc($doc): array {
+        $toTs = static function ($v): int {
+            return $v instanceof MongoDB\BSON\UTCDateTime ? (int)floor(((int)(string)$v) / 1000) : 0;
+        };
+        $pids = [];
+        foreach ((array)($doc['product_ids'] ?? []) as $pid) {
+            $pid = trim((string)$pid);
+            if ($pid !== '') {
+                $pids[] = $pid;
+            }
+        }
+        return [
+            'id' => (string)$doc['_id'],
+            'name' => (string)($doc['name'] ?? ''),
+            'started_at_ts' => $toTs($doc['started_at'] ?? null),
+            'ends_at_ts' => $toTs($doc['ends_at'] ?? null),
+            'duration_seconds' => (float)($doc['duration_seconds'] ?? 0),
+            'product_ids' => $pids,
+            'numbers' => $this->aiIdolShowNumbers($doc),
+            'status' => (string)($doc['status'] ?? ''),
+            'program' => $this->aiIdolProgramPlain($doc['program'] ?? null),
+        ];
     }
 
     /** Chuyển program (BSON) thành mảng PHP thuần; sai dạng thì trả mảng rỗng. */

@@ -86,6 +86,55 @@ final class SupportKnowledge
         ];
     }
 
+    /**
+     * Says whether a time the customer wants to visit (e.g. "21h tối ghé được không") is inside the
+     * opening hours written in $hours ("... 8:00 - 20:00 ..."). Null when the message is not a visit
+     * question, names no unambiguous time, or the hours text has no range.
+     */
+    public static function visitTimeNote(string $message, string $hours): ?string
+    {
+        if (preg_match('/(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})/u', $hours, $range) !== 1) return null;
+        $open = (int)$range[1] * 60 + (int)$range[2];
+        $close = (int)$range[3] * 60 + (int)$range[4];
+        if ($close <= $open) return null;
+        $text = mb_strtolower($message, 'UTF-8');
+        if (preg_match('/(?<!\p{L})(?:ghé|đến|tới|qua|mở cửa|đóng cửa|còn mở|ghe|den|mo cua|dong cua|con mo|visit|open)(?!\p{L})/u', $text) !== 1) return null;
+        $qualifier = '(sáng|sang|trưa|trua|chiều|chieu|tối|toi|đêm|dem|am|pm)(?!\p{L})';
+        $candidates = [];
+        $patterns = [
+            '/(?<![\d:.])(\d{1,2})(?:\s*(?:h(?!\p{L})|giờ|gio)\s*(\d{2})?|:(\d{2}))(?!\d)\s*(?:'.$qualifier.')?/u',
+            '/(?<![\d:.])(\d{1,2})()(?::(\d{2}))?\s*(am|pm)(?!\p{L})/u',
+        ];
+        foreach ($patterns as $pattern) {
+            if (preg_match_all($pattern, $text, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) < 1) continue;
+            foreach ($matches as $m) {
+                $minute = ($m[2][0] ?? '') !== '' ? $m[2][0] : (($m[3][0] ?? '') !== '' ? $m[3][0] : '0');
+                $word = $m[4][0] ?? '';
+                if ($word === '' && preg_match('/(sáng|trưa|chiều|tối|đêm)\s*$/u', substr($text, 0, (int)$m[0][1]), $before) === 1) $word = $before[1];
+                $candidates[] = [(int)$m[1][0], (int)$minute, $word];
+            }
+        }
+        foreach ($candidates as [$hour, $minute, $word]) {
+            if ($hour > 23 || $minute > 59) continue;
+            if ($word === '') {
+                if ($hour !== 0 && $hour < 13) continue;
+            } elseif (in_array($word, ['chiều', 'chieu', 'tối', 'toi', 'đêm', 'dem', 'pm'], true)) {
+                if ($hour < 12) $hour += 12;
+                elseif ($hour === 12 && in_array($word, ['đêm', 'dem'], true)) $hour = 0;
+            } elseif ($word === 'am' && $hour === 12) {
+                $hour = 0;
+            }
+            $at = $hour * 60 + $minute;
+            $label = sprintf('%02d:%02d', $hour, $minute);
+            $openText = $range[1].':'.$range[2];
+            $closeText = $range[3].':'.$range[4];
+            return $at >= $open && $at < $close
+                ? "Lúc $label cửa hàng vẫn mở cửa (mở $openText - $closeText hằng ngày)."
+                : "Lúc $label cửa hàng đã đóng cửa. Cửa hàng mở $openText - $closeText hằng ngày, bạn ghé trong khung giờ này nhé.";
+        }
+        return null;
+    }
+
     public static function fold(string $text): string
     {
         $text = mb_strtolower($text, 'UTF-8');

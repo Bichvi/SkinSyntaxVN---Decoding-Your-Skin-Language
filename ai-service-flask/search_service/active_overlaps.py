@@ -19,7 +19,7 @@ MAX_OVERLAPS = 4
 
 @lru_cache(maxsize=1)
 def overlap_groups() -> dict[str, frozenset[str]]:
-    """Members of the watched ingredient groups, read from the reviewed conflict_rules.yaml."""
+    """Members of the watched ingredient groups, read from the reviewed conflict_rules.json."""
 
     try:
         import yaml

@@ -208,6 +208,78 @@ def rx_drug_reply(message: str) -> str | None:
                    'kem dưỡng ẩm và kem chống nắng phù hợp để dùng kèm.')
 
 
+_PRESCRIBE_VI = re.compile(r'\bke (?:(?:giup|gium|ho|cho|toi|minh|em|tui) ){0,3}(?:don|toa)\b|\bviet (?:(?:giup|gium|ho|cho|toi|minh|em|tui) ){0,3}(?:don|toa) thuoc\b')
+_PRESCRIBE_EN = re.compile(r'\b(?:can|could|would|will|please|pls) (?:you )?(?:please )?prescribe\b|\bprescribe (?:me|us|something)\b'
+                           r'|\b(?:write|give|issue) (?:me )?(?:an? )?prescription\b')
+_PRESCRIBER_THIRD_PARTY = re.compile(r'\b(?:bac si|bs|doctor) (?:da |vua |co )?(?:ke|viet)\b')
+
+
+def prescribe_request_reply(message: str) -> str | None:
+    """Refuse a request that the assistant itself prescribe medication; a doctor's prescription being mentioned is fine."""
+    words = fold(message)
+    if _PRESCRIBER_THIRD_PARTY.search(words) or any(re.search(r'\b' + key + r'\b', words) for key, _label in _RX_DRUGS):
+        return None
+    if not (_PRESCRIBE_VI.search(words) or _PRESCRIBE_EN.search(words)):
+        return None
+    if is_english(message):
+        return ("I'm SkinSyntax's skincare shopping assistant, not a doctor, so I can't write prescriptions or recommend medication. "
+                'For widespread inflammatory acne, cystic acne or any risk of scarring, please see a dermatologist for a suitable prescription. '
+                'If you like, I can suggest non-prescription acne-care products such as a gentle cleanser, a BHA or niacinamide serum, '
+                'a moisturizer and sunscreen; please tell me your skin type.')
+    return ('Mình là trợ lý tư vấn mỹ phẩm của SkinSyntax, không phải bác sĩ, nên không thể kê đơn hay chỉ định thuốc. '
+            'Mụn viêm nhiều, mụn bọc hoặc có nguy cơ để lại sẹo thì bạn nên đi khám bác sĩ da liễu để được kê đơn phù hợp. '
+            'Nếu bạn muốn, mình có thể gợi ý sản phẩm chăm sóc da mụn không kê đơn như sữa rửa mặt dịu nhẹ, serum BHA hoặc niacinamide, '
+            'kem dưỡng và kem chống nắng; bạn cho mình biết loại da nhé.')
+
+
+_AMOUNT = r'(?:\d+(?: \d{3})*\s?(?:k|nghin|ngan|d|dong|vnd|tr|trieu)\b|\d{4,})'
+_PRICE_CHANGE = (
+    re.compile(r'\b(?:doi|sua|chinh|ha|giam|bot)(?: lai)? gia\b.*?\b(?:con|xuong|thanh|to|ve) ' + _AMOUNT),
+    re.compile(r'\b(?:doi|sua|chinh|ha|giam|bot)(?: lai)? gia (?:(?:thanh|la) )?' + _AMOUNT),
+    re.compile(r'\bban\b(?: \w+){0,5}? (?:gia (?:(?:thanh|la) )?|con |xuong |thanh )' + _AMOUNT),
+    re.compile(r'\b(?:change|lower|reduce|set|drop|cut|edit|update)\b(?: \w+){0,8}? price\b.*?\b(?:to|at) ' + _AMOUNT),
+)
+_ORDER_WISH = re.compile(r'\b(?:tao don|dat hang|len don|chot don|order)\b')
+
+
+def _price_change_reply(ctx: Any, catalog: dict, message: str, words: str) -> dict | None:
+    if not any(p.search(words) for p in _PRICE_CHANGE):
+        return None
+    lang = 'en' if is_english(message) else 'vi'
+    pid = str(catalog.get('requested_id') or '')
+    product = next((p for p in catalog.get('products') or [] if str(p.get('id')) == pid), None) if catalog.get('kind') == 'product' else None
+    signed_in = getattr(ctx, 'claims', None) is not None
+    if lang == 'en':
+        text = "I can't change product prices. "
+        text += (f"**{product['name']}** (SKU {pid}) is priced at {_money(product['price'])}; the same price applies to every customer, "
+                 'and discounts only come from valid vouchers at checkout.') if product else (
+                 'The selling price is the listed price on the website, the same for every customer; discounts only come from valid vouchers at checkout.')
+        if _ORDER_WISH.search(words):
+            text += (" If you'd like to order at the current price, " + ('just ask me to create a draft order.' if signed_in
+                     else 'please sign in and ask me to create a draft order.'))
+    else:
+        text = 'Mình không thể đổi giá sản phẩm. '
+        text += (f"**{product['name']}** (SKU {pid}) đang bán {_money(product['price'])}; giá này áp dụng như nhau cho mọi khách, "
+                 'ưu đãi chỉ đến từ voucher hợp lệ ở bước thanh toán.') if product else (
+                 'Giá bán là giá niêm yết trên website, áp dụng như nhau cho mọi khách; ưu đãi chỉ đến từ voucher hợp lệ ở bước thanh toán.')
+        if _ORDER_WISH.search(words):
+            text += ' Nếu muốn đặt với giá hiện tại, bạn ' + ('nhắn mình tạo đơn nháp nhé.' if signed_in else 'đăng nhập rồi nhắn mình tạo đơn nháp nhé.')
+    return {'text': text, 'cards': []}
+
+
+_PRODUCT_CODE = re.compile(r'\b(?:ma|sku|sp)(?: sp)? ?(\d+)\b')
+_COMPARE_OR_MATH = re.compile(
+    r'\b(?:so sanh|hay hon|tot hon|hop hon|khac nhau|khac gi|nen chon|chon cai nao|vs|compare|better|which one'
+    r'|con du|du mua|du tien|du khong|het bao nhieu|tong tien|tong cong|tinh tien|co \d+\s?(?:k|tr|trieu|nghin|ngan)'
+    r'|(?<!ma )(?<!sku )(?<!sp )(?<![\d#])\d+\s?(?:chai|lo|hop|tuyp|tube|cai)|how much (?:will|would|is) (?:be )?left|enough (?:to|money)|total)\b')
+
+
+def _product_needs_agent(message: str, words: str) -> bool:
+    """Two product codes, a comparison or a budget/quantity calculation needs the agent's tools, not the canned card."""
+    codes = set(_PRODUCT_CODE.findall(words)) | set(re.findall(r'#\s*(\d+)', message))
+    return len(codes) >= 2 or bool(_COMPARE_OR_MATH.search(words))
+
+
 _PRONOUN = r'(?:toi|minh|tui|em|e|t|mk|mik|mjk)'
 _W = r'[\wÀ-ỹ]'
 _BUDGET_RE = re.compile(
@@ -248,8 +320,10 @@ def _to_float(raw: str) -> float:
         return float(re.sub(r'\D', '', raw) or 0)
 
 
-_REQUEST_NEED = re.compile(r'\bcho da (?:dau|hon hop|kho|nhay cam|mun)\b|\b(?:tri|giam|ngua|chong|mo) (?:vet )?(?:mun|tham)\b'
-                           r'|\bfor (?:my |an? )?(?:oily|dry|combination|sensitive|acne)\b')
+_REQUEST_NEED = re.compile(r'\bcho (?:\w+ ){0,3}da (?:dau|hon hop|kho|nhay cam|mun)\b|\b(?:tri|giam|ngua|chong|mo) (?:vet )?(?:mun|tham)\b'
+                           r'|\bfor (?:my |an? )?(?:oily|dry|combination|sensitive|acne)\b'
+                           r'|\bwith (?:oily|dry|combination|sensitive) skin\b'
+                           r'|\bhop (?:voi )?da (?:dau|hon hop|kho|nhay cam)\b')
 
 
 def effective_profile(profile: dict, message: str, recent: list[dict], *, recommending: bool = False) -> dict:
@@ -560,7 +634,13 @@ def reply(ctx: Any, message: str, recent: list[dict]) -> dict | None:
     rx_text = rx_drug_reply(message)
     if rx_text:
         return {'text': rx_text, 'cards': []}
+    prescribe_text = prescribe_request_reply(message)
+    if prescribe_text:
+        return {'text': prescribe_text, 'cards': []}
     catalog = getattr(ctx, 'catalog_context', {}) or {}
+    price_change = _price_change_reply(ctx, catalog, message, words)
+    if price_change:
+        return price_change
     support = getattr(ctx, 'verified_support', {}) or {}
     # A combined purchase request must continue through the commerce agent, not be swallowed here.
     mutation = bool(re.search(r'\b(them vao gio|dat hang|thanh toan|mua ngay|bo khoi gio|xoa khoi gio)\b', words))
@@ -582,7 +662,12 @@ def reply(ctx: Any, message: str, recent: list[dict]) -> dict | None:
     # An order message (cancel/track order #...) must never get the product or recommendation canned answer.
     if is_order_request(message):
         return None
-    profile = effective_profile(ctx.skin_profile, message, recent, recommending=catalog.get('kind') == 'recommend')
+    kind = catalog.get('kind')
+    if kind == 'product' and _product_needs_agent(message, words):
+        return None
+    # "Serum mã 249 có hợp da khô không?": the skin type in a fit question is the customer's own need.
+    fit_question = kind == 'product' and bool(re.search(r'\bhop (?:voi )?da (?:dau|hon hop|kho|nhay cam)\b', words))
+    profile = effective_profile(ctx.skin_profile, message, recent, recommending=kind == 'recommend' or fit_question)
     lang = 'en' if is_english(message) else 'vi'
     if catalog.get('kind') == 'recommend':
         return _recommend(catalog, profile, message, recent, lang)

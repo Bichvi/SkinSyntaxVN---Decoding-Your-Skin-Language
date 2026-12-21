@@ -19,7 +19,7 @@ def test_routine_conflict_lists_tretinoin_aha_high_with_advice():
     assert not any(label in line for label in ('high', 'medium', 'same_routine'))
     pair = next(p for p in PAIRS if {p.a, p.b} == {'tretinoin', 'aha'})
     assert pair.advice_vi in line
-    assert lines_order(out, 'Tretinoin', 'AHA') < lines_order(out, 'Tretinoin', 'Vitamin C')
+    assert lines_order(out, 'Tretinoin', 'AHA') < lines_order(out, 'AHA', 'Vitamin C')
 
 
 def test_same_session_conflict_allows_splitting_morning_and_evening():
@@ -110,3 +110,12 @@ def test_reroute_knowledge_plain_question_unchanged():
 def test_reroute_knowledge_without_knowledge_returns_same_list():
     queue = ['ADVISE', 'BUY']
     assert reroute_knowledge(queue, BP_TRET, [], pairs=PAIRS) is queue
+
+
+def test_post_procedure_peeling_and_redness_is_irritation():
+    out = notes('Da mình đang bong tróc, rát đỏ sau khi lăn kim hôm qua, tối nay bôi vitamin C 20% với AHA được không?')
+    assert 'kích ứng hoặc tổn thương' in out
+
+
+def test_bare_peel_purchase_is_not_irritation():
+    assert 'kích ứng hoặc tổn thương' not in notes('Mình muốn mua peel da cho da dầu')
