@@ -1,6 +1,6 @@
 # RAGAS benchmark: seed variance and bootstrap confidence intervals
 
-- Date: 2026-12-18
+- Date: 2026-12-21
 - n = 30 queries
 - Faithfulness judge seeds: 42, 123, 2026
 - Bootstrap: seed 42, 10000 resamples, 95% percentile CI
@@ -34,6 +34,14 @@
 | nDCG@10 | +0.052 [0.002; 0.104], P(≤0)=0.02 | +0.002 [-0.064; 0.065], P(≤0)=0.47 |
 | Precision@5 (labels) | +0.047 [-0.020; 0.120], P(≤0)=0.11 | +0.047 [-0.047; 0.140], P(≤0)=0.15 |
 | Recall@10 (labels) | +0.027 [-0.017; 0.070], P(≤0)=0.10 | +0.030 [-0.020; 0.083], P(≤0)=0.14 |
+
+## Table 4. Paired Faithfulness differences (per-query mean over judge seeds, bootstrap over queries)
+
+| Pair | Difference [95% CI] | P(≤0) | n |
+|---|---|---|---|
+| hybrid_rrf − semantic | +0.043 [-0.021; 0.105] | 0.09 | 30 |
+| hybrid_rerank − hybrid_rrf | +0.029 [-0.053; 0.110] | 0.25 | 30 |
+| hybrid_rerank − semantic | +0.072 [-0.009; 0.152] | 0.04 | 30 |
 
 ## Method
 

@@ -97,3 +97,41 @@ def test_main_without_seed_outputs(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["x", "--run-dir", str(tmp_path), "--n-boot", "50"])
     seeds.main()
     assert "n/a" in (tmp_path / "seeds_summary.md").read_text(encoding="utf-8")
+
+
+def _write_scores(tmp_path, seed, scores):
+    d = tmp_path / f"seed-{seed}"
+    d.mkdir()
+    samples = [{"case_id": cid, "config": cfg, "faithfulness": v}
+               for cid, row in scores.items() for cfg, v in zip(seeds.CONFIGS, row)]
+    (d / "stage_b.json").write_text(json.dumps({**_stage_b((0.5, 0.5, 0.5)), "samples": samples}), encoding="utf-8")
+
+
+def test_faithfulness_paired_averages_seeds_and_aligns_cases(tmp_path):
+    _write_scores(tmp_path, 1, {"R02": (0.0, 0.4, 0.8), "R01": (1.0, 1.0, 1.0)})
+    _write_scores(tmp_path, 2, {"R01": (1.0, 1.0, 1.0), "R02": (0.2, 0.6, 1.0)})
+    p = seeds.faithfulness_paired(tmp_path, [1, 2, 99], 200, 42)
+    assert set(p) == {"hybrid_rrf-semantic", "hybrid_rerank-hybrid_rrf", "hybrid_rerank-semantic"}
+    # R02 seed means: 0.1, 0.5, 0.9; R01 is 1.0 everywhere
+    assert p["hybrid_rrf-semantic"]["diff"] == pytest.approx(0.2)
+    assert p["hybrid_rerank-semantic"]["diff"] == pytest.approx(0.4)
+    assert p["hybrid_rrf-semantic"]["n"] == 2
+    assert p["hybrid_rrf-semantic"]["lo"] == pytest.approx(0.0) and p["hybrid_rrf-semantic"]["hi"] == pytest.approx(0.4)
+
+
+def test_faithfulness_paired_skips_case_missing_in_either_config(tmp_path):
+    _write_scores(tmp_path, 1, {"R01": (0.5, 0.6, 0.7), "R02": (0.1, None, 0.9)})
+    p = seeds.faithfulness_paired(tmp_path, [1], 50, 42)
+    assert p["hybrid_rrf-semantic"]["n"] == 1 and p["hybrid_rrf-semantic"]["diff"] == pytest.approx(0.1)
+    assert p["hybrid_rerank-semantic"]["n"] == 2
+    assert seeds.faithfulness_paired(tmp_path, [99], 50, 42) == {}
+
+
+def test_main_writes_faithfulness_paired_table(tmp_path, monkeypatch):
+    (tmp_path / "stage_a.json").write_text(json.dumps(_stage_a()), encoding="utf-8")
+    _write_scores(tmp_path, 42, {"R01": (0.5, 0.6, 0.7), "R02": (0.1, 0.2, 0.3)})
+    monkeypatch.setattr("sys.argv", ["x", "--run-dir", str(tmp_path), "--n-boot", "50"])
+    seeds.main()
+    assert "Table 4" in (tmp_path / "seeds_summary.md").read_text(encoding="utf-8")
+    data = json.loads((tmp_path / "seeds_summary.json").read_text(encoding="utf-8"))
+    assert data["faithfulness_paired"]["hybrid_rerank-semantic"]["diff"] == pytest.approx(0.2)

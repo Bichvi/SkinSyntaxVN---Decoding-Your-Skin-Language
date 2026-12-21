@@ -19,6 +19,7 @@ from pathlib import Path
 CONFIGS = ("semantic", "hybrid_rrf", "hybrid_rerank")
 METRICS = ("hit@5", "mrr@10", "ndcg@10", "precision@5", "recall@10")
 PAIRS = (("semantic", "hybrid_rrf"), ("hybrid_rrf", "hybrid_rerank"))
+FAITH_PAIRS = PAIRS + (("semantic", "hybrid_rerank"),)
 ROW_LABELS = {"hit@5": "Hit@5", "mrr@10": "MRR@10", "ndcg@10": "nDCG@10",
               "precision@5": "Precision@5 (labels)", "recall@10": "Recall@10 (labels)"}
 
@@ -107,6 +108,25 @@ def faithfulness_by_seed(run_dir: Path, seeds: list[int]) -> dict:
     return out
 
 
+def faithfulness_paired(run_dir: Path, seeds: list[int], n_boot: int, seed: int) -> dict:
+    """Paired bootstrap over queries of the per-query Faithfulness averaged over the judge seeds."""
+    scores: dict[tuple[str, str], list[float]] = {}
+    for s in seeds:
+        path = Path(run_dir) / f"seed-{s}" / "stage_b.json"
+        if not path.exists():
+            continue
+        for row in json.loads(path.read_text(encoding="utf-8")).get("samples", []):
+            if row.get("faithfulness") is not None:
+                scores.setdefault((row["config"], row["case_id"]), []).append(row["faithfulness"])
+    out = {}
+    for first, second in FAITH_PAIRS:
+        cases = sorted(c for cfg, c in scores if cfg == first and (second, c) in scores)
+        if cases:
+            a, b = ([statistics.fmean(scores[(cfg, c)]) for c in cases] for cfg in (first, second))
+            out[f"{second}-{first}"] = {**paired_bootstrap_diff(a, b, n_boot, seed), "n": len(cases)}
+    return out
+
+
 def _ci(d: dict) -> str:
     return f"{d['mean']:.3f} [{d['lo']:.3f}; {d['hi']:.3f}]"
 
@@ -158,6 +178,14 @@ def render_markdown(summary: dict) -> str:
             d = ret["paired"].get(key, {}).get(m)
             row.append("n/a" if d is None else f"{d['diff']:+.3f} [{d['lo']:.3f}; {d['hi']:.3f}], P(≤0)={d['p_le_zero']:.2f}")
         lines.append(f"| {ROW_LABELS[m]} | " + " | ".join(row) + " |")
+    faith_paired = summary.get("faithfulness_paired") or {}
+    if faith_paired:
+        lines += ["", "## Table 4. Paired Faithfulness differences (per-query mean over judge seeds, bootstrap over queries)", "",
+                  "| Pair | Difference [95% CI] | P(≤0) | n |", "|---|---|---|---|"]
+        for a, b in FAITH_PAIRS:
+            d = faith_paired.get(f"{b}-{a}")
+            if d:
+                lines.append(f"| {b} − {a} | {d['diff']:+.3f} [{d['lo']:.3f}; {d['hi']:.3f}] | {d['p_le_zero']:.2f} | {d['n']} |")
     lines += ["", "## Method", "",
               f"- Retrieval is deterministic for a fixed query, so seeds do not change Hit/MRR/nDCG/Precision. The uncertainty comes from the {n}-query sample, hence a percentile bootstrap over queries (seed {p['bootstrap_seed']}, {p['n_boot']} resamples; CI bounds are the sorted-resample values at index int(q*(n_boot-1))). Paired differences resample the same query indices for both configurations; P(≤0) is the share of resamples with a difference ≤ 0.",
               "- Faithfulness is re-judged by the LLM on the SAME stage-A answers under each seed at temperature 0, so the spread (sample std over seeds) measures judge variance only, not generator variance. Means are over valid (non-NaN) samples."]
@@ -177,7 +205,8 @@ def main() -> None:
     n_cases = len({s["case_id"] for s in stage_a["samples"]})
     summary = {"params": {"seeds": seeds, "bootstrap_seed": args.bootstrap_seed, "n_boot": args.n_boot, "n_cases": n_cases},
                "retrieval": retrieval_table(stage_a, args.n_boot, args.bootstrap_seed),
-               "faithfulness": faithfulness_by_seed(run_dir, seeds)}
+               "faithfulness": faithfulness_by_seed(run_dir, seeds),
+               "faithfulness_paired": faithfulness_paired(run_dir, seeds, args.n_boot, args.bootstrap_seed)}
     (run_dir / "seeds_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     md = render_markdown(summary)
     (run_dir / "seeds_summary.md").write_text(md, encoding="utf-8")

@@ -25,7 +25,7 @@
   "faithfulness": 0.4444444444444444
  },
  "R02|hybrid_rerank": {
-  "llm_context_precision_without_reference": null,
+  "llm_context_precision_without_reference": 0.99999999995,
   "answer_relevancy": 0.8362032036327688,
   "faithfulness": 0.8
  },
@@ -67,7 +67,7 @@
  "R05|hybrid_rrf": {
   "llm_context_precision_without_reference": 0.7499999999625,
   "answer_relevancy": 0.8269508858225896,
-  "faithfulness": null
+  "faithfulness": 0.8
  },
  "R05|hybrid_rerank": {
   "llm_context_precision_without_reference": 0.49999999995,
@@ -132,7 +132,7 @@
  "R09|hybrid_rerank": {
   "llm_context_precision_without_reference": 0.0,
   "answer_relevancy": 0.0,
-  "faithfulness": null
+  "faithfulness": 0.6923076923076923
  },
  "R10|semantic": {
   "llm_context_precision_without_reference": 0.249999999975,
@@ -282,7 +282,7 @@
  "R19|hybrid_rerank": {
   "llm_context_precision_without_reference": 0.0,
   "answer_relevancy": 0.0,
-  "faithfulness": null
+  "faithfulness": 0.36363636363636365
  },
  "R20|semantic": {
   "llm_context_precision_without_reference": 0.9166666666361111,
@@ -300,13 +300,153 @@
   "faithfulness": 0.6666666666666666
  },
  "R21|semantic": {
-  "llm_context_precision_without_reference": null,
+  "llm_context_precision_without_reference": 0.999999999975,
   "answer_relevancy": 0.8128710115522702,
   "faithfulness": 0.8
  },
  "R21|hybrid_rrf": {
-  "llm_context_precision_without_reference": null,
+  "llm_context_precision_without_reference": 0.9166666666361111,
   "answer_relevancy": 0.8153545643805468,
-  "faithfulness": null
+  "faithfulness": 0.9166666666666666
+ },
+ "R21|hybrid_rerank": {
+  "llm_context_precision_without_reference": 0.999999999975,
+  "answer_relevancy": 0.8148648116422048,
+  "faithfulness": 0.9166666666666666
+ },
+ "R22|semantic": {
+  "llm_context_precision_without_reference": 0.0,
+  "answer_relevancy": 0.8126301570646247,
+  "faithfulness": 0.7692307692307693
+ },
+ "R22|hybrid_rrf": {
+  "llm_context_precision_without_reference": 0.0,
+  "answer_relevancy": 0.8131877327551523,
+  "faithfulness": 0.875
+ },
+ "R22|hybrid_rerank": {
+  "llm_context_precision_without_reference": 0.9999999999,
+  "answer_relevancy": 0.8055427988713928,
+  "faithfulness": 1.0
+ },
+ "R23|semantic": {
+  "llm_context_precision_without_reference": 0.999999999975,
+  "answer_relevancy": 0.7852521858812194,
+  "faithfulness": 0.42857142857142855
+ },
+ "R23|hybrid_rrf": {
+  "llm_context_precision_without_reference": 0.999999999975,
+  "answer_relevancy": 0.0,
+  "faithfulness": 0.13333333333333333
+ },
+ "R23|hybrid_rerank": {
+  "llm_context_precision_without_reference": 0.6791666666496875,
+  "answer_relevancy": 0.0,
+  "faithfulness": 0.4444444444444444
+ },
+ "R24|semantic": {
+  "llm_context_precision_without_reference": 0.99999999998,
+  "answer_relevancy": 0.809781901445835,
+  "faithfulness": 0.4444444444444444
+ },
+ "R24|hybrid_rrf": {
+  "llm_context_precision_without_reference": 0.36666666664833336,
+  "answer_relevancy": 0.816676647234179,
+  "faithfulness": 0.3333333333333333
+ },
+ "R24|hybrid_rerank": {
+  "llm_context_precision_without_reference": 0.9999999999666667,
+  "answer_relevancy": 0.809781901445835,
+  "faithfulness": 0.2222222222222222
+ },
+ "R25|semantic": {
+  "llm_context_precision_without_reference": 0.47777777776185176,
+  "answer_relevancy": 0.7850582431011436,
+  "faithfulness": 0.42857142857142855
+ },
+ "R25|hybrid_rrf": {
+  "llm_context_precision_without_reference": 0.999999999975,
+  "answer_relevancy": 0.8381761817410488,
+  "faithfulness": 0.7142857142857143
+ },
+ "R25|hybrid_rerank": {
+  "llm_context_precision_without_reference": 0.99999999995,
+  "answer_relevancy": 0.8053192984008314,
+  "faithfulness": 0.7777777777777778
+ },
+ "R26|semantic": {
+  "llm_context_precision_without_reference": 0.8333333332916666,
+  "answer_relevancy": 0.7937253846634291,
+  "faithfulness": 0.875
+ },
+ "R26|hybrid_rrf": {
+  "llm_context_precision_without_reference": 0.0,
+  "answer_relevancy": 0.7995128275444454,
+  "faithfulness": 0.9166666666666666
+ },
+ "R26|hybrid_rerank": {
+  "llm_context_precision_without_reference": 0.9999999999,
+  "answer_relevancy": 0.804746540919591,
+  "faithfulness": 0.8181818181818182
+ },
+ "R27|semantic": {
+  "llm_context_precision_without_reference": 0.0,
+  "answer_relevancy": 0.7963107441264519,
+  "faithfulness": 0.75
+ },
+ "R27|hybrid_rrf": {
+  "llm_context_precision_without_reference": 0.0,
+  "answer_relevancy": 0.8327858771084921,
+  "faithfulness": 0.42857142857142855
+ },
+ "R27|hybrid_rerank": {
+  "llm_context_precision_without_reference": 0.0,
+  "answer_relevancy": 0.8362939358835847,
+  "faithfulness": 0.6428571428571429
+ },
+ "R28|semantic": {
+  "llm_context_precision_without_reference": 0.699999999965,
+  "answer_relevancy": 0.8074323698857541,
+  "faithfulness": 0.7333333333333333
+ },
+ "R28|hybrid_rrf": {
+  "llm_context_precision_without_reference": 0.99999999998,
+  "answer_relevancy": 0.7139295410887262,
+  "faithfulness": 0.625
+ },
+ "R28|hybrid_rerank": {
+  "llm_context_precision_without_reference": 0.99999999998,
+  "answer_relevancy": 0.8532690906400467,
+  "faithfulness": 0.375
+ },
+ "R29|semantic": {
+  "llm_context_precision_without_reference": 0.9999999999,
+  "answer_relevancy": 0.8244675888374686,
+  "faithfulness": 0.6
+ },
+ "R29|hybrid_rrf": {
+  "llm_context_precision_without_reference": 0.99999999998,
+  "answer_relevancy": 0.7343529237964245,
+  "faithfulness": 0.6
+ },
+ "R29|hybrid_rerank": {
+  "llm_context_precision_without_reference": 0.99999999995,
+  "answer_relevancy": 0.8076546973101739,
+  "faithfulness": 0.9
+ },
+ "R30|semantic": {
+  "llm_context_precision_without_reference": 0.99999999995,
+  "answer_relevancy": 0.6611684768392424,
+  "faithfulness": 0.8181818181818182
+ },
+ "R30|hybrid_rrf": {
+  "llm_context_precision_without_reference": 0.9999999999,
+  "answer_relevancy": 0.6829239236785668,
+  "faithfulness": 0.6
+ },
+ "R30|hybrid_rerank": {
+  "llm_context_precision_without_reference": 0.99999999995,
+  "answer_relevancy": 0.6676868601240001,
+  "faithfulness": 0.6666666666666666
  }
 }
