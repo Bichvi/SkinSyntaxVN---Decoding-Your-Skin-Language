@@ -1,0 +1,35 @@
+			<uml:DiagramElement geometry="620,230,18,20" preferredShapeType="ActivityFinalNode" subject="DzKmlSCGAqAKZhss" xmi:id="DzKmlSCGAqAKZhsr">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="577,230,103,15"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="false"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:0,0,0,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="1"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+					</properties>
+					<parentDiagramElement idref="qMv6lSCGAqAKZhmE"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:0,0,0,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Dialog" size="11" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>

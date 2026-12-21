@@ -1,0 +1,51 @@
+	<uml:Diagram diagramType="ActivityDiagram" documentation="" name="Activity Diagram1" toolName="Visual Paradigm for UML" xmi:id="aXX6lSCGAqAKZhl8">
+		<xmi:Extension extender="Visual Paradigm for UML">
+			<properties>
+				<ashowAllocatedFrom value="true"/>
+				<ashowAllocatedTo value="true"/>
+				<apmAuthor value="user"/>
+				<apmCreateDateTime value="1340346240543"/>
+				<ashowPackageNameStyle value="0"/>
+				<ashowConnectorName value="0"/>
+				<apaintConnectorThroughLabel value="0"/>
+				<ashowActivityStateNodeCaption value="0"/>
+				<aeditable value="true"/>
+				<afollowDiagramParentElement value="false"/>
+				<aautoFitShapesSize value="false"/>
+				<ashowTaggedValues value="false"/>
+				<ahideEmptyTaggedValues value="false"/>
+				<ashowStereotypes value="true"/>
+				<ashowConstraints value="false"/>
+				<aalignToGrid value="true"/>
+				<agridVisible value="false"/>
+				<agridWidth value="10"/>
+				<agridHeight value="10"/>
+				<agridColor value="Cr:192,192,192,255"/>
+				<adiagramBackground value="Cr:255,255,255,255"/>
+				<aconnectorStyle value="0"/>
+				<aconnectorLineJumps value="0"/>
+				<aconnectorLineJumpsSize value="0"/>
+				<aconnectionPointStyle value="0"/>
+				<aconnectorLabelOrientation value="0"/>
+				<amodelElementNameAlignment value="4"/>
+				<azoomRatio value="1.0"/>
+				<amaximized value="false"/>
+				<ax value="0"/>
+				<ay value="0"/>
+				<awidth value="0"/>
+				<aheight value="0"/>
+				<aqualityScore value="-1"/>
+				<a_globalPaletteOption value="true"/>
+				<a_alwaysShowReferenceAndSubdiagramResource value="false"/>
+				<ainitializeDiagramForCreate value="false"/>
+				<arequestValidateSnapToGrid value="false"/>
+				<ashowDefaultPackage value="false"/>
+				<ashowPartitionHeader value="0"/>
+				<ashowActionCallBehaviorOption value="1"/>
+				<acontrolFlowDisplayOption value="0"/>
+				<adecisionMergeNodeConnectionPointStyle value="1"/>
+				<aobjectNodeShowInStates value="2"/>
+				<aobjectNodeShowType value="true"/>
+			</properties>
+		</xmi:Extension>
+		<uml:Diagram.element>

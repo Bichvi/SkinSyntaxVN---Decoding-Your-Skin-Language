@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1318" height="1115" viewBox="0 0 1318 1115">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="618.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Quản trị viên không đồng ý</text>
+<text x="16.0" y="631.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">trong hộp thoại xác nhận]</text>
+<line x1="10.0" y1="659.0" x2="1298.0" y2="659.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="675.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="24.0" y="929.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Không xóa được phiên]</text>
+<line x1="18.0" y1="970.0" x2="1290.0" y2="970.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="986.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="18.0" y="898.0" width="1272.0" height="144.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="18.0,898.0 62.0,898.0 62.0,909.0 55.0,916.0 18.0,916.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="24.0" y="911.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="10.0" y="587.0" width="1288.0" height="473.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,587.0 54.0,587.0 54.0,598.0 47.0,605.0 10.0,605.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="600.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="188.0" y1="135.0" x2="188.0" y2="1090.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="423.0" y1="135.0" x2="423.0" y2="1090.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="658.0" y1="135.0" x2="658.0" y2="1090.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="943.0" y1="135.0" x2="943.0" y2="1090.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1213.0" y1="135.0" x2="1213.0" y2="1090.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="184.0" y="150.0" width="8.0" height="872.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="419.0" y="162.0" width="8.0" height="79.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="654.0" y="150.0" width="8.0" height="872.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="939.0" y="150.0" width="8.0" height="872.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1209.0" y="339.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1209.0" y="815.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="188.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="188.0" y1="45.0" x2="188.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="171.0" y1="55.0" x2="205.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="188.0" y1="73.0" x2="173.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="188.0" y1="73.0" x2="203.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="188.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Quản trị viên</text>
+<ellipse cx="435.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="385.0" y1="34.0" x2="385.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="385.0" y1="55.0" x2="416.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="423.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_QuanLyPhienLive</text>
+<ellipse cx="670.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="620.0" y1="34.0" x2="620.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="620.0" y1="55.0" x2="651.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="658.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_XoaPhienLivestream</text>
+<ellipse cx="943.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="937.8" y1="30.9" x2="945.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="937.8" y1="30.9" x2="948.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="943.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlLivestream</text>
+<ellipse cx="1213.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="1171.0" y1="76.0" x2="1255.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="1213.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eLivestream</text>
+<line x1="188.0" y1="174.0" x2="423.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="423.0,174.0 415.8,177.5 415.8,170.5" fill="#222222"/>
+<text x="305.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Nhấn “Xóa phiên” ở phiên cần xử</text>
+<text x="305.5" y="168.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">lý</text>
+<line x1="423.0" y1="229.0" x2="658.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,229.0 650.8,232.5 650.8,225.5" fill="#222222"/>
+<text x="540.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: moGDXoaPhienLivestream()</text>
+<line x1="658.0" y1="284.0" x2="943.0" y2="284.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="943.0,284.0 935.8,287.5 935.8,280.5" fill="#222222"/>
+<text x="800.5" y="262.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.2: chonXoaPhienLive(ma)</text>
+<line x1="943.0" y1="339.0" x2="1213.0" y2="339.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1213.0,339.0 1205.8,342.5 1205.8,335.5" fill="#222222"/>
+<text x="1078.0" y="317.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.1: layChiTietLivestream(ma)</text>
+<line x1="1213.0" y1="394.0" x2="943.0" y2="394.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="943.0,394.0 950.2,390.5 950.2,397.5" fill="#222222"/>
+<text x="1078.0" y="372.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2: traVeDuLieu(duLieu)</text>
+<line x1="943.0" y1="449.0" x2="658.0" y2="449.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,449.0 665.2,445.5 665.2,452.5" fill="#222222"/>
+<text x="800.5" y="427.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.3: hienThiXacNhan(thongTin)</text>
+<line x1="188.0" y1="504.0" x2="658.0" y2="504.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,504.0 650.8,507.5 650.8,500.5" fill="#222222"/>
+<text x="423.0" y="482.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3. Đồng ý trong hộp thoại xác nhận</text>
+<line x1="658.0" y1="559.0" x2="943.0" y2="559.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="943.0,559.0 935.8,562.5 935.8,555.5" fill="#222222"/>
+<text x="800.5" y="537.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1: xoaPhienLive(ma, luaChon)</text>
+<line x1="943.0" y1="633.0" x2="658.0" y2="633.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,633.0 665.2,629.5 665.2,636.5" fill="#222222"/>
+<text x="800.5" y="611.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1.1: giuNguyenDuLieu()</text>
+<line x1="948.0" y1="705.0" x2="991.0" y2="705.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="991.0" y1="705.0" x2="991.0" y2="720.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="991.0" y1="720.0" x2="948.0" y2="720.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="948.0,720.0 955.2,716.5 955.2,723.5" fill="#222222"/>
+<text x="951.0" y="683.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">4. kiemTraDieuKien(ma, luaChon)</text>
+<line x1="948.0" y1="760.0" x2="991.0" y2="760.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="991.0" y1="760.0" x2="991.0" y2="775.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="991.0" y1="775.0" x2="948.0" y2="775.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="948.0,775.0 955.2,771.5 955.2,778.5" fill="#222222"/>
+<text x="951.0" y="738.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">5. xuLyXoaPhienLive(ma)</text>
+<line x1="943.0" y1="815.0" x2="1213.0" y2="815.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1213.0,815.0 1205.8,818.5 1205.8,811.5" fill="#222222"/>
+<text x="1078.0" y="793.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.1: xoaPhienLive(ma, luaChon)</text>
+<line x1="1213.0" y1="870.0" x2="943.0" y2="870.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="943.0,870.0 950.2,866.5 950.2,873.5" fill="#222222"/>
+<text x="1078.0" y="848.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2: traVeKetQua(ketQua)</text>
+<line x1="943.0" y1="944.0" x2="658.0" y2="944.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,944.0 665.2,940.5 665.2,947.5" fill="#222222"/>
+<text x="800.5" y="922.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2.1: showErrorMessage(&quot;Không thể xóa</text>
+<text x="800.5" y="938.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">phiên LiveStream.&quot;)</text>
+<line x1="943.0" y1="1016.0" x2="658.0" y2="1016.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,1016.0 665.2,1012.5 665.2,1019.5" fill="#222222"/>
+<text x="800.5" y="994.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6. showSuccessMessage(&quot;Đã xóa phiên</text>
+<text x="800.5" y="1010.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">LiveStream!&quot;)</text>
+</svg>

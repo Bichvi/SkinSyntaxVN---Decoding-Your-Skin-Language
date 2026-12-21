@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1004" height="488" font-family="Arial">
+<rect width="100%" height="100%" fill="white"/>
+<polyline points="352.0,79.0 306.0,79.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="342.0" y="75.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="316.0" y="94.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="688.0,189.0 642.0,189.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="678.0" y="185.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="652.0" y="204.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<rect x="16" y="50.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="80.0" x2="306" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">san_pham</text>
+<text x="23" y="97.9" font-size="14.5">ma_san_pham (PK)</text><text x="299" y="97.9" font-size="13.0" fill="#555" text-anchor="end">Int64</text>
+<rect x="352" y="50.0" width="290" height="388" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="80.0" x2="642" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">inventory_batches</text>
+<text x="359" y="97.9" font-size="14.5">_id (PK)</text><text x="635" y="97.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="359" y="119.9" font-size="14.5">product_id (FK)</text><text x="635" y="119.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="141.9" font-size="14.5">batch_code</text><text x="635" y="141.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="163.9" font-size="14.5">warehouse_id</text><text x="635" y="163.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="185.9" font-size="14.5">manufactured_on</text><text x="635" y="185.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="207.9" font-size="14.5">expires_on</text><text x="635" y="207.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="229.9" font-size="14.5">received_on</text><text x="635" y="229.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="251.9" font-size="14.5">initial_quantity</text><text x="635" y="251.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="273.9" font-size="14.5">available_quantity</text><text x="635" y="273.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="295.9" font-size="14.5">reserved_quantity</text><text x="635" y="295.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="317.9" font-size="14.5">sold_quantity</text><text x="635" y="317.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="339.9" font-size="14.5">damaged_quantity</text><text x="635" y="339.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="361.9" font-size="14.5">status</text><text x="635" y="361.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="383.9" font-size="14.5">created_by</text><text x="635" y="383.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="405.9" font-size="14.5">created_at</text><text x="635" y="405.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="427.9" font-size="14.5">updated_at</text><text x="635" y="427.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="688" y="50.0" width="290" height="278" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="688" y1="80.0" x2="978" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="833.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">inventory_movements</text>
+<text x="695" y="97.9" font-size="14.5">_id (PK)</text><text x="971" y="97.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="695" y="119.9" font-size="14.5">batch_id (FK)</text><text x="971" y="119.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="695" y="141.9" font-size="14.5">product_id</text><text x="971" y="141.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="163.9" font-size="14.5">warehouse_id</text><text x="971" y="163.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="185.9" font-size="14.5">type</text><text x="971" y="185.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="207.9" font-size="14.5">quantity</text><text x="971" y="207.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="695" y="229.9" font-size="14.5">note</text><text x="971" y="229.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="251.9" font-size="14.5">created_by</text><text x="971" y="251.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="273.9" font-size="14.5">occurred_at</text><text x="971" y="273.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="695" y="295.9" font-size="14.5">quantity_before</text><text x="971" y="295.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="695" y="317.9" font-size="14.5">quantity_after</text><text x="971" y="317.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+</svg>

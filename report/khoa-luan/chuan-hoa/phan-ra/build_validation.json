@@ -1,0 +1,29 @@
+{
+  "management_groups": 19,
+  "children": 57,
+  "specifications": 84,
+  "sequence_diagrams": 84,
+  "wireframes": 84,
+  "testcase_suites": 84,
+  "test_scenarios": 372,
+  "source_sha256": "a5ff66b8c6648bf1bc2056400f4820909361fa9716edadc9018639db5acaa000",
+  "backup": "C:\\xampp\\htdocs\\CNM\\SkinSyntaxVN---Decoding-Your-Skin-Language\\report\\khoa-luan\\chuan-hoa\\phan-ra\\KLTN_BaoCao_8Chuong_truoc_phan_ra_cap_nhat.docx",
+  "staged": "C:\\xampp\\htdocs\\CNM\\SkinSyntaxVN---Decoding-Your-Skin-Language\\report\\khoa-luan\\chuan-hoa\\KLTN_BaoCao_8Chuong_da_chuan_hoa.docx",
+  "caption_counts": {
+    "(1, 'Bảng')": 7,
+    "(1, 'Hình')": 7,
+    "(2, 'Hình')": 9,
+    "(2, 'Bảng')": 6,
+    "(3, 'Bảng')": 88,
+    "(3, 'Hình')": 9,
+    "(4, 'Hình')": 173,
+    "(4, 'Bảng')": 28,
+    "(5, 'Bảng')": 2,
+    "(5, 'Hình')": 1,
+    "(6, 'Bảng')": 89,
+    "(6, 'Hình')": 10,
+    "(7, 'Bảng')": 8,
+    "(7, 'Hình')": 2,
+    "(8, 'Bảng')": 1
+  }
+}

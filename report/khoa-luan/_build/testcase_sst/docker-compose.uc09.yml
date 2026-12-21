@@ -1,0 +1,5 @@
+# Chi dung cho TC-UC09-05: che tep noi dung support.json trong container sst-php bang tep hong (khong sua ma nguon tren o dia).
+services:
+  sst-php:
+    volumes:
+      - ./mocks/support_broken.json:/var/www/html/app/content/support.json:ro

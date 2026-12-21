@@ -1,0 +1,2706 @@
+[
+ {
+  "code": "UC01",
+  "name": "Đăng ký tài khoản",
+  "table": "3.3",
+  "actor": "Khách vãng lai",
+  "main": [
+   [
+    "1. Chọn “Đăng ký” ở trang chủ.",
+    "2. Hiển thị form đăng ký gồm ho_ten, email, mat_khau, gioi_tinh, nam_sinh, captcha và Điều khoản và bảo mật."
+   ],
+   [
+    "3. Nhập thông tin và tích vào ô Điều khoản và bảo mật.",
+    ""
+   ],
+   [
+    "4. Bấm “Gửi mã OTP”.",
+    "5. Kiểm tra thông tin, captcha, email trùng rồi gửi mã OTP qua email."
+   ],
+   [
+    "6. Nhập mã OTP và bấm “Đăng ký”.",
+    "7. Kiểm tra mã OTP."
+   ],
+   [
+    "",
+    "8. Tạo tài khoản, hiển thị “Đăng ký thành công. Bạn có thể làm khảo sát để nhận gợi ý chính xác hơn.” và mở trang Khảo sát da."
+   ]
+  ],
+  "alt": [
+   "5.1. Thông tin không hợp lệ (5 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3.",
+   "7.1. Mã OTP không đúng hoặc khách chưa đồng ý điều khoản hoặc chính sách dữ liệu. Hệ thống hiển thị lỗi tương ứng. Quay lại bước 6.",
+   "7.1. Mã OTP đã hết hạn hoặc khách đã nhập sai mã OTP đến lần thứ năm. Hệ thống hiển thị lỗi tương ứng. Quay lại bước 3."
+  ],
+  "exc": [
+   "5.1. Không gửi được email chứa mã OTP. Hệ thống báo không gửi được mã và cho phép gửi lại. Quay lại bước 3.",
+   "8.1. Không tạo được tài khoản do lỗi hệ thống. Hệ thống báo lỗi “Không thể tạo tài khoản lúc này. Vui lòng thử lại sau.” Quay lại bước 6."
+  ]
+ },
+ {
+  "code": "UC02",
+  "name": "Thực hiện khảo sát da",
+  "table": "3.4",
+  "actor": "Khách vãng lai",
+  "main": [
+   [
+    "1. Chọn bắt đầu trả lời Phần 1 của Khảo sát da sau khi đăng ký.",
+    "2. Hiển thị Khảo sát da gồm gioi_tinh, nam_sinh, skin_type, muc_do_nhay_cam, van_de_da, thanh_phan_tranh, ngan_sach, thương hiệu và xuất xứ ưu tiên."
+   ],
+   [
+    "3. Trả lời từng phần, tích xác nhận lưu hồ sơ và nhấn “Lưu hồ sơ AI”.",
+    "4. Kiểm tra câu bắt buộc, năm sinh hợp lệ và xác nhận lưu hồ sơ."
+   ],
+   [
+    "",
+    "5. Lưu hồ sơ, báo “Cảm ơn bạn đã hoàn thành khảo sát. Dữ liệu đã được lưu để cải thiện gợi ý.”, mở Đăng nhập hoặc Gợi ý routine."
+   ],
+   [
+    "6. Đăng nhập nếu cần và mở trang Gợi ý routine để xem sản phẩm gợi ý.",
+    ""
+   ]
+  ],
+  "alt": [
+   "3.1. Khách vãng lai chọn “Bỏ qua”. Hệ thống không lưu hồ sơ và báo “Bạn đã bỏ qua khảo sát. Có thể cập nhật lại sau bất kỳ lúc nào.” Kết thúc use case.",
+   "4.1. Thông tin không hợp lệ (3 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3."
+  ],
+  "exc": [
+   "5.1. Không lưu được hồ sơ da do lỗi hệ thống. Hệ thống báo lỗi “Không thể lưu khảo sát. Vui lòng thử lại.” và giữ lại trang khảo sát. Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC03",
+  "name": "Tìm kiếm sản phẩm thông minh",
+  "table": "3.5",
+  "actor": "Khách vãng lai",
+  "main": [
+   [
+    "1. Nhập từ khóa vào ô tìm kiếm.",
+    "2. Hiển thị gợi ý từ khóa khi nhập từ 2 ký tự trở lên."
+   ],
+   [
+    "3. Chọn bộ lọc, cách sắp xếp và nhấn “Tìm”.",
+    "4. Kiểm tra từ khóa, bộ lọc; ghi từ khóa vào lịch sử tìm kiếm của phiên và truy vấn sản phẩm phù hợp."
+   ],
+   [
+    "",
+    "5. Hiển thị số kết quả và danh sách sản phẩm phân trang."
+   ],
+   [
+    "6. Chọn một sản phẩm để xem chi tiết.",
+    ""
+   ]
+  ],
+  "alt": [
+   "4.1. Không có sản phẩm khớp từ khóa và bộ lọc. Hệ thống hiển thị “Không tìm thấy sản phẩm phù hợp” kèm các gợi ý thay thế nếu có. Quay lại bước 1.",
+   "4.1. Giá từ lớn hơn giá đến. Hệ thống tự đổi chỗ hai giá trị rồi lọc sản phẩm. Tiếp tục bước 5.",
+   "4.1. Từ khóa có thể bị gõ sai. Hệ thống hiển thị gợi ý “Có phải bạn muốn tìm” kèm từ khóa đã sửa và liên kết tìm chính xác từ khóa ban đầu. Quay lại bước 3."
+  ],
+  "exc": [
+   "2.1. Không tải được gợi ý từ khóa. Hệ thống báo “Không thể tải dữ liệu tìm kiếm.” trong danh sách gợi ý. Quay lại bước 3.",
+   "4.1. Không dùng được dịch vụ sửa từ khóa hoặc gợi ý thay thế. Hệ thống bỏ qua phần gợi ý tương ứng và giữ danh sách kết quả chính. Tiếp tục bước 5."
+  ]
+ },
+ {
+  "code": "UC04",
+  "name": "Xem sản phẩm theo danh mục",
+  "table": "3.6",
+  "actor": "Khách vãng lai",
+  "main": [
+   [
+    "1. Chọn danh mục cha hoặc danh mục con cần xem.",
+    "2. Truy vấn danh mục đã chọn và các sản phẩm đang hiển thị thuộc danh mục."
+   ],
+   [
+    "",
+    "3. Hiển thị trang Tất cả sản phẩm đã lọc theo danh mục gồm danh sách sản phẩm, số kết quả và phân trang."
+   ],
+   [
+    "4. Chọn bộ lọc hoặc cách sắp xếp.",
+    "5. Cập nhật danh sách theo lựa chọn."
+   ],
+   [
+    "6. Chọn sản phẩm để xem chi tiết.",
+    ""
+   ]
+  ],
+  "alt": [
+   "1.1. Khách vãng lai chọn một bộ sưu tập. Hệ thống hiển thị các sản phẩm thuộc bộ sưu tập đã chọn. Tiếp tục bước 4.",
+   "2.1. Không có danh mục nào đang chứa sản phẩm. Hệ thống hiển thị “Chưa có danh mục nào đang có sản phẩm.” và gợi ý xem toàn bộ sản phẩm. Kết thúc use case.",
+   "5.1. Danh mục kết hợp bộ lọc không còn kết quả. Hệ thống hiển thị trạng thái không có sản phẩm phù hợp trong vùng danh sách. Quay lại bước 4."
+  ],
+  "exc": [
+   "2.1. Không tải được cây danh mục do lỗi hệ thống. Hệ thống hiển thị cảnh báo “Hiện chưa thể tải danh mục sản phẩm. Vui lòng thử lại sau.” Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC05",
+  "name": "Xem chương trình Flash Sale",
+  "table": "3.7",
+  "actor": "Khách vãng lai",
+  "main": [
+   [
+    "1. Chọn chương trình đang diễn ra và cách sắp xếp ưu đãi.",
+    "2. Kiểm tra thời gian và trạng thái chương trình."
+   ],
+   [
+    "",
+    "3. Hiển thị chương trình gồm ten_campaign, đồng hồ “KẾT THÚC SAU”, danh sách sản phẩm và giá ưu đãi."
+   ],
+   [
+    "4. Chọn một sản phẩm.",
+    "5. Hiển thị chi tiết sản phẩm cùng giá đang có hiệu lực."
+   ]
+  ],
+  "alt": [
+   "2.1. Chưa có chương trình nào đang diễn ra. Hệ thống hiển thị “Hiện chưa có chương trình Flash Sale đang diễn ra” kèm chương trình sắp diễn ra nếu có. Kết thúc use case.",
+   "2.1. Chương trình đã kết thúc hoặc đang bị tắt. Hệ thống không hiển thị giá ưu đãi đã hết hạn và chuyển sang trạng thái chưa có chương trình đang diễn ra. Kết thúc use case."
+  ],
+  "exc": [
+   "2.1. Không đọc được dữ liệu chương trình do lỗi hệ thống. Hệ thống xử lý như trường hợp chưa có chương trình đang diễn ra. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC06",
+  "name": "Xem chi tiết sản phẩm",
+  "table": "3.8",
+  "actor": "Khách vãng lai",
+  "main": [
+   [
+    "1. Nhấn vào sản phẩm cần xem.",
+    "2. Đọc thông tin sản phẩm và ghi nhận lượt xem."
+   ],
+   [
+    "",
+    "3. Hiển thị trang chi tiết gồm link_hinh_anh, gia_ban và các tab Mô tả, Thông số, Thành phần, HDSD, Đánh giá, Hỏi đáp."
+   ],
+   [
+    "",
+    "4. Tải sản phẩm tương tự, video sản phẩm và gợi ý chu trình nếu có."
+   ],
+   [
+    "5. Chọn một tab, nội dung liên quan hoặc nhấn “Mua ngay”.",
+    "6. Mở nội dung đã chọn hoặc chuyển sang xử lý giỏ hàng."
+   ]
+  ],
+  "alt": [
+   "2.1. Sản phẩm không tồn tại hoặc đã bị ẩn. Hệ thống hiển thị trang không tìm thấy thay cho thông tin chi tiết. Quay lại bước 1.",
+   "3.1. Sản phẩm chưa có nội dung ở tab Mô tả, Thành phần hoặc HDSD. Hệ thống hiển thị “Chưa có mô tả chi tiết cho sản phẩm này.”, “Chưa có thông tin thành phần cho sản phẩm này.” hoặc “Chưa có hướng dẫn sử dụng chi tiết cho sản phẩm này.” tại tab tương ứng. Tiếp tục bước 5.",
+   "4.1. Sản phẩm không có video hoặc sản phẩm liên quan. Hệ thống ẩn phần nội dung tương ứng và giữ nguyên thông tin chính. Tiếp tục bước 5."
+  ],
+  "exc": [
+   "2.1. Gặp lỗi khi truy vấn thông tin sản phẩm. Hệ thống báo “Hiện chưa thể tải chi tiết sản phẩm.” kèm gợi ý thử lại sau. Quay lại bước 1.",
+   "4.1. Không phát được video sản phẩm. Hệ thống báo “Không thể phát video tại thời điểm này.” trong khung video. Tiếp tục bước 5."
+  ]
+ },
+ {
+  "code": "UC07",
+  "name": "Quét nhãn thành phần mỹ phẩm",
+  "table": "3.9",
+  "actor": "Khách vãng lai",
+  "main": [
+   [
+    "1. Nhấn “Gửi ảnh bảng thành phần” ở khung chat Syna và chọn ảnh.",
+    "2. Nén ảnh, kiểm tra định dạng, dung lượng và giới hạn số lần gửi."
+   ],
+   [
+    "",
+    "3. Đọc chữ từ ảnh, chuẩn hóa danh sách thành phần và đối chiếu dữ liệu thành phần."
+   ],
+   [
+    "",
+    "4. Đánh giá mức phù hợp với hồ sơ da và đối chiếu với giỏ hàng nếu có."
+   ],
+   [
+    "",
+    "5. Hiển thị thẻ kết quả gồm số thành phần đã đọc, mức phù hợp, lưu ý sử dụng và gợi ý thay thế dịu nhẹ hơn nếu có."
+   ]
+  ],
+  "alt": [
+   "1.1. Khách vãng lai dán danh sách thành phần dạng chữ thay cho ảnh. Hệ thống kiểm tra độ dài danh sách từ 20 đến 6000 ký tự và bỏ qua bước đọc chữ từ ảnh. Tiếp tục bước 4.",
+   "2.1. Thông tin không hợp lệ (4 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 1.",
+   "5.1. Khách vãng lai sửa danh sách thành phần đã đọc và chọn “Phân tích lại”. Hệ thống kiểm tra danh sách từ 20 đến 6000 ký tự, phân tích lại và thay thẻ kết quả bằng kết quả mới. Kết thúc use case."
+  ],
+  "exc": [
+   "3.1. Không đọc được chữ từ ảnh do dịch vụ đọc ảnh lỗi. Hệ thống báo “Syna tạm thời chưa đọc được ảnh. Bạn có thể dán danh sách thành phần vào đây.” Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC08",
+  "name": "Xem livestream bán hàng",
+  "table": "3.10",
+  "actor": "Khách vãng lai",
+  "main": [
+   [
+    "1. Lọc phiên theo trạng thái (Đang phát, Sắp phát, Xem lại) và chọn một phiên livestream.",
+    "2. Đọc thông tin và trạng thái của phiên."
+   ],
+   [
+    "",
+    "3. Mở phòng xem và phát nội dung nếu phiên đang phát."
+   ],
+   [
+    "",
+    "4. Hiển thị phòng xem gồm sản phẩm đang ghim, ưu đãi đang mở bán và khung bình luận."
+   ],
+   [
+    "5. Xem phiên hoặc chọn nội dung liên quan.",
+    ""
+   ]
+  ],
+  "alt": [
+   "3.1. Phiên chưa bắt đầu. Hệ thống hiển thị lịch phát và trạng thái chờ của phiên. Quay lại bước 1.",
+   "3.1. Phiên đã kết thúc nhưng chưa có bản ghi. Hệ thống hiển thị trạng thái của phiên và cho biết bản ghi chưa khả dụng. Quay lại bước 1.",
+   "3.1. Phiên đã kết thúc và có bản ghi. Hệ thống hiển thị trạng thái “Xem lại” và phát bản ghi khi khách chọn. Tiếp tục bước 5."
+  ],
+  "exc": [
+   "3.1. Mất kết nối khi phát nội dung. Hệ thống báo gián đoạn và cho phép tải lại phòng xem. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC09",
+  "name": "Xem hệ thống cửa hàng",
+  "table": "3.11",
+  "actor": "Khách vãng lai",
+  "main": [
+   [
+    "1. Chọn kênh phục vụ hoặc mục hỗ trợ cần xem.",
+    "2. Đọc nội dung đã công bố của mục được chọn."
+   ],
+   [
+    "",
+    "3. Hiển thị mô tả kênh phục vụ, các bước hướng dẫn và liên kết hỗ trợ."
+   ],
+   [
+    "4. Chọn liên kết liên hệ hoặc quay lại trang trước.",
+    ""
+   ]
+  ],
+  "alt": [
+   "2.1. Chưa công bố điểm bán trực tiếp. Hệ thống nêu rõ mô hình phục vụ online và hướng dẫn liên hệ hotline hoặc chat. Tiếp tục bước 4.",
+   "4.1. Khách vãng lai chọn mở chat hỗ trợ. Hệ thống mở khung chat hỗ trợ tương ứng. Kết thúc use case.",
+   "4.1. Khách vãng lai chọn số hotline. Hệ thống chuyển liên kết gọi điện cho ứng dụng gọi của thiết bị. Kết thúc use case."
+  ],
+  "exc": [
+   "2.1. Không tải được nội dung do lỗi hệ thống. Hệ thống báo chưa thể tải thông tin và cho phép thử lại. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC10",
+  "name": "Đăng nhập",
+  "table": "3.12",
+  "actor": "Khách hàng, Nhân viên, Quản trị viên",
+  "main": [
+   [
+    "1. Nhập email, mật khẩu và nhấn “Đăng nhập”.",
+    "2. Kiểm tra giới hạn đăng nhập và tìm tài khoản theo email."
+   ],
+   [
+    "",
+    "3. Kiểm tra mật khẩu và trạng thái tài khoản."
+   ],
+   [
+    "",
+    "4. Tạo phiên, hiển thị “Đăng nhập thành công.” và chuyển khách hàng về trang chủ, nhân viên và quản trị viên về dashboard tương ứng."
+   ]
+  ],
+  "alt": [
+   "1.1. Người dùng chọn “Quên mật khẩu?”. Hệ thống nhận email đã đăng ký, gửi liên kết đặt lại mật khẩu và báo “Liên kết đặt lại mật khẩu đã được gửi tới email của bạn.” Quay lại bước 1.",
+   "1.1. Người dùng chọn đăng nhập bằng “Google” hoặc “Facebook”. Hệ thống chuyển sang nhà cung cấp để xác thực. Tiếp tục bước 4.",
+   "1.1. Thông tin không hợp lệ (4 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 1.",
+   "2.1. Số lần đăng nhập vượt giới hạn. Hệ thống chặn lần thử này, báo “Bạn thao tác quá nhiều lần.” kèm số phút phải chờ và không kiểm tra mật khẩu. Quay lại bước 1.",
+   "3.1. Sai email hoặc mật khẩu hoặc tài khoản nhân viên đang bị khóa hoặc ngừng hoạt động. Hệ thống hiển thị lỗi tương ứng. Quay lại bước 1."
+  ],
+  "exc": [
+   "1.1. Không gửi được email đặt lại mật khẩu hoặc mã xác nhận. Hệ thống báo chưa gửi được email và yêu cầu thử lại sau. Quay lại bước 1.",
+   "2.1. Không kết nối được cơ sở dữ liệu. Hệ thống báo lỗi “Không kết nối được cơ sở dữ liệu. Vui lòng thử lại sau ít giây.” Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC11",
+  "name": "Đăng xuất",
+  "table": "3.13",
+  "actor": "Khách hàng, Nhân viên, Quản trị viên",
+  "main": [
+   [
+    "1. Chọn “Đăng xuất” ở menu tài khoản.",
+    "2. Gỡ thông tin đăng nhập khỏi phiên và xóa các thông báo cũ."
+   ],
+   [
+    "",
+    "3. Báo “Đã đăng xuất.” và chuyển đến trang chủ."
+   ],
+   [
+    "4. Truy cập lại một trang yêu cầu đăng nhập.",
+    "5. Yêu cầu đăng nhập trước khi tiếp tục."
+   ]
+  ],
+  "alt": [
+   "2.1. Yêu cầu đăng xuất khi không còn người dùng đăng nhập. Hệ thống xóa trạng thái đăng nhập còn lại và chuyển về trang chủ theo cùng cách xử lý đăng xuất. Tiếp tục bước 3."
+  ],
+  "exc": [
+   "3.1. Mất kết nối khi chuyển trang. Hệ thống vẫn giữ trạng thái đã đăng xuất, người dùng không còn quyền truy cập. Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC12.1",
+  "name": "Cập nhật thông tin cá nhân",
+  "table": "3.14",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Chọn tab “Thông tin tài khoản” ở trang Tài khoản của tôi.",
+    "2. Hiển thị biểu mẫu Cập nhật thông tin tài khoản gồm ho_ten, gioi_tinh, nam_sinh, dia_chi và thao tác xác minh so_dien_thoai riêng."
+   ],
+   [
+    "3. Chỉnh sửa thông tin cần thay đổi.",
+    ""
+   ],
+   [
+    "4. Nhấn “Lưu thông tin”.",
+    "5. Kiểm tra họ tên không để trống và năm sinh hợp lệ."
+   ],
+   [
+    "",
+    "6. Cập nhật thông tin vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị “Đã cập nhật thông tin tài khoản.” và cập nhật giao diện không cần tải lại trang."
+   ]
+  ],
+  "alt": [
+   "3.1. Khách hàng chọn thêm hoặc cập nhật số điện thoại. Hệ thống mở hộp “Xác minh số điện thoại”, gửi mã OTP qua SMS đến số mới và báo “Mã OTP đã được gửi qua SMS.” Tiếp tục bước 4.",
+   "3.1. Thông tin không hợp lệ (4 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3.",
+   "5.1. Họ tên bị bỏ trống. Hệ thống báo lỗi “Họ tên không được để trống.” Quay lại bước 3.",
+   "5.1. Năm sinh không phải số hoặc ngoài khoảng cho phép. Hệ thống báo lỗi “Năm sinh không hợp lệ.” Quay lại bước 3."
+  ],
+  "exc": [
+   "3.1. Không gửi được tin nhắn SMS chứa mã OTP. Hệ thống báo lỗi “Chưa thể gửi SMS đến số này. Vui lòng kiểm tra số điện thoại hoặc thử lại sau.” Quay lại bước 3.",
+   "6.1. Không lưu được thông tin do lỗi hệ thống. Hệ thống báo lỗi “Không thể cập nhật thông tin tài khoản.” Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC12.2",
+  "name": "Tải ảnh đại diện",
+  "table": "3.15",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Chọn tab “Thông tin tài khoản” ở trang Tài khoản của tôi.",
+    "2. Hiển thị mục “Ảnh đại diện” gồm ảnh hiện tại và ô chọn tệp image (JPG, PNG hoặc WebP)."
+   ],
+   [
+    "3. Chọn ảnh từ thiết bị.",
+    ""
+   ],
+   [
+    "4. Nhấn “Lưu ảnh”.",
+    "5. Kiểm tra phiên, định dạng, dung lượng tối đa 512 KB và kích thước tối đa 2048 × 2048."
+   ],
+   [
+    "",
+    "6. Lưu ảnh đại diện vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị “Đã lưu ảnh đại diện.” và cập nhật ảnh trên giao diện."
+   ]
+  ],
+  "alt": [
+   "3.1. Khách hàng rời khỏi tab mà không nhấn “Lưu ảnh”. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Chưa chọn tệp hoặc ảnh vượt 512 KB. Hệ thống báo lỗi “Chọn ảnh JPG, PNG hoặc WebP tối đa 512 KB.” Quay lại bước 3.",
+   "5.1. Ảnh sai định dạng hoặc vượt kích thước cho phép. Hệ thống báo lỗi “Ảnh phải là JPG, PNG hoặc WebP và không quá 2048 × 2048.” Quay lại bước 3."
+  ],
+  "exc": [
+   "5.1. Biểu mẫu tải ảnh không còn hợp lệ. Hệ thống báo lỗi “Hãy mở lại trang tài khoản rồi thử lại.” Quay lại bước 1.",
+   "6.1. Không lưu được ảnh đại diện. Hệ thống báo lỗi “Chưa lưu được ảnh đại diện.” Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC12.3",
+  "name": "Cập nhật hồ sơ da",
+  "table": "3.16",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Nhấn “Cập nhật loại da” ở tab “Hồ sơ Làn da”.",
+    "2. Hiển thị hộp thoại “Cập nhật loại da” gồm skin_type hiện tại và các lựa chọn: da dầu, da khô, da hỗn hợp, da thường."
+   ],
+   [
+    "3. Chọn loại da mới.",
+    ""
+   ],
+   [
+    "4. Nhấn “Lưu thay đổi”.",
+    "5. Kiểm tra đã chọn loại da."
+   ],
+   [
+    "",
+    "6. Lưu loại da mới vào hồ sơ da đang dùng."
+   ],
+   [
+    "",
+    "7. Hiển thị “Đã cập nhật loại da thành công.” và cập nhật giao diện."
+   ]
+  ],
+  "alt": [
+   "1.1. Khách hàng nhấn “Cập nhật nhanh”. Hệ thống mở khảo sát nhanh Cập nhật da nhanh hôm nay gồm 4 câu hỏi. Kết thúc use case.",
+   "1.1. Khảo sát nhanh chưa trả lời đủ 4 câu hỏi. Hệ thống báo lỗi “Vui lòng trả lời đủ 4 câu hỏi của khảo sát nhanh.” Quay lại bước 1.",
+   "1.1. Khách hàng chọn lưu lâu dài nhưng chưa xác nhận. Hệ thống báo lỗi “Bạn cần xác nhận rõ nếu muốn lưu thay đổi vào hồ sơ da lâu dài.” Quay lại bước 1.",
+   "1.1. Tài khoản chưa có hồ sơ nền cho khảo sát nhanh. Hệ thống báo lỗi “Bạn cần tạo hồ sơ nền bằng Khảo sát đầy đủ trước khi cập nhật nhanh.” Kết thúc use case.",
+   "3.1. Khách hàng nhấn “Hủy” trong hộp thoại. Hệ thống đóng hộp thoại và không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Chưa chọn loại da. Hệ thống báo lỗi “Vui lòng chọn loại da.” Quay lại bước 3."
+  ],
+  "exc": [
+   "1.1. Không lưu được kết quả khảo sát nhanh vào hồ sơ lâu dài. Hệ thống báo lỗi “Không thể lưu cập nhật tình trạng da. Vui lòng thử lại.” Quay lại bước 1.",
+   "6.1. Không lưu được loại da mới. Hệ thống báo lỗi “Không thể cập nhật loại da.” Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC12.4",
+  "name": "Đổi mật khẩu",
+  "table": "3.17",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Chọn tab “Thông tin tài khoản” ở trang Tài khoản của tôi.",
+    "2. Hiển thị biểu mẫu đổi mật khẩu gồm mật khẩu hiện tại (có thể bỏ trống khi đã đăng nhập) và mat_khau mới."
+   ],
+   [
+    "3. Nhập mật khẩu mới và xác nhận mật khẩu.",
+    ""
+   ],
+   [
+    "4. Nhấn “Đổi mật khẩu”.",
+    "5. Kiểm tra đã nhập đủ, mật khẩu mới từ 6 ký tự trở lên và hai mật khẩu khớp nhau."
+   ],
+   [
+    "",
+    "6. Băm mật khẩu mới và lưu vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị “Đổi mật khẩu thành công.” và xóa nội dung các ô của biểu mẫu."
+   ]
+  ],
+  "alt": [
+   "3.1. Khách hàng rời khỏi tab mà không nhấn “Đổi mật khẩu”. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (3 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được mật khẩu mới. Hệ thống báo lỗi “Không thể đổi mật khẩu.” Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC13",
+  "name": "Xem gợi ý \"Dành cho bạn\"",
+  "table": "3.18",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Chọn “Gợi ý routine” ở đầu trang.",
+    "2. Nạp kết quả theo hồ sơ da và phiên tư vấn tạm thời, hiển thị tiêu đề routine, loại da, số sản phẩm và ngân sách."
+   ],
+   [
+    "3. Xem tab “Routine theo bước” và khối “HỒ SƠ DA”.",
+    "4. Mặc định chọn “Buổi sáng”, hiển thị các bước, thẻ sản phẩm và khối hồ sơ da gồm skin_type, muc_do_nhay_cam, van_de_da, thanh_phan_tranh, ngan_sach."
+   ],
+   [
+    "5. Chạm một vấn đề trong mục vấn đề da.",
+    "6. Đánh dấu vấn đề được chọn và lọc các bước của buổi hiện tại; chạm lại để bỏ lọc."
+   ],
+   [
+    "7. Chọn “Buổi tối” hoặc chọn lại “Buổi sáng”.",
+    "8. Đổi tiêu đề routine và hiển thị các bước, thẻ sản phẩm của buổi được chọn."
+   ],
+   [
+    "9. Đọc thẻ sản phẩm tại bước cần xem.",
+    "10. Hiển thị thẻ gồm ten_san_pham, ten_thuong_hieu, link_hinh_anh, gia_ban, độ phù hợp, hoạt chất và khối “Vì sao Syna chọn cho bạn”."
+   ],
+   [
+    "11. Chọn tab “Mối liên hệ hoạt chất” khi tab này xuất hiện.",
+    "12. Hiển thị “Những mối liên hệ cần biết” gồm các sản phẩm, đường nối hoạt chất và chú giải; chọn “Routine theo bước” để trở về các thẻ."
+   ]
+  ],
+  "alt": [
+   "2.1. Khách hàng chưa có hồ sơ da hợp lệ. Hệ thống hiển thị phần khám phá sản phẩm chung và nhắc “Hoàn thành khảo sát da để SkinSyntax hiểu làn da của bạn.” Kết thúc use case.",
+   "2.1. Kết quả chưa có đủ sản phẩm để tạo routine. Hệ thống báo “Chưa đủ sản phẩm phù hợp để tạo routine.” và gợi ý cập nhật khảo sát da. Quay lại bước 1.",
+   "10.1. Kết quả không có dữ liệu sơ đồ hoạt chất. Hệ thống không hiển thị tab Mối liên hệ hoạt chất. Kết thúc use case."
+  ],
+  "exc": [
+   "2.1. Không nạp được kết quả routine cá nhân hóa. Hệ thống báo lỗi “Chưa thể tải routine cá nhân hóa.” Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC14",
+  "name": "Xây dựng chu trình dưỡng da",
+  "table": "3.19",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Mở “Routine theo bước” và chọn “Buổi sáng” hoặc “Buổi tối”.",
+    "2. Hiển thị các bước, sản phẩm chính, lựa chọn khác của từng bước và thanh tổng hợp sản phẩm đang chọn của chu trình."
+   ],
+   [
+    "3. Chạm một thẻ trong nhóm “lựa chọn khác cho bước này”.",
+    "4. Đưa sản phẩm vừa chọn lên thẻ chính của bước, cập nhật thông tin hiển thị và đưa lựa chọn trước vào danh sách thay thế."
+   ],
+   [
+    "5. Kiểm tra lại lựa chọn và thanh “Thêm toàn bộ chu trình vào giỏ”.",
+    "6. Cập nhật số sản phẩm và tổng giá chu trình, gộp các lựa chọn trùng mã sản phẩm."
+   ],
+   [
+    "7. Bấm “Thêm vào giỏ” trên thanh chu trình.",
+    "8. Hiển thị tiến trình “Đang thêm {số sản phẩm} sản phẩm vào giỏ”, lần lượt thêm sản phẩm hợp lệ (số lượng 1) và cập nhật biểu tượng giỏ."
+   ],
+   [
+    "",
+    "9. Hiển thị “Đã thêm {số sản phẩm} sản phẩm vào giỏ hàng.” khi hoàn tất."
+   ]
+  ],
+  "alt": [
+   "2.1. Bước đang xem không có lựa chọn thay thế. Hệ thống không hiển thị nhóm lựa chọn khác cho bước đó. Tiếp tục bước 5.",
+   "3.1. Khách hàng chỉ muốn thêm một sản phẩm. Hệ thống thêm sản phẩm đang chọn của thẻ vào giỏ với số lượng 1. Kết thúc use case.",
+   "8.1. Danh sách không có sản phẩm hợp lệ để thêm. Hệ thống báo “Chưa có sản phẩm hợp lệ để thêm vào giỏ.” Quay lại bước 3."
+  ],
+  "exc": [
+   "3.1. Không lưu được lựa chọn “Tôi đã có sản phẩm này”. Hệ thống báo lỗi “Không thể lưu lựa chọn.” Quay lại bước 3.",
+   "8.1. Không thêm được một sản phẩm giữa chu trình. Hệ thống dừng các yêu cầu còn lại và báo “Đã thêm {số đã thêm}/{tổng số} sản phẩm.” kèm chi tiết lỗi. Quay lại bước 7."
+  ]
+ },
+ {
+  "code": "UC15.1",
+  "name": "Thêm sản phẩm yêu thích",
+  "table": "3.20",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Nhấn biểu tượng trái tim ở sản phẩm chưa được lưu.",
+    "2. Kiểm tra đăng nhập, mã sản phẩm và sản phẩm còn hiển thị."
+   ],
+   [
+    "",
+    "3. Thêm sản phẩm vào danh sách yêu thích của tài khoản."
+   ],
+   [
+    "",
+    "4. Hiển thị “Đã lưu vào yêu thích.” và đổi trạng thái biểu tượng."
+   ]
+  ],
+  "alt": [
+   "2.1. Khách chưa đăng nhập. Hệ thống báo “Đăng nhập để lưu sản phẩm yêu thích.” và không thay đổi danh sách. Kết thúc use case.",
+   "2.1. Sản phẩm không còn hiển thị. Hệ thống báo “Sản phẩm không còn hiển thị.” và không thay đổi danh sách. Kết thúc use case.",
+   "2.1. Mã sản phẩm bị thiếu hoặc quá dài. Hệ thống báo lỗi “Mã sản phẩm không hợp lệ.” Quay lại bước 1."
+  ],
+  "exc": [
+   "3.1. Không lưu được thay đổi. Hệ thống báo lỗi “Chưa thể cập nhật yêu thích. Vui lòng thử lại.” và giữ trạng thái trước thao tác. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC15.2",
+  "name": "Bỏ sản phẩm yêu thích",
+  "table": "3.21",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Nhấn biểu tượng trái tim ở sản phẩm cần bỏ lưu.",
+    "2. Kiểm tra đăng nhập và mã sản phẩm."
+   ],
+   [
+    "",
+    "3. Xóa sản phẩm khỏi danh sách yêu thích của tài khoản."
+   ],
+   [
+    "",
+    "4. Hiển thị “Đã bỏ khỏi yêu thích.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "1.1. Khách hàng chỉ xem sản phẩm và không nhấn biểu tượng trái tim. Hệ thống giữ nguyên danh sách yêu thích. Kết thúc use case.",
+   "2.1. Mã sản phẩm bị thiếu hoặc quá dài. Hệ thống báo lỗi “Mã sản phẩm không hợp lệ.” Quay lại bước 1.",
+   "2.1. Sản phẩm không còn hiển thị. Hệ thống báo “Sản phẩm không còn hiển thị.” và thao tác bỏ lưu chưa thành công. Kết thúc use case."
+  ],
+  "exc": [
+   "3.1. Không lưu được thay đổi. Hệ thống báo lỗi “Chưa thể cập nhật yêu thích. Vui lòng thử lại.” và giữ trạng thái trước thao tác. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC16.1",
+  "name": "Thêm sản phẩm vào giỏ",
+  "table": "3.22",
+  "actor": "Khách vãng lai, Khách hàng",
+  "main": [
+   [
+    "1. Chọn sản phẩm cần mua ở trang chi tiết sản phẩm.",
+    "2. Hiển thị gia_ban, so_luong_ton_kho và số lượng mặc định."
+   ],
+   [
+    "3. Chọn số lượng cần mua.",
+    ""
+   ],
+   [
+    "4. Nhấn “Thêm vào giỏ hàng”.",
+    "5. Kiểm tra sản phẩm tồn tại, đang hiển thị và số lượng không vượt tồn kho (cộng cả số đã có trong giỏ)."
+   ],
+   [
+    "",
+    "6. Cộng số lượng vào giỏ hàng của phiên và ghi nhận sự kiện thêm giỏ."
+   ],
+   [
+    "",
+    "7. Hiển thị “Đã thêm sản phẩm vào giỏ hàng” và cập nhật số lượng trên biểu tượng giỏ."
+   ]
+  ],
+  "alt": [
+   "5.1. Không tìm thấy sản phẩm. Hệ thống báo lỗi “Không tìm thấy sản phẩm.” Quay lại bước 1.",
+   "5.1. Sản phẩm đã hết hàng. Hệ thống báo lỗi “Sản phẩm hiện đã tạm hết hàng.” Quay lại bước 3.",
+   "5.1. Số lượng cộng với giỏ vượt tồn kho. Hệ thống báo lỗi “Số lượng vượt quá tồn kho hiện có.” Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không thêm được sản phẩm vào giỏ. Hệ thống báo không thể thêm sản phẩm kèm lý do lỗi. Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC16.2",
+  "name": "Cập nhật số lượng trong giỏ",
+  "table": "3.23",
+  "actor": "Khách vãng lai, Khách hàng",
+  "main": [
+   [
+    "1. Nhấn nút tăng hoặc giảm ở ô số lượng của sản phẩm cần thay đổi.",
+    "2. Hiển thị số lượng hiện tại của sản phẩm trong giỏ."
+   ],
+   [
+    "3. Chọn hoặc nhập số lượng mới.",
+    ""
+   ],
+   [
+    "4. Xác nhận số lượng mới.",
+    "5. Kiểm tra số lượng tối thiểu là 1 và không vượt tồn kho."
+   ],
+   [
+    "",
+    "6. Lưu số lượng mới vào giỏ hàng của phiên và tính lại giá, kể cả giá ưu đãi live nếu có."
+   ],
+   [
+    "",
+    "7. Cập nhật thành tiền và tổng tiền ngay trên giỏ hàng."
+   ]
+  ],
+  "alt": [
+   "5.1. Số lượng nhập nhỏ hơn 1. Hệ thống giữ số lượng tối thiểu là 1. Tiếp tục bước 6.",
+   "5.1. Số lượng vượt tồn kho hoặc sản phẩm không còn bán. Hệ thống đưa số lượng về mức tồn kho còn lại hoặc loại sản phẩm không còn bán khỏi giỏ. Tiếp tục bước 6."
+  ],
+  "exc": [
+   "6.1. Không lưu được số lượng mới. Hệ thống báo lỗi “Không thể cập nhật số lượng lúc này. Vui lòng thử lại.” Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC16.3",
+  "name": "Xóa sản phẩm khỏi giỏ",
+  "table": "3.24",
+  "actor": "Khách vãng lai, Khách hàng",
+  "main": [
+   [
+    "1. Nhấn “Xóa sản phẩm” ở dòng sản phẩm cần bỏ.",
+    "2. Xác định dòng sản phẩm được chọn trong giỏ hàng của phiên."
+   ],
+   [
+    "",
+    "3. Xóa sản phẩm khỏi giỏ hàng và bỏ ưu đãi live gắn với sản phẩm nếu có."
+   ],
+   [
+    "",
+    "4. Ghi nhận sự kiện bỏ sản phẩm khỏi giỏ."
+   ],
+   [
+    "",
+    "5. Tính lại tổng tiền của giỏ hàng."
+   ],
+   [
+    "",
+    "6. Cập nhật giao diện giỏ hàng và hiển thị “Giỏ hàng đang trống” nếu không còn sản phẩm nào."
+   ]
+  ],
+  "alt": [
+   "1.1. Người dùng nhấn “Xóa tất cả”. Hệ thống mở khung xác nhận. Kết thúc use case.",
+   "1.1. Người dùng hủy xác nhận xóa tất cả. Hệ thống đóng khung xác nhận và giữ nguyên giỏ hàng. Kết thúc use case."
+  ],
+  "exc": [
+   "3.1. Không xóa được dòng sản phẩm. Hệ thống báo lỗi “Không thể xóa sản phẩm lúc này. Vui lòng thử lại.” và giữ nguyên giỏ hàng. Quay lại bước 1.",
+   "3.1. Từ chối yêu cầu xóa tất cả do biểu mẫu không còn hợp lệ. Hệ thống báo lỗi “Vui lòng tải lại trang giỏ hàng rồi thử lại.” Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC16.4",
+  "name": "Kiểm tra xung đột thành phần",
+  "table": "3.25",
+  "actor": "Khách vãng lai, Khách hàng",
+  "main": [
+   [
+    "1. Mở trang Giỏ hàng hoặc thay đổi giỏ (thêm, đổi số lượng, xóa sản phẩm).",
+    "2. Tự gửi sản phẩm trong giỏ, kèm hồ sơ da nếu có, đến dịch vụ phân tích giỏ hàng."
+   ],
+   [
+    "",
+    "3. Đối chiếu hoạt chất, hiển thị khối “Lưu ý khi dùng chung hoạt chất” (cặp sản phẩm, mức cảnh báo, lời khuyên) và khối “Hoàn thiện routine của bạn”."
+   ]
+  ],
+  "alt": [
+   "2.1. Giỏ hàng trống. Hệ thống không gọi dịch vụ phân tích và không hiển thị khối nào. Kết thúc use case.",
+   "3.1. Không có cặp hoạt chất cần lưu ý và routine không còn bước thiếu. Hệ thống không hiển thị khối cảnh báo. Kết thúc use case.",
+   "3.1. Người dùng mở sản phẩm trong cặp cảnh báo hoặc thêm sản phẩm gợi ý còn thiếu vào giỏ. Hệ thống mở trang chi tiết hoặc cập nhật giỏ rồi phân tích lại. Quay lại bước 2."
+  ],
+  "exc": [
+   "2.1. Dịch vụ phân tích không phản hồi, quá tải hoặc bị tắt. Hệ thống ẩn khối phân tích; giỏ hàng và thanh toán vẫn dùng bình thường. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC17",
+  "name": "Đặt hàng và thanh toán",
+  "table": "3.26",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Đánh dấu dòng hàng ở giỏ hàng và bấm “Thanh toán”.",
+    "2. Hiển thị trang Thanh toán gồm sản phẩm đã chọn, tam_tinh, phi_van_chuyen và tong_tien."
+   ],
+   [
+    "3. Chọn địa chỉ mặc định hoặc nhập địa chỉ mới; có thể áp dụng voucher hoặc điểm thành viên.",
+    "4. Hiển thị thông tin nhận hàng và cập nhật số tiền phải trả theo ưu đãi."
+   ],
+   [
+    "5. Chọn “Thanh toán khi nhận hàng (COD)” và bấm “ĐẶT HÀNG”.",
+    "6. Kiểm tra phiên, dòng hàng, giá, tồn kho, thông tin nhận, phương thức, voucher và điểm sử dụng."
+   ],
+   [
+    "",
+    "7. Tạo đơn, cập nhật tồn kho, ưu đãi, hiển thị “Đặt hàng thành công. Cảm ơn bạn đã mua sắm tại SkinSyntax.” và mở trang cảm ơn."
+   ]
+  ],
+  "alt": [
+   "4.1. Mã giảm giá không áp dụng được hoặc số điểm thành viên nhập không hợp lệ. Hệ thống hiển thị lỗi tương ứng. Quay lại bước 3.",
+   "5.1. Khách hàng chọn chuyển khoản qua mã QR. Hệ thống tạo đơn ở trạng thái chờ chuyển khoản. Kết thúc use case.",
+   "6.1. Thông tin không hợp lệ (3 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3.",
+   "6.1. Tồn kho không còn đủ. Hệ thống chuyển về giỏ hàng và hiển thị lỗi tồn kho ở dòng sản phẩm bị ảnh hưởng. Quay lại bước 1."
+  ],
+  "exc": [
+   "7.1. Không hoàn tất được việc tạo đơn. Hệ thống báo lỗi “Không thể đặt hàng lúc này. Vui lòng thử lại.” và nhắc kiểm tra lịch sử đơn hàng trước khi đặt lại để tránh tạo trùng. Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC18.1",
+  "name": "Theo dõi trạng thái đơn hàng",
+  "table": "3.27",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Ở tab “Lịch sử đơn hàng”, chọn nhóm trạng thái đơn hoặc tìm theo mã đơn, tên sản phẩm.",
+    "2. Tự hủy đơn chuyển khoản quá 24 giờ chưa thanh toán (hoàn lại tồn kho), rồi truy vấn đơn của tài khoản theo lựa chọn."
+   ],
+   [
+    "",
+    "3. Hiển thị danh sách đơn gồm ma_hoa_don, sản phẩm, tong_tien, trang_thai, diem_cong và thao tác phù hợp."
+   ]
+  ],
+  "alt": [
+   "2.1. Tài khoản chưa có đơn hàng nào. Hệ thống hiển thị “Bạn chưa có đơn hàng nào.” Kết thúc use case.",
+   "2.1. Không có đơn khớp nhóm hoặc từ khóa đã chọn. Hệ thống báo không tìm thấy đơn khớp và hiển thị liên kết “Xem tất cả đơn”. Quay lại bước 1."
+  ],
+  "exc": [
+   "2.1. Không tìm được hồ sơ tài khoản để mở lịch sử. Hệ thống báo “Không tìm thấy thông tin tài khoản.” và chuyển về trang chủ. Kết thúc use case."
+  ]
+ },
+ {
+  "code": "UC18.2",
+  "name": "Hủy đơn hàng của tôi",
+  "table": "3.28",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Nhấn “Hủy đơn” ở đơn cần hủy.",
+    "2. Hiển thị biểu mẫu hủy đơn gồm ly_do_huy và ghi chú thêm."
+   ],
+   [
+    "3. Chọn lý do hủy, nhập ghi chú nếu có, nhấn “Xác nhận hủy” và đồng ý hộp thoại xác nhận.",
+    "4. Kiểm tra đơn thuộc tài khoản, trạng thái cho phép hủy và đã chọn lý do hủy."
+   ],
+   [
+    "",
+    "5. Cập nhật đơn sang trạng thái đã hủy, ghi lý do hủy và hoàn lại tồn kho."
+   ],
+   [
+    "",
+    "6. Hiển thị “Đã hủy đơn hàng.” và chuyển đến nhóm đơn Đã hủy."
+   ]
+  ],
+  "alt": [
+   "3.1. Khách hàng không đồng ý hộp thoại xác nhận hoặc đóng biểu mẫu hủy. Hệ thống giữ nguyên đơn. Kết thúc use case.",
+   "4.1. Đơn đang giao, đã hoàn thành hoặc đã hủy. Hệ thống báo “Đơn hàng đã ở trạng thái không thể hủy.” và không thay đổi đơn. Kết thúc use case.",
+   "4.1. Đơn không thuộc tài khoản hiện tại hoặc không tồn tại. Hệ thống báo lỗi “Không thể hủy đơn hàng này.” Kết thúc use case.",
+   "4.1. Chưa chọn lý do hủy. Hệ thống báo lỗi “Vui lòng chọn lý do hủy đơn hàng.” và không thay đổi đơn. Quay lại bước 3.",
+   "4.1. Khách chọn lý do khác nhưng chưa nhập lý do cụ thể. Hệ thống yêu cầu nhập lý do cụ thể và không thay đổi đơn. Quay lại bước 3."
+  ],
+  "exc": [
+   "5.1. Không cập nhật được đơn sang trạng thái đã hủy. Hệ thống báo lỗi “Không thể hủy đơn hàng.” và giữ nguyên đơn. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC18.3",
+  "name": "Mua lại đơn hàng",
+  "table": "3.29",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Bấm “Thêm vào giỏ” trên sản phẩm của đơn cũ.",
+    "2. Kiểm tra tài khoản, đơn cũ và xác định sản phẩm được chọn."
+   ],
+   [
+    "",
+    "3. Kiểm tra sản phẩm còn bán và còn tồn kho."
+   ],
+   [
+    "",
+    "4. Thêm 1 đơn vị sản phẩm vào giỏ nếu còn khả dụng và đủ tồn kho; giỏ áp dụng giá hiện tại."
+   ],
+   [
+    "",
+    "5. Hiển thị “Đã thêm {số lượng} sản phẩm vào giỏ hàng.” với số lượng là tổng số đơn vị thêm được."
+   ],
+   [
+    "",
+    "6. Mở lại Lịch sử đơn hàng; người dùng có thể mở Giỏ hàng để kiểm tra."
+   ]
+  ],
+  "alt": [
+   "2.1. Đơn không thuộc tài khoản hoặc không được tìm thấy. Hệ thống báo lỗi “Không thể thêm sản phẩm từ đơn hàng này.” Quay lại bước 1.",
+   "3.1. Chỉ một phần số lượng còn khả dụng. Hệ thống thêm số lượng còn mua được và báo thêm “Một số món không còn đủ số lượng để thêm.” Tiếp tục bước 5.",
+   "3.1. Không thêm được đơn vị sản phẩm nào. Hệ thống báo “Không thêm được sản phẩm đã chọn. Sản phẩm có thể đã hết hàng hoặc giỏ đã đạt giới hạn tồn kho.” Quay lại bước 1."
+  ],
+  "exc": [
+   "2.1. Yêu cầu mua lại không còn hợp lệ. Hệ thống báo lỗi “Không thể thêm sản phẩm. Hãy tải lại lịch sử đơn hàng rồi thử lại.” Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC18.4",
+  "name": "Thanh toán lại đơn hàng",
+  "table": "3.30",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Nhấn “Mở QR chuyển khoản” ở đơn chưa thanh toán.",
+    "2. Đọc đơn của tài khoản, hiển thị mã QR, tong_tien và nội dung chuyển khoản “SKIN HD” kèm mã đơn."
+   ],
+   [
+    "3. Quét mã QR bằng ứng dụng ngân hàng và chuyển khoản đúng số tiền, đúng nội dung.",
+    "4. Theo dõi giao dịch từ SePay (kiểm tra định kỳ hoặc khi khách nhấn “Kiểm tra ngay”)."
+   ],
+   [
+    "",
+    "5. Khi giao dịch khớp mã đơn và đủ số tiền, cập nhật payment_status thành “Đã thanh toán”."
+   ],
+   [
+    "",
+    "6. Hiển thị “Đã nhận tiền chuyển khoản thành công!” và cập nhật đơn."
+   ]
+  ],
+  "alt": [
+   "2.1. Đơn đã thanh toán, đã hủy hoặc quá hạn 24 giờ. Hệ thống không hiển thị nút Mở QR chuyển khoản; đơn quá hạn được tự hủy và hoàn lại tồn kho. Kết thúc use case.",
+   "5.1. Khách hàng chuyển thiếu hoặc thừa tiền. Hệ thống giữ đơn ở trạng thái chờ đối soát để quản trị viên xử lý. Quay lại bước 4."
+  ],
+  "exc": [
+   "4.1. Không kết nối được SePay để tra cứu giao dịch. Hệ thống báo “Tạm thời chưa kết nối được. Hệ thống sẽ tự động thử lại.” và giữ đơn ở trạng thái chờ xác nhận. Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC19",
+  "name": "Đánh giá sản phẩm",
+  "table": "3.31",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Chọn đánh giá một dòng mua ở “Lịch sử đơn hàng” hoặc mở tab “Đánh giá” của sản phẩm.",
+    "2. Kiểm tra phiên và quyền đánh giá dòng mua thuộc đơn Hoàn thành, rồi hiển thị biểu mẫu gồm so_sao, noi_dung và hinh_anh."
+   ],
+   [
+    "3. Chọn số sao, nhập nhận xét; có thể thêm ảnh hoặc đánh dấu “Ẩn tên trên trang sản phẩm”.",
+    ""
+   ],
+   [
+    "4. Bấm “Gửi đánh giá”.",
+    "5. Kiểm tra dòng mua, số sao, nội dung nhận xét và ảnh nếu có."
+   ],
+   [
+    "",
+    "6. Lưu một đánh giá theo dòng mua và đặt trạng thái hiển thị; nếu khách ẩn tên, hiển thị “Khách hàng ẩn danh”."
+   ],
+   [
+    "",
+    "7. Mở lại tab “Đánh giá” và hiển thị “Đã gửi đánh giá sản phẩm.” kèm số Xu nếu có thưởng."
+   ]
+  ],
+  "alt": [
+   "2.1. Lần mua chưa đủ điều kiện để đánh giá hoặc lần mua đã được đánh giá. Hệ thống hiển thị lỗi tương ứng. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (4 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3.",
+   "5.1. Biểu mẫu đánh giá đã hết hạn hoặc không hợp lệ hoặc dòng mua không đủ điều kiện hoặc không thuộc về khách hàng. Hệ thống hiển thị lỗi tương ứng. Quay lại bước 1."
+  ],
+  "exc": [
+   "6.1. Không lưu được đánh giá. Hệ thống báo lỗi “Hiện chưa thể gửi đánh giá. Vui lòng thử lại sau.” Quay lại bước 1.",
+   "6.1. Mất kết nối khi nhận biểu mẫu đánh giá. Hệ thống báo lỗi “Mất kết nối khi gửi. Hãy kiểm tra danh sách đánh giá trước khi thử lại.” Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC20",
+  "name": "Đặt câu hỏi về sản phẩm",
+  "table": "3.32",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Mở tab “Hỏi đáp” của sản phẩm và nhập câu hỏi.",
+    ""
+   ],
+   [
+    "2. Bấm “Gửi”.",
+    "3. Kiểm tra vai trò khách hàng, mã sản phẩm, mã khách hàng và nội dung câu hỏi không rỗng."
+   ],
+   [
+    "",
+    "4. Lưu câu hỏi với trạng thái hiển thị, gắn khách hàng và sản phẩm, rồi tạo thông báo hỏi đáp mới cho cửa hàng."
+   ],
+   [
+    "",
+    "5. Mở lại tab “Hỏi đáp”, hiển thị câu hỏi và “Đã gửi câu hỏi. SkinSyntax sẽ phản hồi sớm.”"
+   ]
+  ],
+  "alt": [
+   "1.1. Người xem tab “Hỏi đáp” chưa đăng nhập. Hệ thống hiển thị “Vui lòng đăng nhập để gửi câu hỏi về sản phẩm.” và danh sách câu hỏi công khai nếu có. Quay lại bước 1.",
+   "3.1. Nội dung câu hỏi bị bỏ trống hoặc chỉ có khoảng trắng. Hệ thống mở lại tab “Hỏi đáp” và báo lỗi “Vui lòng nhập câu hỏi cho sản phẩm.” Quay lại bước 1."
+  ],
+  "exc": [
+   "4.1. Không lưu được câu hỏi. Hệ thống mở lại tab “Hỏi đáp” và báo lỗi “Hiện chưa thể gửi câu hỏi. Vui lòng thử lại sau.” Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC21",
+  "name": "Tương tác và mua hàng trong livestream",
+  "table": "3.33",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Chọn sản phẩm đang ghim hoặc trong “Ưu đãi đang mở bán” và số lượng muốn mua.",
+    "2. Kiểm tra phiên đang phát, ưu đãi của phiên, hạn mức mua và tồn kho."
+   ],
+   [
+    "3. Nhấn “Thêm vào giỏ”.",
+    "4. Thêm sản phẩm với giá live còn hiệu lực vào giỏ hàng."
+   ],
+   [
+    "",
+    "5. Hiển thị “Đã thêm sản phẩm ưu đãi Live vào giỏ hàng thành công!” và cập nhật số lượng trong giỏ."
+   ]
+  ],
+  "alt": [
+   "1.1. Khách hàng chọn nhận voucher đang phát. Hệ thống kiểm tra voucher đang phát, trạng thái, hạn dùng, số lượng còn lại và lượt nhận của khách. Kết thúc use case.",
+   "1.1. Voucher không còn nhận được vì đã ngừng, hết hạn hoặc hết lượt nhận hoặc khách hàng đã nhận voucher này. Hệ thống hiển thị lỗi tương ứng. Kết thúc use case.",
+   "1.1. Khách hàng gửi bình luận trong phiên. Hệ thống kiểm tra nội dung bình luận và quyền chat của khách hàng. Tiếp tục bước 1.",
+   "1.1. Quyền chat của khách hàng đang bị tắt hoặc khách hàng gửi bình luận quá nhanh. Hệ thống hiển thị lỗi tương ứng. Tiếp tục bước 1.",
+   "2.1. Thông tin không hợp lệ (3 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 1."
+  ],
+  "exc": [
+   "4.1. Không thêm được sản phẩm vào giỏ hàng. Hệ thống báo lỗi và không ghi nhận sản phẩm vào giỏ hàng. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC22",
+  "name": "Điểm danh và tích điểm thưởng",
+  "table": "3.34",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Mở trang “Phần thưởng” và bấm “Điểm danh +{số xu} xu” khi nút được mở.",
+    "2. Kiểm tra dữ liệu xem video hôm nay theo giờ Việt Nam và trạng thái điểm danh."
+   ],
+   [
+    "",
+    "3. Ghi lượt điểm danh ngày hiện tại (date_vn, streak_day), cộng xu_awarded trong hạn mức và ghi sổ Xu."
+   ],
+   [
+    "",
+    "4. Hiển thị “Đã điểm danh hôm nay” và thông báo “Đã điểm danh ngày {số ngày} (+{số xu} xu)”."
+   ],
+   [
+    "5. Xem mục “Lịch sử xu”.",
+    "6. Hiển thị lịch sử xu gồm source, amount_xu và date_vn."
+   ]
+  ],
+  "alt": [
+   "1.1. Khách hàng chọn nhận một mốc xem đã đạt trong ngày. Hệ thống kiểm tra mốc và thời gian xem, cộng Xu và báo “Đã cộng xu mốc xem.” Quay lại bước 1.",
+   "1.1. Khách hàng chưa xem đủ thời gian cho mốc đã chọn. Hệ thống báo lỗi “Bạn chưa xem đủ thời gian cho mốc này.” Quay lại bước 1.",
+   "1.1. Mốc xem đã được nhận trong ngày. Hệ thống báo lỗi “Bạn đã nhận mốc này hôm nay rồi.” Quay lại bước 1.",
+   "2.1. Khách hàng chưa xem đủ thời gian trong ngày. Hệ thống vô hiệu nút điểm danh, hiển thị thời gian còn thiếu và liên kết “Xem ngay”. Quay lại bước 1.",
+   "2.1. Khách hàng đã điểm danh trong ngày. Hệ thống báo “Hôm nay bạn đã điểm danh rồi.” và không cộng Xu lần nữa. Tiếp tục bước 5.",
+   "2.1. Số Xu trong ngày đã đạt mức tối đa 300 Xu. Hệ thống cho phép dùng nút Điểm danh giữ chuỗi để ghi ngày vào chuỗi mà không vượt hạn mức Xu trong ngày. Tiếp tục bước 5."
+  ],
+  "exc": [
+   "3.1. Không ghi nhận được lượt điểm danh do lỗi tạm thời. Hệ thống báo lỗi “Có lỗi tạm thời, vui lòng thử lại.” Quay lại bước 1.",
+   "3.1. Mất kết nối khi nhận yêu cầu điểm danh. Hệ thống báo lỗi “Có lỗi kết nối, vui lòng thử lại.” Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC23",
+  "name": "Đánh giá tính năng hệ thống",
+  "table": "3.35",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Chọn mức đồng ý cho từng câu, hoặc “Chưa sử dụng / Không áp dụng” nếu có.",
+    ""
+   ],
+   [
+    "2. Nhập góp ý nếu có và nhấn “Gửi đánh giá”.",
+    "3. Kiểm tra đã trả lời đủ các câu, độ dài góp ý và lượt trải nghiệm."
+   ],
+   [
+    "",
+    "4. Lưu answers và comment của lượt trải nghiệm."
+   ],
+   [
+    "",
+    "5. Hiển thị “Cảm ơn bạn đã phản hồi” và cho phép đóng khảo sát."
+   ]
+  ],
+  "alt": [
+   "2.1. Khách hàng chọn Bỏ qua. Hệ thống đóng khảo sát và không tạo bản đánh giá. Kết thúc use case.",
+   "3.1. Còn câu hỏi chưa được trả lời. Hệ thống báo lỗi “Vui lòng trả lời tất cả câu hỏi trước khi gửi.” Quay lại bước 1.",
+   "3.1. Mức trả lời nằm ngoài thang từ 1 đến 5. Hệ thống báo lỗi “Vui lòng chọn một mức từ 1 đến 5 cho mỗi câu hỏi.” Quay lại bước 1.",
+   "3.1. Phần góp ý dài hơn 1.000 ký tự. Hệ thống báo lỗi “Góp ý không được dài quá 1.000 ký tự.” Quay lại bước 2.",
+   "3.1. Lượt khảo sát không hợp lệ hoặc đã hết hạn. Hệ thống báo lỗi “Lượt khảo sát đã hết hạn. Hãy tải lại trang để tiếp tục.” Kết thúc use case.",
+   "4.1. Lượt khảo sát đã được lưu trước đó. Hệ thống không tạo thêm phản hồi trùng và hiển thị lời cảm ơn. Kết thúc use case."
+  ],
+  "exc": [
+   "4.1. Không lưu được đánh giá. Hệ thống báo lỗi “Chưa lưu được đánh giá. Dữ liệu của bạn vẫn còn trên biểu mẫu để thử lại.” Quay lại bước 2."
+  ]
+ },
+ {
+  "code": "UC24",
+  "name": "Chat với nhân viên tư vấn",
+  "table": "3.36",
+  "actor": "Khách hàng",
+  "main": [
+   [
+    "1. Nhập nội dung cần hỗ trợ ở khung chat và nhấn “Gửi”.",
+    "2. Kiểm tra nội dung tin nhắn và tài khoản hiện tại."
+   ],
+   [
+    "",
+    "3. Lưu tin nhắn (noi_dung, thoi_gian) vào đúng hội thoại của khách hàng."
+   ],
+   [
+    "",
+    "4. Hiển thị tin nhắn đã gửi và cập nhật hội thoại phía nhân viên."
+   ],
+   [
+    "5. Xem phản hồi hoặc gửi tiếp tin nhắn.",
+    ""
+   ]
+  ],
+  "alt": [
+   "2.1. Tin nhắn bị bỏ trống hoặc chỉ có khoảng trắng. Hệ thống báo lỗi “Tin nhắn không được để trống.” Quay lại bước 1.",
+   "5.1. Chưa có phản hồi mới từ nhân viên. Hệ thống giữ nguyên các tin nhắn đã có và cập nhật khi nhân viên trả lời. Kết thúc use case."
+  ],
+  "exc": [
+   "2.1. Không xác định được hồ sơ khách hàng để gửi tin nhắn. Hệ thống báo lỗi “Không xác định được khách hàng để gửi tin nhắn.” Quay lại bước 1.",
+   "3.1. Không lưu được tin nhắn. Hệ thống báo lỗi “Không thể gửi tin nhắn lúc này.” và giữ nội dung đã nhập. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC25",
+  "name": "Chat với trợ lý AI Syna",
+  "table": "3.37",
+  "actor": "Khách vãng lai",
+  "main": [
+   [
+    "1. Nhập câu hỏi hoặc yêu cầu ở khung chat Syna và nhấn gửi.",
+    "2. Kiểm tra độ dài tin nhắn, giới hạn số lần gửi và phân loại ý định."
+   ],
+   [
+    "",
+    "3. Truy xuất dữ liệu cần thiết, xử lý yêu cầu trong phạm vi được phép."
+   ],
+   [
+    "",
+    "4. Hiển thị câu trả lời theo từng đoạn cùng thẻ sản phẩm nếu có."
+   ],
+   [
+    "5. Chọn thẻ sản phẩm hoặc gửi câu hỏi tiếp theo.",
+    "6. Cập nhật lịch sử hội thoại."
+   ]
+  ],
+  "alt": [
+   "2.1. Tin nhắn trống hoặc dài hơn 2000 ký tự. Hệ thống báo lỗi “Tin nhắn phải có từ 1 đến 2000 ký tự.” Quay lại bước 1.",
+   "3.1. Khách đã đăng nhập yêu cầu mua sản phẩm qua trợ lý. Hệ thống hiển thị thẻ đơn nháp gồm sản phẩm, địa chỉ và tổng tiền. Thẻ đơn nháp chưa phải đơn đã đặt. Kết thúc use case.",
+   "3.1. Khách chưa đăng nhập nhưng xác nhận đơn nháp. Hệ thống báo lỗi “Vui lòng đăng nhập để xác nhận đơn hàng.” Kết thúc use case."
+  ],
+  "exc": [
+   "3.1. Không tạo được câu trả lời từ các đường xử lý của trợ lý. Hệ thống báo lỗi “AI hiện chưa phản hồi được. Vui lòng thử lại sau.” Quay lại bước 1.",
+   "3.1. Nhận được phản hồi từ dịch vụ AI không đọc được. Hệ thống báo lỗi “Phản hồi AI không hợp lệ.” Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC26",
+  "name": "Xem dashboard nhân viên",
+  "table": "3.38",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Chọn khoảng ngày (Từ ngày, Đến ngày) và nhấn “Lọc ngày”.",
+    "2. Kiểm tra khoảng ngày (tối đa 366 ngày) và quyền xem dữ liệu."
+   ],
+   [
+    "",
+    "3. Tổng hợp đơn chờ xử lý, chat chờ trả lời, đánh giá chờ phản hồi, câu hỏi chờ trả lời."
+   ],
+   [
+    "",
+    "4. Hiển thị số liệu, biểu đồ khối lượng việc và danh sách công việc."
+   ],
+   [
+    "5. Nhấn “Xem tất cả” ở một nhóm công việc.",
+    "6. Mở trang xử lý tương ứng."
+   ]
+  ],
+  "alt": [
+   "2.1. Thông tin không hợp lệ (3 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 1.",
+   "3.1. Không có công việc nào đang chờ xử lý. Hệ thống hiển thị số lượng 0 và danh sách trống. Kết thúc use case."
+  ],
+  "exc": [
+   "3.1. Không tải được một nguồn số liệu. Hệ thống dựng số liệu và danh sách từ các nguồn còn lại, nhóm lỗi hiển thị trống. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC27",
+  "name": "Xem thông báo",
+  "table": "3.39",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Nhấn biểu tượng “Thông báo” ở giao diện làm việc.",
+    "2. Đọc danh sách thông báo theo nhóm và số lượng chưa xem."
+   ],
+   [
+    "",
+    "3. Hiển thị khung “Thông báo hệ thống” gồm các nhóm đơn hàng, đánh giá, hỏi đáp và chat."
+   ],
+   [
+    "4. Chọn một thông báo.",
+    "5. Ghi nhận đã xem và mở trang xử lý liên quan."
+   ]
+  ],
+  "alt": [
+   "2.1. Các nhóm chưa có công việc mới. Hệ thống hiển thị trạng thái trống theo từng nhóm, trong đó nhóm đơn hàng ghi “Chưa có đơn hàng mới cần xử lý.” Kết thúc use case.",
+   "4.1. Nhân viên chọn liên kết “Xem tất cả” của một nhóm. Hệ thống mở danh sách xử lý tương ứng thay vì một bản ghi riêng. Kết thúc use case."
+  ],
+  "exc": [
+   "2.1. Không nhận được dữ liệu cho một nhóm thông báo. Hệ thống hiển thị trạng thái trống cho nhóm đó và không báo lỗi riêng. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC28.1",
+  "name": "Xem chi tiết đơn hàng",
+  "table": "3.40",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Nhấn “Xem” (hoặc “Xử lý ngay” với đơn chờ duyệt) ở đơn cần xem.",
+    "2. Truy vấn đơn hàng theo mã đơn."
+   ],
+   [
+    "",
+    "3. Hiển thị “Chi tiết đơn hàng” gồm ma_hoa_don, ma_kh, ten_nguoi_nhan, dia_chi_giao_hang, sản phẩm, tong_tien, trang_thai và ly_do_huy nếu có."
+   ]
+  ],
+  "alt": [
+   "1.1. Nhân viên lọc danh sách theo từ khóa hoặc trạng thái và nhấn “Lọc đơn hàng” trước khi chọn đơn. Hệ thống hiển thị lại danh sách đơn hàng theo bộ lọc. Quay lại bước 1.",
+   "2.1. Không tìm thấy đơn hàng được chọn. Hệ thống không hiển thị chi tiết đơn hàng và giữ danh sách đơn để chọn lại. Quay lại bước 1."
+  ],
+  "exc": [
+   "2.1. Không tải được dữ liệu chi tiết đơn hàng. Hệ thống không dựng khối chi tiết và không mở hộp cảnh báo riêng. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC28.2",
+  "name": "Cập nhật trạng thái đơn hàng",
+  "table": "3.41",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Nhấn “Xem” hoặc “Xử lý ngay” ở đơn cần cập nhật.",
+    "2. Hiển thị chi tiết đơn và mục “Cập nhật trạng thái đơn hàng” gồm trang_thai hiện tại, trạng thái mới và ly_do_huy khi hủy."
+   ],
+   [
+    "3. Chọn trạng thái mới; chọn lý do hủy nếu hủy đơn.",
+    ""
+   ],
+   [
+    "4. Nhấn “Cập Nhật Đơn Hàng” (hoặc “Xác Nhận Duyệt Đơn” với đơn chờ duyệt).",
+    "5. Kiểm tra đơn tồn tại, trạng thái mới hợp lệ, lý do hủy và việc đối soát với đơn thanh toán online."
+   ],
+   [
+    "",
+    "6. Lưu trạng thái mới, lý do hủy, ngày hoàn thành; hoàn lại tồn kho khi hủy; đơn COD hoàn thành được ghi nhận đã thanh toán."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã cập nhật trạng thái đơn hàng.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Nhân viên rời khỏi chi tiết đơn mà không cập nhật. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (4 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3.",
+   "5.1. Đơn cần cập nhật không còn tồn tại. Hệ thống báo lỗi “Không tìm thấy đơn hàng cần cập nhật.” Quay lại bước 1."
+  ],
+  "exc": [
+   "6.1. Không lưu được trạng thái đơn hàng. Hệ thống báo lỗi “Không thể cập nhật trạng thái đơn hàng.” Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC29.1",
+  "name": "Thêm sản phẩm",
+  "table": "3.42",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Nhấn “Thêm sản phẩm mới” ở trang Quản lý sản phẩm.",
+    "2. Hiển thị biểu mẫu “Thêm sản phẩm” gồm ma_san_pham, ten_san_pham, ma_thuong_hieu, ma_danh_muc, dung_tich, gia_ban, gia_thi_truong, loai_da, trang_thai, link_hinh_anh, thanh_phan, thanh_phan_full, mo_ta và hdsd."
+   ],
+   [
+    "3. Nhập thông tin sản phẩm.",
+    ""
+   ],
+   [
+    "4. Nhấn “Lưu sản phẩm”.",
+    "5. Kiểm tra mã, tên sản phẩm, giá bán, giá thị trường và tên sản phẩm không trùng."
+   ],
+   [
+    "",
+    "6. Lưu sản phẩm mới vào cơ sở dữ liệu, kèm ảnh tải lên nếu có."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã thêm sản phẩm thành công.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Nhân viên đóng biểu mẫu hoặc quay lại danh sách mà không lưu. Hệ thống không ghi nhận sản phẩm mới. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (4 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được sản phẩm mới. Hệ thống báo lỗi “Không thể thêm sản phẩm. Vui lòng thử lại.” Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC29.2",
+  "name": "Sửa sản phẩm",
+  "table": "3.43",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Nhấn “Sửa” ở sản phẩm cần chỉnh sửa.",
+    "2. Hiển thị biểu mẫu “Sửa sản phẩm” với dữ liệu hiện có gồm ten_san_pham, gia_ban, ma_thuong_hieu, ma_danh_muc, dung_tich, trang_thai, link_hinh_anh, loai_da, mo_ta, thanh_phan và hdsd."
+   ],
+   [
+    "3. Chỉnh sửa thông tin cần thay đổi.",
+    ""
+   ],
+   [
+    "4. Nhấn “Lưu thay đổi”.",
+    "5. Kiểm tra sản phẩm tồn tại và danh mục được chọn là danh mục lá."
+   ],
+   [
+    "",
+    "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã cập nhật thông tin sản phẩm.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "2.1. Không tìm thấy sản phẩm cần sửa. Hệ thống báo lỗi “Không tìm thấy sản phẩm.” và quay về danh sách. Kết thúc use case.",
+   "3.1. Nhân viên đóng biểu mẫu hoặc quay lại danh sách mà không lưu. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Danh mục được chọn không phải danh mục lá. Hệ thống không lưu và hiển thị lại biểu mẫu kèm thông báo sản phẩm chỉ được gắn vào danh mục lá. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được thông tin sản phẩm. Hệ thống báo lỗi “Không thể cập nhật sản phẩm.” Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC29.3",
+  "name": "Xóa sản phẩm",
+  "table": "3.44",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Nhấn “Xóa” ở sản phẩm cần xử lý.",
+    "2. Hiển thị hộp thoại xác nhận “Bạn có chắc muốn xóa sản phẩm này không?”"
+   ],
+   [
+    "3. Đồng ý trong hộp thoại xác nhận.",
+    "4. Kiểm tra mã sản phẩm và quyền của người thao tác."
+   ],
+   [
+    "",
+    "5. Xóa mềm: chuyển sản phẩm sang trạng thái không hoạt động."
+   ],
+   [
+    "",
+    "6. Hiển thị “Đã xóa sản phẩm.” và cập nhật danh sách sản phẩm."
+   ]
+  ],
+  "alt": [
+   "3.1. Nhân viên không đồng ý trong hộp thoại xác nhận. Hệ thống giữ nguyên dữ liệu và quay lại danh sách. Kết thúc use case."
+  ],
+  "exc": [
+   "5.1. Không thực hiện được thao tác xóa mềm. Hệ thống báo lỗi “Không thể xóa sản phẩm.” và giữ nguyên trạng thái sản phẩm. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC29.4",
+  "name": "Ẩn hoặc hiện sản phẩm",
+  "table": "3.45",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Nhấn “Ẩn” ở sản phẩm đang hiển thị.",
+    "2. Xác định sản phẩm được chọn và trạng thái hiển thị đích là ẩn."
+   ],
+   [
+    "",
+    "3. Kiểm tra mã sản phẩm hợp lệ."
+   ],
+   [
+    "",
+    "4. Lưu trạng thái hiển thị mới và giữ nguyên dữ liệu sản phẩm; sản phẩm ẩn không còn hiển thị ở cửa hàng."
+   ],
+   [
+    "",
+    "5. Hiển thị “Đã cập nhật trạng thái hiển thị sản phẩm.” và quay lại danh sách với bộ lọc cũ."
+   ]
+  ],
+  "alt": [
+   "1.1. Nhân viên nhấn “Hiện” ở sản phẩm đang bị ẩn. Hệ thống đặt trạng thái hiển thị đích là hiển thị. Tiếp tục bước 3."
+  ],
+  "exc": [
+   "4.1. Không lưu được trạng thái hiển thị mới. Hệ thống báo lỗi “Không thể cập nhật trạng thái sản phẩm.” và giữ nguyên trạng thái cũ. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC30.1",
+  "name": "Phản hồi đánh giá",
+  "table": "3.46",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Chọn đánh giá cần phản hồi trong danh sách.",
+    "2. Hiển thị chi tiết đánh giá gồm ma_danh_gia, ten_khach_hang, so_sao, noi_dung, sản phẩm và biểu mẫu “Viết phản hồi” (hoặc “Sửa phản hồi”)."
+   ],
+   [
+    "3. Nhập nội dung phản hồi.",
+    ""
+   ],
+   [
+    "4. Nhấn “Gửi phản hồi” (hoặc “Lưu thay đổi” khi sửa).",
+    "5. Kiểm tra phản hồi không để trống và không quá 1000 từ."
+   ],
+   [
+    "",
+    "6. Lưu phản hồi kèm tên nhân viên vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã phản hồi đánh giá.” và cập nhật chi tiết đánh giá."
+   ]
+  ],
+  "alt": [
+   "3.1. Nhân viên chọn đánh giá khác hoặc rời khỏi trang mà không gửi. Hệ thống không ghi nhận phản hồi. Kết thúc use case.",
+   "5.1. Phản hồi quá 1000 từ. Hệ thống báo lỗi “Nội dung phản hồi không được vượt quá 1000 từ.” Quay lại bước 3.",
+   "5.1. Nội dung phản hồi để trống hoặc chỉ có khoảng trắng. Hệ thống không lưu và yêu cầu nhập nội dung phản hồi. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được phản hồi. Hệ thống báo lỗi “Không thể phản hồi đánh giá.” và cho phép nhấn lại nút gửi để thử lại. Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC31.1",
+  "name": "Trả lời câu hỏi sản phẩm",
+  "table": "3.47",
+  "actor": "Nhân viên, Quản trị viên",
+  "main": [
+   [
+    "1. Chọn câu hỏi cần trả lời (có thể lọc “Chưa trả lời”).",
+    "2. Hiển thị câu hỏi gồm cau_hoi, sản phẩm liên quan và ô nhập tra_loi."
+   ],
+   [
+    "3. Nhập nội dung trả lời câu hỏi.",
+    ""
+   ],
+   [
+    "4. Bấm “Gửi trả lời” hoặc “Lưu thay đổi” nếu câu hỏi đã có phản hồi.",
+    "5. Kiểm tra vai trò, mã câu hỏi dương và nội dung trả lời sau khi bỏ khoảng trắng."
+   ],
+   [
+    "",
+    "6. Lưu tra_loi, thời gian và người trả lời, đặt câu hỏi ở trạng thái hiển thị trên tab “Hỏi đáp”."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã trả lời câu hỏi.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Nhân viên chọn câu hỏi khác hoặc rời khỏi trang mà không gửi. Hệ thống không ghi nhận câu trả lời. Kết thúc use case.",
+   "5.1. Nội dung trả lời để trống hoặc chỉ có khoảng trắng. Hệ thống yêu cầu nhập nội dung và không lưu. Quay lại bước 3.",
+   "5.1. Mã câu hỏi không hợp lệ. Hệ thống không lưu và báo lỗi “Không thể trả lời câu hỏi.” khi quay về danh sách. Quay lại bước 1."
+  ],
+  "exc": [
+   "6.1. Không lưu được câu trả lời. Hệ thống báo lỗi “Không thể trả lời câu hỏi.” và cho phép nhấn lại nút gửi để thử lại. Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC31.2",
+  "name": "Ẩn câu hỏi",
+  "table": "3.48",
+  "actor": "Nhân viên, Quản trị viên",
+  "main": [
+   [
+    "1. Nhấn “Ẩn” ở câu hỏi cần xử lý.",
+    "2. Hiển thị hộp thoại xác nhận “Bạn có chắc muốn ẩn câu hỏi này không?”."
+   ],
+   [
+    "3. Đồng ý trong hộp thoại xác nhận.",
+    "4. Kiểm tra mã câu hỏi và quyền của người thao tác."
+   ],
+   [
+    "",
+    "5. Chuyển câu hỏi sang trạng thái ẩn; câu hỏi ngừng xuất hiện trên tab “Hỏi đáp” của sản phẩm."
+   ],
+   [
+    "",
+    "6. Hiển thị thông báo “Đã ẩn câu hỏi.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Nhân viên không đồng ý hộp thoại xác nhận. Hệ thống giữ nguyên câu hỏi. Kết thúc use case."
+  ],
+  "exc": [
+   "5.1. Không cập nhật được trạng thái câu hỏi. Hệ thống báo lỗi “Không thể ẩn câu hỏi.” và giữ nguyên trạng thái câu hỏi. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC32.1",
+  "name": "Trả lời tin nhắn khách hàng",
+  "table": "3.49",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Chọn hội thoại của khách hàng cần trả lời.",
+    "2. Hiển thị lịch sử hội thoại và ô nhập noi_dung trả lời."
+   ],
+   [
+    "3. Nhập nội dung trả lời khách hàng.",
+    ""
+   ],
+   [
+    "4. Nhấn “Gửi”.",
+    "5. Kiểm tra đã chọn hội thoại và nội dung tin nhắn không để trống."
+   ],
+   [
+    "",
+    "6. Lưu tin nhắn phản hồi vào đúng hội thoại."
+   ],
+   [
+    "",
+    "7. Cập nhật lịch sử hội thoại và xóa ô soạn sau khi lưu thành công."
+   ]
+  ],
+  "alt": [
+   "3.1. Nhân viên chọn hội thoại khác hoặc rời khỏi trang mà không gửi. Hệ thống không ghi nhận phản hồi. Kết thúc use case.",
+   "5.1. Nội dung tin nhắn để trống hoặc chỉ có khoảng trắng. Hệ thống không gửi tin nhắn và yêu cầu nhập nội dung. Quay lại bước 3.",
+   "5.1. Chưa chọn hội thoại nào. Hệ thống không cho gửi và yêu cầu chọn một hội thoại trong danh sách. Quay lại bước 1."
+  ],
+  "exc": [
+   "6.1. Không lưu được tin nhắn phản hồi. Hệ thống báo lỗi “Không thể gửi phản hồi.” và giữ nội dung đã nhập để gửi lại. Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC32.2",
+  "name": "Xem lịch sử hội thoại",
+  "table": "3.50",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Chọn hội thoại cần xem lịch sử.",
+    "2. Truy vấn các tin nhắn của hội thoại được chọn."
+   ],
+   [
+    "",
+    "3. Hiển thị lịch sử gồm noi_dung và thoi_gian của tin nhắn khách hàng và nhân viên."
+   ]
+  ],
+  "alt": [
+   "1.1. Danh sách chưa có hội thoại nào. Hệ thống hiển thị “Chưa có cuộc hội thoại nào.” và vùng “Chưa chọn cuộc hội thoại”. Kết thúc use case.",
+   "2.1. Hội thoại chưa có tin nhắn. Hệ thống hiển thị “Chưa có tin nhắn nào trong cuộc hội thoại này.” trong khung lịch sử. Quay lại bước 1."
+  ],
+  "exc": [
+   "2.1. Không tải được lịch sử hội thoại. Hệ thống giữ nguyên nội dung đang hiển thị và thử cập nhật lại ở lần sau. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC33.1",
+  "name": "Ghim sản phẩm trong live",
+  "table": "3.51",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Chọn một sản phẩm đã có trong phiên và chọn thời lượng ghim mặc định.",
+    "2. Hiển thị lựa chọn thời lượng ghim: 5 phút, 10 phút, 15 phút hoặc Không giới hạn (mặc định 10 phút)."
+   ],
+   [
+    "3. Bấm “Ghim” trên dòng sản phẩm.",
+    "4. Kiểm tra quyền quản lý sản phẩm, mã phiên, mã sản phẩm, số lượng giới hạn và phiên chưa kết thúc."
+   ],
+   [
+    "",
+    "5. Lưu ma_san_pham_ghim và pin_duration_minutes, làm mới danh sách và đồng bộ cho phòng xem."
+   ],
+   [
+    "",
+    "6. Hiển thị “Đã ghim sản phẩm #{mã sản phẩm} trong {số phút} phút.” hoặc “Đã ghim sản phẩm #{mã sản phẩm} không giới hạn thời gian.”"
+   ]
+  ],
+  "alt": [
+   "3.1. Nhân viên nhấn “Bỏ ghim”. Hệ thống bỏ sản phẩm đang ghim và báo “Đã bỏ ghim. Sản phẩm vẫn được giữ trong danh sách của phiên.” Kết thúc use case.",
+   "4.1. Thiếu phiên, sản phẩm hoặc số lượng dưới 1. Hệ thống báo lỗi “Vui lòng chọn phiên, sản phẩm và nhập số lượng bán tối đa.” Quay lại bước 3.",
+   "4.1. Nhân viên chưa được phân công quản lý sản phẩm của phiên. Hệ thống báo lỗi “Bạn chưa được phân công quản lý sản phẩm của phiên này.” Kết thúc use case.",
+   "4.1. Phiên đã kết thúc. Hệ thống báo lỗi “Phiên LiveStream này đã KẾT THÚC. Không thể ghim sản phẩm mới!” Kết thúc use case."
+  ],
+  "exc": [
+   "5.1. Không lưu được sản phẩm ghim. Hệ thống báo lỗi “Không thể chọn sản phẩm” và làm mới danh sách. Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC33.2",
+  "name": "Thêm deal trong live",
+  "table": "3.52",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Mở “Thêm sản phẩm vào phiên” trong tab Sản phẩm của Studio.",
+    "2. Hiển thị biểu mẫu gồm ô tìm sản phẩm, gia_ban hiện tại, gia_uu_dai_live, so_luong_kho_deal và thời lượng."
+   ],
+   [
+    "3. Tìm, chọn một sản phẩm và nhập giá ưu đãi, số lượng giới hạn, thời lượng.",
+    ""
+   ],
+   [
+    "4. Bấm “Thêm vào Live”.",
+    "5. Kiểm tra quyền quản lý sản phẩm, sản phẩm còn bán và số lượng giới hạn không vượt kho."
+   ],
+   [
+    "",
+    "6. Thêm deal vào phiên, làm mới danh sách và đồng bộ với phòng xem."
+   ],
+   [
+    "",
+    "7. Hiển thị “Đã thêm sản phẩm vào phiên. Nguồn video hiện tại được giữ nguyên.” và xóa lựa chọn trong biểu mẫu."
+   ]
+  ],
+  "alt": [
+   "5.1. Chưa có sản phẩm, giá hoặc số lượng hợp lệ. Hệ thống báo lỗi “Hãy chọn sản phẩm, nhập giá Live và số lượng bán hợp lệ.” Quay lại bước 3.",
+   "5.1. Sản phẩm ngừng bán hoặc số lượng live vượt tồn kho. Hệ thống báo lỗi “Sản phẩm không còn bán hoặc số lượng Live vượt tồn kho hiện tại.” Quay lại bước 3.",
+   "5.1. Nhân viên chưa được phân công quản lý sản phẩm của phiên. Hệ thống báo lỗi “Bạn chưa được phân công quản lý sản phẩm của phiên này.” Kết thúc use case."
+  ],
+  "exc": [
+   "6.1. Không lưu được sản phẩm vào phiên. Hệ thống báo lỗi “Không thể thêm sản phẩm.” và không thêm deal. Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC33.3",
+  "name": "Xóa deal trong live",
+  "table": "3.53",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Bấm biểu tượng gỡ trên dòng sản phẩm trong tab Sản phẩm của Studio.",
+    "2. Hiển thị xác nhận “Xóa deal này khỏi phiên?”."
+   ],
+   [
+    "3. Chấp nhận xác nhận.",
+    "4. Kiểm tra vai trò và quyền quản lý sản phẩm của phiên, rồi xóa deal theo mã."
+   ],
+   [
+    "",
+    "5. Tải lại danh sách và đồng bộ thay đổi với phòng xem."
+   ],
+   [
+    "",
+    "6. Dòng deal không còn trong danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Nhân viên không đồng ý hộp xác nhận. Hệ thống không xóa deal. Kết thúc use case.",
+   "4.1. Nhân viên không có quyền quản lý sản phẩm của phiên. Hệ thống báo lỗi “Bạn chưa được phân công quản lý sản phẩm của phiên này.” và giữ nguyên deal. Kết thúc use case."
+  ],
+  "exc": [
+   "4.1. Không xóa được deal. Hệ thống báo lỗi “Không thể xóa deal.” và giữ nguyên deal. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC34",
+  "name": "Xem dashboard và báo cáo thống kê",
+  "table": "3.54",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chọn Từ ngày, Đến ngày và nhấn “Xem dữ liệu”.",
+    "2. Kiểm tra khoảng ngày và điều kiện thống kê."
+   ],
+   [
+    "",
+    "3. Tổng hợp đơn hàng, doanh thu và sản phẩm bán chạy."
+   ],
+   [
+    "",
+    "4. Hiển thị bảng và biểu đồ theo bộ lọc."
+   ],
+   [
+    "5. Nhấn “Chi tiết”, lọc bằng “Lọc Báo Cáo” rồi nhấn “Xuất Excel”.",
+    "6. Tạo tệp báo cáo Excel và tải về."
+   ]
+  ],
+  "alt": [
+   "2.1. Thông tin không hợp lệ (3 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 1.",
+   "3.1. Khoảng đã chọn không có giao dịch. Hệ thống hiển thị các tổng hợp bằng 0 và bảng không có dòng dữ liệu. Tiếp tục bước 4.",
+   "5.1. Khoảng ngày ở trang báo cáo không hợp lệ. Hệ thống báo lỗi “Ngày lọc báo cáo không hợp lệ.” hoặc “Khoảng thời gian chọn không hợp lệ.” và không xuất tệp. Quay lại bước 5."
+  ],
+  "exc": [
+   "6.1. Không tạo được tệp báo cáo. Hệ thống không trả được tệp báo cáo và giữ nguyên kết quả đang xem. Quay lại bước 5."
+  ]
+ },
+ {
+  "code": "UC35.1",
+  "name": "Thêm người dùng",
+  "table": "3.55",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chọn biểu mẫu khách hàng hoặc nhân viên cần thêm.",
+    "2. Hiển thị biểu mẫu khách hàng gồm ho_ten, email, so_dien_thoai, gioi_tinh, nam_sinh, dia_chi, mat_khau hoặc biểu mẫu nhân viên gồm ho_ten, email, so_dien_thoai, mat_khau, ma_vai_tro, trang_thai."
+   ],
+   [
+    "3. Nhập thông tin người dùng.",
+    ""
+   ],
+   [
+    "4. Nhấn “Lưu khách hàng” hoặc “Lưu nhân viên”.",
+    "5. Kiểm tra họ tên, email, mật khẩu, vai trò và email không trùng."
+   ],
+   [
+    "",
+    "6. Lưu tài khoản mới vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã lưu khách hàng.” hoặc “Đã lưu thông tin nhân viên.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên rời khỏi biểu mẫu mà không lưu. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (5 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được tài khoản nhân viên. Hệ thống báo lỗi “Không thể lưu nhân viên lúc này.” Quay lại bước 4.",
+   "6.1. Không lưu được tài khoản khách hàng. Hệ thống báo lỗi “Không thể lưu khách hàng.” hoặc nêu lý do lỗi cụ thể do hệ thống trả về. Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC35.2",
+  "name": "Sửa người dùng",
+  "table": "3.56",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Nhấn “Sửa” ở người dùng cần chỉnh sửa.",
+    "2. Hiển thị biểu mẫu với dữ liệu hiện có gồm ho_ten, email, so_dien_thoai (mat_khau để trống nếu giữ cũ; ma_vai_tro, trang_thai nếu là nhân viên)."
+   ],
+   [
+    "3. Chỉnh sửa thông tin cần thay đổi.",
+    ""
+   ],
+   [
+    "4. Nhấn “Lưu khách hàng” hoặc “Lưu nhân viên”.",
+    "5. Kiểm tra họ tên, email, vai trò và email không trùng tài khoản khác."
+   ],
+   [
+    "",
+    "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã lưu khách hàng.” hoặc “Đã lưu thông tin nhân viên.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên rời khỏi biểu mẫu mà không lưu. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (5 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được tài khoản nhân viên. Hệ thống báo lỗi “Không thể lưu nhân viên lúc này.” Quay lại bước 4.",
+   "6.1. Không lưu được tài khoản khách hàng. Hệ thống báo lỗi “Không thể lưu khách hàng.” hoặc nêu lý do lỗi cụ thể do hệ thống trả về. Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC35.3",
+  "name": "Xóa người dùng",
+  "table": "3.57",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Nhấn “Xóa” ở khách hàng, hoặc “Khóa” hay “Xóa” ở nhân viên cần xử lý.",
+    "2. Hiển thị hộp thoại xác nhận, ví dụ “Bạn có chắc muốn xóa khách hàng này không?”."
+   ],
+   [
+    "3. Đồng ý trong hộp thoại xác nhận.",
+    "4. Kiểm tra tài khoản tồn tại và không phải tài khoản quản trị đang đăng nhập."
+   ],
+   [
+    "",
+    "5. Xóa khách hàng, khóa hoặc mở khóa nhân viên, hoặc xóa hẳn nhân viên."
+   ],
+   [
+    "",
+    "6. Hiển thị “Đã xóa khách hàng.”, “Đã cập nhật trạng thái hoạt động của nhân viên.” hoặc “Đã xóa nhân viên khỏi hệ thống.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên không đồng ý hộp thoại xác nhận. Hệ thống giữ nguyên dữ liệu và quay lại danh sách. Kết thúc use case.",
+   "4.1. Tài khoản được chọn là chính tài khoản quản trị đang đăng nhập. Hệ thống báo lỗi “Không thể tự xóa chính tài khoản admin đang đăng nhập.” và không thay đổi dữ liệu. Kết thúc use case."
+  ],
+  "exc": [
+   "5.1. Không thực hiện được thao tác trên tài khoản. Hệ thống báo lỗi “Không thể xóa khách hàng.” (với khách hàng) hoặc thông báo lỗi tương ứng và giữ nguyên dữ liệu. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC36.1",
+  "name": "Thêm danh mục",
+  "table": "3.58",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Xem biểu mẫu danh mục ở đầu trang Quản lý danh mục sản phẩm.",
+    "2. Hiển thị biểu mẫu danh mục trống gồm ten_danh_muc, parent_id (mặc định là gốc cấp 1) và bảng danh mục."
+   ],
+   [
+    "3. Nhập thông tin danh mục.",
+    ""
+   ],
+   [
+    "4. Nhấn “Thêm danh mục”.",
+    "5. Kiểm tra tên danh mục không để trống, không trùng và danh mục cha hợp lệ."
+   ],
+   [
+    "",
+    "6. Lưu danh mục mới vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã lưu danh mục.” và cập nhật bảng danh mục."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên rời khỏi biểu mẫu mà không lưu. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (4 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được danh mục. Hệ thống báo lỗi “Không thể lưu danh mục lúc này.” và cho phép nhấn lại “Thêm danh mục” để thử lại. Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC36.2",
+  "name": "Sửa danh mục",
+  "table": "3.59",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Nhấn “Sửa” ở danh mục cần chỉnh sửa.",
+    "2. Hiển thị biểu mẫu với dữ liệu hiện có gồm ten_danh_muc và parent_id."
+   ],
+   [
+    "3. Chỉnh sửa thông tin cần thay đổi.",
+    ""
+   ],
+   [
+    "4. Nhấn “Lưu cập nhật”.",
+    "5. Kiểm tra tên danh mục không để trống, không trùng và danh mục cha không tạo vòng lặp."
+   ],
+   [
+    "",
+    "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã lưu danh mục.” và cập nhật bảng danh mục."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên rời khỏi biểu mẫu mà không lưu. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (5 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được danh mục. Hệ thống báo lỗi “Không thể lưu danh mục lúc này.” và cho phép nhấn lại “Lưu cập nhật” để thử lại. Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC36.3",
+  "name": "Xóa danh mục",
+  "table": "3.60",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Nhấn “Xóa” ở danh mục cần xử lý.",
+    "2. Hiển thị hộp thoại xác nhận “Bạn có chắc muốn xóa danh mục” kèm mã danh mục."
+   ],
+   [
+    "3. Đồng ý trong hộp thoại xác nhận.",
+    "4. Kiểm tra danh mục không còn danh mục con và không còn sản phẩm."
+   ],
+   [
+    "",
+    "5. Xóa danh mục khỏi cây danh mục."
+   ],
+   [
+    "",
+    "6. Hiển thị thông báo “Đã xóa danh mục.” và cập nhật bảng danh mục."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên không đồng ý trong hộp thoại xác nhận. Hệ thống giữ nguyên dữ liệu. Kết thúc use case.",
+   "4.1. Danh mục vẫn còn danh mục con. Hệ thống báo lỗi “Không thể xóa danh mục cha khi vẫn còn {số lượng} danh mục con trực thuộc.” và không thay đổi dữ liệu. Quay lại bước 1.",
+   "4.1. Danh mục lá vẫn còn sản phẩm. Hệ thống báo lỗi “Không thể xóa danh mục lá đang có {số lượng} sản phẩm. Vui lòng chuyển sản phẩm sang danh mục lá khác trước khi xóa.” Quay lại bước 1."
+  ],
+  "exc": [
+   "5.1. Không xóa được danh mục do lỗi xử lý. Hệ thống báo lỗi “Không thể xóa danh mục lúc này.” và giữ nguyên dữ liệu. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC37.1",
+  "name": "Thêm voucher",
+  "table": "3.61",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Xem biểu mẫu voucher ở đầu trang Quản lý Voucher & Mã giảm giá.",
+    "2. Hiển thị biểu mẫu voucher trống gồm ma_code, ten_voucher, mo_ta, loai_giam, gia_tri_giam, gia_tri_don_toi_thieu, giam_toi_da, so_luong, trang_thai, ngay_bat_dau và ngay_ket_thuc."
+   ],
+   [
+    "3. Nhập thông tin voucher.",
+    ""
+   ],
+   [
+    "4. Nhấn “Thêm voucher”.",
+    "5. Kiểm tra mã, tên, loại giảm, giá trị giảm, thời gian áp dụng và mã không trùng."
+   ],
+   [
+    "",
+    "6. Lưu voucher mới vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã lưu voucher.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên rời khỏi biểu mẫu mà không lưu. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (4 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được voucher do lỗi dữ liệu. Hệ thống báo lỗi “Không thể lưu voucher.” Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC37.2",
+  "name": "Sửa voucher",
+  "table": "3.62",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chọn sửa ở voucher cần chỉnh sửa.",
+    "2. Hiển thị biểu mẫu voucher với dữ liệu hiện có gồm ma_code, ten_voucher, mo_ta, loai_giam, gia_tri_giam, gia_tri_don_toi_thieu, giam_toi_da, so_luong, trang_thai, ngay_bat_dau và ngay_ket_thuc."
+   ],
+   [
+    "3. Chỉnh sửa thông tin cần thay đổi.",
+    ""
+   ],
+   [
+    "4. Nhấn “Lưu cập nhật”.",
+    "5. Kiểm tra mã, tên, loại giảm, giá trị giảm, thời gian áp dụng, mã không trùng và số lượng không nhỏ hơn số lượt đã dùng."
+   ],
+   [
+    "",
+    "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã lưu voucher.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên rời khỏi biểu mẫu mà không lưu. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (5 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được thông tin voucher do lỗi dữ liệu. Hệ thống báo lỗi “Không thể lưu voucher.” Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC37.3",
+  "name": "Xóa voucher",
+  "table": "3.63",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Nhấn “Xóa” ở voucher cần xử lý.",
+    "2. Hiển thị hộp thoại xác nhận “Bạn có chắc muốn xóa voucher này không?”."
+   ],
+   [
+    "3. Đồng ý trong hộp thoại xác nhận.",
+    "4. Kiểm tra mã voucher hợp lệ và tồn tại."
+   ],
+   [
+    "",
+    "5. Xóa voucher khỏi danh sách quản lý."
+   ],
+   [
+    "",
+    "6. Hiển thị thông báo “Đã xóa voucher.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên không đồng ý trong hộp thoại xác nhận. Hệ thống giữ nguyên dữ liệu. Kết thúc use case.",
+   "4.1. Mã voucher không hợp lệ. Hệ thống báo lỗi “Voucher không hợp lệ.” và không thay đổi dữ liệu. Quay lại bước 1."
+  ],
+  "exc": [
+   "5.1. Không xóa được voucher do lỗi xử lý. Hệ thống báo lỗi “Không thể xóa voucher.” và giữ nguyên dữ liệu. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC38.1",
+  "name": "Tạo Flash Sale",
+  "table": "3.64",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Nhấn “Tạo chiến dịch mới” ở trang Quản lý Flash Sale.",
+    "2. Hiển thị biểu mẫu “Tạo chiến dịch Flash Sale mới” gồm ten_campaign, mo_ta, start_at, end_at, is_active và items (sản phẩm tham gia, giá Flash Sale)."
+   ],
+   [
+    "3. Nhập thông tin chiến dịch và chọn sản phẩm tham gia.",
+    ""
+   ],
+   [
+    "4. Nhấn “Tạo mới chiến dịch”.",
+    "5. Kiểm tra tên chiến dịch, khung thời gian, danh sách sản phẩm và giá Flash Sale của từng sản phẩm."
+   ],
+   [
+    "",
+    "6. Lưu chiến dịch và sản phẩm tham gia vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Tạo mới chiến dịch Flash Sale thành công.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên rời khỏi biểu mẫu mà không lưu. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (5 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được chiến dịch do lỗi dữ liệu. Hệ thống báo lỗi “Lỗi lưu chiến dịch Flash Sale.” Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC38.2",
+  "name": "Sửa Flash Sale",
+  "table": "3.65",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Nhấn biểu tượng “Chỉnh sửa” ở chiến dịch cần chỉnh sửa.",
+    "2. Hiển thị biểu mẫu “Chỉnh sửa chiến dịch” với dữ liệu hiện có gồm ten_campaign, mo_ta, start_at, end_at, is_active và items (sản phẩm tham gia, giá Flash Sale)."
+   ],
+   [
+    "3. Chỉnh sửa thông tin cần thay đổi.",
+    ""
+   ],
+   [
+    "4. Nhấn “Lưu cập nhật chiến dịch”.",
+    "5. Kiểm tra tên chiến dịch, khung thời gian, danh sách sản phẩm và giá Flash Sale của từng sản phẩm."
+   ],
+   [
+    "",
+    "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Cập nhật chiến dịch Flash Sale thành công.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên rời khỏi biểu mẫu mà không lưu. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (5 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được thông tin chiến dịch do lỗi dữ liệu. Hệ thống báo lỗi “Lỗi lưu chiến dịch Flash Sale.” Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC38.3",
+  "name": "Bật hoặc tắt Flash Sale",
+  "table": "3.66",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Nhấn biểu tượng “Tắt chiến dịch” (hoặc “Bật chiến dịch”) ở chiến dịch cần xử lý.",
+    "2. Hiển thị hộp thoại xác nhận bật hoặc tắt chiến dịch."
+   ],
+   [
+    "3. Đồng ý trong hộp thoại xác nhận.",
+    "4. Kiểm tra mã chiến dịch hợp lệ và chiến dịch tồn tại."
+   ],
+   [
+    "",
+    "5. Đảo giá trị is_active của chiến dịch."
+   ],
+   [
+    "",
+    "6. Hiển thị thông báo “Đã bật kích hoạt chiến dịch Flash Sale.” hoặc “Đã tắt chiến dịch Flash Sale thành công.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên không đồng ý trong hộp thoại xác nhận. Hệ thống giữ nguyên trạng thái. Kết thúc use case.",
+   "4.1. Mã chiến dịch không hợp lệ hoặc không tìm thấy chiến dịch. Hệ thống báo lỗi “Mã chiến dịch không hợp lệ.” hoặc “Không tìm thấy chiến dịch để thay đổi trạng thái.” tùy trường hợp và không đổi trạng thái. Kết thúc use case."
+  ],
+  "exc": [
+   "5.1. Không đổi được trạng thái chiến dịch do lỗi xử lý. Hệ thống báo không đổi được trạng thái và giữ nguyên trạng thái hiện tại. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC38.4",
+  "name": "Xóa Flash Sale",
+  "table": "3.67",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Nhấn biểu tượng “Xóa” ở chiến dịch cần xử lý.",
+    "2. Hiển thị hộp thoại xác nhận “Bạn có chắc chắn muốn xóa chiến dịch này? Hành động này không thể hoàn tác.”"
+   ],
+   [
+    "3. Đồng ý trong hộp thoại xác nhận.",
+    "4. Kiểm tra mã chiến dịch tồn tại và chiến dịch không đang diễn ra."
+   ],
+   [
+    "",
+    "5. Xóa chiến dịch khỏi danh sách Flash Sale."
+   ],
+   [
+    "",
+    "6. Hiển thị thông báo “Đã xóa chiến dịch Flash Sale” kèm mã chiến dịch và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên không đồng ý trong hộp thoại xác nhận. Hệ thống giữ nguyên dữ liệu. Kết thúc use case.",
+   "4.1. Chiến dịch đang diễn ra. Hệ thống báo lỗi “Không thể xóa chiến dịch đang diễn ra. Vui lòng tắt chiến dịch trước khi xóa.” và không thay đổi dữ liệu. Kết thúc use case."
+  ],
+  "exc": [
+   "5.1. Không xóa được chiến dịch do lỗi xử lý. Hệ thống báo lỗi “Không thể xóa chiến dịch” kèm lý do và giữ nguyên dữ liệu. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC39",
+  "name": "In hóa đơn / phiếu giao hàng",
+  "table": "3.68",
+  "actor": "Nhân viên",
+  "main": [
+   [
+    "1. Nhấn “In hóa đơn” hoặc “In phiếu giao hàng” ở chi tiết đơn hàng.",
+    "2. Kiểm tra đơn tồn tại và trạng thái cho phép in."
+   ],
+   [
+    "",
+    "3. Lấy thông tin đơn, người nhận và các dòng sản phẩm."
+   ],
+   [
+    "",
+    "4. Mở bản in trong tab mới, phù hợp loại chứng từ đã chọn."
+   ],
+   [
+    "5. Nhấn “In” và chọn máy in hoặc lưu PDF.",
+    "6. Gửi bản in theo lựa chọn."
+   ]
+  ],
+  "alt": [
+   "2.1. Không tìm thấy đơn hàng cần in. Hệ thống báo lỗi “Không tìm thấy đơn hàng cần in.” Kết thúc use case.",
+   "2.1. Đơn chưa xác nhận hoặc đã bị hủy. Hệ thống từ chối xuất chứng từ và báo lỗi “Không thể xuất hóa đơn cho đơn hàng chưa xác nhận hoặc đã bị hủy.” Kết thúc use case.",
+   "5.1. Nhân viên hủy hộp thoại in. Hệ thống đóng hộp thoại và không thay đổi đơn hàng. Kết thúc use case."
+  ],
+  "exc": [
+   "3.1. Không tải được dữ liệu bản in do lỗi xử lý. Hệ thống báo lỗi và cho phép quay lại chi tiết đơn hàng. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC40.1",
+  "name": "Duyệt đánh giá",
+  "table": "3.69",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chọn đánh giá cần xử lý trong danh sách.",
+    "2. Hiển thị chi tiết đánh giá gồm ma_hoa_don, ten_khach_hang, noi_dung, so_sao, phan_hoi_shop và khối Kiểm duyệt có trang_thai hiện tại cùng các nút thao tác."
+   ],
+   [
+    "3. Nhấn “Duyệt” trong khối Kiểm duyệt.",
+    "4. Kiểm tra mã đánh giá, nguồn dữ liệu đánh giá và quyền quản trị."
+   ],
+   [
+    "",
+    "5. Đặt đánh giá ở trạng thái hiển thị công khai."
+   ],
+   [
+    "",
+    "6. Hiển thị thông báo “Đã duyệt đánh giá.” và mở lại chi tiết đánh giá."
+   ]
+  ],
+  "alt": [
+   "2.1. Đánh giá đang hiển thị công khai. Hệ thống chỉ hiển thị nút “Ẩn” và “Xóa” trong khối Kiểm duyệt, không có nút “Duyệt”. Kết thúc use case."
+  ],
+  "exc": [
+   "5.1. Không duyệt được đánh giá do lỗi xử lý. Hệ thống báo lỗi “Không thể duyệt đánh giá.” và giữ nguyên trạng thái đánh giá. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC40.2",
+  "name": "Ẩn đánh giá",
+  "table": "3.70",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chọn đánh giá cần xử lý trong danh sách.",
+    "2. Hiển thị chi tiết đánh giá gồm ma_hoa_don, ten_khach_hang, noi_dung, so_sao, phan_hoi_shop và khối Kiểm duyệt có trang_thai hiện tại cùng các nút thao tác."
+   ],
+   [
+    "3. Nhấn “Ẩn” trong khối Kiểm duyệt.",
+    "4. Kiểm tra mã đánh giá, nguồn dữ liệu đánh giá và quyền quản trị."
+   ],
+   [
+    "",
+    "5. Đặt đánh giá ở trạng thái ẩn."
+   ],
+   [
+    "",
+    "6. Hiển thị thông báo “Đã ẩn đánh giá.” và mở lại chi tiết đánh giá."
+   ]
+  ],
+  "alt": [
+   "2.1. Đánh giá đang ở trạng thái ẩn. Hệ thống chỉ hiển thị nút “Duyệt” và “Xóa” trong khối Kiểm duyệt, không có nút “Ẩn”. Kết thúc use case."
+  ],
+  "exc": [
+   "5.1. Không ẩn được đánh giá do lỗi xử lý. Hệ thống báo lỗi “Không thể ẩn đánh giá.” và giữ nguyên trạng thái đánh giá. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC40.3",
+  "name": "Xóa đánh giá",
+  "table": "3.71",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chọn đánh giá cần xử lý trong danh sách.",
+    "2. Hiển thị chi tiết đánh giá gồm ma_hoa_don, ten_khach_hang, noi_dung, so_sao, phan_hoi_shop và khối Kiểm duyệt có trang_thai hiện tại cùng các nút thao tác."
+   ],
+   [
+    "3. Nhấn “Xóa” trong khối Kiểm duyệt.",
+    "4. Hiển thị hộp thoại xác nhận “Bạn có chắc muốn xóa đánh giá này không?”."
+   ],
+   [
+    "5. Đồng ý trong hộp thoại xác nhận.",
+    "6. Kiểm tra mã đánh giá, nguồn dữ liệu đánh giá và quyền quản trị."
+   ],
+   [
+    "",
+    "7. Xóa đánh giá khỏi cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "8. Hiển thị thông báo “Đã xóa đánh giá.” và quay về danh sách đánh giá."
+   ]
+  ],
+  "alt": [
+   "5.1. Quản trị viên chọn hủy ở hộp thoại xác nhận. Hệ thống giữ nguyên đánh giá. Kết thúc use case."
+  ],
+  "exc": [
+   "7.1. Không xóa được đánh giá do lỗi xử lý. Hệ thống báo lỗi “Không thể xóa đánh giá.” và giữ nguyên dữ liệu. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC42.1",
+  "name": "Tạo phiên livestream",
+  "table": "3.74",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chuyển sang tab tạo phiên mới ở trang Quản lý phiên phát trực tiếp.",
+    "2. Hiển thị biểu mẫu “Khởi tạo phiên livestream mới” gồm tieu_de, streamer, tom_tat_phien_live, thumbnail, publisher_staff_id, khung_gio_bat_dau, khung_gio_ket_thuc, quyen_xem, stream_source, ma_san_pham_ghim và gia_uu_dai_live."
+   ],
+   [
+    "3. Nhập thông tin phiên livestream.",
+    ""
+   ],
+   [
+    "4. Nhấn “Lưu & Về danh sách” hoặc “Lưu & Mở Live Studio ngay”.",
+    "5. Kiểm tra tiêu đề phiên và dữ liệu bắt buộc."
+   ],
+   [
+    "",
+    "6. Lưu phiên mới vào cơ sở dữ liệu, kèm thumbnail nếu có."
+   ],
+   [
+    "",
+    "7. Hiển thị “Đã tạo phiên LiveStream mới thành công!” và cập nhật danh sách (hoặc mở Live Studio)."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên rời khỏi biểu mẫu mà không lưu. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (3 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được phiên livestream do lỗi dữ liệu. Hệ thống báo lỗi “Không thể lưu phiên live. Hãy kiểm tra tiêu đề và kết nối dữ liệu rồi thử lại.” Quay lại bước 4.",
+   "6.1. Đã tải được ảnh bìa nhưng không tạo được phiên. Hệ thống báo lỗi “Ảnh bìa đã tải lên nhưng phiên chưa được lưu. Hãy kiểm tra kết nối dữ liệu rồi thử lại.” Quay lại bước 4."
+  ]
+ },
+ {
+  "code": "UC42.2",
+  "name": "Sửa phiên livestream",
+  "table": "3.75",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chọn “Sửa thông tin phiên” ở phiên cần chỉnh sửa.",
+    "2. Hiển thị hộp thoại “Chỉnh sửa phiên phát” với dữ liệu hiện có gồm tieu_de, streamer, khung_gio_bat_dau, khung_gio_ket_thuc, ma_san_pham_ghim và gia_uu_dai_live."
+   ],
+   [
+    "3. Chỉnh sửa thông tin cần thay đổi.",
+    ""
+   ],
+   [
+    "4. Nhấn “Cập nhật phiên phát”.",
+    "5. Kiểm tra mã phiên và các trường bắt buộc."
+   ],
+   [
+    "",
+    "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã cập nhật phiên live #{mã phiên}.” và trở về danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên đóng hộp thoại mà không lưu. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Tiêu đề hoặc khung giờ bị bỏ trống. Hệ thống yêu cầu nhập các trường bắt buộc và không lưu. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được thông tin phiên. Hệ thống báo “Không thể cập nhật phiên live #{mã phiên}.” Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC42.3",
+  "name": "Xóa phiên livestream",
+  "table": "3.76",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Nhấn “Xóa phiên” ở phiên cần xử lý.",
+    "2. Hiển thị hộp thoại xác nhận “Bạn có chắc chắn muốn xóa phiên phát này?”."
+   ],
+   [
+    "3. Đồng ý trong hộp thoại xác nhận.",
+    "4. Kiểm tra mã phiên và phiên tồn tại."
+   ],
+   [
+    "",
+    "5. Xóa phiên khỏi danh sách quản lý."
+   ],
+   [
+    "",
+    "6. Hiển thị thông báo “Đã xóa phiên LiveStream!” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên không đồng ý trong hộp thoại xác nhận. Hệ thống giữ nguyên dữ liệu. Kết thúc use case."
+  ],
+  "exc": [
+   "5.1. Không xóa được phiên. Hệ thống báo “Không thể xóa phiên LiveStream.” và giữ nguyên dữ liệu. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC42.4",
+  "name": "Cập nhật trạng thái livestream",
+  "table": "3.77",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Mở phòng phát ở Live Studio và kiểm tra nguồn phát.",
+    "2. Hiển thị trạng thái phiên (trang_thai), nguồn phát (stream_source) và các nút điều khiển phù hợp."
+   ],
+   [
+    "3. Bật camera và micro hoặc chọn nguồn phát.",
+    ""
+   ],
+   [
+    "4. Nhấn “Bắt đầu phát”, “Tạm dừng” hoặc “Kết thúc phiên phát”.",
+    "5. Kiểm tra quyền phát (quản trị viên hoặc nhân viên được phân công), trạng thái hợp lệ và luồng hình ảnh đã được dịch vụ phát video xác nhận."
+   ],
+   [
+    "",
+    "6. Lưu trạng thái mới của phiên, bắt đầu hoặc dừng ghi hình theo trạng thái."
+   ],
+   [
+    "",
+    "7. Cập nhật nhãn trạng thái “Đang phát” hoặc trạng thái mới và phản ánh cho người xem."
+   ]
+  ],
+  "alt": [
+   "3.1. Người dùng đóng Live Studio mà không đổi trạng thái. Hệ thống giữ nguyên trạng thái hiện tại. Kết thúc use case.",
+   "5.1. Phiên đã kết thúc. Hệ thống báo “Phiên đã kết thúc và không thể phát lại.” và không đổi trạng thái. Quay lại bước 3.",
+   "5.1. Nhân viên chưa được phân công phát phiên. Hệ thống báo “Bạn chưa được phân công phát phiên này.” và không đổi trạng thái. Kết thúc use case."
+  ],
+  "exc": [
+   "5.1. Không nhận được xác nhận luồng hình ảnh từ dịch vụ phát video. Hệ thống báo chưa nhận được luồng hình ảnh đang phát và giữ nguyên trạng thái. Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC42.5",
+  "name": "Phát voucher trong livestream",
+  "table": "3.78",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Mở tab “Voucher / Ưu đãi” ở Live Studio.",
+    "2. Hiển thị mục tạo voucher chớp nhoáng, danh sách voucher hệ thống và voucher đang phát (active_voucher)."
+   ],
+   [
+    "3. Chọn voucher trong danh sách “Hoặc chọn Voucher có sẵn”.",
+    ""
+   ],
+   [
+    "4. Nhấn “Phát ngay”.",
+    "5. Kiểm tra quyền quản trị, phiên tồn tại và mã voucher."
+   ],
+   [
+    "",
+    "6. Đặt voucher làm active_voucher của phiên với thời lượng 15 phút."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã phát voucher” kèm mã voucher và hiển thị voucher trên màn hình live."
+   ]
+  ],
+  "alt": [
+   "2.1. Quản trị viên tạo voucher chớp nhoáng. Hệ thống tạo voucher mới, phát lên màn hình và báo “Đã tạo và phát voucher”. Kết thúc use case.",
+   "2.1. Quản trị viên kết thúc voucher đang phát. Hệ thống báo “Đã kết thúc phát voucher trên màn hình.” Tiếp tục bước 3.",
+   "5.1. Thiếu mã voucher. Hệ thống báo “Thiếu mã voucher.” Quay lại bước 3.",
+   "5.1. Voucher không tồn tại. Hệ thống báo “Voucher không tồn tại trên hệ thống.” Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được voucher đang phát của phiên. Hệ thống báo “Không lưu được voucher cho phiên này.” và giữ trạng thái cũ của màn hình live. Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC43.1",
+  "name": "Thiết lập chiến dịch thưởng",
+  "table": "3.79",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chọn video đã xuất bản và mở “Cấu hình voucher xem video”.",
+    "2. Hiển thị biểu mẫu gồm campaign_name, discount_type, discount_value, max_discount_amount, min_order_amount, start_date, end_date, total_quota, user_limit, thưởng xu và applicable_product_ids."
+   ],
+   [
+    "3. Nhập thông tin chiến dịch thưởng và chọn sản phẩm áp dụng.",
+    ""
+   ],
+   [
+    "4. Nhấn “Lưu cấu hình voucher”.",
+    "5. Kiểm tra tên chiến dịch, loại và mức giảm, ngày bắt đầu và kết thúc, sản phẩm áp dụng."
+   ],
+   [
+    "",
+    "6. Lưu cấu hình chiến dịch và gắn với video đã chọn."
+   ],
+   [
+    "",
+    "7. Hiển thị “Đã tạo cấu hình chiến dịch voucher xem video thành công.” (tạo) hoặc “Đã cập nhật cấu hình chiến dịch voucher xem video thành công.” (cập nhật)."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên đóng hộp thoại mà không lưu. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thông tin không hợp lệ (4 trường hợp). Hệ thống hiển thị lỗi tương ứng từng trường hợp. Quay lại bước 3.",
+   "5.1. Video chưa xuất bản hoặc chưa kết xuất xong. Hệ thống báo lỗi “Video chưa được xuất bản lên sản phẩm.” hoặc “Chỉ video có trạng thái kết xuất READY mới được tạo voucher xem video.” tương ứng. Kết thúc use case."
+  ],
+  "exc": [
+   "6.1. Không lưu được cấu hình chiến dịch. Hệ thống báo “Lỗi lưu cấu hình: {lý do}” Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC43.2",
+  "name": "Bật hoặc tắt chiến dịch thưởng",
+  "table": "3.80",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Mở “Cấu hình voucher xem video” của video đã có chiến dịch.",
+    "2. Hiển thị cấu hình hiện tại và nút “Tắt chiến dịch” (đang hoạt động) hoặc “Kích hoạt chiến dịch” (đang tắt)."
+   ],
+   [
+    "3. Nhấn “Tắt chiến dịch” hoặc “Kích hoạt chiến dịch”.",
+    "4. Kiểm tra mã chiến dịch tồn tại."
+   ],
+   [
+    "",
+    "5. Đảo trạng thái is_active của chiến dịch."
+   ],
+   [
+    "",
+    "6. Hiển thị kết quả kích hoạt hoặc tạm dừng chiến dịch và tải lại danh sách video."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên đóng hộp thoại mà không đổi trạng thái. Hệ thống giữ nguyên chiến dịch. Kết thúc use case.",
+   "4.1. Thiếu mã chiến dịch. Hệ thống báo thiếu mã chiến dịch và không đổi trạng thái. Kết thúc use case.",
+   "4.1. Video liên kết chưa đủ điều kiện để kích hoạt. Hệ thống báo “Không thể kích hoạt: Video liên kết chưa xuất bản hoặc chưa ở trạng thái READY.” Kết thúc use case.",
+   "4.1. Video đã có chiến dịch khác đang hoạt động. Hệ thống từ chối kích hoạt và nêu mã chiến dịch đang hoạt động của video. Quay lại bước 3."
+  ],
+  "exc": [
+   "5.1. Không đổi được trạng thái chiến dịch. Hệ thống báo “Lỗi cập nhật: {lý do}” và giữ nguyên trạng thái chiến dịch. Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC44.1",
+  "name": "Tạo chiến dịch video",
+  "table": "3.81",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chọn tab “Thủ công” ở Syna - KOC ảo và chọn sản phẩm ở Bước 1.",
+    "2. Hiển thị trình hướng dẫn 4 bước: Sản phẩm, Mục đích và lịch, Nội dung và nhân vật, Xem lại và tạo."
+   ],
+   [
+    "3. Nhập thông tin chương trình qua từng bước, nhấn “Tiếp tục” đến Bước 4.",
+    ""
+   ],
+   [
+    "4. Chọn “Tạo & tự đăng” hoặc “Tạo & duyệt kịch bản”.",
+    "5. Kiểm tra sản phẩm, mục đích, lịch phát, kênh phát và chế độ duyệt."
+   ],
+   [
+    "",
+    "6. Lưu chương trình và tạo công việc dựng video gửi sang dịch vụ Syna."
+   ],
+   [
+    "",
+    "7. Hiển thị thông báo “Đã tạo chương trình. Theo dõi tiến độ ở bảng Hoạt động.” và cập nhật bảng Hoạt động."
+   ]
+  ],
+  "alt": [
+   "1.1. Quản trị viên chọn tab “Tự động”, nhập yêu cầu vào ô “Bạn muốn làm gì?”, chọn chế độ duyệt rồi nhấn “Giao cho Syna”. Hệ thống tạo chương trình theo yêu cầu và báo “Đã giao cho Syna. Kết quả hiện ở thẻ bên dưới.” Kết thúc use case.",
+   "3.1. Quản trị viên rời khỏi trình hướng dẫn mà không tạo. Hệ thống không ghi nhận thay đổi. Kết thúc use case.",
+   "5.1. Thiếu thông tin, cấu hình hoặc chế độ duyệt không hợp lệ. Hệ thống báo dữ liệu chương trình không hợp lệ kèm lý do. Quay lại bước 3."
+  ],
+  "exc": [
+   "6.1. Không lưu được chương trình hoặc không kết nối được dịch vụ Syna. Hệ thống báo “Không thể kết nối đến dịch vụ Syna” kèm lý do. Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC44.2",
+  "name": "Duyệt kịch bản video",
+  "table": "3.82",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Lọc “Cần bạn” ở bảng Hoạt động và chọn công việc chờ duyệt kịch bản.",
+    "2. Hiển thị mục “Chỉnh sửa & duyệt kịch bản” gồm job_id, script_text và product_id."
+   ],
+   [
+    "3. Đọc và chỉnh sửa lời giới thiệu nếu cần.",
+    ""
+   ],
+   [
+    "4. Nhấn “Chấp nhận & tạo video”.",
+    "5. Kiểm tra có mã công việc và nội dung, công việc đang chờ duyệt, kịch bản dài từ 40 đến 20.000 ký tự."
+   ],
+   [
+    "",
+    "6. Chạy lại bộ kiểm tra kịch bản và tự sửa phần còn lỗi, tối đa 3 lần."
+   ],
+   [
+    "",
+    "7. Khi kịch bản đạt và không bị sửa nội dung, lưu kịch bản đã duyệt và chuyển sang bước tạo giọng nói và dựng video."
+   ],
+   [
+    "",
+    "8. Cập nhật chi tiết công việc và hiển thị “Đang tạo giọng & video…” khi duyệt xong; nếu bị sửa hoặc chưa đạt, hiển thị kết quả tương ứng."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên đóng mục chỉnh sửa mà không duyệt. Hệ thống giữ công việc ở trạng thái chờ duyệt. Kết thúc use case.",
+   "5.1. Thiếu mã công việc hoặc nội dung kịch bản. Hệ thống báo thiếu nội dung kịch bản và không duyệt. Quay lại bước 3.",
+   "5.1. Độ dài kịch bản ngắn hơn 40 ký tự hoặc dài hơn 20.000 ký tự. Hệ thống báo “Kịch bản cần ít nhất 40 ký tự.” hoặc “Kịch bản không được vượt quá 20.000 ký tự.” tương ứng. Quay lại bước 3.",
+   "5.1. Công việc không còn ở trạng thái chờ duyệt. Hệ thống báo lỗi “Kịch bản không ở trạng thái chờ duyệt.” Kết thúc use case.",
+   "6.1. Đã tự sửa nội dung kịch bản. Hệ thống lưu bản đã sửa, đưa công việc về trạng thái chờ duyệt và chưa tạo video. Quay lại bước 2.",
+   "6.1. Kịch bản vẫn không đạt sau 3 lần tự sửa. Hệ thống dừng công việc ở trạng thái cần xử lý kèm lý do chưa đạt và không tạo video. Kết thúc use case."
+  ],
+  "exc": [
+   "6.1. Dịch vụ mô hình ngôn ngữ đang hết hạn mức sử dụng. Hệ thống báo AI đang hết hạn mức, đề nghị thử lại sau ít phút và giữ công việc ở trạng thái chờ duyệt. Quay lại bước 3.",
+   "7.1. Không lưu được kịch bản đã duyệt hoặc không kết nối được dịch vụ Syna. Hệ thống báo “Không thể duyệt kịch bản: {lý do}” Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC44.3",
+  "name": "Xuất bản video sản phẩm",
+  "table": "3.83",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chọn video cần xử lý và mở “Quản lý xuất bản video lên sản phẩm”.",
+    "2. Hiển thị video xem trước gồm title, display_priority, associated_product_ids và primary_product_id."
+   ],
+   [
+    "3. Chọn các sản phẩm liên kết và nhấn “Xuất bản lên trang sản phẩm”.",
+    "4. Kiểm tra video đã sẵn sàng và có ít nhất một sản phẩm liên kết."
+   ],
+   [
+    "",
+    "5. Lưu thông tin xuất bản và gắn video với các sản phẩm đã chọn."
+   ],
+   [
+    "",
+    "6. Hiển thị thông báo “Đã xuất bản video lên trang sản phẩm thành công.” và cập nhật danh sách."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên chọn Hủy xuất bản cho video đã xuất bản. Hệ thống gỡ video khỏi trang sản phẩm và báo “Đã gỡ video khỏi trang sản phẩm (chuyển sang nháp).” Kết thúc use case.",
+   "4.1. Chưa chọn sản phẩm liên kết. Hệ thống báo lỗi “Vui lòng chọn ít nhất một sản phẩm liên kết để xuất bản video.” Quay lại bước 3.",
+   "4.1. Video chưa hoàn tất hoặc không tồn tại. Hệ thống báo lỗi “Video chưa hoàn tất hoặc không tồn tại trong hệ thống.” Quay lại bước 1."
+  ],
+  "exc": [
+   "3.1. Không hủy được xuất bản. Hệ thống báo “Lỗi hủy xuất bản: {lý do}” Quay lại bước 3.",
+   "5.1. Không lưu được thông tin xuất bản. Hệ thống báo “Lỗi xuất bản: {lý do}” và giữ nguyên trạng thái video. Quay lại bước 3."
+  ]
+ },
+ {
+  "code": "UC44.4",
+  "name": "Hủy chiến dịch video",
+  "table": "3.84",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chọn chương trình cần hủy ở bảng Hoạt động và nhấn “Hủy chương trình”.",
+    "2. Hiển thị hộp thoại xác nhận “Hủy chương trình này? Các phần chưa tạo xong sẽ dừng lại và không thể khôi phục.”"
+   ],
+   [
+    "3. Đồng ý trong hộp thoại xác nhận.",
+    "4. Kiểm tra chương trình tồn tại và đang ở trạng thái được phép hủy."
+   ],
+   [
+    "",
+    "5. Chuyển chương trình sang trạng thái đã hủy, dừng phần chưa tạo xong và giữ video đã hoàn thành."
+   ],
+   [
+    "",
+    "6. Hiển thị thông báo “Đã hủy chương trình.” và cập nhật bảng Hoạt động."
+   ]
+  ],
+  "alt": [
+   "3.1. Quản trị viên không đồng ý trong hộp thoại xác nhận. Hệ thống giữ nguyên chương trình. Kết thúc use case.",
+   "4.1. Chương trình đang lên sóng. Hệ thống báo “Chương trình đang lên sóng nên không thể hủy. Hãy dừng phiên live ở nơi phát.” và không thay đổi dữ liệu. Kết thúc use case.",
+   "4.1. Chương trình ở trạng thái không cho phép hủy. Hệ thống báo trạng thái hiện tại của chương trình và không thay đổi dữ liệu. Kết thúc use case."
+  ],
+  "exc": [
+   "5.1. Không cập nhật được chương trình. Hệ thống báo “Không thể cập nhật chương trình” kèm lý do và giữ nguyên trạng thái. Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC45",
+  "name": "Giám sát chất lượng tìm kiếm",
+  "table": "3.85",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Nhấn “Tải lại” ở trang Vận hành tìm kiếm.",
+    "2. Yêu cầu bản tổng hợp trạng thái dịch vụ và tác vụ định kỳ."
+   ],
+   [
+    "",
+    "3. Đọc số liệu, thời điểm chạy gần nhất và cảnh báo."
+   ],
+   [
+    "",
+    "4. Hiển thị trạng thái từng dịch vụ, độ lệch số lượng so với dữ liệu gốc và bảng tác vụ định kỳ."
+   ],
+   [
+    "5. Xem một nhóm trạng thái hoặc cảnh báo.",
+    ""
+   ]
+  ],
+  "alt": [
+   "3.1. Không có cảnh báo. Hệ thống hiển thị “Không có cảnh báo.” Tiếp tục bước 4.",
+   "3.1. Tác vụ chưa chạy hoặc chưa có số liệu. Hệ thống hiển thị nhãn “chưa chạy” hoặc ký hiệu trống, không thay bằng số 0. Tiếp tục bước 4."
+  ],
+  "exc": [
+   "2.1. Dịch vụ giám sát không phản hồi. Hệ thống hiển thị “Không thể tải trạng thái dịch vụ. Vui lòng thử lại sau.” Quay lại bước 1."
+  ]
+ },
+ {
+  "code": "UC46",
+  "name": "Xem và xuất báo cáo phản hồi",
+  "table": "3.86",
+  "actor": "Quản trị viên",
+  "main": [
+   [
+    "1. Chọn khoảng ngày, chức năng, vai trò hoặc phiên bản khảo sát và nhấn “Áp dụng”.",
+    "2. Kiểm tra bộ lọc và quyền xem dữ liệu."
+   ],
+   [
+    "",
+    "3. Tổng hợp điểm theo tiêu chí và danh sách phản hồi phù hợp."
+   ],
+   [
+    "",
+    "4. Hiển thị điểm theo từng tiêu chí, phân bố mức Likert, góp ý tự do và số lượng phản hồi."
+   ],
+   [
+    "5. Nhấn “CSV tổng hợp” hoặc “CSV phản hồi” nếu cần.",
+    "6. Tạo và tải tệp CSV theo bộ lọc hiện tại."
+   ]
+  ],
+  "alt": [
+   "2.1. Bộ lọc có giá trị không hợp lệ. Hệ thống bỏ giá trị sai, dùng giá trị mặc định và vẫn tổng hợp kết quả. Tiếp tục bước 3.",
+   "3.1. Không có phản hồi theo bộ lọc. Hệ thống hiển thị “Chưa có phản hồi trong phạm vi đang lọc” với số lượng 0. Tiếp tục bước 4.",
+   "3.1. Có phản hồi nhưng không có góp ý tự do. Hệ thống hiển thị “Chưa có góp ý tự do trong phạm vi này.” và vẫn hiển thị thống kê điểm. Tiếp tục bước 4."
+  ],
+  "exc": [
+   "3.1. Không tải hoặc không tổng hợp được số liệu. Hệ thống báo “Chưa tải được số liệu.” Quay lại bước 1.",
+   "6.1. Không tạo được tệp CSV. Hệ thống báo lỗi xuất dữ liệu và cho phép thử lại. Quay lại bước 5."
+  ]
+ }
+]

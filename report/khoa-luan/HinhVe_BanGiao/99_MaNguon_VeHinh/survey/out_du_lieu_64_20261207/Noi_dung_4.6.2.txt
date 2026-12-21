@@ -1,0 +1,59 @@
+4.6.2  Đánh giá mức độ hài lòng của người dùng
+
+
+
+Nhóm thực hiện khảo sát từ ngày 15/11/2026 đến ngày 07/12/2026 nhằm đánh giá trải nghiệm, mức độ hài lòng và lợi ích sử dụng SkinSyntaxVN sau khi dùng thử website khoảng 10 đến 15 phút. Khảo sát ghi nhận 64 phản hồi, gồm 39 khách hàng, 16 nhân viên cửa hàng mỹ phẩm và 9 chủ cửa hàng mỹ phẩm. Người tham gia trải nghiệm luồng mua sắm và hỗ trợ lựa chọn sản phẩm, gồm đăng ký tài khoản bằng OTP, thực hiện khảo sát da, xem gợi ý và lý do gợi ý, search và filter, hỏi chatbot Syna, kiểm tra cảnh báo thành phần trong giỏ hàng, đặt thử đơn COD và xem video hoặc livestream khi có. Việc phân nhóm theo đối tượng không đồng nghĩa với đánh giá riêng các nghiệp vụ quản trị của nhân viên và chủ cửa hàng.
+
+Bảng hỏi trên Google Forms gồm thông tin người tham gia (A1 đến A4), 15 nhận định về lợi ích sử dụng với thang đồng ý từ 1 đến 5 (B1 đến B15), ba tiêu chí với thang hài lòng từ 1 đến 5 (C1 đến C3) và ba câu hỏi mở (D1 đến D3). Lựa chọn “Chưa trải nghiệm” được loại khỏi phép tính điểm và tỷ lệ đánh giá tích cực; mỗi tiêu chí có số phản hồi hợp lệ n riêng. Tỷ lệ tích cực tương ứng với mức 4 hoặc 5 trên n của tiêu chí. Dữ liệu được tổng hợp và trực quan hóa bằng Python với pandas, seaborn và matplotlib.
+
+Kết quả được trình bày theo cơ cấu mẫu, mức độ đồng ý về các chức năng, mức hài lòng tổng thể và so sánh mô tả giữa các nhóm đối tượng. Các phản hồi mở được tổng hợp để làm rõ lợi ích được ghi nhận và những điểm cần cải thiện. Các so sánh trong mục này chưa được sử dụng để suy rộng cho toàn bộ người dùng.
+
+
+
+Hình 4.26. Cơ cấu nhóm đối tượng tham gia khảo sát
+
+
+
+Hình 4.26 cho thấy khách hàng chiếm 60,9% mẫu khảo sát, nhân viên cửa hàng mỹ phẩm chiếm 25,0% và chủ cửa hàng mỹ phẩm chiếm 14,1%. Về độ tuổi, nhóm 18 đến 22 tuổi chiếm 59,4%, nhóm 23 đến 30 tuổi chiếm 28,1% và nhóm trên 30 tuổi chiếm 12,5%. Có 31,3% người tham gia mua mỹ phẩm online hằng tháng và 48,4% mua vài tháng một lần. Mẫu khảo sát vì vậy phản ánh chủ yếu trải nghiệm của người trẻ, đồng thời có ý kiến từ những người làm việc trong lĩnh vực bán lẻ mỹ phẩm.
+
+
+
+Hình 4.27. Điểm đồng ý trung bình về lợi ích sử dụng SkinSyntaxVN
+
+
+
+Hình 4.27 cho thấy nhận định về cảnh báo thành phần trong giỏ hàng (B8) đạt điểm đồng ý trung bình cao nhất, 4,39/5 (n = 64), tiếp theo là điểm phù hợp và lý do gợi ý (B5), 4,31/5 (n = 64). Gợi ý phù hợp hồ sơ da (B4) đạt 4,13/5, trong khi tính hữu ích của câu trả lời chatbot (B6) đạt 4,22/5, đều có n = 64. Kết quả cho thấy người tham gia ghi nhận rõ giá trị của các chức năng cung cấp thêm cơ sở lựa chọn và lưu ý khi kết hợp sản phẩm. Đọc thành phần từ ảnh (B9) có điểm thấp nhất trong nhóm B, đạt 3,53/5 (n = 47), gợi ý cần tiếp tục cải thiện trải nghiệm chức năng này.
+
+
+
+Hình 4.28. Phân bố mức độ đồng ý về các chức năng của SkinSyntaxVN
+
+
+
+Hình 4.28 thể hiện 90,6% người trả lời đồng ý hoặc rất đồng ý rằng cảnh báo giúp nhận biết thành phần cần lưu ý khi kết hợp sản phẩm (58/64 người). Tỷ lệ này đối với lý do gợi ý (B5) là 89,1% (57/64), khảo sát da (B3) là 87,5% (56/64) và câu trả lời chatbot hữu ích (B6) là 85,9% (55/64). Đối với khả năng tự tra cứu qua chatbot (B7), 40/54 người đánh giá tích cực, tương ứng 74,1%, cho thấy chức năng này có thể hỗ trợ khách hàng chủ động tìm hiểu thông tin. Ngược lại, đọc thành phần từ ảnh đạt 53,2% (25/47), phù hợp với góp ý hiển thị về việc ảnh nhãn mờ có thể khiến hệ thống bỏ sót thông tin. Đây là đánh giá cảm nhận, không phải phép đo độ chính xác nhận diện hay độ an toàn chuyên môn.
+
+
+
+Hình 4.29. Mức độ hài lòng tổng thể về SkinSyntaxVN
+
+
+
+Hình 4.29 cho thấy 32 người hài lòng và 25 người rất hài lòng với SkinSyntaxVN, tương ứng tổng cộng 89,1% mẫu khảo sát (57/64 người). Sáu người đánh giá bình thường và một người không hài lòng; không ghi nhận lựa chọn rất không hài lòng ở tiêu chí tổng thể. Điểm hài lòng tổng thể đạt 4,27/5 (n = 64). Kết quả phản ánh mức tiếp nhận tích cực của nhóm dùng thử đối với trải nghiệm tích hợp giữa tìm hiểu sản phẩm, tư vấn và mua sắm trên website.
+
+
+
+Hình 4.30. So sánh đánh giá về SkinSyntaxVN theo nhóm đối tượng
+
+
+
+Hình 4.30 cho thấy điểm hài lòng tổng thể (C3) lần lượt đạt 4,28/5 ở khách hàng (n = 39), 4,00/5 ở nhân viên (n = 16) và 4,67/5 ở chủ cửa hàng (n = 9). Riêng tốc độ chatbot (C2), nhóm nhân viên đánh giá 3,19/5, thấp hơn nhóm khách hàng (4,23/5) và chủ cửa hàng (4,22/5). Trong khi đó, ý định tiếp tục sử dụng (B15) được cả ba nhóm đánh giá trên 4/5, lần lượt là 4,23; 4,50 và 4,33 điểm. Những chênh lệch này chỉ mô tả mẫu khảo sát, chưa được kiểm định về ý nghĩa thống kê; nhóm chủ cửa hàng có dưới 10 người ở từng tiêu chí nên kết quả chỉ mang tính tham khảo.
+
+
+
+Xét giá trị sử dụng chung, nhận định hệ thống giúp lựa chọn mỹ phẩm dễ dàng hơn (B14) đạt 4,02/5, với 83,7% đánh giá tích cực (41/49 người). Ý định tiếp tục sử dụng (B15) đạt 4,31/5, với 85,9% đánh giá tích cực (55/64). Ở tiêu chí tốc độ chatbot (C2), điểm hài lòng đạt 3,97/5 và tỷ lệ tích cực là 75,0% (48/64). Riêng giao diện tổng thể (C1) đạt 3,53/5 trên 47 người đánh giá; có 17 người chọn “Chưa trải nghiệm”, vì vậy kết quả tiêu chí này cần được xem xét thận trọng.
+
+Ở câu hỏi mở D1, có 15 phản hồi nhắc đến sự hỗ trợ của chatbot, 12 phản hồi về cảnh báo thành phần, 11 phản hồi về quét nhãn thành phần và 9 phản hồi về lý do gợi ý. Các ý kiến cho thấy người tham gia chú ý đến khả năng tìm hiểu thông tin và có thêm cơ sở khi lựa chọn sản phẩm. Ở D2, các khó khăn được nêu gồm đọc thiếu thành phần khi ảnh nhãn mờ (16 phản hồi), thiếu đánh giá từ người mua trước (15), chatbot phản hồi chậm với câu hỏi dài (14) và chưa có livestream đang phát khi trải nghiệm (14). Ở D3, người tham gia đề xuất tăng khung giờ livestream (20 phản hồi), bổ sung hướng dẫn chăm sóc da cho người mới (16), thêm so sánh sản phẩm (14) và cải thiện tốc độ chatbot (13). Các phản hồi này cung cấp định hướng cải thiện cụ thể cho các phiên bản tiếp theo.
+
+Nhìn chung, kết quả cho thấy SkinSyntaxVN được nhóm người dùng thử đánh giá tích cực, nổi bật ở cảnh báo thành phần, giải thích gợi ý và hỗ trợ tra cứu thông tin. Những chức năng này bổ sung thông tin để khách hàng cân nhắc lựa chọn mỹ phẩm; đối với cửa hàng, kết quả gợi mở khả năng hỗ trợ cung cấp thông tin và tư vấn ban đầu. Tuy nhiên, bảng hỏi hiện chưa đo trực tiếp hiệu quả công việc của nhân viên hoặc chủ cửa hàng, nên chưa đủ cơ sở kết luận hệ thống giảm khối lượng công việc, tiết kiệm chi phí hay tăng doanh thu.
+
+Khảo sát còn hạn chế do quy mô 64 người, thời gian trải nghiệm ngắn và mức độ sử dụng các chức năng chưa đồng đều. Có 17 người chưa trải nghiệm đọc thành phần từ ảnh, 14 người chưa xem video Syna và 11 người chưa tương tác livestream; điểm số của các chức năng này chỉ phản ánh nhóm đã đánh giá. Mẫu có tỷ trọng lớn ở độ tuổi 18 đến 22 và chưa có căn cứ khẳng định tính đại diện cho toàn bộ người mua mỹ phẩm online. Kết quả phản ánh cảm nhận chủ quan sau dùng thử; cần khảo sát thêm với mẫu lớn hơn và tình huống vận hành thực tế để đánh giá hiệu quả lâu dài.

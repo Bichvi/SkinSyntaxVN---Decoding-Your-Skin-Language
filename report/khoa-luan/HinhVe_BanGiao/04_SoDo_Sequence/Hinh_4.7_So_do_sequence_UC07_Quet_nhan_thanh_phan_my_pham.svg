@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1109" height="1368" viewBox="0 0 1109 1368">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="288.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Khách vãng lai dán danh sách</text>
+<text x="16.0" y="301.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">thành phần dạng chữ thay cho</text>
+<text x="16.0" y="314.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">ảnh]</text>
+<line x1="10.0" y1="329.0" x2="1089.0" y2="329.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="345.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="24.0" y="544.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ảnh không đúng định dạng</text>
+<text x="24.0" y="557.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">JPG, PNG hoặc WebP]</text>
+<line x1="18.0" y1="585.0" x2="1081.0" y2="585.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="601.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ảnh lớn hơn 4 MB]</text>
+<line x1="18.0" y1="657.0" x2="1081.0" y2="657.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="673.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Khách chưa gửi ảnh hoặc danh</text>
+<text x="24.0" y="686.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">sách chữ ngoài khoảng 20 đến</text>
+<text x="24.0" y="699.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">6000 ký tự]</text>
+<line x1="18.0" y1="729.0" x2="1081.0" y2="729.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="745.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Khách gửi yêu cầu vượt giới</text>
+<text x="24.0" y="758.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">hạn số lần]</text>
+<line x1="18.0" y1="817.0" x2="1081.0" y2="817.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="833.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="32.0" y="922.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Không đọc được chữ từ ảnh</text>
+<text x="32.0" y="935.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">do dịch vụ đọc ảnh lỗi]</text>
+<line x1="26.0" y1="963.0" x2="1073.0" y2="963.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="32.0" y="979.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="40.0" y="1068.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Khách vãng lai sửa danh</text>
+<text x="40.0" y="1081.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">sách thành phần đã đọc và</text>
+<text x="40.0" y="1094.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">chọn “Phân tích lại”]</text>
+<line x1="34.0" y1="1109.0" x2="1065.0" y2="1109.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="40.0" y="1125.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="34.0" y="1037.0" width="1031.0" height="144.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="34.0,1037.0 78.0,1037.0 78.0,1048.0 71.0,1055.0 34.0,1055.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="40.0" y="1050.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="26.0" y="891.0" width="1047.0" height="308.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="26.0,891.0 70.0,891.0 70.0,902.0 63.0,909.0 26.0,909.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="904.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="18.0" y="513.0" width="1063.0" height="704.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="18.0,513.0 62.0,513.0 62.0,524.0 55.0,531.0 18.0,531.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="24.0" y="526.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="10.0" y="257.0" width="1079.0" height="978.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,257.0 54.0,257.0 54.0,268.0 47.0,275.0 10.0,275.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="270.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="204.0" y1="135.0" x2="204.0" y2="1265.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="449.0" y1="135.0" x2="449.0" y2="1265.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="734.0" y1="135.0" x2="734.0" y2="1265.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1004.0" y1="135.0" x2="1004.0" y2="1265.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="200.0" y="150.0" width="8.0" height="1011.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="445.0" y="150.0" width="8.0" height="1011.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="730.0" y="150.0" width="8.0" height="1011.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1000.0" y="430.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="204.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="204.0" y1="45.0" x2="204.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="187.0" y1="55.0" x2="221.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="204.0" y1="73.0" x2="189.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="204.0" y1="73.0" x2="219.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="204.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Khách vãng lai</text>
+<ellipse cx="461.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="411.0" y1="34.0" x2="411.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="411.0" y1="55.0" x2="442.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="449.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_ChatSyna</text>
+<ellipse cx="734.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="728.8" y1="30.9" x2="736.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="728.8" y1="30.9" x2="739.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="734.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlThanhPhan</text>
+<ellipse cx="1004.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="962.0" y1="76.0" x2="1046.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="1004.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eThanhPhan</text>
+<line x1="204.0" y1="174.0" x2="449.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="449.0,174.0 441.8,177.5 441.8,170.5" fill="#222222"/>
+<text x="326.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Nhấn “Gửi ảnh bảng thành phần” ở</text>
+<text x="326.5" y="168.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">khung chat Syna và chọn ảnh</text>
+<line x1="449.0" y1="229.0" x2="734.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="734.0,229.0 726.8,232.5 726.8,225.5" fill="#222222"/>
+<text x="591.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: phanTichNhan(anh)</text>
+<line x1="734.0" y1="303.0" x2="449.0" y2="303.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="449.0,303.0 456.2,299.5 456.2,306.5" fill="#222222"/>
+<text x="591.5" y="281.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1.1:</text>
+<text x="591.5" y="297.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">kiemTraDoDaiDanhSachTu20Den6000Ky()</text>
+<line x1="739.0" y1="375.0" x2="782.0" y2="375.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="782.0" y1="375.0" x2="782.0" y2="390.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="782.0" y1="390.0" x2="739.0" y2="390.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="739.0,390.0 746.2,386.5 746.2,393.5" fill="#222222"/>
+<text x="742.0" y="353.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">2. kiemTraTep(anh, dinhDang, dungLuong)</text>
+<line x1="734.0" y1="430.0" x2="1004.0" y2="430.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1004.0,430.0 996.8,433.5 996.8,426.5" fill="#222222"/>
+<text x="869.0" y="408.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.1: doiChieuThanhPhan(danhSach)</text>
+<line x1="1004.0" y1="485.0" x2="734.0" y2="485.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="734.0,485.0 741.2,481.5 741.2,488.5" fill="#222222"/>
+<text x="869.0" y="463.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2: traVeDuLieu(duLieu)</text>
+<line x1="734.0" y1="559.0" x2="449.0" y2="559.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="449.0,559.0 456.2,555.5 456.2,562.5" fill="#222222"/>
+<text x="591.5" y="537.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2.1: showErrorMessage(&quot;Chỉ nhận ảnh</text>
+<text x="591.5" y="553.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">JPG, PNG hoặc WebP.&quot;)</text>
+<line x1="734.0" y1="631.0" x2="449.0" y2="631.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="449.0,631.0 456.2,627.5 456.2,634.5" fill="#222222"/>
+<text x="591.5" y="609.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2.2: showErrorMessage(&quot;Ảnh quá lớn. Bạn</text>
+<text x="591.5" y="625.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">chụp lại hoặc chọn ảnh nhỏ hơn nhé.&quot;)</text>
+<line x1="734.0" y1="703.0" x2="449.0" y2="703.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="449.0,703.0 456.2,699.5 456.2,706.5" fill="#222222"/>
+<text x="591.5" y="681.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2.3: showErrorMessage(thongBao*)</text>
+<line x1="734.0" y1="791.0" x2="449.0" y2="791.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="449.0,791.0 456.2,787.5 456.2,794.5" fill="#222222"/>
+<text x="591.5" y="753.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2.4: showErrorMessage(&quot;Bạn gửi hơi</text>
+<text x="591.5" y="769.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">nhanh. Vui lòng đợi vài phút rồi thử lại</text>
+<text x="591.5" y="785.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">nhé.&quot;)</text>
+<line x1="739.0" y1="863.0" x2="782.0" y2="863.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="782.0" y1="863.0" x2="782.0" y2="878.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="782.0" y1="878.0" x2="739.0" y2="878.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="739.0,878.0 746.2,874.5 746.2,881.5" fill="#222222"/>
+<text x="742.0" y="841.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">3. docVaChuanHoaThanhPhan(anh)</text>
+<line x1="734.0" y1="937.0" x2="449.0" y2="937.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="449.0,937.0 456.2,933.5 456.2,940.5" fill="#222222"/>
+<text x="591.5" y="915.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1: showErrorMessage(thongBao**)</text>
+<line x1="739.0" y1="1009.0" x2="782.0" y2="1009.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="782.0" y1="1009.0" x2="782.0" y2="1024.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="782.0" y1="1024.0" x2="739.0" y2="1024.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="739.0,1024.0 746.2,1020.5 746.2,1027.5" fill="#222222"/>
+<text x="742.0" y="987.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">4. danhGiaThanhPhan(thanhPhan, hoSo)</text>
+<line x1="734.0" y1="1083.0" x2="449.0" y2="1083.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="449.0,1083.0 456.2,1079.5 456.2,1086.5" fill="#222222"/>
+<text x="591.5" y="1061.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.1: kiemTraDanhSachTu20Den6000KyTu()</text>
+<line x1="734.0" y1="1155.0" x2="449.0" y2="1155.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="449.0,1155.0 456.2,1151.5 456.2,1158.5" fill="#222222"/>
+<text x="591.5" y="1133.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5. hienThiPhanTich(***)</text>
+<polygon points="24,1277 1069,1277 1085,1293 1085,1343 24,1343" fill="#CFEAF8" stroke="#2C5F7C" stroke-width="1.2"/>
+<polyline points="1069,1277 1069,1293 1085,1293" fill="none" stroke="#2C5F7C" stroke-width="1.2"/>
+<text x="34.0" y="1297.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(*) thongBao: &quot;Mình cần một ảnh bảng thành phần hoặc danh sách thành phần dạng chữ.&quot;, &quot;Danh sách thành phần cần từ 20 đến 6000 ký tự.&quot;</text>
+<text x="34.0" y="1313.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(**) thongBao: &quot;Syna tạm thời chưa đọc được ảnh. Bạn có thể dán danh sách thành phần vào đây.&quot;</text>
+<text x="34.0" y="1329.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(***) Hiển thị thẻ kết quả gồm số thành phần đã đọc, mức phù hợp, lưu ý sử dụng và gợi ý thay thế dịu nhẹ hơn nếu có</text>
+</svg>

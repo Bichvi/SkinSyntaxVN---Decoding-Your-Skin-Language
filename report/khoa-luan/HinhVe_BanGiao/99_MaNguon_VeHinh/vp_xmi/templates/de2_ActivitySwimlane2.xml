@@ -1,0 +1,44 @@
+			<uml:DiagramElement geometry="240,90,450,570" preferredShapeType="ActivitySwimlane2" subject="4CFx_EWGAqBwAQqw" xmi:id="4CFx_EWGAqBwAQqv">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="960,130,450,570"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="false"/>
+					<captionSide value="7"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:122,207,245,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<averticalPartitionIds>
+							<value value="IiFx_EWGAqBwAQqz"/>
+							<value value="oSFx_EWGAqBwAQq5"/>
+						</averticalPartitionIds>
+						<acompartmentIds>
+							<value value="QSFx_EWGAqBwAQq3"/>
+							<value value="_SFx_EWGAqBwAQq9"/>
+						</acompartmentIds>
+						<avalidatePartitionsForConvert value="false"/>
+						<arequestFitPartitionHeadersHeight value="false"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:255,255,255,0" color2="" style="1" transparency="100" type="1"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Dialog" size="11" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="2.0"/>
+			</uml:DiagramElement>

@@ -1,7 +1,7 @@
 # Hình 2.8: quy trình hai agent viết kịch bản và vòng kiểm duyệt, tự sửa (bố cục theo bản người dùng gửi)
 import sys
 exec(open("bff.py", encoding="utf-8").read().split("# Trình duyệt")[0].replace("W, H = 2460, 1460", "W, H = 2460, 1000"))
-PALE = "#7ACFF4"
+PALE = "#FFFFFF"
 
 
 def b(x, y, w, h, t, lines, fill="white", ts=31, ls=26):

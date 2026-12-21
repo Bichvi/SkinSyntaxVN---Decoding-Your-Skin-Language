@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="730" viewBox="0 0 1000 730">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="20" y="20" width="960" height="690" fill="white" stroke="#222222" stroke-width="1.5"/>
+<rect x="20" y="20" width="960" height="55" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="500" y="55" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#c62828">Đăng xuất</text>
+<rect x="45" y="115" width="900" height="70" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="65" y="155" font-family="Arial" font-size="18" font-weight="bold" text-anchor="start" fill="#222222">Menu tài khoản</text>
+<rect x="45" y="205" width="900" height="70" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="65" y="245" font-family="Arial" font-size="18" font-weight="normal" text-anchor="start" fill="#222222">Họ tên người dùng</text>
+<rect x="45" y="295" width="900" height="70" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="65" y="335" font-family="Arial" font-size="18" font-weight="normal" text-anchor="start" fill="#222222">Trạng thái phiên</text>
+<rect x="435.0" y="650" width="130" height="32" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="500.0" y="671" font-family="Arial" font-size="14" font-weight="normal" text-anchor="middle" fill="#222222">Đăng xuất</text>
+</svg>

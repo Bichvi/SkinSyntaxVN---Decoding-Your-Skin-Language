@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1004" height="1298" font-family="Arial">
+<rect width="100%" height="100%" fill="white"/>
+<polyline points="497.0,356.0 497.0,331.0 542.0,331.0 542.0,306.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="501.0" y="350.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<text x="546.0" y="320.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="306.0,1054.0 352.0,1054.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="316.0" y="1050.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="342.0" y="1069.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="688.0,112.0 642.0,112.0" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="678.0" y="108.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<text x="652.0" y="127.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="161.0,356.0 161.0,331.0 452.0,331.0 452.0,306.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="165.0" y="350.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="456.0" y="320.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="306.0,134.0 352.0,134.0" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="316.0" y="130.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="342.0" y="149.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<rect x="16" y="50.0" width="290" height="168" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="80.0" x2="306" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">password_reset_tokens</text>
+<text x="23" y="97.9" font-size="14.5">id (PK)</text><text x="299" y="97.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="23" y="119.9" font-size="14.5">email (FK)</text><text x="299" y="119.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="141.9" font-size="14.5">token_hash</text><text x="299" y="141.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="163.9" font-size="14.5">expires_at</text><text x="299" y="163.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="185.9" font-size="14.5">used_at</text><text x="299" y="185.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="207.9" font-size="14.5">created_at</text><text x="299" y="207.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="352" y="50.0" width="290" height="256" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="80.0" x2="642" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">nguoidung</text>
+<text x="359" y="97.9" font-size="14.5">id (PK)</text><text x="635" y="97.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="119.9" font-size="14.5">ho_ten</text><text x="635" y="119.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="141.9" font-size="14.5">email</text><text x="635" y="141.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="163.9" font-size="14.5">mat_khau</text><text x="635" y="163.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="185.9" font-size="14.5">terms_agree</text><text x="635" y="185.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="207.9" font-size="14.5">privacy_consent</text><text x="635" y="207.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="229.9" font-size="14.5">recommendation_consent</text><text x="635" y="229.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="251.9" font-size="14.5">created_at</text><text x="635" y="251.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="273.9" font-size="14.5">vai_tro</text><text x="635" y="273.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="295.9" font-size="14.5">ngay_tao</text><text x="635" y="295.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="688" y="50.0" width="290" height="124" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="688" y1="80.0" x2="978" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="833.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">account_avatars</text>
+<text x="695" y="97.9" font-size="14.5">_id (PK)</text><text x="971" y="97.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="119.9" font-size="14.5">image</text><text x="971" y="119.9" font-size="13.0" fill="#555" text-anchor="end">Binary</text>
+<text x="695" y="141.9" font-size="14.5">mime</text><text x="971" y="141.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="163.9" font-size="14.5">updated_at</text><text x="971" y="163.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="16" y="356.0" width="290" height="124" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="386.0" x2="306" y2="386.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="376.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">customer_social_identities</text>
+<text x="23" y="403.9" font-size="14.5">_id (PK)</text><text x="299" y="403.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="425.9" font-size="14.5">customer_id (FK)</text><text x="299" y="425.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="23" y="447.9" font-size="14.5">created_at</text><text x="299" y="447.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="469.9" font-size="14.5">provider</text><text x="299" y="469.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<rect x="352" y="356.0" width="290" height="586" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="386.0" x2="642" y2="386.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="376.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">khach_hang</text>
+<text x="359" y="403.9" font-size="14.5">ma_kh (PK)</text><text x="635" y="403.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="425.9" font-size="14.5">email (FK)</text><text x="635" y="425.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="447.9" font-size="14.5">ho_ten</text><text x="635" y="447.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="469.9" font-size="14.5">diemtl</text><text x="635" y="469.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="491.9" font-size="14.5">loaikh</text><text x="635" y="491.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="513.9" font-size="14.5">created_at</text><text x="635" y="513.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="535.9" font-size="14.5">updated_at</text><text x="635" y="535.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="557.9" font-size="14.5">privacy_consent</text><text x="635" y="557.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="579.9" font-size="14.5">recommendation_consent</text><text x="635" y="579.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="601.9" font-size="14.5">terms_agree</text><text x="635" y="601.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="623.9" font-size="14.5">so_dien_thoai</text><text x="635" y="623.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="645.9" font-size="14.5">gioi_tinh</text><text x="635" y="645.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="667.9" font-size="14.5">nam_sinh</text><text x="635" y="667.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="689.9" font-size="14.5">dia_chi</text><text x="635" y="689.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="711.9" font-size="14.5">ngan_sach</text><text x="635" y="711.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="733.9" font-size="14.5">van_de_da</text><text x="635" y="733.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="755.9" font-size="14.5">kinh_nghiem_skincare</text><text x="635" y="755.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="777.9" font-size="14.5">muc_do_mun</text><text x="635" y="777.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="799.9" font-size="14.5">muc_do_nhay_cam</text><text x="635" y="799.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="821.9" font-size="14.5">muc_tieu_cham_soc</text><text x="635" y="821.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="843.9" font-size="14.5">so_buoc_skincare</text><text x="635" y="843.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="865.9" font-size="14.5">thanh_phan_tranh</text><text x="635" y="865.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="887.9" font-size="14.5">tieu_chi_uu_tien</text><text x="635" y="887.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="909.9" font-size="14.5">tinh_trang_dac_biet</text><text x="635" y="909.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="931.9" font-size="14.5">skin_profile_updated_at</text><text x="635" y="931.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="16" y="992.0" width="290" height="256" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="1022.0" x2="306" y2="1022.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="1012.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">nhan_vien</text>
+<text x="23" y="1039.9" font-size="14.5">ma_nv (PK)</text><text x="299" y="1039.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="23" y="1061.9" font-size="14.5">ma_vai_tro (FK)</text><text x="299" y="1061.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="23" y="1083.9" font-size="14.5">ho_ten</text><text x="299" y="1083.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1105.9" font-size="14.5">email</text><text x="299" y="1105.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1127.9" font-size="14.5">so_dien_thoai</text><text x="299" y="1127.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1149.9" font-size="14.5">trang_thai</text><text x="299" y="1149.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1171.9" font-size="14.5">updated_at</text><text x="299" y="1171.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="1193.9" font-size="14.5">mat_khau</text><text x="299" y="1193.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1215.9" font-size="14.5">created_at</text><text x="299" y="1215.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="1237.9" font-size="14.5">ten_vai_tro</text><text x="299" y="1237.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<rect x="352" y="992.0" width="290" height="124" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="1022.0" x2="642" y2="1022.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="1012.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">vai_tro</text>
+<text x="359" y="1039.9" font-size="14.5">ma_vai_tro (PK)</text><text x="635" y="1039.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="1061.9" font-size="14.5">ten_vai_tro</text><text x="635" y="1061.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1083.9" font-size="14.5">mo_ta</text><text x="635" y="1083.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1105.9" font-size="14.5">created_at</text><text x="635" y="1105.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+</svg>

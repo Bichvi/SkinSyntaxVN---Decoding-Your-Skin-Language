@@ -1,0 +1,24 @@
+﻿ma,tieu_chi,thang,n,chua_trai_nghiem,mean,std,ci95,ty_le_muc_4_5_pct
+B1,Search,đồng ý,30,0,3.93,0.91,0.32,76.67
+B2,Bộ lọc,đồng ý,30,0,4.10,0.84,0.30,70.00
+B3,Form khảo sát da,đồng ý,30,0,4.00,0.87,0.31,83.33
+B4,Gợi ý theo hồ sơ da,đồng ý,30,0,4.03,0.89,0.32,80.00
+B5,Lý do gợi ý,đồng ý,30,0,4.17,0.99,0.35,80.00
+B6,Chatbot: câu trả lời hữu ích,đồng ý,30,0,3.83,0.87,0.31,66.67
+B7,Chatbot: tự tra cứu,đồng ý,30,0,3.83,0.87,0.31,66.67
+B8,Cảnh báo xung đột thành phần,đồng ý,22,8,4.27,0.63,0.26,90.91
+B9,Đọc thành phần từ ảnh,đồng ý,22,8,3.86,0.71,0.30,68.18
+B10,Video nhân vật ảo Syna,đồng ý,25,5,3.52,1.08,0.43,56.00
+B11,Livestream,đồng ý,18,12,3.56,1.04,0.48,55.56
+B12,Đăng ký và OTP,đồng ý,30,0,3.90,0.92,0.33,73.33
+B13,Đặt hàng,đồng ý,30,0,4.03,0.76,0.27,80.00
+B14,Giúp chọn mỹ phẩm dễ hơn,đồng ý,30,0,4.13,0.68,0.24,83.33
+B15,Sẵn sàng tiếp tục sử dụng,đồng ý,30,0,4.00,0.79,0.28,76.67
+C1,Giao diện tổng thể,hài lòng,30,0,4.33,0.80,0.29,86.67
+C2,Tốc độ phản hồi chatbot,hài lòng,30,0,3.47,0.90,0.32,50.00
+C3,Hài lòng tổng thể,hài lòng,30,0,4.00,0.91,0.33,76.67
+
+tong_so_phan_hoi,30
+nhom: Sinh viên,20,66.7%
+nhom: Nhân viên văn phòng,7,23.3%
+nhom: Khác,3,10.0%

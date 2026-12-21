@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1310" height="896" viewBox="0 0 1310 896">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="343.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Nhân viên nhấn “Hiện” ở</text>
+<text x="16.0" y="356.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">sản phẩm đang bị ẩn]</text>
+<line x1="10.0" y1="384.0" x2="1290.0" y2="384.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="400.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="10.0" y="312.0" width="1280.0" height="529.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,312.0 54.0,312.0 54.0,323.0 47.0,330.0 10.0,330.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="325.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="180.0" y1="135.0" x2="180.0" y2="871.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="415.0" y1="135.0" x2="415.0" y2="871.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="650.0" y1="135.0" x2="650.0" y2="871.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="935.0" y1="135.0" x2="935.0" y2="871.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1205.0" y1="135.0" x2="1205.0" y2="871.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="176.0" y="150.0" width="8.0" height="671.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="411.0" y="162.0" width="8.0" height="79.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="646.0" y="150.0" width="8.0" height="671.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="931.0" y="150.0" width="8.0" height="671.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1201.0" y="485.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1201.0" y="705.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="180.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="180.0" y1="45.0" x2="180.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="163.0" y1="55.0" x2="197.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="180.0" y1="73.0" x2="165.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="180.0" y1="73.0" x2="195.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="180.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Nhân viên</text>
+<ellipse cx="427.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="377.0" y1="34.0" x2="377.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="377.0" y1="55.0" x2="408.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="415.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_QuanLySanPham</text>
+<ellipse cx="662.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="612.0" y1="34.0" x2="612.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="612.0" y1="55.0" x2="643.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="650.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_AnHienSanPham</text>
+<ellipse cx="935.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="929.8" y1="30.9" x2="937.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="929.8" y1="30.9" x2="940.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="935.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlSanPham</text>
+<ellipse cx="1205.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="1163.0" y1="76.0" x2="1247.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="1205.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eSanPham</text>
+<line x1="180.0" y1="174.0" x2="415.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="415.0,174.0 407.8,177.5 407.8,170.5" fill="#222222"/>
+<text x="297.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Nhấn “Ẩn” ở sản phẩm đang hiển</text>
+<text x="297.5" y="168.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">thị</text>
+<line x1="415.0" y1="229.0" x2="650.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="650.0,229.0 642.8,232.5 642.8,225.5" fill="#222222"/>
+<text x="532.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: moGDAnHienSanPham()</text>
+<line x1="650.0" y1="284.0" x2="935.0" y2="284.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="935.0,284.0 927.8,287.5 927.8,280.5" fill="#222222"/>
+<text x="792.5" y="262.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.2: chonDoiHienThiSanPham(ma)</text>
+<line x1="935.0" y1="358.0" x2="650.0" y2="358.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="650.0,358.0 657.2,354.5 657.2,361.5" fill="#222222"/>
+<text x="792.5" y="336.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.2.1: datTrangThaiHienThiDichHienThi()</text>
+<line x1="940.0" y1="430.0" x2="983.0" y2="430.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="983.0" y1="430.0" x2="983.0" y2="445.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="983.0" y1="445.0" x2="940.0" y2="445.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="940.0,445.0 947.2,441.5 947.2,448.5" fill="#222222"/>
+<text x="943.0" y="408.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">2. xacDinhTrangThaiDich(ma, luaChon)</text>
+<line x1="935.0" y1="485.0" x2="1205.0" y2="485.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1205.0,485.0 1197.8,488.5 1197.8,481.5" fill="#222222"/>
+<text x="1070.0" y="463.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.1: layChiTietSanPham(ma)</text>
+<line x1="1205.0" y1="540.0" x2="935.0" y2="540.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="935.0,540.0 942.2,536.5 942.2,543.5" fill="#222222"/>
+<text x="1070.0" y="518.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2: traVeDuLieu(duLieu)</text>
+<line x1="940.0" y1="595.0" x2="983.0" y2="595.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="983.0" y1="595.0" x2="983.0" y2="610.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="983.0" y1="610.0" x2="940.0" y2="610.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="940.0,610.0 947.2,606.5 947.2,613.5" fill="#222222"/>
+<text x="943.0" y="573.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">3. kiemTraDieuKien(ma, luaChon)</text>
+<line x1="940.0" y1="650.0" x2="983.0" y2="650.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="983.0" y1="650.0" x2="983.0" y2="665.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="983.0" y1="665.0" x2="940.0" y2="665.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="940.0,665.0 947.2,661.5 947.2,668.5" fill="#222222"/>
+<text x="943.0" y="628.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">4. xuLyDoiHienThiSanPham(ma)</text>
+<line x1="935.0" y1="705.0" x2="1205.0" y2="705.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1205.0,705.0 1197.8,708.5 1197.8,701.5" fill="#222222"/>
+<text x="1070.0" y="683.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.1: doiHienThiSanPham(ma, luaChon)</text>
+<line x1="1205.0" y1="760.0" x2="935.0" y2="760.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="935.0,760.0 942.2,756.5 942.2,763.5" fill="#222222"/>
+<text x="1070.0" y="738.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.2: traVeKetQua(ketQua)</text>
+<line x1="935.0" y1="815.0" x2="650.0" y2="815.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="650.0,815.0 657.2,811.5 657.2,818.5" fill="#222222"/>
+<text x="792.5" y="793.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5. showSuccessMessage(&quot;Đã cập nhật trạng</text>
+<text x="792.5" y="809.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">thái hiển thị sản phẩm.&quot;)</text>
+</svg>

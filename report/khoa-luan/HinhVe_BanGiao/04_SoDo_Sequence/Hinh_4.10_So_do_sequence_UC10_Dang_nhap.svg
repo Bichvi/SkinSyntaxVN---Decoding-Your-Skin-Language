@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1101" height="1706" viewBox="0 0 1101 1706">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="288.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Người dùng chọn “Quên mật</text>
+<text x="16.0" y="301.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">khẩu?”]</text>
+<line x1="10.0" y1="329.0" x2="1081.0" y2="329.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="345.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Người dùng chọn đăng nhập</text>
+<text x="16.0" y="358.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">bằng “Google” hoặc</text>
+<text x="16.0" y="371.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">“Facebook”]</text>
+<line x1="10.0" y1="401.0" x2="1081.0" y2="401.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="417.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Email khôi phục bỏ trống</text>
+<text x="16.0" y="430.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">hoặc không hợp lệ]</text>
+<line x1="10.0" y1="489.0" x2="1081.0" y2="489.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="505.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Liên kết đặt lại mật khẩu</text>
+<text x="16.0" y="518.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">không hợp lệ, đã hết hạn hoặc</text>
+<text x="16.0" y="531.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">đã được sử dụng]</text>
+<line x1="10.0" y1="577.0" x2="1081.0" y2="577.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="593.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Mật khẩu mới quá ngắn hoặc</text>
+<text x="16.0" y="606.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">không khớp phần xác nhận]</text>
+<line x1="10.0" y1="649.0" x2="1081.0" y2="649.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="665.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Mã xác nhận liên kết tài</text>
+<text x="16.0" y="678.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">khoản mạng xã hội sai, hết</text>
+<text x="16.0" y="691.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">hạn hoặc đã dùng]</text>
+<line x1="10.0" y1="721.0" x2="1081.0" y2="721.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="737.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Không gửi được email đặt lại</text>
+<text x="16.0" y="750.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">mật khẩu hoặc mã xác nhận]</text>
+<line x1="10.0" y1="793.0" x2="1081.0" y2="793.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="809.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="24.0" y="1008.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Số lần đăng nhập vượt giới</text>
+<text x="24.0" y="1021.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">hạn]</text>
+<line x1="18.0" y1="1049.0" x2="1073.0" y2="1049.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="1065.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Không kết nối được cơ sở</text>
+<text x="24.0" y="1078.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">dữ liệu]</text>
+<line x1="18.0" y1="1137.0" x2="1073.0" y2="1137.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="1153.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="32.0" y="1242.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Sai email hoặc mật khẩu]</text>
+<line x1="26.0" y1="1283.0" x2="1065.0" y2="1283.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="32.0" y="1299.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Tài khoản nhân viên đang</text>
+<text x="32.0" y="1312.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">bị khóa hoặc ngừng hoạt</text>
+<text x="32.0" y="1325.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">động]</text>
+<line x1="26.0" y1="1371.0" x2="1065.0" y2="1371.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="32.0" y="1387.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="26.0" y="1211.0" width="1039.0" height="342.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="26.0,1211.0 70.0,1211.0 70.0,1222.0 63.0,1229.0 26.0,1229.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="1224.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="18.0" y="977.0" width="1055.0" height="594.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="18.0,977.0 62.0,977.0 62.0,988.0 55.0,995.0 18.0,995.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="24.0" y="990.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="10.0" y="257.0" width="1071.0" height="1332.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,257.0 54.0,257.0 54.0,268.0 47.0,275.0 10.0,275.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="270.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="196.0" y1="135.0" x2="196.0" y2="1619.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="441.0" y1="135.0" x2="441.0" y2="1619.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="726.0" y1="135.0" x2="726.0" y2="1619.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="996.0" y1="135.0" x2="996.0" y2="1619.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="192.0" y="150.0" width="8.0" height="1383.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="437.0" y="150.0" width="8.0" height="1383.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="722.0" y="150.0" width="8.0" height="1383.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="992.0" y="894.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="992.0" y="1417.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="196.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="196.0" y1="45.0" x2="196.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="179.0" y1="55.0" x2="213.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="196.0" y1="73.0" x2="181.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="196.0" y1="73.0" x2="211.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="196.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Người dùng</text>
+<ellipse cx="453.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="403.0" y1="34.0" x2="403.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="403.0" y1="55.0" x2="434.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="441.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_DangNhap</text>
+<ellipse cx="726.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="720.8" y1="30.9" x2="728.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="720.8" y1="30.9" x2="731.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="726.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlTaiKhoan</text>
+<ellipse cx="996.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="954.0" y1="76.0" x2="1038.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="996.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eTaiKhoan</text>
+<line x1="196.0" y1="174.0" x2="441.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,174.0 433.8,177.5 433.8,170.5" fill="#222222"/>
+<text x="318.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Nhập email, mật khẩu và nhấn</text>
+<text x="318.5" y="168.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">“Đăng nhập”</text>
+<line x1="441.0" y1="229.0" x2="726.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="726.0,229.0 718.8,232.5 718.8,225.5" fill="#222222"/>
+<text x="583.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: dangNhap(email, matKhau)</text>
+<line x1="726.0" y1="303.0" x2="441.0" y2="303.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,303.0 448.2,299.5 448.2,306.5" fill="#222222"/>
+<text x="583.5" y="281.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1.1: showInfoMessage(&quot;Liên kết đặt lại</text>
+<text x="583.5" y="297.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">mật khẩu đã được gửi tới email của bạn.&quot;)</text>
+<line x1="726.0" y1="375.0" x2="441.0" y2="375.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,375.0 448.2,371.5 448.2,378.5" fill="#222222"/>
+<text x="583.5" y="353.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1.2: chuyenSangNhaCungCapXacThuc()</text>
+<line x1="726.0" y1="463.0" x2="441.0" y2="463.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,463.0 448.2,459.5 448.2,466.5" fill="#222222"/>
+<text x="583.5" y="425.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1.3: showErrorMessage(&quot;Vui lòng nhập</text>
+<text x="583.5" y="441.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">email hợp lệ để nhận liên kết đặt lại mật</text>
+<text x="583.5" y="457.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">khẩu.&quot;)</text>
+<line x1="726.0" y1="551.0" x2="441.0" y2="551.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,551.0 448.2,547.5 448.2,554.5" fill="#222222"/>
+<text x="583.5" y="513.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1.4: showErrorMessage(&quot;Liên kết đặt lại</text>
+<text x="583.5" y="529.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">mật khẩu đã hết hạn hoặc đã được sử</text>
+<text x="583.5" y="545.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">dụng.&quot;)</text>
+<line x1="726.0" y1="623.0" x2="441.0" y2="623.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,623.0 448.2,619.5 448.2,626.5" fill="#222222"/>
+<text x="583.5" y="601.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1.5: showErrorMessage(thongBao*)</text>
+<line x1="726.0" y1="695.0" x2="441.0" y2="695.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,695.0 448.2,691.5 448.2,698.5" fill="#222222"/>
+<text x="583.5" y="673.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1.6: showErrorMessage(thongBao**)</text>
+<line x1="726.0" y1="767.0" x2="441.0" y2="767.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,767.0 448.2,763.5 448.2,770.5" fill="#222222"/>
+<text x="583.5" y="745.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1.7: showErrorMessage(thongBaoLoi)</text>
+<line x1="731.0" y1="839.0" x2="774.0" y2="839.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="774.0" y1="839.0" x2="774.0" y2="854.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="774.0" y1="854.0" x2="731.0" y2="854.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="731.0,854.0 738.2,850.5 738.2,857.5" fill="#222222"/>
+<text x="734.0" y="817.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">2. kiemTraGioiHanVaTaiKhoan(email)</text>
+<line x1="726.0" y1="894.0" x2="996.0" y2="894.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="996.0,894.0 988.8,897.5 988.8,890.5" fill="#222222"/>
+<text x="861.0" y="872.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.1: timTaiKhoan(email)</text>
+<line x1="996.0" y1="949.0" x2="726.0" y2="949.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="726.0,949.0 733.2,945.5 733.2,952.5" fill="#222222"/>
+<text x="861.0" y="927.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2: traVeDuLieu(duLieu)</text>
+<line x1="726.0" y1="1023.0" x2="441.0" y2="1023.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,1023.0 448.2,1019.5 448.2,1026.5" fill="#222222"/>
+<text x="583.5" y="1001.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2.1: showErrorMessage(&quot;Bạn thao tác quá</text>
+<text x="583.5" y="1017.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">nhiều lần.&quot;)</text>
+<line x1="726.0" y1="1111.0" x2="441.0" y2="1111.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,1111.0 448.2,1107.5 448.2,1114.5" fill="#222222"/>
+<text x="583.5" y="1073.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2.2: showErrorMessage(&quot;Không kết nối</text>
+<text x="583.5" y="1089.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">được cơ sở dữ liệu. Vui lòng thử lại sau</text>
+<text x="583.5" y="1105.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">ít giây.&quot;)</text>
+<line x1="731.0" y1="1183.0" x2="774.0" y2="1183.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="774.0" y1="1183.0" x2="774.0" y2="1198.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="774.0" y1="1198.0" x2="731.0" y2="1198.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="731.0,1198.0 738.2,1194.5 738.2,1201.5" fill="#222222"/>
+<text x="734.0" y="1161.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">3. xacThucMatKhau(taiKhoan, matKhau)</text>
+<line x1="726.0" y1="1257.0" x2="441.0" y2="1257.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,1257.0 448.2,1253.5 448.2,1260.5" fill="#222222"/>
+<text x="583.5" y="1235.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1: showErrorMessage(&quot;Email hoặc mật</text>
+<text x="583.5" y="1251.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">khẩu không đúng.&quot;)</text>
+<line x1="726.0" y1="1345.0" x2="441.0" y2="1345.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,1345.0 448.2,1341.5 448.2,1348.5" fill="#222222"/>
+<text x="583.5" y="1307.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.2: showErrorMessage(&quot;Tài khoản nhân</text>
+<text x="583.5" y="1323.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">viên hiện đang bị tạm khóa hoặc ngừng</text>
+<text x="583.5" y="1339.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">hoạt động.&quot;)</text>
+<line x1="726.0" y1="1417.0" x2="996.0" y2="1417.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="996.0,1417.0 988.8,1420.5 988.8,1413.5" fill="#222222"/>
+<text x="861.0" y="1395.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.1: taoPhien(taiKhoan)</text>
+<line x1="996.0" y1="1472.0" x2="726.0" y2="1472.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="726.0,1472.0 733.2,1468.5 733.2,1475.5" fill="#222222"/>
+<text x="861.0" y="1450.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.2: traVeKetQua(ketQua)</text>
+<line x1="726.0" y1="1527.0" x2="441.0" y2="1527.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="441.0,1527.0 448.2,1523.5 448.2,1530.5" fill="#222222"/>
+<text x="583.5" y="1505.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.3: chuyenTrangTheoVaiTro(vaiTro)</text>
+<polygon points="24,1631 1061,1631 1077,1647 1077,1681 24,1681" fill="#CFEAF8" stroke="#2C5F7C" stroke-width="1.2"/>
+<polyline points="1061,1631 1061,1647 1077,1647" fill="none" stroke="#2C5F7C" stroke-width="1.2"/>
+<text x="34.0" y="1651.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(*) thongBao: &quot;Mật khẩu mới phải có ít nhất 6 ký tự.&quot;, &quot;Xác nhận mật khẩu không khớp.&quot;</text>
+<text x="34.0" y="1667.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(**) thongBao: &quot;Mã không đúng, đã hết hạn hoặc đã dùng. Hãy thử lại hoặc lấy mã mới.&quot;</text>
+</svg>

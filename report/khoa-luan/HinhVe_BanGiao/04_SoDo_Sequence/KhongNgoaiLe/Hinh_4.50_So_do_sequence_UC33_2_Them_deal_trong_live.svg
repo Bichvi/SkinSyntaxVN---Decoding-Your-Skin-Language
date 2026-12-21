@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1310" height="1299" viewBox="0 0 1310 1299">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="728.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Chưa có sản phẩm, giá</text>
+<text x="16.0" y="741.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">hoặc số lượng hợp lệ]</text>
+<line x1="10.0" y1="769.0" x2="1290.0" y2="769.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="785.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Nhân viên chưa được phân</text>
+<text x="16.0" y="798.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">công quản lý sản phẩm của</text>
+<text x="16.0" y="811.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">phiên]</text>
+<line x1="10.0" y1="841.0" x2="1290.0" y2="841.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="857.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Sản phẩm ngừng bán hoặc</text>
+<text x="16.0" y="870.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">số lượng live vượt tồn</text>
+<text x="16.0" y="883.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">kho]</text>
+<line x1="10.0" y1="929.0" x2="1290.0" y2="929.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="945.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="10.0" y="697.0" width="1280.0" height="485.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,697.0 54.0,697.0 54.0,708.0 47.0,715.0 10.0,715.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="710.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="180.0" y1="135.0" x2="180.0" y2="1212.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="415.0" y1="135.0" x2="415.0" y2="1212.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="650.0" y1="135.0" x2="650.0" y2="1212.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="935.0" y1="135.0" x2="935.0" y2="1212.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1205.0" y1="135.0" x2="1205.0" y2="1212.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="176.0" y="150.0" width="8.0" height="1012.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="411.0" y="162.0" width="8.0" height="79.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="646.0" y="150.0" width="8.0" height="1012.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="931.0" y="150.0" width="8.0" height="1012.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1201.0" y="339.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1201.0" y="1030.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="180.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="180.0" y1="45.0" x2="180.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="163.0" y1="55.0" x2="197.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="180.0" y1="73.0" x2="165.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="180.0" y1="73.0" x2="195.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="180.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Nhân viên</text>
+<ellipse cx="427.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="377.0" y1="34.0" x2="377.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="377.0" y1="55.0" x2="408.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="415.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_LiveStudio</text>
+<ellipse cx="662.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="612.0" y1="34.0" x2="612.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="612.0" y1="55.0" x2="643.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="650.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_ThemDeal</text>
+<ellipse cx="935.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="929.8" y1="30.9" x2="937.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="929.8" y1="30.9" x2="940.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="935.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlLivestream</text>
+<ellipse cx="1205.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="1163.0" y1="76.0" x2="1247.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="1205.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eLivestream</text>
+<line x1="180.0" y1="174.0" x2="415.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="415.0,174.0 407.8,177.5 407.8,170.5" fill="#222222"/>
+<text x="297.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Mở “Thêm sản phẩm vào phiên”</text>
+<text x="297.5" y="168.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">trong tab Sản phẩm của Studio</text>
+<line x1="415.0" y1="229.0" x2="650.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="650.0,229.0 642.8,232.5 642.8,225.5" fill="#222222"/>
+<text x="532.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: moGDThemDeal()</text>
+<line x1="650.0" y1="284.0" x2="935.0" y2="284.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="935.0,284.0 927.8,287.5 927.8,280.5" fill="#222222"/>
+<text x="792.5" y="262.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.2: moFormThemDealLive()</text>
+<line x1="935.0" y1="339.0" x2="1205.0" y2="339.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1205.0,339.0 1197.8,342.5 1197.8,335.5" fill="#222222"/>
+<text x="1070.0" y="317.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.1: layDuLieuFormLivestream()</text>
+<line x1="1205.0" y1="394.0" x2="935.0" y2="394.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="935.0,394.0 942.2,390.5 942.2,397.5" fill="#222222"/>
+<text x="1070.0" y="372.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2: traVeDuLieu(duLieu)</text>
+<line x1="935.0" y1="449.0" x2="650.0" y2="449.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="650.0,449.0 657.2,445.5 657.2,452.5" fill="#222222"/>
+<text x="792.5" y="427.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.3: hienThiFormLivestream(*)</text>
+<line x1="180.0" y1="504.0" x2="650.0" y2="504.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="650.0,504.0 642.8,507.5 642.8,500.5" fill="#222222"/>
+<text x="415.0" y="482.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3. Tìm, chọn một sản phẩm và nhập giá ưu đãi, số lượng giới hạn (**)</text>
+<line x1="180.0" y1="559.0" x2="650.0" y2="559.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="650.0,559.0 642.8,562.5 642.8,555.5" fill="#222222"/>
+<text x="415.0" y="537.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4. Bấm “Thêm vào Live”</text>
+<line x1="650.0" y1="614.0" x2="935.0" y2="614.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="935.0,614.0 927.8,617.5 927.8,610.5" fill="#222222"/>
+<text x="792.5" y="592.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.1: themDealLive(duLieu)</text>
+<line x1="940.0" y1="669.0" x2="983.0" y2="669.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="983.0" y1="669.0" x2="983.0" y2="684.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="983.0" y1="684.0" x2="940.0" y2="684.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="940.0,684.0 947.2,680.5 947.2,687.5" fill="#222222"/>
+<text x="943.0" y="647.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">5. kiemTraDuLieuLivestream(duLieu)</text>
+<line x1="935.0" y1="743.0" x2="650.0" y2="743.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="650.0,743.0 657.2,739.5 657.2,746.5" fill="#222222"/>
+<text x="792.5" y="721.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.1: showErrorMessage(&quot;Hãy chọn sản phẩm,</text>
+<text x="792.5" y="737.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">nhập giá Live và số lượng bán hợp lệ.&quot;)</text>
+<line x1="935.0" y1="815.0" x2="650.0" y2="815.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="650.0,815.0 657.2,811.5 657.2,818.5" fill="#222222"/>
+<text x="792.5" y="793.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2: showErrorMessage(&quot;Bạn chưa được phân</text>
+<text x="792.5" y="809.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">công quản lý sản phẩm của phiên này.&quot;)</text>
+<line x1="935.0" y1="903.0" x2="650.0" y2="903.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="650.0,903.0 657.2,899.5 657.2,906.5" fill="#222222"/>
+<text x="792.5" y="865.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.3: showErrorMessage(&quot;Sản phẩm không còn</text>
+<text x="792.5" y="881.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">bán hoặc số lượng Live vượt tồn kho hiện</text>
+<text x="792.5" y="897.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">tại.&quot;)</text>
+<line x1="940.0" y1="975.0" x2="983.0" y2="975.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="983.0" y1="975.0" x2="983.0" y2="990.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="983.0" y1="990.0" x2="940.0" y2="990.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="940.0,990.0 947.2,986.5 947.2,993.5" fill="#222222"/>
+<text x="943.0" y="953.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">6. xuLyThemDealLive(duLieu)</text>
+<line x1="935.0" y1="1030.0" x2="1205.0" y2="1030.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1205.0,1030.0 1197.8,1033.5 1197.8,1026.5" fill="#222222"/>
+<text x="1070.0" y="1008.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6.1: themDealLive(duLieu)</text>
+<line x1="1205.0" y1="1085.0" x2="935.0" y2="1085.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="935.0,1085.0 942.2,1081.5 942.2,1088.5" fill="#222222"/>
+<text x="1070.0" y="1063.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6.2: traVeKetQua(ketQua)</text>
+<line x1="935.0" y1="1156.0" x2="650.0" y2="1156.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="650.0,1156.0 657.2,1152.5 657.2,1159.5" fill="#222222"/>
+<text x="792.5" y="1118.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">7. showSuccessMessage(&quot;Đã thêm sản phẩm</text>
+<text x="792.5" y="1134.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">vào phiên. Nguồn video hiện tại được giữ</text>
+<text x="792.5" y="1150.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">nguyên.&quot;)</text>
+<polygon points="24,1224 1270,1224 1286,1240 1286,1274 24,1274" fill="#CFEAF8" stroke="#2C5F7C" stroke-width="1.2"/>
+<polyline points="1270,1224 1270,1240 1286,1240" fill="none" stroke="#2C5F7C" stroke-width="1.2"/>
+<text x="34.0" y="1244.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(*) Hiển thị biểu mẫu gồm ô tìm sản phẩm, gia_ban hiện tại, gia_uu_dai_live, so_luong_kho_deal và thời lượng</text>
+<text x="34.0" y="1260.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(**) Tìm, chọn một sản phẩm và nhập giá ưu đãi, số lượng giới hạn, thời lượng</text>
+</svg>

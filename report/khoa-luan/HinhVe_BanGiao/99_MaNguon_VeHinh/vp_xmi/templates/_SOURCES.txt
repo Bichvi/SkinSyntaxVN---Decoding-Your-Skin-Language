@@ -1,0 +1,27 @@
+Nguon: D:\vp_mau.xmi
+diagram_head_UseCaseDiagram.xml	lines 5702-5752	UseCaseDiagram header + properties
+diagram_head_ClassDiagram.xml	lines 6202-6262	ClassDiagram header + properties
+diagram_head_InteractionDiagram.xml	lines 7336-7394	InteractionDiagram header + properties
+diagram_head_ActivityDiagram.xml	lines 8672-8722	ActivityDiagram header + properties
+de_Actor.xml	lines 5753-5787	UseCaseDiagram/Actor
+de_UseCase.xml	lines 5788-5824	UseCaseDiagram/UseCase
+de_System.xml	lines 5897-5931	UseCaseDiagram/System
+de_Association_simple.xml	lines 5932-5998	UseCaseDiagram/Association
+de_Class.xml	lines 6263-6330	ClassDiagram/Class
+de_Association_roleAB.xml	lines 6879-6951	ClassDiagram/Association
+de_Generalization.xml	lines 7054-7088	ClassDiagram/Generalization
+de_Activation.xml	lines 7395-7428	InteractionDiagram/Activation
+de_InteractionLifeLine.xml	lines 7531-7565	InteractionDiagram/InteractionLifeLine
+de_Message.xml	lines 7601-7639	InteractionDiagram/Message
+de_InitialNode.xml	lines 8723-8757	ActivityDiagram/InitialNode
+de_ActivityAction.xml	lines 8758-8793	ActivityDiagram/ActivityAction
+de_DecisionNode.xml	lines 8794-8829	ActivityDiagram/DecisionNode
+de_ActivityFinalNode.xml	lines 8938-8972	ActivityDiagram/ActivityFinalNode
+de_ControlFlow.xml	lines 9341-9375	ActivityDiagram/ControlFlow
+de_Activity.xml	lines 9307-9340	ActivityDiagram/Activity
+de_Dependency.xml	lines 10090-10124	ComponentDiagram/Dependency
+file_header.xml	lines 1-33	XMI header (Documentation + project Extension)
+
+de2_*.xml: trich nguyen van tu D:/vp_mau2.xmi bang extract_templates2.py (InteractionActor/LifeLine co aparentFrame, Activation, Message,
+CombinedFragment, InteractionOperand, Note, ActivitySwimlane2 + PartitionHeader + Compartment, ActivityAction, InitialNode, DecisionNode,
+ActivityFinalNode, ControlFlow, ControlFlowGuard).

@@ -7,7 +7,7 @@ W, H = 2400, 1640
 img = Image.new("RGB", (W, H), "white")
 d = ImageDraw.Draw(img)
 F = lambda s, b=False: ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf" if b else "C:/Windows/Fonts/arial.ttf", s)
-BLUE, LBLUE, BLACK = "#7ACFF4", "#7ACFF4", "#000000"
+BLUE, LBLUE, BLACK = "#FFFFFF", "#FFFFFF", "#000000"
 R = 62
 
 

@@ -1,0 +1,1836 @@
+{
+ "UC26": {
+  "spec": {
+   "code": "UC26",
+   "ten": "Xem dashboard nhân viên",
+   "mota": "Nhân viên xem số liệu công việc chờ xử lý gồm đơn hàng, chat, đánh giá và hỏi đáp theo khoảng ngày, rồi mở nhanh trang xử lý tương ứng.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động. Nhân viên đang ở dashboard nhân viên.",
+   "hau": "Số liệu trong phạm vi quyền của nhân viên được hiển thị.",
+   "main": [
+    [
+     "1. Ở giao diện dashboard nhân viên, chọn khoảng ngày (Từ ngày, Đến ngày) và nhấn “Lọc ngày”.",
+     "2. Kiểm tra khoảng ngày (tối đa 366 ngày) và quyền xem dữ liệu."
+    ],
+    [
+     "",
+     "3. Tổng hợp đơn chờ xử lý, chat chờ trả lời, đánh giá chờ phản hồi và câu hỏi chờ trả lời."
+    ],
+    [
+     "",
+     "4. Hiển thị số liệu, biểu đồ khối lượng việc và danh sách công việc."
+    ],
+    [
+     "5. Nhấn “Xem tất cả” ở một nhóm công việc.",
+     "6. Mở trang xử lý tương ứng."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra ngày lọc không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Ngày lọc không hợp lệ. Đang hiển thị lại 7 ngày gần nhất.” và hiển thị lại 7 ngày gần nhất.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Từ ngày: 31/02/2026"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra ngày kết thúc trước ngày bắt đầu.",
+     "xl": [
+      "Hệ thống báo lỗi “Khoảng thời gian không hợp lệ. Đang hiển thị lại 7 ngày gần nhất.” ở đầu dashboard.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Từ ngày: 20/11/2026; Đến ngày: 10/11/2026"
+    },
+    {
+     "id": "2.3",
+     "dk": "Hệ thống kiểm tra khoảng ngày vượt quá 366 ngày.",
+     "xl": [
+      "Hệ thống báo lỗi “Dashboard chỉ cho phép xem tối đa 366 ngày mỗi lần.” và đưa bộ lọc về khoảng mặc định.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Từ ngày: 01/01/2025; Đến ngày: 30/11/2026"
+    },
+    {
+     "id": "3.1",
+     "dk": "Hệ thống kiểm tra không có công việc nào đang chờ xử lý.",
+     "xl": [
+      "Hệ thống hiển thị số lượng 0 và danh sách trống.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Khoảng ngày không có đơn, chat, đánh giá hay hỏi đáp chờ xử lý"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.2",
+     "dk": "Hệ thống không tải được một nguồn số liệu.",
+     "xl": [
+      "Hệ thống dựng số liệu và danh sách từ các nguồn còn lại, nhóm lỗi hiển thị trống.",
+      "Nhân viên tải lại dashboard rồi quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ dữ liệu đánh giá ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Từ ngày: 24/11/2026; Đến ngày: 30/11/2026"
+  },
+  "tests": [
+   {
+    "code": "TC-UC26-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động. Nhân viên đang ở dashboard nhân viên.",
+    "du_lieu": "Từ ngày: 24/11/2026; Đến ngày: 30/11/2026",
+    "mong_muon": "Hiển thị số liệu, biểu đồ khối lượng việc và danh sách công việc. Mở trang xử lý tương ứng."
+   },
+   {
+    "code": "TC-UC26-02",
+    "tinh_huong": "Ngày lọc không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Từ ngày: 31/02/2026",
+    "mong_muon": "Hệ thống báo lỗi “Ngày lọc không hợp lệ. Đang hiển thị lại 7 ngày gần nhất.” và hiển thị lại 7 ngày gần nhất. Nhân viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC26-03",
+    "tinh_huong": "Ngày kết thúc trước ngày bắt đầu",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Từ ngày: 20/11/2026; Đến ngày: 10/11/2026",
+    "mong_muon": "Hệ thống báo lỗi “Khoảng thời gian không hợp lệ. Đang hiển thị lại 7 ngày gần nhất.” ở đầu dashboard. Nhân viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC26-04",
+    "tinh_huong": "Khoảng ngày vượt quá 366 ngày",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Từ ngày: 01/01/2025; Đến ngày: 30/11/2026",
+    "mong_muon": "Hệ thống báo lỗi “Dashboard chỉ cho phép xem tối đa 366 ngày mỗi lần.” và đưa bộ lọc về khoảng mặc định. Nhân viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC26-05",
+    "tinh_huong": "Không có công việc nào đang chờ xử lý",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Khoảng ngày không có đơn, chat, đánh giá hay hỏi đáp chờ xử lý",
+    "mong_muon": "Hệ thống hiển thị số lượng 0 và danh sách trống. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC26-06",
+    "tinh_huong": "Hệ thống không tải được một nguồn số liệu",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ dữ liệu đánh giá ngừng hoạt động",
+    "mong_muon": "Hệ thống dựng số liệu và danh sách từ các nguồn còn lại, nhóm lỗi hiển thị trống. Nhân viên tải lại dashboard rồi quay lại bước 1."
+   }
+  ]
+ },
+ "UC27": {
+  "spec": {
+   "code": "UC27",
+   "ten": "Xem thông báo",
+   "mota": "Nhân viên mở trung tâm thông báo ở thanh trên để xem đơn hàng mới, đánh giá, hỏi đáp và chat cần xử lý, rồi mở nội dung liên quan.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động. Nhân viên đang ở giao diện làm việc của nhân viên.",
+   "hau": "Thông báo được hiển thị và trạng thái đã xem được ghi nhận trong phiên làm việc.",
+   "main": [
+    [
+     "1. Ở giao diện làm việc của nhân viên, nhấn biểu tượng “Thông báo”.",
+     "2. Đọc danh sách thông báo theo nhóm và số lượng thông báo chưa xem."
+    ],
+    [
+     "",
+     "3. Hiển thị khung “Thông báo hệ thống” theo nhóm đơn hàng, đánh giá, hỏi đáp và chat."
+    ],
+    [
+     "4. Chọn một thông báo.",
+     "5. Ghi nhận đã xem và mở trang xử lý liên quan."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra các nhóm chưa có công việc mới.",
+     "xl": [
+      "Hệ thống hiển thị trạng thái trống theo từng nhóm, trong đó nhóm đơn hàng ghi “Chưa có đơn hàng mới cần xử lý.”",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Không có đơn, đánh giá, hỏi đáp hay chat mới",
+     "_o": "2.1"
+    },
+    {
+     "id": "4.1",
+     "dk": "Nhân viên chọn liên kết “Xem tất cả” của một nhóm.",
+     "xl": [
+      "Hệ thống mở danh sách xử lý tương ứng thay vì một bản ghi riêng.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Nhấn Xem tất cả ở nhóm đánh giá",
+     "_o": "4.1"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.2",
+     "dk": "Hệ thống không nhận được dữ liệu cho một nhóm thông báo.",
+     "xl": [
+      "Hệ thống hiển thị trạng thái trống cho nhóm đó và không báo lỗi riêng.",
+      "Nhân viên tải lại trang rồi quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ dữ liệu hỏi đáp ngừng hoạt động",
+     "_o": "2.2"
+    }
+   ],
+   "tc_data": "Có 2 đơn hàng mới và 1 câu hỏi chờ trả lời; chọn thông báo đơn hàng đầu tiên"
+  },
+  "tests": [
+   {
+    "code": "TC-UC27-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động. Nhân viên đang ở giao diện làm việc của nhân viên.",
+    "du_lieu": "Có 2 đơn hàng mới và 1 câu hỏi chờ trả lời; chọn thông báo đơn hàng đầu tiên",
+    "mong_muon": "Hiển thị khung “Thông báo hệ thống” theo nhóm đơn hàng, đánh giá, hỏi đáp và chat. Ghi nhận đã xem và mở trang xử lý liên quan."
+   },
+   {
+    "code": "TC-UC27-02",
+    "tinh_huong": "Các nhóm chưa có công việc mới",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Không có đơn, đánh giá, hỏi đáp hay chat mới",
+    "mong_muon": "Hệ thống hiển thị trạng thái trống theo từng nhóm, trong đó nhóm đơn hàng ghi “Chưa có đơn hàng mới cần xử lý.” Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC27-03",
+    "tinh_huong": "Nhân viên chọn liên kết “Xem tất cả” của một nhóm",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Nhấn Xem tất cả ở nhóm đánh giá",
+    "mong_muon": "Hệ thống mở danh sách xử lý tương ứng thay vì một bản ghi riêng. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC27-04",
+    "tinh_huong": "Hệ thống không nhận được dữ liệu cho một nhóm thông báo",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ dữ liệu hỏi đáp ngừng hoạt động",
+    "mong_muon": "Hệ thống hiển thị trạng thái trống cho nhóm đó và không báo lỗi riêng. Nhân viên tải lại trang rồi quay lại bước 1."
+   }
+  ]
+ },
+ "UC28.1": {
+  "spec": {
+   "code": "UC28.1",
+   "ten": "Xem chi tiết đơn hàng",
+   "mota": "Nhân viên xem chi tiết một đơn hàng gồm khách hàng, thông tin nhận hàng, sản phẩm, tổng tiền, trạng thái đơn và thanh toán.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động và hệ thống có đơn hàng cần xem. Nhân viên đang ở trang Xử lý đơn hàng.",
+   "hau": "Chi tiết đơn hàng được hiển thị. Thao tác xem không làm thay đổi dữ liệu nghiệp vụ.",
+   "main": [
+    [
+     "1. Ở giao diện trang Xử lý đơn hàng, nhấn “Xem” (hoặc “Xử lý ngay” với đơn chờ duyệt) ở đơn cần xem.",
+     "2. Truy vấn đơn hàng được chọn theo mã đơn."
+    ],
+    [
+     "",
+     "3. Hiển thị “Chi tiết đơn hàng” gồm mã đơn, khách hàng, thông tin nhận hàng, sản phẩm, tổng tiền, trạng thái và lý do hủy nếu có."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Nhân viên lọc danh sách theo từ khóa hoặc trạng thái và nhấn “Lọc đơn hàng” trước khi chọn đơn.",
+     "xl": [
+      "Hệ thống hiển thị lại danh sách đơn hàng theo bộ lọc.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Trạng thái: Đang giao"
+    },
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra không tìm thấy đơn hàng được chọn.",
+     "xl": [
+      "Hệ thống không hiển thị chi tiết đơn hàng và giữ danh sách đơn để chọn lại.",
+      "Nhân viên chọn lại đơn từ danh sách và quay lại bước 1."
+     ],
+     "data": "Mã đơn đã bị xóa khỏi hệ thống"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.2",
+     "dk": "Hệ thống không tải được dữ liệu chi tiết đơn hàng.",
+     "xl": [
+      "Hệ thống không dựng khối chi tiết và không mở hộp cảnh báo riêng.",
+      "Nhân viên tải lại danh sách rồi quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ dữ liệu đơn hàng ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Đơn DH0001 của khách Nguyễn An, trạng thái Chờ xử lý"
+  },
+  "tests": [
+   {
+    "code": "TC-UC28.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động và hệ thống có đơn hàng cần xem. Nhân viên đang ở trang Xử lý đơn hàng.",
+    "du_lieu": "Đơn DH0001 của khách Nguyễn An, trạng thái Chờ xử lý",
+    "mong_muon": "Truy vấn đơn hàng được chọn theo mã đơn. Hiển thị “Chi tiết đơn hàng” gồm mã đơn, khách hàng, thông tin nhận hàng, sản phẩm, tổng tiền, trạng thái và lý do hủy nếu có."
+   },
+   {
+    "code": "TC-UC28.1-02",
+    "tinh_huong": "Nhân viên lọc danh sách theo từ khóa hoặc trạng thái và nhấn “Lọc đơn hàng” trước khi chọn đơn",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Trạng thái: Đang giao",
+    "mong_muon": "Hệ thống hiển thị lại danh sách đơn hàng theo bộ lọc. Nhân viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC28.1-03",
+    "tinh_huong": "Không tìm thấy đơn hàng được chọn",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Mã đơn đã bị xóa khỏi hệ thống",
+    "mong_muon": "Hệ thống không hiển thị chi tiết đơn hàng và giữ danh sách đơn để chọn lại. Nhân viên chọn lại đơn từ danh sách và quay lại bước 1."
+   },
+   {
+    "code": "TC-UC28.1-04",
+    "tinh_huong": "Hệ thống không tải được dữ liệu chi tiết đơn hàng",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ dữ liệu đơn hàng ngừng hoạt động",
+    "mong_muon": "Hệ thống không dựng khối chi tiết và không mở hộp cảnh báo riêng. Nhân viên tải lại danh sách rồi quay lại bước 1."
+   }
+  ]
+ },
+ "UC28.2": {
+  "spec": {
+   "code": "UC28.2",
+   "ten": "Cập nhật trạng thái đơn hàng",
+   "mota": "Nhân viên đổi trạng thái của một đơn hàng (Chờ xử lý, Đã xác nhận, Đang giao, Hoàn thành, Đã hủy), kèm lý do khi hủy đơn.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động và có đơn hàng cần xử lý. Nhân viên đang ở trang Xử lý đơn hàng.",
+   "hau": "Trạng thái đơn và các dữ liệu liên quan (lý do hủy, tồn kho, trạng thái thanh toán đơn COD) được cập nhật theo chuyển trạng thái hợp lệ.",
+   "main": [
+    [
+     "1. Ở giao diện trang Xử lý đơn hàng, nhấn “Xem” hoặc “Xử lý ngay” ở đơn cần cập nhật.",
+     "2. Hiển thị chi tiết đơn cùng mục “Cập nhật trạng thái đơn hàng” (trạng thái hiện tại, trạng thái mới, “Lý do hủy đơn” khi hủy)."
+    ],
+    [
+     "3. Chọn trạng thái mới; chọn lý do hủy nếu hủy đơn.",
+     ""
+    ],
+    [
+     "4. Nhấn “Cập Nhật Đơn Hàng” (hoặc “Xác Nhận Duyệt Đơn” với đơn đang chờ duyệt).",
+     "5. Kiểm tra đơn tồn tại, trạng thái mới hợp lệ và lý do hủy; với đơn thanh toán online, kiểm tra đơn đã được đối soát nếu trạng thái mới là Đã xác nhận, Đang giao hoặc Hoàn thành."
+    ],
+    [
+     "",
+     "6. Lưu trạng thái mới, lý do hủy, ngày hoàn thành; hoàn lại tồn kho khi hủy; đơn COD hoàn thành được ghi nhận đã thanh toán."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã cập nhật trạng thái đơn hàng.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Nhân viên rời khỏi chi tiết đơn mà không cập nhật.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Đóng chi tiết đơn khi chưa nhấn cập nhật",
+     "_o": "3.1"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra đơn thanh toán online chưa được đối soát khi trạng thái mới là Đã xác nhận, Đang giao hoặc Hoàn thành.",
+     "xl": [
+      "Hệ thống báo lỗi “Đơn thanh toán online chưa được đối soát. Chỉ có thể xử lý sau khi hệ thống ghi nhận đã thanh toán.”",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Đơn thanh toán online chưa đối soát, chọn Đang giao",
+     "_o": "4.1"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra hủy đơn nhưng chưa chọn lý do.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng chọn lý do hủy đơn hàng.”",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Chọn Đã hủy, không chọn lý do",
+     "_o": "4.2"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra đã chọn lý do khác nhưng chưa nhập lý do cụ thể.",
+     "xl": [
+      "Hệ thống báo lỗi yêu cầu nhập lý do cụ thể khi chọn lý do khác.",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Chọn Lý do khác, để trống nội dung",
+     "_o": "4.3"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra đơn đã hủy bị chuyển sang trạng thái khác.",
+     "xl": [
+      "Hệ thống báo lỗi “Đơn hàng đã hủy không thể chuyển sang trạng thái khác.”",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Đơn Đã hủy, chọn Đang giao",
+     "_o": "4.4"
+    },
+    {
+     "id": "5.5",
+     "dk": "Hệ thống kiểm tra đơn cần cập nhật không còn tồn tại.",
+     "xl": [
+      "Hệ thống báo lỗi “Không tìm thấy đơn hàng cần cập nhật.”",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Đơn bị xóa trước khi nhấn cập nhật",
+     "_o": "4.5"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được trạng thái đơn hàng.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể cập nhật trạng thái đơn hàng.”",
+      "Nhân viên nhấn lại “Cập Nhật Đơn Hàng” để thử lại và quay lại bước 3."
+     ],
+     "data": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Đơn DH0001 đang Chờ xử lý, thanh toán COD; trạng thái mới: Đã xác nhận"
+  },
+  "tests": [
+   {
+    "code": "TC-UC28.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động và có đơn hàng cần xử lý. Nhân viên đang ở trang Xử lý đơn hàng.",
+    "du_lieu": "Đơn DH0001 đang Chờ xử lý, thanh toán COD; trạng thái mới: Đã xác nhận",
+    "mong_muon": "Lưu trạng thái mới, lý do hủy, ngày hoàn thành; hoàn lại tồn kho khi hủy; đơn COD hoàn thành được ghi nhận đã thanh toán. Hiển thị thông báo “Đã cập nhật trạng thái đơn hàng.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC28.2-02",
+    "tinh_huong": "Nhân viên rời khỏi chi tiết đơn mà không cập nhật",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Đóng chi tiết đơn khi chưa nhấn cập nhật",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC28.2-03",
+    "tinh_huong": "Đơn thanh toán online chưa được đối soát khi trạng thái mới là Đã xác nhận, Đang giao hoặc Hoàn thành",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Đơn thanh toán online chưa đối soát, chọn Đang giao",
+    "mong_muon": "Hệ thống báo lỗi “Đơn thanh toán online chưa được đối soát. Chỉ có thể xử lý sau khi hệ thống ghi nhận đã thanh toán.” Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC28.2-04",
+    "tinh_huong": "Hủy đơn nhưng chưa chọn lý do",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn Đã hủy, không chọn lý do",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng chọn lý do hủy đơn hàng.” Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC28.2-05",
+    "tinh_huong": "Đã chọn lý do khác nhưng chưa nhập lý do cụ thể",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn Lý do khác, để trống nội dung",
+    "mong_muon": "Hệ thống báo lỗi yêu cầu nhập lý do cụ thể khi chọn lý do khác. Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC28.2-06",
+    "tinh_huong": "Đơn đã hủy bị chuyển sang trạng thái khác",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Đơn Đã hủy, chọn Đang giao",
+    "mong_muon": "Hệ thống báo lỗi “Đơn hàng đã hủy không thể chuyển sang trạng thái khác.” Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC28.2-07",
+    "tinh_huong": "Đơn cần cập nhật không còn tồn tại",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Đơn bị xóa trước khi nhấn cập nhật",
+    "mong_muon": "Hệ thống báo lỗi “Không tìm thấy đơn hàng cần cập nhật.” Nhân viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC28.2-08",
+    "tinh_huong": "Hệ thống không lưu được trạng thái đơn hàng",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Không thể cập nhật trạng thái đơn hàng.” Nhân viên nhấn lại “Cập Nhật Đơn Hàng” để thử lại và quay lại bước 3."
+   }
+  ]
+ },
+ "UC29.1": {
+  "spec": {
+   "code": "UC29.1",
+   "ten": "Thêm sản phẩm",
+   "mota": "Nhân viên tạo sản phẩm mới với mã sản phẩm tự sinh, thông tin giá, thương hiệu, danh mục, thành phần, mô tả và ảnh.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động. Nhân viên đang ở trang Quản lý sản phẩm (Nhân viên).",
+   "hau": "Sản phẩm mới được lưu và xuất hiện trong danh sách sản phẩm.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý sản phẩm (Nhân viên), nhấn “Thêm sản phẩm mới”.",
+     "2. Hiển thị biểu mẫu “Thêm sản phẩm” gồm Mã sản phẩm (tự sinh), Tên sản phẩm, Thương hiệu, Danh mục, Dung tích, Giá bán, Giá thị trường, Loại da, Trạng thái hiển thị, ảnh, Thành phần chính, Thành phần đầy đủ, Mô tả, Hướng dẫn sử dụng."
+    ],
+    [
+     "3. Nhập thông tin sản phẩm.",
+     ""
+    ],
+    [
+     "4. Nhấn “Lưu sản phẩm”.",
+     "5. Kiểm tra mã và tên sản phẩm, giá bán, giá thị trường và tên sản phẩm không trùng."
+    ],
+    [
+     "",
+     "6. Lưu sản phẩm mới vào cơ sở dữ liệu, kèm ảnh tải lên nếu có."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã thêm sản phẩm thành công.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Nhân viên đóng biểu mẫu hoặc quay lại danh sách mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận sản phẩm mới.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Đóng biểu mẫu khi chưa nhấn lưu",
+     "_o": "3.1"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra mã sản phẩm hoặc tên sản phẩm bị bỏ trống.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã sản phẩm và tên sản phẩm là bắt buộc.”",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Tên sản phẩm để trống",
+     "_o": "4.1"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra giá bán không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Giá bán phải lớn hơn 0.”",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Giá bán: 0",
+     "_o": "4.2"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra giá thị trường không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Giá thị trường phải lớn hơn 0 nếu được nhập.”",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Giá thị trường: -5000",
+     "_o": "4.3"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra tên sản phẩm đã tồn tại.",
+     "xl": [
+      "Hệ thống báo lỗi “Tên sản phẩm đã tồn tại. Vui lòng nhập tên khác.”",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Nhập tên trùng với một sản phẩm đang có",
+     "_o": "4.4"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được sản phẩm mới.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể thêm sản phẩm. Vui lòng thử lại.”",
+      "Nhân viên nhấn lại “Lưu sản phẩm” để thử lại và quay lại bước 3."
+     ],
+     "data": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Tên: Sữa rửa mặt dịu nhẹ CeraV; thương hiệu: CeraV; giá bán: 250000; giá thị trường: 300000; loại da: Da nhạy cảm"
+  },
+  "tests": [
+   {
+    "code": "TC-UC29.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động. Nhân viên đang ở trang Quản lý sản phẩm (Nhân viên).",
+    "du_lieu": "Tên: Sữa rửa mặt dịu nhẹ CeraV; thương hiệu: CeraV; giá bán: 250000; giá thị trường: 300000; loại da: Da nhạy cảm",
+    "mong_muon": "Lưu sản phẩm mới vào cơ sở dữ liệu, kèm ảnh tải lên nếu có. Hiển thị thông báo “Đã thêm sản phẩm thành công.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC29.1-02",
+    "tinh_huong": "Nhân viên đóng biểu mẫu hoặc quay lại danh sách mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Đóng biểu mẫu khi chưa nhấn lưu",
+    "mong_muon": "Hệ thống không ghi nhận sản phẩm mới. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC29.1-03",
+    "tinh_huong": "Mã sản phẩm hoặc tên sản phẩm bị bỏ trống",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Tên sản phẩm để trống",
+    "mong_muon": "Hệ thống báo lỗi “Mã sản phẩm và tên sản phẩm là bắt buộc.” Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC29.1-04",
+    "tinh_huong": "Giá bán không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Giá bán: 0",
+    "mong_muon": "Hệ thống báo lỗi “Giá bán phải lớn hơn 0.” Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC29.1-05",
+    "tinh_huong": "Giá thị trường không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Giá thị trường: -5000",
+    "mong_muon": "Hệ thống báo lỗi “Giá thị trường phải lớn hơn 0 nếu được nhập.” Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC29.1-06",
+    "tinh_huong": "Tên sản phẩm đã tồn tại",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Nhập tên trùng với một sản phẩm đang có",
+    "mong_muon": "Hệ thống báo lỗi “Tên sản phẩm đã tồn tại. Vui lòng nhập tên khác.” Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC29.1-07",
+    "tinh_huong": "Hệ thống không lưu được sản phẩm mới",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Không thể thêm sản phẩm. Vui lòng thử lại.” Nhân viên nhấn lại “Lưu sản phẩm” để thử lại và quay lại bước 3."
+   }
+  ]
+ },
+ "UC29.2": {
+  "spec": {
+   "code": "UC29.2",
+   "ten": "Sửa sản phẩm",
+   "mota": "Nhân viên sửa thông tin của một sản phẩm hiện có gồm tên, giá, thương hiệu, danh mục, dung tích, loại da, ảnh, mô tả, thành phần, hướng dẫn sử dụng và trạng thái hiển thị.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động và có sản phẩm cần chỉnh sửa trong danh sách. Nhân viên đang ở trang Quản lý sản phẩm (Nhân viên).",
+   "hau": "Thông tin sản phẩm được cập nhật và hiển thị đúng trong danh sách.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý sản phẩm (Nhân viên), nhấn “Sửa” ở sản phẩm cần chỉnh sửa.",
+     "2. Hiển thị biểu mẫu “Sửa sản phẩm” với thông tin hiện có (Tên sản phẩm, Giá bán, Thương hiệu, Danh mục, Dung tích, Trạng thái hiển thị, Ảnh hiện tại, Loại da, Ảnh mới, Mô tả, Thành phần, Hướng dẫn sử dụng)."
+    ],
+    [
+     "3. Chỉnh sửa thông tin cần thay đổi.",
+     ""
+    ],
+    [
+     "4. Nhấn “Lưu thay đổi”.",
+     "5. Kiểm tra sản phẩm tồn tại và danh mục được chọn là danh mục lá."
+    ],
+    [
+     "",
+     "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã cập nhật thông tin sản phẩm.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra không tìm thấy sản phẩm cần sửa.",
+     "xl": [
+      "Hệ thống báo lỗi “Không tìm thấy sản phẩm.” và quay về danh sách.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Mở sản phẩm đã bị xóa khỏi hệ thống",
+     "_o": "2.1"
+    },
+    {
+     "id": "3.1",
+     "dk": "Nhân viên đóng biểu mẫu hoặc quay lại danh sách mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Đóng biểu mẫu khi chưa nhấn lưu",
+     "_o": "3.1"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra danh mục được chọn không phải danh mục lá.",
+     "xl": [
+      "Hệ thống không lưu và hiển thị lại biểu mẫu kèm thông báo sản phẩm chỉ được gắn vào danh mục lá.",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Chọn danh mục cha Chăm sóc da mặt",
+     "_o": "4.1"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được thông tin sản phẩm.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể cập nhật sản phẩm.”",
+      "Nhân viên nhấn lại “Lưu thay đổi” để thử lại và quay lại bước 3."
+     ],
+     "data": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Sản phẩm SP001; giá bán đổi từ 250000 thành 230000; danh mục lá Sữa rửa mặt"
+  },
+  "tests": [
+   {
+    "code": "TC-UC29.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động và có sản phẩm cần chỉnh sửa trong danh sách. Nhân viên đang ở trang Quản lý sản phẩm (Nhân viên).",
+    "du_lieu": "Sản phẩm SP001; giá bán đổi từ 250000 thành 230000; danh mục lá Sữa rửa mặt",
+    "mong_muon": "Lưu thông tin đã cập nhật vào cơ sở dữ liệu. Hiển thị thông báo “Đã cập nhật thông tin sản phẩm.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC29.2-02",
+    "tinh_huong": "Không tìm thấy sản phẩm cần sửa",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Mở sản phẩm đã bị xóa khỏi hệ thống",
+    "mong_muon": "Hệ thống báo lỗi “Không tìm thấy sản phẩm.” và quay về danh sách. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC29.2-03",
+    "tinh_huong": "Nhân viên đóng biểu mẫu hoặc quay lại danh sách mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Đóng biểu mẫu khi chưa nhấn lưu",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC29.2-04",
+    "tinh_huong": "Danh mục được chọn không phải danh mục lá",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn danh mục cha Chăm sóc da mặt",
+    "mong_muon": "Hệ thống không lưu và hiển thị lại biểu mẫu kèm thông báo sản phẩm chỉ được gắn vào danh mục lá. Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC29.2-05",
+    "tinh_huong": "Hệ thống không lưu được thông tin sản phẩm",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Không thể cập nhật sản phẩm.” Nhân viên nhấn lại “Lưu thay đổi” để thử lại và quay lại bước 3."
+   }
+  ]
+ },
+ "UC29.3": {
+  "spec": {
+   "code": "UC29.3",
+   "ten": "Xóa sản phẩm",
+   "mota": "Nhân viên xóa mềm một sản phẩm bằng cách chuyển sản phẩm sang trạng thái không hoạt động. Dữ liệu đơn hàng, đánh giá và lịch sử vẫn được giữ.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động và có sản phẩm cần xóa trong danh sách. Nhân viên đang ở trang Quản lý sản phẩm.",
+   "hau": "Sản phẩm được chuyển sang trạng thái không hoạt động và không còn hiển thị ở cửa hàng. Dữ liệu lịch sử được giữ lại.",
+   "main": [
+    [
+     "1. Ở trang Quản lý sản phẩm, nhấn “Xóa” ở sản phẩm cần xử lý.",
+     "2. Hiển thị hộp thoại xác nhận “Bạn có chắc muốn xóa sản phẩm này không?”"
+    ],
+    [
+     "3. Đồng ý trong hộp thoại xác nhận.",
+     "4. Kiểm tra mã sản phẩm và quyền của người thao tác."
+    ],
+    [
+     "",
+     "5. Thực hiện xóa mềm bằng cách chuyển sản phẩm sang trạng thái không hoạt động."
+    ],
+    [
+     "",
+     "6. Hiển thị “Đã xóa sản phẩm.” và cập nhật danh sách sản phẩm."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Nhân viên không đồng ý trong hộp thoại xác nhận.",
+     "xl": [
+      "Hệ thống giữ nguyên dữ liệu và quay lại danh sách.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Chọn Hủy trong hộp thoại xác nhận"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không thực hiện được thao tác xóa mềm.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể xóa sản phẩm.” và giữ nguyên trạng thái sản phẩm.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ dữ liệu ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Sản phẩm SP001 đang hiển thị; đồng ý xóa trong hộp thoại xác nhận"
+  },
+  "tests": [
+   {
+    "code": "TC-UC29.3-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập bằng tài khoản đang hoạt động và có sản phẩm cần xóa trong danh sách. Nhân viên đang ở trang Quản lý sản phẩm.",
+    "du_lieu": "Sản phẩm SP001 đang hiển thị; đồng ý xóa trong hộp thoại xác nhận",
+    "mong_muon": "Thực hiện xóa mềm bằng cách chuyển sản phẩm sang trạng thái không hoạt động. Hiển thị “Đã xóa sản phẩm.” và cập nhật danh sách sản phẩm."
+   },
+   {
+    "code": "TC-UC29.3-02",
+    "tinh_huong": "Nhân viên không đồng ý trong hộp thoại xác nhận",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chọn Hủy trong hộp thoại xác nhận",
+    "mong_muon": "Hệ thống giữ nguyên dữ liệu và quay lại danh sách. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC29.3-03",
+    "tinh_huong": "Hệ thống không thực hiện được thao tác xóa mềm",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Không thể xóa sản phẩm.” và giữ nguyên trạng thái sản phẩm. Nhân viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC29.4": {
+  "spec": {
+   "code": "UC29.4",
+   "ten": "Ẩn hoặc hiện sản phẩm",
+   "mota": "Nhân viên ẩn một sản phẩm đang hiển thị hoặc hiện lại sản phẩm đang bị ẩn bằng nút trên danh sách, dữ liệu sản phẩm được giữ nguyên.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập, có sản phẩm cần đổi trạng thái hiển thị và đang ở trang Quản lý sản phẩm (Nhân viên).",
+   "hau": "Trạng thái hiển thị của sản phẩm được cập nhật theo lựa chọn, dữ liệu sản phẩm được giữ lại.",
+   "main": [
+    [
+     "1. Ở trang Quản lý sản phẩm (Nhân viên), nhấn “Ẩn” ở sản phẩm đang hiển thị.",
+     "2. Xác định sản phẩm được chọn và trạng thái hiển thị đích là ẩn."
+    ],
+    [
+     "",
+     "3. Kiểm tra mã sản phẩm hợp lệ."
+    ],
+    [
+     "",
+     "4. Lưu trạng thái hiển thị mới và giữ nguyên dữ liệu sản phẩm, sản phẩm bị ẩn không còn hiển thị ở cửa hàng."
+    ],
+    [
+     "",
+     "5. Hiển thị thông báo “Đã cập nhật trạng thái hiển thị sản phẩm.” và quay lại danh sách với bộ lọc cũ."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Nhân viên nhấn “Hiện” ở sản phẩm đang bị ẩn.",
+     "xl": [
+      "Hệ thống đặt trạng thái hiển thị đích là hiển thị.",
+      "Hệ thống tiếp tục bước 3."
+     ],
+     "data": "Sản phẩm đang ở trạng thái ẩn, nhấn nút Hiện"
+    }
+   ],
+   "exc": [
+    {
+     "id": "4.1",
+     "dk": "Hệ thống không lưu được trạng thái hiển thị mới.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể cập nhật trạng thái sản phẩm.” và giữ nguyên trạng thái cũ.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu"
+    }
+   ],
+   "tc_data": "Sản phẩm mã 12 đang hiển thị, nhấn Ẩn"
+  },
+  "tests": [
+   {
+    "code": "TC-UC29.4-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập, có sản phẩm cần đổi trạng thái hiển thị và đang ở trang Quản lý sản phẩm (Nhân viên).",
+    "du_lieu": "Sản phẩm mã 12 đang hiển thị, nhấn Ẩn",
+    "mong_muon": "Lưu trạng thái hiển thị mới và giữ nguyên dữ liệu sản phẩm, sản phẩm bị ẩn không còn hiển thị ở cửa hàng. Hiển thị thông báo “Đã cập nhật trạng thái hiển thị sản phẩm.” và quay lại danh sách với bộ lọc cũ."
+   },
+   {
+    "code": "TC-UC29.4-02",
+    "tinh_huong": "Nhân viên nhấn “Hiện” ở sản phẩm đang bị ẩn",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Sản phẩm đang ở trạng thái ẩn, nhấn nút Hiện",
+    "mong_muon": "Hệ thống đặt trạng thái hiển thị đích là hiển thị. Hệ thống tiếp tục bước 3."
+   },
+   {
+    "code": "TC-UC29.4-03",
+    "tinh_huong": "Hệ thống không lưu được trạng thái hiển thị mới",
+    "tien_dieu_kien": "Đã đến bước 4; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể cập nhật trạng thái sản phẩm.” và giữ nguyên trạng thái cũ. Nhân viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC30.1": {
+  "spec": {
+   "code": "UC30.1",
+   "ten": "Phản hồi đánh giá",
+   "mota": "Nhân viên viết hoặc sửa phản hồi của cửa hàng cho một đánh giá của khách hàng, tối đa 1000 từ.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập, có đánh giá cần phản hồi và đang ở trang Đánh giá sản phẩm.",
+   "hau": "Phản hồi của cửa hàng được lưu và hiển thị dưới đúng đánh giá.",
+   "main": [
+    [
+     "1. Ở giao diện trang Đánh giá sản phẩm, chọn đánh giá cần phản hồi trong danh sách.",
+     "2. Hiển thị chi tiết đánh giá (mã đánh giá, khách hàng, số sao, nội dung, sản phẩm) và biểu mẫu “Viết phản hồi” (hoặc “Sửa phản hồi” nếu đã có)."
+    ],
+    [
+     "3. Nhập nội dung phản hồi vào ô “Nhập phản hồi”.",
+     ""
+    ],
+    [
+     "4. Nhấn “Gửi phản hồi” (hoặc “Lưu thay đổi” khi sửa).",
+     "5. Kiểm tra nội dung phản hồi không để trống và không quá 1000 từ."
+    ],
+    [
+     "",
+     "6. Lưu phản hồi kèm tên nhân viên vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã phản hồi đánh giá.” và cập nhật chi tiết đánh giá."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Nhân viên chọn đánh giá khác hoặc rời khỏi trang mà không gửi.",
+     "xl": [
+      "Hệ thống không ghi nhận phản hồi.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Nhân viên nhập nội dung rồi chuyển sang trang khác, không nhấn Gửi"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra phản hồi quá 1000 từ.",
+     "xl": [
+      "Hệ thống báo lỗi “Nội dung phản hồi không được vượt quá 1000 từ.”",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Nội dung phản hồi dài 1001 từ"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra nội dung phản hồi để trống hoặc chỉ có khoảng trắng.",
+     "xl": [
+      "Hệ thống không lưu và yêu cầu nhập nội dung phản hồi.",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Nội dung phản hồi chỉ gồm các dấu cách"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được phản hồi.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể phản hồi đánh giá.” và cho phép nhấn lại nút gửi để thử lại.",
+      "Nhân viên quay lại bước 4."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu"
+    }
+   ],
+   "tc_data": "Đánh giá của khách Lan 5 sao; phản hồi: Cảm ơn bạn đã ủng hộ cửa hàng"
+  },
+  "tests": [
+   {
+    "code": "TC-UC30.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập, có đánh giá cần phản hồi và đang ở trang Đánh giá sản phẩm.",
+    "du_lieu": "Đánh giá của khách Lan 5 sao; phản hồi: Cảm ơn bạn đã ủng hộ cửa hàng",
+    "mong_muon": "Lưu phản hồi kèm tên nhân viên vào cơ sở dữ liệu. Hiển thị thông báo “Đã phản hồi đánh giá.” và cập nhật chi tiết đánh giá."
+   },
+   {
+    "code": "TC-UC30.1-02",
+    "tinh_huong": "Nhân viên chọn đánh giá khác hoặc rời khỏi trang mà không gửi",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhân viên nhập nội dung rồi chuyển sang trang khác, không nhấn Gửi",
+    "mong_muon": "Hệ thống không ghi nhận phản hồi. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC30.1-03",
+    "tinh_huong": "Phản hồi quá 1000 từ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Nội dung phản hồi dài 1001 từ",
+    "mong_muon": "Hệ thống báo lỗi “Nội dung phản hồi không được vượt quá 1000 từ.” Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC30.1-04",
+    "tinh_huong": "Nội dung phản hồi để trống hoặc chỉ có khoảng trắng",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Nội dung phản hồi chỉ gồm các dấu cách",
+    "mong_muon": "Hệ thống không lưu và yêu cầu nhập nội dung phản hồi. Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC30.1-05",
+    "tinh_huong": "Hệ thống không lưu được phản hồi",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể phản hồi đánh giá.” và cho phép nhấn lại nút gửi để thử lại. Nhân viên quay lại bước 4."
+   }
+  ]
+ },
+ "UC31.1": {
+  "spec": {
+   "code": "UC31.1",
+   "ten": "Trả lời câu hỏi sản phẩm",
+   "mota": "Nhân viên hoặc quản trị viên trả lời hoặc sửa câu trả lời cho câu hỏi của khách hàng về sản phẩm ngay trên danh sách hỏi đáp.",
+   "actor": "Nhân viên, Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên hoặc quản trị viên đã đăng nhập, có câu hỏi sản phẩm cần trả lời và đang ở trang Hỏi đáp sản phẩm.",
+   "hau": "Câu trả lời được lưu và hiển thị cho đúng câu hỏi sản phẩm.",
+   "main": [
+    [
+     "1. Ở giao diện trang Hỏi đáp sản phẩm, chọn câu hỏi cần trả lời (có thể lọc “Chưa trả lời”).",
+     "2. Hiển thị câu hỏi, sản phẩm liên quan và ô trả lời “Nhập nội dung phản hồi...”."
+    ],
+    [
+     "3. Nhập nội dung trả lời câu hỏi.",
+     ""
+    ],
+    [
+     "4. Bấm “Gửi trả lời” hoặc “Lưu thay đổi” nếu câu hỏi đã có phản hồi.",
+     "5. Kiểm tra vai trò, mã câu hỏi dương và nội dung trả lời sau khi bỏ khoảng trắng."
+    ],
+    [
+     "",
+     "6. Lưu nội dung trả lời, thời gian và người trả lời. Đặt câu hỏi ở trạng thái hiển thị trên tab “Hỏi đáp”."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã trả lời câu hỏi.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Nhân viên chọn câu hỏi khác hoặc rời khỏi trang mà không gửi.",
+     "xl": [
+      "Hệ thống không ghi nhận câu trả lời.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Nhập nội dung rồi chuyển sang trang khác, không nhấn Gửi"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra nội dung trả lời để trống hoặc chỉ có khoảng trắng.",
+     "xl": [
+      "Hệ thống yêu cầu nhập nội dung và không lưu.",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Nội dung trả lời để trống"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra mã câu hỏi không hợp lệ.",
+     "xl": [
+      "Hệ thống không lưu và báo lỗi “Không thể trả lời câu hỏi.” khi quay về danh sách.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Mã câu hỏi: 0"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được câu trả lời.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể trả lời câu hỏi.” và cho phép nhấn lại nút gửi để thử lại.",
+      "Nhân viên quay lại bước 4."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu"
+    }
+   ],
+   "tc_data": "Câu hỏi của khách về kem chống nắng; trả lời: Sản phẩm phù hợp da dầu"
+  },
+  "tests": [
+   {
+    "code": "TC-UC31.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên hoặc quản trị viên đã đăng nhập, có câu hỏi sản phẩm cần trả lời và đang ở trang Hỏi đáp sản phẩm.",
+    "du_lieu": "Câu hỏi của khách về kem chống nắng; trả lời: Sản phẩm phù hợp da dầu",
+    "mong_muon": "Lưu nội dung trả lời, thời gian và người trả lời. Đặt câu hỏi ở trạng thái hiển thị trên tab “Hỏi đáp”. Hiển thị thông báo “Đã trả lời câu hỏi.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC31.1-02",
+    "tinh_huong": "Nhân viên chọn câu hỏi khác hoặc rời khỏi trang mà không gửi",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhập nội dung rồi chuyển sang trang khác, không nhấn Gửi",
+    "mong_muon": "Hệ thống không ghi nhận câu trả lời. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC31.1-03",
+    "tinh_huong": "Nội dung trả lời để trống hoặc chỉ có khoảng trắng",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Nội dung trả lời để trống",
+    "mong_muon": "Hệ thống yêu cầu nhập nội dung và không lưu. Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC31.1-04",
+    "tinh_huong": "Mã câu hỏi không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Mã câu hỏi: 0",
+    "mong_muon": "Hệ thống không lưu và báo lỗi “Không thể trả lời câu hỏi.” khi quay về danh sách. Nhân viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC31.1-05",
+    "tinh_huong": "Hệ thống không lưu được câu trả lời",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể trả lời câu hỏi.” và cho phép nhấn lại nút gửi để thử lại. Nhân viên quay lại bước 4."
+   }
+  ]
+ },
+ "UC31.2": {
+  "spec": {
+   "code": "UC31.2",
+   "ten": "Ẩn câu hỏi",
+   "mota": "Nhân viên hoặc quản trị viên ẩn một câu hỏi sản phẩm không phù hợp khỏi trang sản phẩm bằng nút “Ẩn” trên danh sách hỏi đáp.",
+   "actor": "Nhân viên, Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên hoặc quản trị viên đã đăng nhập, có câu hỏi cần ẩn và đang ở trang Hỏi đáp sản phẩm.",
+   "hau": "Câu hỏi được đặt ở trạng thái đã ẩn và không hiển thị công khai.",
+   "main": [
+    [
+     "1. Ở giao diện trang Hỏi đáp sản phẩm, nhấn “Ẩn” ở câu hỏi cần xử lý.",
+     "2. Hiển thị hộp thoại xác nhận “Bạn có chắc muốn ẩn câu hỏi này không?”."
+    ],
+    [
+     "3. Đồng ý trong hộp thoại xác nhận.",
+     "4. Kiểm tra mã câu hỏi và quyền của người thao tác."
+    ],
+    [
+     "",
+     "5. Chuyển trạng thái câu hỏi sang ẩn. Câu hỏi ngừng xuất hiện trên tab “Hỏi đáp” của sản phẩm."
+    ],
+    [
+     "",
+     "6. Hiển thị thông báo “Đã ẩn câu hỏi.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Nhân viên không đồng ý hộp thoại xác nhận.",
+     "xl": [
+      "Hệ thống giữ nguyên câu hỏi.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Chọn Hủy trong hộp thoại xác nhận"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không cập nhật được trạng thái câu hỏi.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể ẩn câu hỏi.” và giữ nguyên trạng thái câu hỏi.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu"
+    }
+   ],
+   "tc_data": "Câu hỏi mã 8 có nội dung quảng cáo, chọn đồng ý ẩn"
+  },
+  "tests": [
+   {
+    "code": "TC-UC31.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên hoặc quản trị viên đã đăng nhập, có câu hỏi cần ẩn và đang ở trang Hỏi đáp sản phẩm.",
+    "du_lieu": "Câu hỏi mã 8 có nội dung quảng cáo, chọn đồng ý ẩn",
+    "mong_muon": "Chuyển trạng thái câu hỏi sang ẩn. Câu hỏi ngừng xuất hiện trên tab “Hỏi đáp” của sản phẩm. Hiển thị thông báo “Đã ẩn câu hỏi.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC31.2-02",
+    "tinh_huong": "Nhân viên không đồng ý hộp thoại xác nhận",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chọn Hủy trong hộp thoại xác nhận",
+    "mong_muon": "Hệ thống giữ nguyên câu hỏi. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC31.2-03",
+    "tinh_huong": "Hệ thống không cập nhật được trạng thái câu hỏi",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể ẩn câu hỏi.” và giữ nguyên trạng thái câu hỏi. Nhân viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC32.1": {
+  "spec": {
+   "code": "UC32.1",
+   "ten": "Trả lời tin nhắn khách hàng",
+   "mota": "Nhân viên trả lời tin nhắn của khách hàng trong hội thoại hỗ trợ trên trang Chat hỗ trợ.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập, có hội thoại khách hàng cần xử lý và đang ở trang Chat hỗ trợ.",
+   "hau": "Tin nhắn phản hồi được lưu vào đúng hội thoại và hiển thị cho khách hàng.",
+   "main": [
+    [
+     "1. Ở giao diện trang Chat hỗ trợ, chọn hội thoại của khách hàng cần trả lời.",
+     "2. Hiển thị lịch sử hội thoại và ô “Nhập câu trả lời tư vấn khách hàng...”."
+    ],
+    [
+     "3. Nhập nội dung trả lời khách hàng.",
+     ""
+    ],
+    [
+     "4. Nhấn “Gửi”.",
+     "5. Kiểm tra đã chọn hội thoại và nội dung tin nhắn không để trống."
+    ],
+    [
+     "",
+     "6. Lưu tin nhắn phản hồi vào đúng hội thoại."
+    ],
+    [
+     "",
+     "7. Cập nhật lịch sử hội thoại và xóa ô soạn sau khi lưu thành công."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Nhân viên chọn hội thoại khác hoặc rời khỏi trang mà không gửi.",
+     "xl": [
+      "Hệ thống không ghi nhận phản hồi.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Nhập nội dung rồi chuyển sang hội thoại khác, không nhấn Gửi"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra nội dung tin nhắn để trống hoặc chỉ có khoảng trắng.",
+     "xl": [
+      "Hệ thống không gửi tin nhắn và yêu cầu nhập nội dung.",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Nội dung tin nhắn chỉ gồm các dấu cách"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra chưa chọn hội thoại nào.",
+     "xl": [
+      "Hệ thống không cho gửi và yêu cầu chọn một hội thoại trong danh sách.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Chưa chọn hội thoại nào ở danh sách"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được tin nhắn phản hồi.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể gửi phản hồi.” và giữ nội dung đã nhập để gửi lại.",
+      "Nhân viên quay lại bước 4."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu"
+    }
+   ],
+   "tc_data": "Hội thoại của khách Lan; nội dung: Bạn dùng sản phẩm này buổi tối nhé"
+  },
+  "tests": [
+   {
+    "code": "TC-UC32.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập, có hội thoại khách hàng cần xử lý và đang ở trang Chat hỗ trợ.",
+    "du_lieu": "Hội thoại của khách Lan; nội dung: Bạn dùng sản phẩm này buổi tối nhé",
+    "mong_muon": "Lưu tin nhắn phản hồi vào đúng hội thoại. Cập nhật lịch sử hội thoại và xóa ô soạn sau khi lưu thành công."
+   },
+   {
+    "code": "TC-UC32.1-02",
+    "tinh_huong": "Nhân viên chọn hội thoại khác hoặc rời khỏi trang mà không gửi",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhập nội dung rồi chuyển sang hội thoại khác, không nhấn Gửi",
+    "mong_muon": "Hệ thống không ghi nhận phản hồi. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC32.1-03",
+    "tinh_huong": "Nội dung tin nhắn để trống hoặc chỉ có khoảng trắng",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Nội dung tin nhắn chỉ gồm các dấu cách",
+    "mong_muon": "Hệ thống không gửi tin nhắn và yêu cầu nhập nội dung. Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC32.1-04",
+    "tinh_huong": "Chưa chọn hội thoại nào",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chưa chọn hội thoại nào ở danh sách",
+    "mong_muon": "Hệ thống không cho gửi và yêu cầu chọn một hội thoại trong danh sách. Nhân viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC32.1-05",
+    "tinh_huong": "Hệ thống không lưu được tin nhắn phản hồi",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể gửi phản hồi.” và giữ nội dung đã nhập để gửi lại. Nhân viên quay lại bước 4."
+   }
+  ]
+ },
+ "UC32.2": {
+  "spec": {
+   "code": "UC32.2",
+   "ten": "Xem lịch sử hội thoại",
+   "mota": "Nhân viên xem lịch sử các tin nhắn của khách hàng và của nhân viên trong một hội thoại hỗ trợ.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập, có hội thoại khách hàng và đang ở trang Chat hỗ trợ.",
+   "hau": "Lịch sử hội thoại được hiển thị, thao tác xem không làm thay đổi dữ liệu nghiệp vụ.",
+   "main": [
+    [
+     "1. Ở giao diện trang Chat hỗ trợ, chọn hội thoại cần xem lịch sử.",
+     "2. Truy vấn các tin nhắn của hội thoại được chọn."
+    ],
+    [
+     "",
+     "3. Hiển thị tin nhắn của khách hàng, tin nhắn của nhân viên và thời gian gửi."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Hệ thống kiểm tra danh sách chưa có hội thoại nào.",
+     "xl": [
+      "Hệ thống hiển thị “Chưa có cuộc hội thoại nào.” và vùng “Chưa chọn cuộc hội thoại”.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Chưa có khách nào gửi tin nhắn"
+    },
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra hội thoại chưa có tin nhắn.",
+     "xl": [
+      "Hệ thống hiển thị “Chưa có tin nhắn nào trong cuộc hội thoại này.” trong khung lịch sử.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Hội thoại vừa tạo, chưa có tin nhắn"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.2",
+     "dk": "Hệ thống không tải được lịch sử hội thoại.",
+     "xl": [
+      "Hệ thống giữ nguyên nội dung đang hiển thị và thử cập nhật lại ở lần sau.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi truy vấn"
+    }
+   ],
+   "tc_data": "Hội thoại của khách Lan có 6 tin nhắn"
+  },
+  "tests": [
+   {
+    "code": "TC-UC32.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập, có hội thoại khách hàng và đang ở trang Chat hỗ trợ.",
+    "du_lieu": "Hội thoại của khách Lan có 6 tin nhắn",
+    "mong_muon": "Truy vấn các tin nhắn của hội thoại được chọn. Hiển thị tin nhắn của khách hàng, tin nhắn của nhân viên và thời gian gửi."
+   },
+   {
+    "code": "TC-UC32.2-02",
+    "tinh_huong": "Danh sách chưa có hội thoại nào",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Chưa có khách nào gửi tin nhắn",
+    "mong_muon": "Hệ thống hiển thị “Chưa có cuộc hội thoại nào.” và vùng “Chưa chọn cuộc hội thoại”. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC32.2-03",
+    "tinh_huong": "Hội thoại chưa có tin nhắn",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Hội thoại vừa tạo, chưa có tin nhắn",
+    "mong_muon": "Hệ thống hiển thị “Chưa có tin nhắn nào trong cuộc hội thoại này.” trong khung lịch sử. Nhân viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC32.2-04",
+    "tinh_huong": "Hệ thống không tải được lịch sử hội thoại",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi truy vấn",
+    "mong_muon": "Hệ thống giữ nguyên nội dung đang hiển thị và thử cập nhật lại ở lần sau. Nhân viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC33.1": {
+  "spec": {
+   "code": "UC33.1",
+   "ten": "Ghim sản phẩm trong live",
+   "mota": "Nhân viên được phân công quản lý sản phẩm của phiên ghim một sản phẩm để hiển thị cho người xem phiên livestream.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập, được phân công quản lý sản phẩm của phiên đang điều hành và đang ở khối Sản phẩm của Live Studio.",
+   "hau": "Sản phẩm được ghim và hiển thị cho người xem trong đúng phiên.",
+   "main": [
+    [
+     "1. Trong tab Sản phẩm của Live Studio, chọn một dòng sản phẩm đã có trong phiên; chọn Thời lượng ghim mặc định.",
+     "2. Hiển thị các lựa chọn 5 phút, 10 phút, 15 phút hoặc Không giới hạn; mặc định giao diện là 10 phút."
+    ],
+    [
+     "3. Bấm “Ghim” trên dòng sản phẩm.",
+     "4. Kiểm tra quyền quản lý sản phẩm, mã phiên, mã sản phẩm, số lượng giới hạn và phiên chưa kết thúc."
+    ],
+    [
+     "",
+     "5. Lưu sản phẩm ghim và thời điểm hết ghim; làm mới danh sách, đồng bộ thông tin cho phòng xem."
+    ],
+    [
+     "",
+     "6. Hiển thị “Đã ghim sản phẩm #{mã sản phẩm} trong {số phút} phút.” hoặc “Đã ghim sản phẩm #{mã sản phẩm} không giới hạn thời gian.”"
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Nhân viên nhấn “Bỏ ghim”.",
+     "xl": [
+      "Hệ thống bỏ sản phẩm đang ghim và báo “Đã bỏ ghim. Sản phẩm vẫn được giữ trong danh sách của phiên.”",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Sản phẩm đang được ghim, nhấn Bỏ ghim"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra thiếu phiên, sản phẩm hoặc số lượng dưới 1.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng chọn phiên, sản phẩm và nhập số lượng bán tối đa.”",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Dòng sản phẩm có số lượng giới hạn bằng 0"
+    },
+    {
+     "id": "4.2",
+     "dk": "Hệ thống kiểm tra nhân viên chưa được phân công quản lý sản phẩm của phiên.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn chưa được phân công quản lý sản phẩm của phiên này.”",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Nhân viên chưa được gán quyền quản lý sản phẩm của phiên"
+    },
+    {
+     "id": "4.3",
+     "dk": "Hệ thống kiểm tra phiên đã kết thúc.",
+     "xl": [
+      "Hệ thống báo lỗi “Phiên LiveStream này đã KẾT THÚC. Không thể ghim sản phẩm mới!”",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Phiên livestream ở trạng thái đã kết thúc"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không lưu được sản phẩm ghim.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể chọn sản phẩm” và làm mới danh sách.",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu"
+    }
+   ],
+   "tc_data": "Phiên live đang diễn ra; sản phẩm mã 15; thời lượng 10 phút"
+  },
+  "tests": [
+   {
+    "code": "TC-UC33.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập, được phân công quản lý sản phẩm của phiên đang điều hành và đang ở khối Sản phẩm của Live Studio.",
+    "du_lieu": "Phiên live đang diễn ra; sản phẩm mã 15; thời lượng 10 phút",
+    "mong_muon": "Lưu sản phẩm ghim và thời điểm hết ghim; làm mới danh sách, đồng bộ thông tin cho phòng xem. Hiển thị “Đã ghim sản phẩm #{mã sản phẩm} trong {số phút} phút.” hoặc “Đã ghim sản phẩm #{mã sản phẩm} không giới hạn thời gian.”"
+   },
+   {
+    "code": "TC-UC33.1-02",
+    "tinh_huong": "Nhân viên nhấn “Bỏ ghim”",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Sản phẩm đang được ghim, nhấn Bỏ ghim",
+    "mong_muon": "Hệ thống bỏ sản phẩm đang ghim và báo “Đã bỏ ghim. Sản phẩm vẫn được giữ trong danh sách của phiên.” Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC33.1-03",
+    "tinh_huong": "Thiếu phiên, sản phẩm hoặc số lượng dưới 1",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Dòng sản phẩm có số lượng giới hạn bằng 0",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng chọn phiên, sản phẩm và nhập số lượng bán tối đa.” Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC33.1-04",
+    "tinh_huong": "Nhân viên chưa được phân công quản lý sản phẩm của phiên",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Nhân viên chưa được gán quyền quản lý sản phẩm của phiên",
+    "mong_muon": "Hệ thống báo lỗi “Bạn chưa được phân công quản lý sản phẩm của phiên này.” Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC33.1-05",
+    "tinh_huong": "Phiên đã kết thúc",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Phiên livestream ở trạng thái đã kết thúc",
+    "mong_muon": "Hệ thống báo lỗi “Phiên LiveStream này đã KẾT THÚC. Không thể ghim sản phẩm mới!” Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC33.1-06",
+    "tinh_huong": "Hệ thống không lưu được sản phẩm ghim",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể chọn sản phẩm” và làm mới danh sách. Nhân viên quay lại bước 3."
+   }
+  ]
+ },
+ "UC33.2": {
+  "spec": {
+   "code": "UC33.2",
+   "ten": "Thêm deal trong live",
+   "mota": "Nhân viên được phân công quản lý sản phẩm của phiên thêm một sản phẩm vào danh sách ưu đãi của phiên livestream với giá ưu đãi và số lượng mở bán.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập, được phân công quản lý sản phẩm của phiên đang điều hành và đang ở khối Sản phẩm của Live Studio.",
+   "hau": "Deal được lưu và hiển thị trong phiên theo thời gian có hiệu lực.",
+   "main": [
+    [
+     "1. Mở “Thêm sản phẩm vào phiên” trong tab Sản phẩm của Studio.",
+     "2. Hiển thị ô “Tìm sản phẩm theo tên, thương hiệu hoặc mã”, giá bán hiện tại, giá ưu đãi, số lượng giới hạn và thời lượng."
+    ],
+    [
+     "3. Tìm và chọn một sản phẩm; nhập Giá ưu đãi trong Live (VNĐ), Số lượng giới hạn và thời lượng.",
+     ""
+    ],
+    [
+     "4. Bấm “Thêm vào Live”.",
+     "5. Kiểm tra quyền quản lý sản phẩm, sản phẩm còn bán và số lượng giới hạn không vượt kho."
+    ],
+    [
+     "",
+     "6. Thêm deal của phiên; làm mới danh sách sản phẩm và đồng bộ thay đổi với phòng xem."
+    ],
+    [
+     "",
+     "7. Studio hiển thị “Đã thêm sản phẩm vào phiên. Nguồn video hiện tại được giữ nguyên.”; xóa lựa chọn sản phẩm trong biểu mẫu."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra chưa có sản phẩm, giá hoặc số lượng hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Hãy chọn sản phẩm, nhập giá Live và số lượng bán hợp lệ.”",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Chưa chọn sản phẩm, số lượng giới hạn: 0"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra nhân viên chưa được phân công quản lý sản phẩm của phiên.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn chưa được phân công quản lý sản phẩm của phiên này.”",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Nhân viên chưa được gán quyền quản lý sản phẩm của phiên"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra sản phẩm ngừng bán hoặc số lượng live vượt tồn kho.",
+     "xl": [
+      "Hệ thống báo lỗi “Sản phẩm không còn bán hoặc số lượng Live vượt tồn kho hiện tại.”",
+      "Nhân viên quay lại bước 3."
+     ],
+     "data": "Sản phẩm tồn kho 5, số lượng giới hạn nhập 20"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được sản phẩm vào phiên.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể thêm sản phẩm.” và không thêm deal.",
+      "Nhân viên quay lại bước 4."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu"
+    }
+   ],
+   "tc_data": "Sản phẩm Serum B5; giá ưu đãi 199000; số lượng giới hạn 20; thời lượng 15 phút"
+  },
+  "tests": [
+   {
+    "code": "TC-UC33.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập, được phân công quản lý sản phẩm của phiên đang điều hành và đang ở khối Sản phẩm của Live Studio.",
+    "du_lieu": "Sản phẩm Serum B5; giá ưu đãi 199000; số lượng giới hạn 20; thời lượng 15 phút",
+    "mong_muon": "Thêm deal của phiên; làm mới danh sách sản phẩm và đồng bộ thay đổi với phòng xem. Studio hiển thị “Đã thêm sản phẩm vào phiên. Nguồn video hiện tại được giữ nguyên.”; xóa lựa chọn sản phẩm trong biểu mẫu."
+   },
+   {
+    "code": "TC-UC33.2-02",
+    "tinh_huong": "Chưa có sản phẩm, giá hoặc số lượng hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chưa chọn sản phẩm, số lượng giới hạn: 0",
+    "mong_muon": "Hệ thống báo lỗi “Hãy chọn sản phẩm, nhập giá Live và số lượng bán hợp lệ.” Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC33.2-03",
+    "tinh_huong": "Nhân viên chưa được phân công quản lý sản phẩm của phiên",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Nhân viên chưa được gán quyền quản lý sản phẩm của phiên",
+    "mong_muon": "Hệ thống báo lỗi “Bạn chưa được phân công quản lý sản phẩm của phiên này.” Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC33.2-04",
+    "tinh_huong": "Sản phẩm ngừng bán hoặc số lượng live vượt tồn kho",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Sản phẩm tồn kho 5, số lượng giới hạn nhập 20",
+    "mong_muon": "Hệ thống báo lỗi “Sản phẩm không còn bán hoặc số lượng Live vượt tồn kho hiện tại.” Nhân viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC33.2-05",
+    "tinh_huong": "Hệ thống không lưu được sản phẩm vào phiên",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể thêm sản phẩm.” và không thêm deal. Nhân viên quay lại bước 4."
+   }
+  ]
+ },
+ "UC33.3": {
+  "spec": {
+   "code": "UC33.3",
+   "ten": "Xóa deal trong live",
+   "mota": "Nhân viên được phân công quản lý sản phẩm của phiên gỡ một deal khỏi danh sách ưu đãi của phiên livestream.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập, có deal cần gỡ trong phiên được phân công và đang ở khối Sản phẩm của Live Studio.",
+   "hau": "Deal được gỡ khỏi danh sách ưu đãi của phiên.",
+   "main": [
+    [
+     "1. Bấm biểu tượng gỡ trên dòng sản phẩm trong tab Sản phẩm của Studio.",
+     "2. Mở xác nhận “Xóa deal này khỏi phiên?”."
+    ],
+    [
+     "3. Chấp nhận xác nhận.",
+     "4. Kiểm tra vai trò và quyền quản lý sản phẩm của phiên, rồi xóa deal theo mã."
+    ],
+    [
+     "",
+     "5. Tải lại danh sách và đồng bộ thay đổi với phòng xem."
+    ],
+    [
+     "",
+     "6. Dòng deal không còn trong danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Nhân viên không đồng ý hộp xác nhận.",
+     "xl": [
+      "Hệ thống không xóa deal.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Chọn Hủy trong hộp xác nhận",
+     "_o": "3.1"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra nhân viên không có quyền quản lý sản phẩm của phiên.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn chưa được phân công quản lý sản phẩm của phiên này.” và giữ nguyên deal.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Nhân viên chưa được gán quyền quản lý sản phẩm của phiên",
+     "_o": "4.1"
+    }
+   ],
+   "exc": [
+    {
+     "id": "4.2",
+     "dk": "Hệ thống không xóa được deal.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể xóa deal.” và giữ nguyên deal.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi xóa",
+     "_o": "4.2"
+    }
+   ],
+   "tc_data": "Deal của sản phẩm Serum B5 trong phiên đang điều hành, chọn đồng ý xóa"
+  },
+  "tests": [
+   {
+    "code": "TC-UC33.3-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập, có deal cần gỡ trong phiên được phân công và đang ở khối Sản phẩm của Live Studio.",
+    "du_lieu": "Deal của sản phẩm Serum B5 trong phiên đang điều hành, chọn đồng ý xóa",
+    "mong_muon": "Tải lại danh sách và đồng bộ thay đổi với phòng xem. Dòng deal không còn trong danh sách."
+   },
+   {
+    "code": "TC-UC33.3-02",
+    "tinh_huong": "Nhân viên không đồng ý hộp xác nhận",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chọn Hủy trong hộp xác nhận",
+    "mong_muon": "Hệ thống không xóa deal. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC33.3-03",
+    "tinh_huong": "Nhân viên không có quyền quản lý sản phẩm của phiên",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Nhân viên chưa được gán quyền quản lý sản phẩm của phiên",
+    "mong_muon": "Hệ thống báo lỗi “Bạn chưa được phân công quản lý sản phẩm của phiên này.” và giữ nguyên deal. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC33.3-04",
+    "tinh_huong": "Hệ thống không xóa được deal",
+    "tien_dieu_kien": "Đã đến bước 4; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi xóa",
+    "mong_muon": "Hệ thống báo lỗi “Không thể xóa deal.” và giữ nguyên deal. Nhân viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC34": {
+  "spec": {
+   "code": "UC34",
+   "ten": "Xem dashboard và báo cáo thống kê",
+   "mota": "Quản trị viên xem số liệu tổng quan theo khoảng ngày trên dashboard, mở trang báo cáo doanh thu và xuất báo cáo Excel.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập và đang ở dashboard quản trị.",
+   "hau": "Số liệu hoặc tệp báo cáo Excel phù hợp với khoảng ngày đã chọn.",
+   "main": [
+    [
+     "1. Ở giao diện dashboard quản trị, chọn Từ ngày, Đến ngày và nhấn “Xem dữ liệu”.",
+     "2. Kiểm tra khoảng ngày và điều kiện thống kê."
+    ],
+    [
+     "",
+     "3. Tổng hợp đơn hàng, doanh thu và sản phẩm bán chạy."
+    ],
+    [
+     "",
+     "4. Hiển thị bảng và biểu đồ theo bộ lọc."
+    ],
+    [
+     "5. Nhấn “Chi tiết” để mở trang báo cáo, lọc bằng “Lọc Báo Cáo” rồi nhấn “Xuất Excel”.",
+     "6. Tạo tệp báo cáo Excel và tải về cho quản trị viên."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra khoảng ngày không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Ngày lọc không hợp lệ. Đang hiển thị lại 7 ngày gần nhất.” và hiển thị lại 7 ngày gần nhất.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Từ ngày: 31/02/2026"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra ngày kết thúc trước ngày bắt đầu.",
+     "xl": [
+      "Hệ thống báo lỗi “Khoảng thời gian không hợp lệ. Đang hiển thị lại 7 ngày gần nhất.”",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Từ ngày: 20/11/2026, Đến ngày: 10/11/2026"
+    },
+    {
+     "id": "2.3",
+     "dk": "Hệ thống kiểm tra khoảng ngày vượt 366 ngày.",
+     "xl": [
+      "Hệ thống báo lỗi “Dashboard chỉ cho phép xem tối đa 366 ngày mỗi lần.” và đưa bộ lọc về khoảng mặc định.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Từ ngày: 01/01/2025, Đến ngày: 30/11/2026"
+    },
+    {
+     "id": "3.1",
+     "dk": "Hệ thống kiểm tra khoảng đã chọn không có giao dịch.",
+     "xl": [
+      "Hệ thống hiển thị các tổng hợp bằng 0 và bảng không có dòng dữ liệu.",
+      "Hệ thống tiếp tục bước 4."
+     ],
+     "data": "Khoảng ngày trong tháng chưa có đơn hàng nào"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra khoảng ngày ở trang báo cáo không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Ngày lọc báo cáo không hợp lệ.” hoặc “Khoảng thời gian chọn không hợp lệ.” và không xuất tệp.",
+      "Quản trị viên quay lại bước 5."
+     ],
+     "data": "Trang báo cáo: Từ ngày sau Đến ngày"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không tạo được tệp báo cáo.",
+     "xl": [
+      "Hệ thống không trả được tệp báo cáo và giữ nguyên kết quả đang xem.",
+      "Quản trị viên quay lại bước 5."
+     ],
+     "data": "Giả lập lỗi tạo tệp Excel"
+    }
+   ],
+   "tc_data": "Từ ngày: 01/11/2026, Đến ngày: 30/11/2026; xuất Excel báo cáo doanh thu tháng 11"
+  },
+  "tests": [
+   {
+    "code": "TC-UC34-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập và đang ở dashboard quản trị.",
+    "du_lieu": "Từ ngày: 01/11/2026, Đến ngày: 30/11/2026; xuất Excel báo cáo doanh thu tháng 11",
+    "mong_muon": "Hiển thị bảng và biểu đồ theo bộ lọc. Tạo tệp báo cáo Excel và tải về cho quản trị viên."
+   },
+   {
+    "code": "TC-UC34-02",
+    "tinh_huong": "Khoảng ngày không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Từ ngày: 31/02/2026",
+    "mong_muon": "Hệ thống báo lỗi “Ngày lọc không hợp lệ. Đang hiển thị lại 7 ngày gần nhất.” và hiển thị lại 7 ngày gần nhất. Quản trị viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC34-03",
+    "tinh_huong": "Ngày kết thúc trước ngày bắt đầu",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Từ ngày: 20/11/2026, Đến ngày: 10/11/2026",
+    "mong_muon": "Hệ thống báo lỗi “Khoảng thời gian không hợp lệ. Đang hiển thị lại 7 ngày gần nhất.” Quản trị viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC34-04",
+    "tinh_huong": "Khoảng ngày vượt 366 ngày",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Từ ngày: 01/01/2025, Đến ngày: 30/11/2026",
+    "mong_muon": "Hệ thống báo lỗi “Dashboard chỉ cho phép xem tối đa 366 ngày mỗi lần.” và đưa bộ lọc về khoảng mặc định. Quản trị viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC34-05",
+    "tinh_huong": "Khoảng đã chọn không có giao dịch",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Khoảng ngày trong tháng chưa có đơn hàng nào",
+    "mong_muon": "Hệ thống hiển thị các tổng hợp bằng 0 và bảng không có dòng dữ liệu. Hệ thống tiếp tục bước 4."
+   },
+   {
+    "code": "TC-UC34-06",
+    "tinh_huong": "Khoảng ngày ở trang báo cáo không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Trang báo cáo: Từ ngày sau Đến ngày",
+    "mong_muon": "Hệ thống báo lỗi “Ngày lọc báo cáo không hợp lệ.” hoặc “Khoảng thời gian chọn không hợp lệ.” và không xuất tệp. Quản trị viên quay lại bước 5."
+   },
+   {
+    "code": "TC-UC34-07",
+    "tinh_huong": "Hệ thống không tạo được tệp báo cáo",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi tạo tệp Excel",
+    "mong_muon": "Hệ thống không trả được tệp báo cáo và giữ nguyên kết quả đang xem. Quản trị viên quay lại bước 5."
+   }
+  ]
+ }
+}

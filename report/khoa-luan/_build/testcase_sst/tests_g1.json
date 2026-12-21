@@ -1,0 +1,1468 @@
+{
+ "UC01": {
+  "spec": {
+   "code": "UC01",
+   "ten": "Đăng ký tài khoản",
+   "mota": "Khách vãng lai đăng ký tài khoản khách hàng bằng email, mã captcha và mã OTP gửi về email.",
+   "actor": "Khách vãng lai",
+   "actor_phu": "Dịch vụ email",
+   "tien": "Khách vãng lai chưa đăng nhập và đang ở trang chủ.",
+   "hau": "Tài khoản khách hàng được tạo và giao diện Khảo sát da được mở.",
+   "main": [
+    [
+     "1. Chọn “Đăng ký” từ trang chủ.",
+     "2. Mở hộp thoại “Đăng ký tài khoản” với các nhóm “Thông tin tài khoản”, “Thông tin cá nhân”, “Xác thực email” và “Điều khoản và bảo mật”."
+    ],
+    [
+     "3. Nhập “Email”, “Mật khẩu”, “Xác nhận mật khẩu” và “Họ tên”. Có thể chọn “Giới tính” và ngày sinh (không bắt buộc). Nhập mã captcha đang hiển thị.",
+     ""
+    ],
+    [
+     "4. Bấm “Gửi mã OTP”.",
+     "5. Kiểm tra các trường ở bước 3, email, captcha, giới hạn yêu cầu và tài khoản trùng. Nếu gửi được mã, hiển thị “OTP đã được gửi tới email của bạn. Mã có hiệu lực trong 10 phút.” và nút “Gửi lại mã OTP” kèm số giây đếm ngược."
+    ],
+    [
+     "6. Nhập “Mã OTP (6 chữ số)”. Đánh dấu đồng ý với “Điều kiện giao dịch chung”, “Chính sách bảo mật thông tin” và chính sách xử lý dữ liệu cá nhân; có thể bật hoặc tắt ô nhận thông tin khuyến mãi qua email. Bấm “Đăng ký”.",
+     "7. Kiểm tra captcha và mã OTP theo email, hạn hiệu lực và số lần nhập sai, sau đó kiểm tra mật khẩu, xác nhận mật khẩu, hai mục đồng ý và email trùng."
+    ],
+    [
+     "",
+     "8. Tạo tài khoản với mật khẩu đã băm, mở trang Khảo sát da và hiển thị “Đăng ký thành công. Bạn có thể làm khảo sát để nhận gợi ý chính xác hơn.”"
+    ]
+   ],
+   "alt": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra thông tin bắt buộc bị bỏ trống hoặc sai định dạng.",
+     "xl": [
+      "Hệ thống hiển thị lỗi dưới trường tương ứng.",
+      "Khách vãng lai quay lại bước 3."
+     ],
+     "data": "Email: nguyenan.com; họ tên để trống",
+     "_o": "4.1"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra mật khẩu chưa đạt yêu cầu hoặc xác nhận mật khẩu không khớp.",
+     "xl": [
+      "Hệ thống báo lỗi “Mật khẩu chưa đáp ứng yêu cầu.” hoặc “Mật khẩu xác nhận không khớp.”",
+      "Khách vãng lai quay lại bước 3."
+     ],
+     "data": "Mật khẩu: 12345678",
+     "_o": "4.2"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra mã captcha nhập sai.",
+     "xl": [
+      "Hệ thống đổi mã captcha và báo lỗi “Captcha chưa đúng. Nhập mã mới đang hiển thị rồi gửi lại.”",
+      "Khách vãng lai quay lại bước 3."
+     ],
+     "data": "Mã captcha nhập khác mã đang hiển thị",
+     "_o": "4.3"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra email đã tồn tại.",
+     "xl": [
+      "Hệ thống báo lỗi “Email này đã tồn tại trong hệ thống.”",
+      "Khách vãng lai quay lại bước 3."
+     ],
+     "data": "Email đã có tài khoản",
+     "_o": "4.4"
+    },
+    {
+     "id": "5.5",
+     "dk": "Hệ thống kiểm tra khách yêu cầu gửi mã quá nhanh hoặc quá số lần cho phép.",
+     "xl": [
+      "Hệ thống báo “Bạn vừa yêu cầu OTP. Vui lòng chờ {số giây} giây rồi thử lại.” hoặc “Bạn thao tác quá nhiều lần. Vui lòng thử lại sau {số phút} phút.”",
+      "Khách vãng lai chờ hết thời gian và quay lại bước 3."
+     ],
+     "data": "Bấm Gửi mã OTP hai lần liên tiếp trong 10 giây",
+     "_o": "4.5"
+    },
+    {
+     "id": "7.1",
+     "dk": "Hệ thống kiểm tra mã OTP không đúng.",
+     "xl": [
+      "Hệ thống báo lỗi “OTP không đúng. Vui lòng kiểm tra lại email của bạn.”",
+      "Khách vãng lai quay lại bước 6."
+     ],
+     "data": "Mã OTP: 000000",
+     "_o": "6.1"
+    },
+    {
+     "id": "7.2",
+     "dk": "Hệ thống kiểm tra mã OTP đã hết hạn.",
+     "xl": [
+      "Hệ thống báo lỗi “OTP đã hết hạn. Vui lòng lấy mã mới.”",
+      "Khách vãng lai quay lại bước 3 để yêu cầu mã mới."
+     ],
+     "data": "Nhập mã OTP sau khi gửi hơn 10 phút",
+     "_o": "6.2"
+    },
+    {
+     "id": "7.3",
+     "dk": "Hệ thống kiểm tra khách đã nhập sai mã OTP đến lần thứ năm.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn đã nhập sai OTP quá nhiều lần. Vui lòng lấy mã OTP mới.”",
+      "Khách vãng lai quay lại bước 3 để yêu cầu mã mới."
+     ],
+     "data": "Nhập sai mã OTP 5 lần liên tiếp",
+     "_o": "6.3"
+    },
+    {
+     "id": "7.4",
+     "dk": "Hệ thống kiểm tra khách chưa đồng ý điều khoản hoặc chính sách dữ liệu.",
+     "xl": [
+      "Hệ thống báo lỗi “Xác nhận bạn đồng ý với điều khoản và chính sách bảo mật.”",
+      "Khách vãng lai quay lại bước 6."
+     ],
+     "data": "Không đánh dấu ô đồng ý điều khoản",
+     "_o": "6.4"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.6",
+     "dk": "Hệ thống không gửi được email chứa mã OTP.",
+     "xl": [
+      "Hệ thống báo không gửi được mã và cho phép gửi lại.",
+      "Khách vãng lai quay lại bước 3."
+     ],
+     "data": "Giả lập dịch vụ email ngừng hoạt động",
+     "_o": "4.6"
+    },
+    {
+     "id": "8.1",
+     "dk": "Hệ thống không tạo được tài khoản do lỗi hệ thống.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể tạo tài khoản lúc này. Vui lòng thử lại sau.”",
+      "Khách vãng lai quay lại bước 6."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu tài khoản",
+     "_o": "7.1"
+    }
+   ],
+   "tc_data": "Email: nguyenan@gmail.com; mật khẩu: Abcd@1234; họ tên: Nguyễn An; OTP nhận qua email"
+  },
+  "tests": [
+   {
+    "code": "TC-UC01-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách vãng lai chưa đăng nhập và đang ở trang chủ.",
+    "du_lieu": "Email: nguyenan@gmail.com; mật khẩu: Abcd@1234; họ tên: Nguyễn An; OTP nhận qua email",
+    "mong_muon": "Kiểm tra captcha và mã OTP theo email, hạn hiệu lực và số lần nhập sai, sau đó kiểm tra mật khẩu, xác nhận mật khẩu, hai mục đồng ý và email trùng. Tạo tài khoản với mật khẩu đã băm, mở trang Khảo sát da và hiển thị “Đăng ký thành công. Bạn có thể làm khảo sát để nhận gợi ý chính xác hơn.”"
+   },
+   {
+    "code": "TC-UC01-02",
+    "tinh_huong": "Thông tin bắt buộc bị bỏ trống hoặc sai định dạng",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Email: nguyenan.com; họ tên để trống",
+    "mong_muon": "Hệ thống hiển thị lỗi dưới trường tương ứng. Khách vãng lai quay lại bước 3."
+   },
+   {
+    "code": "TC-UC01-03",
+    "tinh_huong": "Mật khẩu chưa đạt yêu cầu hoặc xác nhận mật khẩu không khớp",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Mật khẩu: 12345678",
+    "mong_muon": "Hệ thống báo lỗi “Mật khẩu chưa đáp ứng yêu cầu.” hoặc “Mật khẩu xác nhận không khớp.” Khách vãng lai quay lại bước 3."
+   },
+   {
+    "code": "TC-UC01-04",
+    "tinh_huong": "Mã captcha nhập sai",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Mã captcha nhập khác mã đang hiển thị",
+    "mong_muon": "Hệ thống đổi mã captcha và báo lỗi “Captcha chưa đúng. Nhập mã mới đang hiển thị rồi gửi lại.” Khách vãng lai quay lại bước 3."
+   },
+   {
+    "code": "TC-UC01-05",
+    "tinh_huong": "Email đã tồn tại",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Email đã có tài khoản",
+    "mong_muon": "Hệ thống báo lỗi “Email này đã tồn tại trong hệ thống.” Khách vãng lai quay lại bước 3."
+   },
+   {
+    "code": "TC-UC01-06",
+    "tinh_huong": "Khách yêu cầu gửi mã quá nhanh hoặc quá số lần cho phép",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Bấm Gửi mã OTP hai lần liên tiếp trong 10 giây",
+    "mong_muon": "Hệ thống báo “Bạn vừa yêu cầu OTP. Vui lòng chờ {số giây} giây rồi thử lại.” hoặc “Bạn thao tác quá nhiều lần. Vui lòng thử lại sau {số phút} phút.” Khách vãng lai chờ hết thời gian và quay lại bước 3."
+   },
+   {
+    "code": "TC-UC01-07",
+    "tinh_huong": "Mã OTP không đúng",
+    "tien_dieu_kien": "Đã đến bước 7 của luồng chính.",
+    "du_lieu": "Mã OTP: 000000",
+    "mong_muon": "Hệ thống báo lỗi “OTP không đúng. Vui lòng kiểm tra lại email của bạn.” Khách vãng lai quay lại bước 6."
+   },
+   {
+    "code": "TC-UC01-08",
+    "tinh_huong": "Mã OTP đã hết hạn",
+    "tien_dieu_kien": "Đã đến bước 7 của luồng chính.",
+    "du_lieu": "Nhập mã OTP sau khi gửi hơn 10 phút",
+    "mong_muon": "Hệ thống báo lỗi “OTP đã hết hạn. Vui lòng lấy mã mới.” Khách vãng lai quay lại bước 3 để yêu cầu mã mới."
+   },
+   {
+    "code": "TC-UC01-09",
+    "tinh_huong": "Khách đã nhập sai mã OTP đến lần thứ năm",
+    "tien_dieu_kien": "Đã đến bước 7 của luồng chính.",
+    "du_lieu": "Nhập sai mã OTP 5 lần liên tiếp",
+    "mong_muon": "Hệ thống báo lỗi “Bạn đã nhập sai OTP quá nhiều lần. Vui lòng lấy mã OTP mới.” Khách vãng lai quay lại bước 3 để yêu cầu mã mới."
+   },
+   {
+    "code": "TC-UC01-10",
+    "tinh_huong": "Khách chưa đồng ý điều khoản hoặc chính sách dữ liệu",
+    "tien_dieu_kien": "Đã đến bước 7 của luồng chính.",
+    "du_lieu": "Không đánh dấu ô đồng ý điều khoản",
+    "mong_muon": "Hệ thống báo lỗi “Xác nhận bạn đồng ý với điều khoản và chính sách bảo mật.” Khách vãng lai quay lại bước 6."
+   },
+   {
+    "code": "TC-UC01-11",
+    "tinh_huong": "Hệ thống không gửi được email chứa mã OTP",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ email ngừng hoạt động",
+    "mong_muon": "Hệ thống báo không gửi được mã và cho phép gửi lại. Khách vãng lai quay lại bước 3."
+   },
+   {
+    "code": "TC-UC01-12",
+    "tinh_huong": "Hệ thống không tạo được tài khoản do lỗi hệ thống",
+    "tien_dieu_kien": "Đã đến bước 8; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu tài khoản",
+    "mong_muon": "Hệ thống báo lỗi “Không thể tạo tài khoản lúc này. Vui lòng thử lại sau.” Khách vãng lai quay lại bước 6."
+   }
+  ]
+ },
+ "UC02": {
+  "spec": {
+   "code": "UC02",
+   "ten": "Thực hiện khảo sát da",
+   "mota": "Khách vãng lai trả lời bộ 12 câu hỏi khảo sát để tạo hồ sơ da lưu theo email, dùng cho gợi ý sản phẩm.",
+   "actor": "Khách vãng lai (Khách hàng kế thừa)",
+   "actor_phu": "Không",
+   "tien": "Khách vãng lai vừa đăng ký xong (email đã được ghi nhận) hoặc khách hàng đã đăng nhập, và đang ở giao diện Khảo sát da.",
+   "hau": "Hồ sơ da được lưu theo email của khách và được dùng cho Gợi ý routine cùng các gợi ý theo hồ sơ.",
+   "main": [
+    [
+     "1. Sau khi đăng ký, ở giao diện Khảo sát da (SkinSyntax Skin Quiz), bắt đầu trả lời Phần 1.",
+     "2. Hiển thị bộ câu hỏi chia thành 4 phần: thông tin cơ bản, phân tích da, hoạt chất và ngân sách, thương hiệu và xuất xứ."
+    ],
+    [
+     "3. Trả lời từng phần bằng “Kế tiếp”, tích xác nhận lưu hồ sơ ở phần cuối rồi nhấn “Lưu hồ sơ AI”.",
+     "4. Kiểm tra các câu bắt buộc (giới tính, năm sinh, loại da, độ nhạy cảm, vấn đề da, thành phần cần tránh, ngân sách), năm sinh hợp lệ và việc xác nhận lưu."
+    ],
+    [
+     "",
+     "5. Lưu hồ sơ da theo email, báo “Cảm ơn bạn đã hoàn thành khảo sát. Dữ liệu đã được lưu để cải thiện gợi ý.” rồi chuyển đến trang Đăng nhập (nếu vừa đăng ký) hoặc trang Gợi ý routine (nếu đã đăng nhập)."
+    ],
+    [
+     "6. Đăng nhập nếu cần và mở trang Gợi ý routine để xem sản phẩm gợi ý theo hồ sơ vừa lưu.",
+     ""
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Khách vãng lai chọn “Bỏ qua”.",
+     "xl": [
+      "Hệ thống không lưu hồ sơ và báo “Bạn đã bỏ qua khảo sát. Có thể cập nhật lại sau bất kỳ lúc nào.”",
+      "Khách vãng lai kết thúc use case."
+     ],
+     "data": "Bấm Bỏ qua ở Phần 1",
+     "_o": "3.1"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra câu bắt buộc của phần đang trả lời chưa được chọn.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng chọn giới tính và năm sinh trước khi tiếp tục.” hoặc thông báo nhắc câu còn thiếu của phần đang mở.",
+      "Khách vãng lai quay lại bước 3."
+     ],
+     "data": "Phần 1: chưa chọn giới tính",
+     "_o": "4.1"
+    },
+    {
+     "id": "4.2",
+     "dk": "Hệ thống kiểm tra phiếu khảo sát thiếu câu bắt buộc hoặc chưa tích xác nhận lưu.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng trả lời đầy đủ, xác nhận lại dữ liệu và bấm Bỏ qua nếu chưa muốn lưu hồ sơ.”",
+      "Khách vãng lai quay lại bước 3."
+     ],
+     "data": "Không tích ô xác nhận lưu hồ sơ",
+     "_o": "4.2"
+    },
+    {
+     "id": "4.3",
+     "dk": "Hệ thống kiểm tra năm sinh không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Năm sinh không hợp lệ. Vui lòng chọn lại.”",
+      "Khách vãng lai quay lại bước 3."
+     ],
+     "data": "Năm sinh: 1850",
+     "_o": "4.3"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không lưu được hồ sơ da do lỗi hệ thống.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể lưu khảo sát. Vui lòng thử lại.” và giữ lại trang khảo sát.",
+      "Khách vãng lai quay lại bước 3."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu hồ sơ",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Giới tính: Nữ; năm sinh: 2001; loại da: da dầu; độ nhạy cảm: trung bình; vấn đề da: mụn; ngân sách: 200.000 đến 500.000 đồng; tích xác nhận lưu"
+  },
+  "tests": [
+   {
+    "code": "TC-UC02-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách vừa đăng ký xong hoặc đã đăng nhập, và đang ở giao diện Khảo sát da.",
+    "du_lieu": "Giới tính: Nữ; năm sinh: 2001; loại da: da dầu; độ nhạy cảm: trung bình; vấn đề da: mụn; ngân sách: 200.000 đến 500.000 đồng; tích xác nhận lưu",
+    "mong_muon": "Kiểm tra các câu bắt buộc (giới tính, năm sinh, loại da, độ nhạy cảm, vấn đề da, thành phần cần tránh, ngân sách), năm sinh hợp lệ và việc xác nhận lưu. Lưu hồ sơ da theo email, báo “Cảm ơn bạn đã hoàn thành khảo sát. Dữ liệu đã được lưu để cải thiện gợi ý.” rồi chuyển đến trang Đăng nhập (nếu vừa đăng ký) hoặc trang Gợi ý routine (nếu đã đăng nhập)."
+   },
+   {
+    "code": "TC-UC02-02",
+    "tinh_huong": "Khách vãng lai chọn “Bỏ qua”",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Bấm Bỏ qua ở Phần 1",
+    "mong_muon": "Hệ thống không lưu hồ sơ và báo “Bạn đã bỏ qua khảo sát. Có thể cập nhật lại sau bất kỳ lúc nào.” Khách vãng lai kết thúc use case."
+   },
+   {
+    "code": "TC-UC02-03",
+    "tinh_huong": "Câu bắt buộc của phần đang trả lời chưa được chọn",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Phần 1: chưa chọn giới tính",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng chọn giới tính và năm sinh trước khi tiếp tục.” hoặc thông báo nhắc câu còn thiếu của phần đang mở. Khách vãng lai quay lại bước 3."
+   },
+   {
+    "code": "TC-UC02-04",
+    "tinh_huong": "Phiếu khảo sát thiếu câu bắt buộc hoặc chưa tích xác nhận lưu",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Không tích ô xác nhận lưu hồ sơ",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng trả lời đầy đủ, xác nhận lại dữ liệu và bấm Bỏ qua nếu chưa muốn lưu hồ sơ.” Khách vãng lai quay lại bước 3."
+   },
+   {
+    "code": "TC-UC02-05",
+    "tinh_huong": "Năm sinh không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Năm sinh: 1850",
+    "mong_muon": "Hệ thống báo lỗi “Năm sinh không hợp lệ. Vui lòng chọn lại.” Khách vãng lai quay lại bước 3."
+   },
+   {
+    "code": "TC-UC02-06",
+    "tinh_huong": "Hệ thống không lưu được hồ sơ da do lỗi hệ thống",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu hồ sơ",
+    "mong_muon": "Hệ thống báo lỗi “Không thể lưu khảo sát. Vui lòng thử lại.” và giữ lại trang khảo sát. Khách vãng lai quay lại bước 3."
+   }
+  ]
+ },
+ "UC03": {
+  "spec": {
+   "code": "UC03",
+   "ten": "Tìm kiếm sản phẩm thông minh",
+   "mota": "Khách vãng lai tìm sản phẩm theo từ khóa, kết hợp bộ lọc danh mục, loại da, thương hiệu, khoảng giá, tình trạng còn hàng, giảm giá, đánh giá và cách sắp xếp.",
+   "actor": "Khách vãng lai",
+   "actor_phu": "Không",
+   "tien": "Danh mục sản phẩm có dữ liệu. Khách vãng lai đang ở trang Tra cứu.",
+   "hau": "Danh sách kết quả được hiển thị phân trang và từ khóa tìm kiếm được ghi vào lịch sử tìm kiếm.",
+   "main": [
+    [
+     "1. Ở giao diện trang tra cứu, nhập từ khóa vào ô tìm kiếm.",
+     "2. Hiển thị gợi ý từ khóa khi khách nhập từ 2 ký tự trở lên."
+    ],
+    [
+     "3. Chọn bộ lọc, cách sắp xếp và nhấn “Tìm”.",
+     "4. Kiểm tra từ khóa và bộ lọc, ghi từ khóa vào lịch sử tìm kiếm của phiên và truy vấn sản phẩm phù hợp."
+    ],
+    [
+     "",
+     "5. Hiển thị số kết quả và danh sách sản phẩm phân trang."
+    ],
+    [
+     "6. Chọn một sản phẩm để xem chi tiết.",
+     ""
+    ]
+   ],
+   "alt": [
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra không có sản phẩm khớp từ khóa và bộ lọc.",
+     "xl": [
+      "Hệ thống hiển thị “Không tìm thấy sản phẩm phù hợp” kèm các gợi ý thay thế nếu có.",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Từ khóa: xyzabc không có trong dữ liệu"
+    },
+    {
+     "id": "4.2",
+     "dk": "Hệ thống kiểm tra giá từ lớn hơn giá đến.",
+     "xl": [
+      "Hệ thống tự đổi chỗ hai giá trị rồi lọc sản phẩm.",
+      "Khách vãng lai tiếp tục bước 5."
+     ],
+     "data": "Giá từ: 500000; giá đến: 100000"
+    },
+    {
+     "id": "4.3",
+     "dk": "Hệ thống kiểm tra từ khóa có thể bị gõ sai.",
+     "xl": [
+      "Hệ thống hiển thị gợi ý “Có phải bạn muốn tìm” kèm từ khóa đã sửa và liên kết tìm chính xác từ khóa ban đầu.",
+      "Khách vãng lai quay lại bước 3."
+     ],
+     "data": "Từ khóa: sua rua mat"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống không tải được gợi ý từ khóa.",
+     "xl": [
+      "Hệ thống báo “Không thể tải dữ liệu tìm kiếm.” trong danh sách gợi ý.",
+      "Khách vãng lai quay lại bước 3."
+     ],
+     "data": "Giả lập dịch vụ gợi ý tìm kiếm ngừng hoạt động"
+    },
+    {
+     "id": "4.4",
+     "dk": "Hệ thống không dùng được dịch vụ sửa từ khóa hoặc gợi ý thay thế.",
+     "xl": [
+      "Hệ thống bỏ qua phần gợi ý tương ứng và giữ danh sách kết quả chính.",
+      "Khách vãng lai tiếp tục bước 5."
+     ],
+     "data": "Giả lập dịch vụ gợi ý thay thế ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Từ khóa: kem chống nắng; loại da: da dầu; sắp xếp: giá tăng dần"
+  },
+  "tests": [
+   {
+    "code": "TC-UC03-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Danh mục sản phẩm có dữ liệu. Khách vãng lai đang ở trang Tra cứu.",
+    "du_lieu": "Từ khóa: kem chống nắng; loại da: da dầu; sắp xếp: giá tăng dần",
+    "mong_muon": "Kiểm tra từ khóa và bộ lọc, ghi từ khóa vào lịch sử tìm kiếm của phiên và truy vấn sản phẩm phù hợp. Hiển thị số kết quả và danh sách sản phẩm phân trang."
+   },
+   {
+    "code": "TC-UC03-02",
+    "tinh_huong": "Không có sản phẩm khớp từ khóa và bộ lọc",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Từ khóa: xyzabc không có trong dữ liệu",
+    "mong_muon": "Hệ thống hiển thị “Không tìm thấy sản phẩm phù hợp” kèm các gợi ý thay thế nếu có. Khách vãng lai quay lại bước 1."
+   },
+   {
+    "code": "TC-UC03-03",
+    "tinh_huong": "Giá từ lớn hơn giá đến",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Giá từ: 500000; giá đến: 100000",
+    "mong_muon": "Hệ thống tự đổi chỗ hai giá trị rồi lọc sản phẩm. Khách vãng lai tiếp tục bước 5."
+   },
+   {
+    "code": "TC-UC03-04",
+    "tinh_huong": "Từ khóa có thể bị gõ sai",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Từ khóa: sua rua mat",
+    "mong_muon": "Hệ thống hiển thị gợi ý “Có phải bạn muốn tìm” kèm từ khóa đã sửa và liên kết tìm chính xác từ khóa ban đầu. Khách vãng lai quay lại bước 3."
+   },
+   {
+    "code": "TC-UC03-05",
+    "tinh_huong": "Hệ thống không tải được gợi ý từ khóa",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ gợi ý tìm kiếm ngừng hoạt động",
+    "mong_muon": "Hệ thống báo “Không thể tải dữ liệu tìm kiếm.” trong danh sách gợi ý. Khách vãng lai quay lại bước 3."
+   },
+   {
+    "code": "TC-UC03-06",
+    "tinh_huong": "Hệ thống không dùng được dịch vụ sửa từ khóa hoặc gợi ý thay thế",
+    "tien_dieu_kien": "Đã đến bước 4; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ gợi ý thay thế ngừng hoạt động",
+    "mong_muon": "Hệ thống bỏ qua phần gợi ý tương ứng và giữ danh sách kết quả chính. Khách vãng lai tiếp tục bước 5."
+   }
+  ]
+ },
+ "UC04": {
+  "spec": {
+   "code": "UC04",
+   "ten": "Xem sản phẩm theo danh mục",
+   "mota": "Khách vãng lai duyệt sản phẩm theo cây danh mục hoặc theo bộ sưu tập, rồi lọc và sắp xếp danh sách.",
+   "actor": "Khách vãng lai",
+   "actor_phu": "Không",
+   "tien": "Có danh mục đang chứa sản phẩm. Khách vãng lai đang ở giao diện Danh mục sản phẩm.",
+   "hau": "Danh sách sản phẩm thuộc danh mục hoặc bộ sưu tập đã chọn được hiển thị.",
+   "main": [
+    [
+     "1. Ở giao diện Danh mục sản phẩm, chọn danh mục cha hoặc danh mục con cần xem.",
+     "2. Truy vấn danh mục đã chọn và các sản phẩm đang hiển thị thuộc danh mục đó."
+    ],
+    [
+     "",
+     "3. Chuyển đến trang Tất cả sản phẩm đã lọc theo danh mục, hiển thị danh sách sản phẩm, số kết quả và phân trang."
+    ],
+    [
+     "4. Chọn bộ lọc hoặc cách sắp xếp.",
+     "5. Cập nhật danh sách theo lựa chọn."
+    ],
+    [
+     "6. Chọn sản phẩm để xem chi tiết.",
+     ""
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Khách vãng lai chọn một bộ sưu tập.",
+     "xl": [
+      "Hệ thống hiển thị các sản phẩm thuộc bộ sưu tập đã chọn.",
+      "Khách vãng lai tiếp tục bước 4."
+     ],
+     "data": "Chọn bộ sưu tập Chăm sóc da mùa hè"
+    },
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra không có danh mục nào đang chứa sản phẩm.",
+     "xl": [
+      "Hệ thống hiển thị “Chưa có danh mục nào đang có sản phẩm.” và gợi ý xem toàn bộ sản phẩm.",
+      "Khách vãng lai kết thúc use case."
+     ],
+     "data": "Tất cả danh mục đang không có sản phẩm hiển thị"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra danh mục kết hợp bộ lọc không còn kết quả.",
+     "xl": [
+      "Hệ thống hiển thị trạng thái không có sản phẩm phù hợp trong vùng danh sách.",
+      "Khách vãng lai quay lại bước 4."
+     ],
+     "data": "Danh mục Serum; thương hiệu không có sản phẩm trong danh mục"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.2",
+     "dk": "Hệ thống không tải được cây danh mục do lỗi hệ thống.",
+     "xl": [
+      "Hệ thống hiển thị cảnh báo “Hiện chưa thể tải danh mục sản phẩm. Vui lòng thử lại sau.”",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Danh mục cha: Chăm sóc da mặt; danh mục con: Sữa rửa mặt; sắp xếp: giá tăng dần"
+  },
+  "tests": [
+   {
+    "code": "TC-UC04-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Có danh mục đang chứa sản phẩm. Khách vãng lai đang ở giao diện Danh mục sản phẩm.",
+    "du_lieu": "Danh mục cha: Chăm sóc da mặt; danh mục con: Sữa rửa mặt; sắp xếp: giá tăng dần",
+    "mong_muon": "Chuyển đến trang Tất cả sản phẩm đã lọc theo danh mục, hiển thị danh sách sản phẩm, số kết quả và phân trang. Cập nhật danh sách theo lựa chọn."
+   },
+   {
+    "code": "TC-UC04-02",
+    "tinh_huong": "Khách vãng lai chọn một bộ sưu tập",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Chọn bộ sưu tập Chăm sóc da mùa hè",
+    "mong_muon": "Hệ thống hiển thị các sản phẩm thuộc bộ sưu tập đã chọn. Khách vãng lai tiếp tục bước 4."
+   },
+   {
+    "code": "TC-UC04-03",
+    "tinh_huong": "Không có danh mục nào đang chứa sản phẩm",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Tất cả danh mục đang không có sản phẩm hiển thị",
+    "mong_muon": "Hệ thống hiển thị “Chưa có danh mục nào đang có sản phẩm.” và gợi ý xem toàn bộ sản phẩm. Khách vãng lai kết thúc use case."
+   },
+   {
+    "code": "TC-UC04-04",
+    "tinh_huong": "Danh mục kết hợp bộ lọc không còn kết quả",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Danh mục Serum; thương hiệu không có sản phẩm trong danh mục",
+    "mong_muon": "Hệ thống hiển thị trạng thái không có sản phẩm phù hợp trong vùng danh sách. Khách vãng lai quay lại bước 4."
+   },
+   {
+    "code": "TC-UC04-05",
+    "tinh_huong": "Hệ thống không tải được cây danh mục do lỗi hệ thống",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống hiển thị cảnh báo “Hiện chưa thể tải danh mục sản phẩm. Vui lòng thử lại sau.” Khách vãng lai quay lại bước 1."
+   }
+  ]
+ },
+ "UC05": {
+  "spec": {
+   "code": "UC05",
+   "ten": "Xem chương trình Flash Sale",
+   "mota": "Khách vãng lai xem chương trình Flash Sale đang diễn ra, gồm thời gian còn lại, sản phẩm và giá ưu đãi, và sắp xếp ưu đãi theo nhu cầu.",
+   "actor": "Khách vãng lai",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã tạo và kích hoạt chương trình Flash Sale. Khách vãng lai đang ở giao diện trang Flash Sale.",
+   "hau": "Khách xem được tên chương trình, đồng hồ đếm ngược, giá ưu đãi và trạng thái của từng sản phẩm trong chương trình.",
+   "main": [
+    [
+     "1. Ở giao diện trang Flash Sale, xem chương trình đang diễn ra và chọn cách sắp xếp ưu đãi.",
+     "2. Kiểm tra thời gian và trạng thái chương trình."
+    ],
+    [
+     "",
+     "3. Hiển thị tên chương trình, đồng hồ “KẾT THÚC SAU”, các sản phẩm và giá ưu đãi."
+    ],
+    [
+     "4. Chọn một sản phẩm.",
+     "5. Hiển thị chi tiết sản phẩm cùng giá đang có hiệu lực."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra chưa có chương trình nào đang diễn ra.",
+     "xl": [
+      "Hệ thống hiển thị “Hiện chưa có chương trình Flash Sale đang diễn ra” kèm chương trình sắp diễn ra nếu có.",
+      "Khách vãng lai kết thúc use case."
+     ],
+     "data": "Không có chương trình Flash Sale nào đang kích hoạt"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra chương trình đã kết thúc hoặc đang bị tắt.",
+     "xl": [
+      "Hệ thống không hiển thị giá ưu đãi đã hết hạn và chuyển sang trạng thái chưa có chương trình đang diễn ra.",
+      "Khách vãng lai kết thúc use case."
+     ],
+     "data": "Chương trình có thời gian kết thúc là hôm qua"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.3",
+     "dk": "Hệ thống không đọc được dữ liệu chương trình do lỗi hệ thống.",
+     "xl": [
+      "Hệ thống xử lý như trường hợp chưa có chương trình đang diễn ra.",
+      "Khách vãng lai tải lại trang và quay lại bước 1."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Chương trình Flash Sale đang kích hoạt; sắp xếp: giá thấp đến cao; chọn một sản phẩm trong chương trình"
+  },
+  "tests": [
+   {
+    "code": "TC-UC05-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã tạo và kích hoạt chương trình Flash Sale. Khách vãng lai đang ở giao diện trang Flash Sale.",
+    "du_lieu": "Chương trình Flash Sale đang kích hoạt; sắp xếp: giá thấp đến cao; chọn một sản phẩm trong chương trình",
+    "mong_muon": "Hiển thị tên chương trình, đồng hồ “KẾT THÚC SAU”, các sản phẩm và giá ưu đãi. Hiển thị chi tiết sản phẩm cùng giá đang có hiệu lực."
+   },
+   {
+    "code": "TC-UC05-02",
+    "tinh_huong": "Chưa có chương trình nào đang diễn ra",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Không có chương trình Flash Sale nào đang kích hoạt",
+    "mong_muon": "Hệ thống hiển thị “Hiện chưa có chương trình Flash Sale đang diễn ra” kèm chương trình sắp diễn ra nếu có. Khách vãng lai kết thúc use case."
+   },
+   {
+    "code": "TC-UC05-03",
+    "tinh_huong": "Chương trình đã kết thúc hoặc đang bị tắt",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Chương trình có thời gian kết thúc là hôm qua",
+    "mong_muon": "Hệ thống không hiển thị giá ưu đãi đã hết hạn và chuyển sang trạng thái chưa có chương trình đang diễn ra. Khách vãng lai kết thúc use case."
+   },
+   {
+    "code": "TC-UC05-04",
+    "tinh_huong": "Hệ thống không đọc được dữ liệu chương trình do lỗi hệ thống",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống xử lý như trường hợp chưa có chương trình đang diễn ra. Khách vãng lai tải lại trang và quay lại bước 1."
+   }
+  ]
+ },
+ "UC06": {
+  "spec": {
+   "code": "UC06",
+   "ten": "Xem chi tiết sản phẩm",
+   "mota": "Khách vãng lai xem thông tin chi tiết của một sản phẩm gồm ảnh, giá, thành phần, hướng dẫn sử dụng, đánh giá, hỏi đáp, sản phẩm tương tự và video.",
+   "actor": "Khách vãng lai",
+   "actor_phu": "Không",
+   "tien": "Sản phẩm đang được hiển thị trong cửa hàng. Khách vãng lai đang ở giao diện danh sách sản phẩm.",
+   "hau": "Thông tin sản phẩm được hiển thị; lượt xem và danh sách sản phẩm đã xem gần đây được cập nhật.",
+   "main": [
+    [
+     "1. Ở giao diện danh sách sản phẩm, nhấn vào sản phẩm cần xem.",
+     "2. Đọc thông tin sản phẩm và ghi nhận lượt xem."
+    ],
+    [
+     "",
+     "3. Hiển thị ảnh, giá và các tab Mô tả, Thông số, Thành phần, HDSD, Đánh giá, Hỏi đáp."
+    ],
+    [
+     "",
+     "4. Tải sản phẩm tương tự, video sản phẩm và gợi ý chu trình nếu có."
+    ],
+    [
+     "5. Chọn một tab, một nội dung liên quan hoặc nhấn “Mua ngay”.",
+     "6. Mở nội dung đã chọn hoặc chuyển sang xử lý giỏ hàng."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra sản phẩm không tồn tại hoặc đã bị ẩn.",
+     "xl": [
+      "Hệ thống hiển thị trang không tìm thấy thay cho thông tin chi tiết.",
+      "Khách vãng lai quay lại bước 1 và chọn sản phẩm còn hiển thị."
+     ],
+     "data": "Mã sản phẩm không tồn tại trên đường dẫn"
+    },
+    {
+     "id": "3.1",
+     "dk": "Hệ thống kiểm tra sản phẩm chưa có nội dung ở tab Mô tả, Thành phần hoặc HDSD.",
+     "xl": [
+      "Hệ thống hiển thị “Chưa có mô tả chi tiết cho sản phẩm này.”, “Chưa có thông tin thành phần cho sản phẩm này.” hoặc “Chưa có hướng dẫn sử dụng chi tiết cho sản phẩm này.” tại tab tương ứng.",
+      "Khách vãng lai tiếp tục bước 5."
+     ],
+     "data": "Sản phẩm chưa nhập phần mô tả"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra sản phẩm không có video hoặc sản phẩm liên quan.",
+     "xl": [
+      "Hệ thống ẩn phần nội dung tương ứng và giữ nguyên thông tin chính.",
+      "Khách vãng lai tiếp tục bước 5."
+     ],
+     "data": "Sản phẩm không có video và không có sản phẩm tương tự"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.2",
+     "dk": "Hệ thống gặp lỗi khi truy vấn thông tin sản phẩm.",
+     "xl": [
+      "Hệ thống báo “Hiện chưa thể tải chi tiết sản phẩm.” kèm gợi ý thử lại sau.",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động"
+    },
+    {
+     "id": "4.2",
+     "dk": "Hệ thống không phát được video sản phẩm.",
+     "xl": [
+      "Hệ thống báo “Không thể phát video tại thời điểm này.” trong khung video.",
+      "Khách vãng lai tiếp tục bước 5."
+     ],
+     "data": "Đường dẫn video bị hỏng"
+    }
+   ],
+   "tc_data": "Sản phẩm: Sữa rửa mặt dịu nhẹ có đủ ảnh, thành phần, video; chọn tab Thành phần"
+  },
+  "tests": [
+   {
+    "code": "TC-UC06-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Sản phẩm đang được hiển thị trong cửa hàng. Khách vãng lai đang ở giao diện danh sách sản phẩm.",
+    "du_lieu": "Sản phẩm: Sữa rửa mặt dịu nhẹ có đủ ảnh, thành phần, video; chọn tab Thành phần",
+    "mong_muon": "Tải sản phẩm tương tự, video sản phẩm và gợi ý chu trình nếu có. Mở nội dung đã chọn hoặc chuyển sang xử lý giỏ hàng."
+   },
+   {
+    "code": "TC-UC06-02",
+    "tinh_huong": "Sản phẩm không tồn tại hoặc đã bị ẩn",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Mã sản phẩm không tồn tại trên đường dẫn",
+    "mong_muon": "Hệ thống hiển thị trang không tìm thấy thay cho thông tin chi tiết. Khách vãng lai quay lại bước 1 và chọn sản phẩm còn hiển thị."
+   },
+   {
+    "code": "TC-UC06-03",
+    "tinh_huong": "Sản phẩm chưa có nội dung ở tab Mô tả, Thành phần hoặc HDSD",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Sản phẩm chưa nhập phần mô tả",
+    "mong_muon": "Hệ thống hiển thị “Chưa có mô tả chi tiết cho sản phẩm này.”, “Chưa có thông tin thành phần cho sản phẩm này.” hoặc “Chưa có hướng dẫn sử dụng chi tiết cho sản phẩm này.” tại tab tương ứng. Khách vãng lai tiếp tục bước 5."
+   },
+   {
+    "code": "TC-UC06-04",
+    "tinh_huong": "Sản phẩm không có video hoặc sản phẩm liên quan",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Sản phẩm không có video và không có sản phẩm tương tự",
+    "mong_muon": "Hệ thống ẩn phần nội dung tương ứng và giữ nguyên thông tin chính. Khách vãng lai tiếp tục bước 5."
+   },
+   {
+    "code": "TC-UC06-05",
+    "tinh_huong": "Hệ thống gặp lỗi khi truy vấn thông tin sản phẩm",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo “Hiện chưa thể tải chi tiết sản phẩm.” kèm gợi ý thử lại sau. Khách vãng lai quay lại bước 1."
+   },
+   {
+    "code": "TC-UC06-06",
+    "tinh_huong": "Hệ thống không phát được video sản phẩm",
+    "tien_dieu_kien": "Đã đến bước 4; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Đường dẫn video bị hỏng",
+    "mong_muon": "Hệ thống báo “Không thể phát video tại thời điểm này.” trong khung video. Khách vãng lai tiếp tục bước 5."
+   }
+  ]
+ },
+ "UC07": {
+  "spec": {
+   "code": "UC07",
+   "ten": "Quét nhãn thành phần mỹ phẩm",
+   "mota": "Khách vãng lai gửi ảnh bảng thành phần hoặc dán danh sách thành phần trong khung chat Syna để đọc, chuẩn hóa thành phần và đánh giá mức phù hợp với hồ sơ da và giỏ hàng.",
+   "actor": "Khách vãng lai",
+   "actor_phu": "Nhà cung cấp mô hình ngôn ngữ lớn",
+   "tien": "Tính năng chụp bảng thành phần đang được bật. Khách vãng lai đang mở khung chat Syna.",
+   "hau": "Kết quả phân tích được hiển thị dạng thẻ; ảnh chỉ dùng để đọc chữ và không được lưu lại.",
+   "main": [
+    [
+     "1. Ở khung chat Syna, nhấn “Gửi ảnh bảng thành phần” và chọn ảnh bảng thành phần.",
+     "2. Nén ảnh, kiểm tra định dạng, dung lượng và giới hạn số lần gửi."
+    ],
+    [
+     "",
+     "3. Đọc chữ từ ảnh, chuẩn hóa danh sách thành phần và đối chiếu dữ liệu thành phần."
+    ],
+    [
+     "",
+     "4. Đánh giá mức phù hợp với hồ sơ da và đối chiếu với giỏ hàng nếu có."
+    ],
+    [
+     "",
+     "5. Hiển thị thẻ kết quả gồm số thành phần đã đọc, mức phù hợp, lưu ý sử dụng và gợi ý thay thế dịu nhẹ hơn nếu có."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Khách vãng lai dán danh sách thành phần dạng chữ thay cho ảnh.",
+     "xl": [
+      "Hệ thống kiểm tra độ dài danh sách từ 20 đến 6000 ký tự và bỏ qua bước đọc chữ từ ảnh.",
+      "Khách vãng lai tiếp tục bước 4."
+     ],
+     "data": "Dán danh sách 120 ký tự gồm Aqua, Glycerin, Niacinamide"
+    },
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra ảnh không đúng định dạng JPG, PNG hoặc WebP.",
+     "xl": [
+      "Hệ thống báo lỗi “Chỉ nhận ảnh JPG, PNG hoặc WebP.”",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Tệp ảnh định dạng GIF"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra ảnh lớn hơn 4 MB.",
+     "xl": [
+      "Hệ thống báo lỗi “Ảnh quá lớn (tối đa 4 MB). Bạn chụp lại hoặc chọn ảnh nhỏ hơn nhé.”",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Ảnh dung lượng 8 MB"
+    },
+    {
+     "id": "2.3",
+     "dk": "Hệ thống kiểm tra khách chưa gửi ảnh hoặc danh sách chữ ngoài khoảng 20 đến 6000 ký tự.",
+     "xl": [
+      "Hệ thống báo lỗi “Mình cần một ảnh bảng thành phần hoặc danh sách thành phần dạng chữ.” hoặc “Danh sách thành phần cần từ 20 đến 6000 ký tự.”",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Danh sách thành phần chỉ gồm 10 ký tự"
+    },
+    {
+     "id": "2.4",
+     "dk": "Hệ thống kiểm tra khách gửi yêu cầu vượt giới hạn số lần.",
+     "xl": [
+      "Hệ thống báo “Bạn gửi hơi nhanh. Vui lòng đợi vài phút rồi thử lại nhé.”",
+      "Khách vãng lai chờ rồi quay lại bước 1."
+     ],
+     "data": "Gửi liên tiếp nhiều ảnh trong vài giây"
+    },
+    {
+     "id": "5.1",
+     "dk": "Khách vãng lai sửa danh sách thành phần đã đọc và chọn “Phân tích lại”.",
+     "xl": [
+      "Hệ thống kiểm tra danh sách từ 20 đến 6000 ký tự, phân tích lại và thay thẻ kết quả bằng kết quả mới.",
+      "Khách vãng lai kết thúc use case."
+     ],
+     "data": "Sửa một thành phần bị đọc sai rồi bấm Phân tích lại"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.1",
+     "dk": "Hệ thống không đọc được chữ từ ảnh do dịch vụ đọc ảnh lỗi.",
+     "xl": [
+      "Hệ thống báo “Syna tạm thời chưa đọc được ảnh. Bạn có thể dán danh sách thành phần vào đây.”",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ đọc ảnh ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Ảnh JPG 1 MB chụp bảng thành phần rõ nét của một loại kem dưỡng; hồ sơ da: da dầu, nhạy cảm"
+  },
+  "tests": [
+   {
+    "code": "TC-UC07-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Tính năng chụp bảng thành phần đang được bật. Khách vãng lai đang mở khung chat Syna.",
+    "du_lieu": "Ảnh JPG 1 MB chụp bảng thành phần rõ nét của một loại kem dưỡng; hồ sơ da: da dầu, nhạy cảm",
+    "mong_muon": "Đánh giá mức phù hợp với hồ sơ da và đối chiếu với giỏ hàng nếu có. Hiển thị thẻ kết quả gồm số thành phần đã đọc, mức phù hợp, lưu ý sử dụng và gợi ý thay thế dịu nhẹ hơn nếu có."
+   },
+   {
+    "code": "TC-UC07-02",
+    "tinh_huong": "Khách vãng lai dán danh sách thành phần dạng chữ thay cho ảnh",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Dán danh sách 120 ký tự gồm Aqua, Glycerin, Niacinamide",
+    "mong_muon": "Hệ thống kiểm tra độ dài danh sách từ 20 đến 6000 ký tự và bỏ qua bước đọc chữ từ ảnh. Khách vãng lai tiếp tục bước 4."
+   },
+   {
+    "code": "TC-UC07-03",
+    "tinh_huong": "Ảnh không đúng định dạng JPG, PNG hoặc WebP",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Tệp ảnh định dạng GIF",
+    "mong_muon": "Hệ thống báo lỗi “Chỉ nhận ảnh JPG, PNG hoặc WebP.” Khách vãng lai quay lại bước 1."
+   },
+   {
+    "code": "TC-UC07-04",
+    "tinh_huong": "Ảnh lớn hơn 4 MB",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Ảnh dung lượng 8 MB",
+    "mong_muon": "Hệ thống báo lỗi “Ảnh quá lớn (tối đa 4 MB). Bạn chụp lại hoặc chọn ảnh nhỏ hơn nhé.” Khách vãng lai quay lại bước 1."
+   },
+   {
+    "code": "TC-UC07-05",
+    "tinh_huong": "Khách chưa gửi ảnh hoặc danh sách chữ ngoài khoảng 20 đến 6000 ký tự",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Danh sách thành phần chỉ gồm 10 ký tự",
+    "mong_muon": "Hệ thống báo lỗi “Mình cần một ảnh bảng thành phần hoặc danh sách thành phần dạng chữ.” hoặc “Danh sách thành phần cần từ 20 đến 6000 ký tự.” Khách vãng lai quay lại bước 1."
+   },
+   {
+    "code": "TC-UC07-06",
+    "tinh_huong": "Khách gửi yêu cầu vượt giới hạn số lần",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Gửi liên tiếp nhiều ảnh trong vài giây",
+    "mong_muon": "Hệ thống báo “Bạn gửi hơi nhanh. Vui lòng đợi vài phút rồi thử lại nhé.” Khách vãng lai chờ rồi quay lại bước 1."
+   },
+   {
+    "code": "TC-UC07-07",
+    "tinh_huong": "Khách vãng lai sửa danh sách thành phần đã đọc và chọn “Phân tích lại”",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Sửa một thành phần bị đọc sai rồi bấm Phân tích lại",
+    "mong_muon": "Hệ thống kiểm tra danh sách từ 20 đến 6000 ký tự, phân tích lại và thay thẻ kết quả bằng kết quả mới. Khách vãng lai kết thúc use case."
+   },
+   {
+    "code": "TC-UC07-08",
+    "tinh_huong": "Hệ thống không đọc được chữ từ ảnh do dịch vụ đọc ảnh lỗi",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ đọc ảnh ngừng hoạt động",
+    "mong_muon": "Hệ thống báo “Syna tạm thời chưa đọc được ảnh. Bạn có thể dán danh sách thành phần vào đây.” Khách vãng lai quay lại bước 1."
+   }
+  ]
+ },
+ "UC08": {
+  "spec": {
+   "code": "UC08",
+   "ten": "Xem livestream bán hàng",
+   "mota": "Khách vãng lai xem danh sách phiên livestream bán hàng, vào phòng xem phiên đang phát hoặc xem lại bản ghi của phiên đã kết thúc.",
+   "actor": "Khách vãng lai",
+   "actor_phu": "Không",
+   "tien": "Có ít nhất một phiên livestream được công khai. Khách vãng lai đang ở giao diện danh sách livestream.",
+   "hau": "Nội dung phiên được hiển thị theo trạng thái phát và việc có bản ghi hay không.",
+   "main": [
+    [
+     "1. Ở giao diện Tất cả phiên Live, lọc theo trạng thái (Đang phát, Sắp phát, Xem lại) và chọn một phiên livestream.",
+     "2. Đọc thông tin và trạng thái của phiên."
+    ],
+    [
+     "",
+     "3. Mở phòng xem; phát nội dung nếu phiên đang phát."
+    ],
+    [
+     "",
+     "4. Hiển thị sản phẩm đang ghim, ưu đãi đang mở bán và khung bình luận."
+    ],
+    [
+     "5. Xem phiên hoặc chọn nội dung liên quan.",
+     ""
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Hệ thống kiểm tra phiên chưa bắt đầu.",
+     "xl": [
+      "Hệ thống hiển thị lịch phát và trạng thái chờ của phiên.",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Chọn phiên có trạng thái Sắp phát"
+    },
+    {
+     "id": "3.2",
+     "dk": "Hệ thống kiểm tra phiên đã kết thúc và có bản ghi.",
+     "xl": [
+      "Hệ thống hiển thị trạng thái “Xem lại” và phát bản ghi khi khách chọn.",
+      "Khách vãng lai tiếp tục bước 5."
+     ],
+     "data": "Chọn phiên Xem lại có bản ghi"
+    },
+    {
+     "id": "3.3",
+     "dk": "Hệ thống kiểm tra phiên đã kết thúc nhưng chưa có bản ghi.",
+     "xl": [
+      "Hệ thống hiển thị trạng thái của phiên và cho biết bản ghi chưa khả dụng.",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Phiên đã kết thúc chưa có video xem lại"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.4",
+     "dk": "Hệ thống mất kết nối khi phát nội dung.",
+     "xl": [
+      "Hệ thống báo gián đoạn và cho phép tải lại phòng xem.",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Ngắt mạng khi đang xem phiên đang phát"
+    }
+   ],
+   "tc_data": "Lọc trạng thái Đang phát; chọn phiên Chăm sóc da mùa hè đang phát"
+  },
+  "tests": [
+   {
+    "code": "TC-UC08-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Có ít nhất một phiên livestream được công khai. Khách vãng lai đang ở giao diện danh sách livestream.",
+    "du_lieu": "Lọc trạng thái Đang phát; chọn phiên Chăm sóc da mùa hè đang phát",
+    "mong_muon": "Mở phòng xem; phát nội dung nếu phiên đang phát. Hiển thị sản phẩm đang ghim, ưu đãi đang mở bán và khung bình luận."
+   },
+   {
+    "code": "TC-UC08-02",
+    "tinh_huong": "Phiên chưa bắt đầu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chọn phiên có trạng thái Sắp phát",
+    "mong_muon": "Hệ thống hiển thị lịch phát và trạng thái chờ của phiên. Khách vãng lai quay lại bước 1."
+   },
+   {
+    "code": "TC-UC08-03",
+    "tinh_huong": "Phiên đã kết thúc và có bản ghi",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chọn phiên Xem lại có bản ghi",
+    "mong_muon": "Hệ thống hiển thị trạng thái “Xem lại” và phát bản ghi khi khách chọn. Khách vãng lai tiếp tục bước 5."
+   },
+   {
+    "code": "TC-UC08-04",
+    "tinh_huong": "Phiên đã kết thúc nhưng chưa có bản ghi",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Phiên đã kết thúc chưa có video xem lại",
+    "mong_muon": "Hệ thống hiển thị trạng thái của phiên và cho biết bản ghi chưa khả dụng. Khách vãng lai quay lại bước 1."
+   },
+   {
+    "code": "TC-UC08-05",
+    "tinh_huong": "Hệ thống mất kết nối khi phát nội dung",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Ngắt mạng khi đang xem phiên đang phát",
+    "mong_muon": "Hệ thống báo gián đoạn và cho phép tải lại phòng xem. Khách vãng lai quay lại bước 1."
+   }
+  ]
+ },
+ "UC09": {
+  "spec": {
+   "code": "UC09",
+   "ten": "Xem hệ thống cửa hàng",
+   "mota": "Khách vãng lai xem trang Hệ thống cửa hàng để biết mô hình phục vụ online, các kênh hỗ trợ và cách liên hệ hotline hoặc chat hỗ trợ.",
+   "actor": "Khách vãng lai",
+   "actor_phu": "Không",
+   "tien": "Thông tin kênh phục vụ đã được công bố. Khách vãng lai đang ở giao diện trang Hệ thống cửa hàng.",
+   "hau": "Thông tin kênh phục vụ và cách liên hệ được hiển thị.",
+   "main": [
+    [
+     "1. Ở giao diện trang Hệ thống cửa hàng, chọn kênh phục vụ hoặc mục hỗ trợ cần xem.",
+     "2. Đọc nội dung đã công bố cho mục được chọn."
+    ],
+    [
+     "",
+     "3. Hiển thị mô tả kênh phục vụ, các bước hướng dẫn và liên kết hỗ trợ."
+    ],
+    [
+     "4. Chọn liên kết liên hệ hoặc quay lại trang trước.",
+     ""
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra chưa công bố điểm bán trực tiếp.",
+     "xl": [
+      "Hệ thống nêu rõ mô hình phục vụ online và hướng dẫn liên hệ hotline hoặc chat.",
+      "Khách vãng lai tiếp tục bước 4."
+     ],
+     "data": "Cửa hàng chỉ bán online, chưa có điểm bán trực tiếp"
+    },
+    {
+     "id": "4.1",
+     "dk": "Khách vãng lai chọn mở chat hỗ trợ.",
+     "xl": [
+      "Hệ thống mở khung chat hỗ trợ tương ứng.",
+      "Khách vãng lai kết thúc use case."
+     ],
+     "data": "Bấm liên kết chat hỗ trợ"
+    },
+    {
+     "id": "4.2",
+     "dk": "Khách vãng lai chọn số hotline.",
+     "xl": [
+      "Hệ thống chuyển liên kết gọi điện cho ứng dụng gọi của thiết bị.",
+      "Khách vãng lai kết thúc use case."
+     ],
+     "data": "Bấm số hotline"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.2",
+     "dk": "Hệ thống không tải được nội dung do lỗi hệ thống.",
+     "xl": [
+      "Hệ thống báo chưa thể tải thông tin và cho phép thử lại.",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Giả lập nguồn nội dung công bố ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Chọn mục Mua hàng online; sau đó chọn liên kết hotline"
+  },
+  "tests": [
+   {
+    "code": "TC-UC09-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Thông tin kênh phục vụ đã được công bố. Khách vãng lai đang ở giao diện trang Hệ thống cửa hàng.",
+    "du_lieu": "Chọn mục Mua hàng online; sau đó chọn liên kết hotline",
+    "mong_muon": "Đọc nội dung đã công bố cho mục được chọn. Hiển thị mô tả kênh phục vụ, các bước hướng dẫn và liên kết hỗ trợ."
+   },
+   {
+    "code": "TC-UC09-02",
+    "tinh_huong": "Chưa công bố điểm bán trực tiếp",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Cửa hàng chỉ bán online, chưa có điểm bán trực tiếp",
+    "mong_muon": "Hệ thống nêu rõ mô hình phục vụ online và hướng dẫn liên hệ hotline hoặc chat. Khách vãng lai tiếp tục bước 4."
+   },
+   {
+    "code": "TC-UC09-03",
+    "tinh_huong": "Khách vãng lai chọn mở chat hỗ trợ",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Bấm liên kết chat hỗ trợ",
+    "mong_muon": "Hệ thống mở khung chat hỗ trợ tương ứng. Khách vãng lai kết thúc use case."
+   },
+   {
+    "code": "TC-UC09-04",
+    "tinh_huong": "Khách vãng lai chọn số hotline",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Bấm số hotline",
+    "mong_muon": "Hệ thống chuyển liên kết gọi điện cho ứng dụng gọi của thiết bị. Khách vãng lai kết thúc use case."
+   },
+   {
+    "code": "TC-UC09-05",
+    "tinh_huong": "Hệ thống không tải được nội dung do lỗi hệ thống",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập nguồn nội dung công bố ngừng hoạt động",
+    "mong_muon": "Hệ thống báo chưa thể tải thông tin và cho phép thử lại. Khách vãng lai quay lại bước 1."
+   }
+  ]
+ },
+ "UC10": {
+  "spec": {
+   "code": "UC10",
+   "ten": "Đăng nhập",
+   "mota": "Người dùng xác thực bằng email và mật khẩu hoặc bằng tài khoản Google, Facebook; hệ thống mở giao diện theo vai trò khách hàng, nhân viên hoặc quản trị viên.",
+   "actor": "Khách hàng, Nhân viên, Quản trị viên",
+   "actor_phu": "Dịch vụ email, nhà cung cấp đăng nhập mạng xã hội",
+   "tien": "Tài khoản đã được tạo. Người dùng đang ở giao diện Đăng nhập.",
+   "hau": "Phiên đăng nhập được tạo và giao diện đúng với vai trò được mở.",
+   "main": [
+    [
+     "1. Ở giao diện Đăng nhập, nhập email và mật khẩu rồi nhấn “Đăng nhập”.",
+     "2. Kiểm tra giới hạn số lần đăng nhập và tìm tài khoản nhân viên hoặc khách hàng theo email."
+    ],
+    [
+     "",
+     "3. Kiểm tra mật khẩu và trạng thái tài khoản."
+    ],
+    [
+     "",
+     "4. Tạo phiên, đổi mã phiên khi đăng nhập thành công và hiển thị “Đăng nhập thành công.” Chuyển khách hàng về trang chủ hoặc đích hợp lệ, nhân viên tới dashboard nhân viên và quản trị viên tới dashboard quản trị."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Người dùng chọn “Quên mật khẩu?”.",
+     "xl": [
+      "Hệ thống nhận email đã đăng ký, gửi liên kết đặt lại mật khẩu và báo “Liên kết đặt lại mật khẩu đã được gửi tới email của bạn.”",
+      "Người dùng mở liên kết, nhập mật khẩu mới và xác nhận; hệ thống báo “Đặt lại mật khẩu thành công. Bạn có thể đăng nhập ngay bây giờ.”",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Email đã đăng ký: nguyenan@gmail.com; mật khẩu mới: Matkhau@123",
+     "_o": "1.1"
+    },
+    {
+     "id": "1.2",
+     "dk": "Người dùng chọn đăng nhập bằng “Google” hoặc “Facebook”.",
+     "xl": [
+      "Hệ thống chuyển sang nhà cung cấp để xác thực, từ chối tài khoản nhân viên, tìm hoặc tạo tài khoản khách hàng theo email nhận về.",
+      "Với email đã có tài khoản nhưng chưa liên kết, hệ thống gửi mã xác nhận qua email và người dùng nhập mã để xác nhận liên kết.",
+      "Người dùng tiếp tục bước 4."
+     ],
+     "data": "Tài khoản Google có email đã đăng ký nhưng chưa liên kết",
+     "_o": "1.2"
+    },
+    {
+     "id": "1.3",
+     "dk": "Hệ thống kiểm tra email khôi phục bỏ trống hoặc không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng nhập email hợp lệ để nhận liên kết đặt lại mật khẩu.”",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Email khôi phục: nguyenan.com",
+     "_o": "1.3"
+    },
+    {
+     "id": "1.4",
+     "dk": "Hệ thống kiểm tra liên kết đặt lại mật khẩu không hợp lệ, đã hết hạn hoặc đã được sử dụng.",
+     "xl": [
+      "Hệ thống báo lỗi “Liên kết đặt lại mật khẩu đã hết hạn hoặc đã được sử dụng.”",
+      "Người dùng yêu cầu liên kết mới rồi quay lại bước 1."
+     ],
+     "data": "Mở lại liên kết đặt lại sau hơn 30 phút",
+     "_o": "1.4"
+    },
+    {
+     "id": "1.5",
+     "dk": "Hệ thống kiểm tra mật khẩu mới quá ngắn hoặc không khớp phần xác nhận.",
+     "xl": [
+      "Hệ thống báo lỗi “Mật khẩu mới phải có ít nhất 6 ký tự.” hoặc “Xác nhận mật khẩu không khớp.”",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Mật khẩu mới: 12345; xác nhận: 12345",
+     "_o": "1.5"
+    },
+    {
+     "id": "1.6",
+     "dk": "Hệ thống kiểm tra mã xác nhận liên kết tài khoản mạng xã hội sai, hết hạn hoặc đã dùng.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã không đúng, đã hết hạn hoặc đã dùng. Hãy thử lại hoặc lấy mã mới.”",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Mã xác nhận 6 số: 000000",
+     "_o": "1.6"
+    },
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra số lần đăng nhập vượt giới hạn.",
+     "xl": [
+      "Hệ thống chặn lần thử này, báo “Bạn thao tác quá nhiều lần.” kèm số phút phải chờ và không kiểm tra mật khẩu.",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Đăng nhập sai liên tiếp 11 lần trong 15 phút với cùng một email",
+     "_o": "2.1"
+    },
+    {
+     "id": "3.1",
+     "dk": "Hệ thống kiểm tra sai email hoặc mật khẩu.",
+     "xl": [
+      "Hệ thống báo lỗi “Email hoặc mật khẩu không đúng.” và không tạo phiên đăng nhập.",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Mật khẩu: Sai@12345",
+     "_o": "3.1"
+    },
+    {
+     "id": "3.2",
+     "dk": "Hệ thống kiểm tra tài khoản nhân viên đang bị khóa hoặc ngừng hoạt động.",
+     "xl": [
+      "Hệ thống báo lỗi “Tài khoản nhân viên hiện đang bị tạm khóa hoặc ngừng hoạt động.” và không tạo phiên đăng nhập.",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Email của nhân viên có trạng thái bị khóa",
+     "_o": "3.2"
+    }
+   ],
+   "exc": [
+    {
+     "id": "1.7",
+     "dk": "Hệ thống không gửi được email đặt lại mật khẩu hoặc mã xác nhận.",
+     "xl": [
+      "Hệ thống báo chưa gửi được email và yêu cầu thử lại sau.",
+      "Người dùng quay lại bước 1 và có thể đăng nhập bằng email và mật khẩu."
+     ],
+     "data": "Giả lập dịch vụ email ngừng hoạt động",
+     "_o": "1.7"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống không kết nối được cơ sở dữ liệu.",
+     "xl": [
+      "Hệ thống báo lỗi “Không kết nối được cơ sở dữ liệu. Vui lòng thử lại sau ít giây.”",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+     "_o": "2.2"
+    }
+   ],
+   "tc_data": "Email: nguyenan@gmail.com; mật khẩu: Abcd@1234; vai trò khách hàng"
+  },
+  "tests": [
+   {
+    "code": "TC-UC10-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Tài khoản đã được tạo. Người dùng đang ở giao diện Đăng nhập.",
+    "du_lieu": "Email: nguyenan@gmail.com; mật khẩu: Abcd@1234; vai trò khách hàng",
+    "mong_muon": "Kiểm tra mật khẩu và trạng thái tài khoản. Tạo phiên, đổi mã phiên khi đăng nhập thành công và hiển thị “Đăng nhập thành công.” Chuyển khách hàng về trang chủ hoặc đích hợp lệ, nhân viên tới dashboard nhân viên và quản trị viên tới dashboard quản trị."
+   },
+   {
+    "code": "TC-UC10-02",
+    "tinh_huong": "Người dùng chọn “Quên mật khẩu?”",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Email đã đăng ký: nguyenan@gmail.com; mật khẩu mới: Matkhau@123",
+    "mong_muon": "Hệ thống nhận email đã đăng ký, gửi liên kết đặt lại mật khẩu và báo “Liên kết đặt lại mật khẩu đã được gửi tới email của bạn.” Người dùng mở liên kết, nhập mật khẩu mới và xác nhận; hệ thống báo “Đặt lại mật khẩu thành công. Bạn có thể đăng nhập ngay bây giờ.” Người dùng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC10-03",
+    "tinh_huong": "Người dùng chọn đăng nhập bằng “Google” hoặc “Facebook”",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Tài khoản Google có email đã đăng ký nhưng chưa liên kết",
+    "mong_muon": "Hệ thống chuyển sang nhà cung cấp để xác thực, từ chối tài khoản nhân viên, tìm hoặc tạo tài khoản khách hàng theo email nhận về. Với email đã có tài khoản nhưng chưa liên kết, hệ thống gửi mã xác nhận qua email và người dùng nhập mã để xác nhận liên kết. Người dùng tiếp tục bước 4."
+   },
+   {
+    "code": "TC-UC10-04",
+    "tinh_huong": "Email khôi phục bỏ trống hoặc không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Email khôi phục: nguyenan.com",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng nhập email hợp lệ để nhận liên kết đặt lại mật khẩu.” Người dùng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC10-05",
+    "tinh_huong": "Liên kết đặt lại mật khẩu không hợp lệ, đã hết hạn hoặc đã được sử dụng",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Mở lại liên kết đặt lại sau hơn 30 phút",
+    "mong_muon": "Hệ thống báo lỗi “Liên kết đặt lại mật khẩu đã hết hạn hoặc đã được sử dụng.” Người dùng yêu cầu liên kết mới rồi quay lại bước 1."
+   },
+   {
+    "code": "TC-UC10-06",
+    "tinh_huong": "Mật khẩu mới quá ngắn hoặc không khớp phần xác nhận",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Mật khẩu mới: 12345; xác nhận: 12345",
+    "mong_muon": "Hệ thống báo lỗi “Mật khẩu mới phải có ít nhất 6 ký tự.” hoặc “Xác nhận mật khẩu không khớp.” Người dùng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC10-07",
+    "tinh_huong": "Mã xác nhận liên kết tài khoản mạng xã hội sai, hết hạn hoặc đã dùng",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Mã xác nhận 6 số: 000000",
+    "mong_muon": "Hệ thống báo lỗi “Mã không đúng, đã hết hạn hoặc đã dùng. Hãy thử lại hoặc lấy mã mới.” Người dùng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC10-08",
+    "tinh_huong": "Số lần đăng nhập vượt giới hạn",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Đăng nhập sai liên tiếp 11 lần trong 15 phút với cùng một email",
+    "mong_muon": "Hệ thống chặn lần thử này, báo “Bạn thao tác quá nhiều lần.” kèm số phút phải chờ và không kiểm tra mật khẩu. Người dùng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC10-09",
+    "tinh_huong": "Sai email hoặc mật khẩu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Mật khẩu: Sai@12345",
+    "mong_muon": "Hệ thống báo lỗi “Email hoặc mật khẩu không đúng.” và không tạo phiên đăng nhập. Người dùng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC10-10",
+    "tinh_huong": "Tài khoản nhân viên đang bị khóa hoặc ngừng hoạt động",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Email của nhân viên có trạng thái bị khóa",
+    "mong_muon": "Hệ thống báo lỗi “Tài khoản nhân viên hiện đang bị tạm khóa hoặc ngừng hoạt động.” và không tạo phiên đăng nhập. Người dùng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC10-11",
+    "tinh_huong": "Hệ thống không gửi được email đặt lại mật khẩu hoặc mã xác nhận",
+    "tien_dieu_kien": "Đã đến bước 1; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ email ngừng hoạt động",
+    "mong_muon": "Hệ thống báo chưa gửi được email và yêu cầu thử lại sau. Người dùng quay lại bước 1 và có thể đăng nhập bằng email và mật khẩu."
+   },
+   {
+    "code": "TC-UC10-12",
+    "tinh_huong": "Hệ thống không kết nối được cơ sở dữ liệu",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Không kết nối được cơ sở dữ liệu. Vui lòng thử lại sau ít giây.” Người dùng quay lại bước 1."
+   }
+  ]
+ },
+ "UC11": {
+  "spec": {
+   "code": "UC11",
+   "ten": "Đăng xuất",
+   "mota": "Người dùng kết thúc phiên đăng nhập hiện tại và quay về trang chủ.",
+   "actor": "Khách hàng, Nhân viên, Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Người dùng đã đăng nhập. Người dùng đang ở giao diện có menu tài khoản.",
+   "hau": "Thông tin đăng nhập bị gỡ bỏ và trang chủ được hiển thị ở trạng thái chưa đăng nhập.",
+   "main": [
+    [
+     "1. Ở giao diện có menu tài khoản, chọn “Đăng xuất”.",
+     "2. Gỡ thông tin người dùng đăng nhập khỏi phiên và xóa các thông báo cũ."
+    ],
+    [
+     "",
+     "3. Báo “Đã đăng xuất.” và chuyển đến trang chủ."
+    ],
+    [
+     "4. Truy cập lại một trang yêu cầu đăng nhập.",
+     "5. Yêu cầu đăng nhập trước khi tiếp tục."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra yêu cầu đăng xuất khi không còn người dùng đăng nhập.",
+     "xl": [
+      "Hệ thống xóa trạng thái đăng nhập còn lại và chuyển về trang chủ theo cùng cách xử lý đăng xuất.",
+      "Người dùng tiếp tục bước 3."
+     ],
+     "data": "Đã đăng xuất ở một tab khác rồi bấm Đăng xuất ở tab còn lại"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.1",
+     "dk": "Hệ thống mất kết nối khi chuyển trang.",
+     "xl": [
+      "Hệ thống vẫn giữ trạng thái đã đăng xuất, người dùng không còn quyền truy cập.",
+      "Người dùng tải lại trang và quay lại bước 3."
+     ],
+     "data": "Ngắt mạng ngay sau khi bấm Đăng xuất"
+    }
+   ],
+   "tc_data": "Khách hàng nguyenan@gmail.com đang đăng nhập, bấm Đăng xuất rồi mở lại trang Tài khoản của tôi"
+  },
+  "tests": [
+   {
+    "code": "TC-UC11-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Người dùng đã đăng nhập. Người dùng đang ở giao diện có menu tài khoản.",
+    "du_lieu": "Khách hàng nguyenan@gmail.com đang đăng nhập, bấm Đăng xuất rồi mở lại trang Tài khoản của tôi",
+    "mong_muon": "Báo “Đã đăng xuất.” và chuyển đến trang chủ. Yêu cầu đăng nhập trước khi tiếp tục."
+   },
+   {
+    "code": "TC-UC11-02",
+    "tinh_huong": "Yêu cầu đăng xuất khi không còn người dùng đăng nhập",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Đã đăng xuất ở một tab khác rồi bấm Đăng xuất ở tab còn lại",
+    "mong_muon": "Hệ thống xóa trạng thái đăng nhập còn lại và chuyển về trang chủ theo cùng cách xử lý đăng xuất. Người dùng tiếp tục bước 3."
+   },
+   {
+    "code": "TC-UC11-03",
+    "tinh_huong": "Hệ thống mất kết nối khi chuyển trang",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Ngắt mạng ngay sau khi bấm Đăng xuất",
+    "mong_muon": "Hệ thống vẫn giữ trạng thái đã đăng xuất, người dùng không còn quyền truy cập. Người dùng tải lại trang và quay lại bước 3."
+   }
+  ]
+ }
+}

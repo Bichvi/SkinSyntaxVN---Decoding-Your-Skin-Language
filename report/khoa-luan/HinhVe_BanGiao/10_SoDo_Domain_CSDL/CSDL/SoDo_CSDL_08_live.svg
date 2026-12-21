@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1004" height="1256" font-family="Arial">
+<rect width="100%" height="100%" fill="white"/>
+<polyline points="642.0,79.0 688.0,79.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="652.0" y="75.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="678.0" y="94.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="352.0,79.0 306.0,79.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="342.0" y="75.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="316.0" y="94.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="161.0,840.0 161.0,815.0 429.5,815.0 429.5,790.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="165.0" y="834.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="433.5" y="804.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="497.0,840.0 497.0,815.0 497.0,815.0 497.0,790.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="501.0" y="834.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="501.0" y="804.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="833.0,840.0 833.0,815.0 564.5,815.0 564.5,790.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="837.0" y="834.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="568.5" y="804.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<rect x="16" y="50.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="80.0" x2="306" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">nhan_vien</text>
+<text x="23" y="97.9" font-size="14.5">ma_nv (PK)</text><text x="299" y="97.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<rect x="352" y="50.0" width="290" height="740" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="80.0" x2="642" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">phien_live</text>
+<text x="359" y="97.9" font-size="14.5">ma_phong (PK)</text><text x="635" y="97.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="119.9" font-size="14.5">ma_san_pham_ghim (FK)</text><text x="635" y="119.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="141.9" font-size="14.5">publisher_staff_id (FK)</text><text x="635" y="141.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="163.9" font-size="14.5">tieu_de</text><text x="635" y="163.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="185.9" font-size="14.5">streamer</text><text x="635" y="185.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="207.9" font-size="14.5">khung_gio_bat_dau</text><text x="635" y="207.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="229.9" font-size="14.5">khung_gio_ket_thuc</text><text x="635" y="229.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="251.9" font-size="14.5">gia_uu_dai_live</text><text x="635" y="251.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="273.9" font-size="14.5">so_luong_kho_deal</text><text x="635" y="273.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="295.9" font-size="14.5">danh_sach_deal</text><text x="635" y="295.9" font-size="13.0" fill="#555" text-anchor="end">Array</text>
+<text x="359" y="317.9" font-size="14.5">bat_ai_cohost</text><text x="635" y="317.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="339.9" font-size="14.5">server_livekit_url</text><text x="635" y="339.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="361.9" font-size="14.5">trang_thai</text><text x="635" y="361.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="383.9" font-size="14.5">stream_state</text><text x="635" y="383.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="405.9" font-size="14.5">thumbnail</text><text x="635" y="405.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="427.9" font-size="14.5">tom_tat_phien_live</text><text x="635" y="427.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="449.9" font-size="14.5">quyen_xem</text><text x="635" y="449.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="471.9" font-size="14.5">live_staff</text><text x="635" y="471.9" font-size="13.0" fill="#555" text-anchor="end">Array</text>
+<text x="359" y="493.9" font-size="14.5">cho_phep_guest_chat</text><text x="635" y="493.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="515.9" font-size="14.5">cho_phep_tha_tim</text><text x="635" y="515.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="537.9" font-size="14.5">cho_phep_voucher</text><text x="635" y="537.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="559.9" font-size="14.5">tu_dong_recording</text><text x="635" y="559.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="581.9" font-size="14.5">active_voucher</text><text x="635" y="581.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="359" y="603.9" font-size="14.5">recording_status</text><text x="635" y="603.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="625.9" font-size="14.5">url_ban_ghi</text><text x="635" y="625.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="647.9" font-size="14.5">luot_xem</text><text x="635" y="647.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="669.9" font-size="14.5">reaction_count</text><text x="635" y="669.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="691.9" font-size="14.5">created_at</text><text x="635" y="691.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="713.9" font-size="14.5">updated_at</text><text x="635" y="713.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="735.9" font-size="14.5">deal_bat_dau</text><text x="635" y="735.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="757.9" font-size="14.5">deal_ket_thuc</text><text x="635" y="757.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="779.9" font-size="14.5">pin_duration_minutes</text><text x="635" y="779.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<rect x="688" y="50.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="688" y1="80.0" x2="978" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="833.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">san_pham</text>
+<text x="695" y="97.9" font-size="14.5">ma_san_pham (PK)</text><text x="971" y="97.9" font-size="13.0" fill="#555" text-anchor="end">Int64</text>
+<rect x="16" y="840.0" width="290" height="366" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="870.0" x2="306" y2="870.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="860.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">phien_live_chats</text>
+<text x="23" y="887.9" font-size="14.5">client_message_id (PK)</text><text x="299" y="887.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="909.9" font-size="14.5">room_id (FK)</text><text x="299" y="909.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="931.9" font-size="14.5">sender_id</text><text x="299" y="931.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="953.9" font-size="14.5">sender_type</text><text x="299" y="953.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="975.9" font-size="14.5">sender_name</text><text x="299" y="975.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="997.9" font-size="14.5">message</text><text x="299" y="997.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1019.9" font-size="14.5">is_ai</text><text x="299" y="1019.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="23" y="1041.9" font-size="14.5">is_order</text><text x="299" y="1041.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="23" y="1063.9" font-size="14.5">is_question</text><text x="299" y="1063.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="23" y="1085.9" font-size="14.5">reply_to_client_message_id</text><text x="299" y="1085.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1107.9" font-size="14.5">reply_to_message</text><text x="299" y="1107.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1129.9" font-size="14.5">reply_to_sender_name</text><text x="299" y="1129.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1151.9" font-size="14.5">created_at</text><text x="299" y="1151.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1173.9" font-size="14.5">timestamp_ms</text><text x="299" y="1173.9" font-size="13.0" fill="#555" text-anchor="end">Int64</text>
+<text x="23" y="1195.9" font-size="14.5">is_pinned</text><text x="299" y="1195.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<rect x="352" y="840.0" width="290" height="124" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="870.0" x2="642" y2="870.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="860.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">phien_live_reactions</text>
+<text x="359" y="887.9" font-size="14.5">_id (PK)</text><text x="635" y="887.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="359" y="909.9" font-size="14.5">room_id (FK)</text><text x="635" y="909.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="931.9" font-size="14.5">identity</text><text x="635" y="931.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="953.9" font-size="14.5">created_at</text><text x="635" y="953.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<rect x="688" y="840.0" width="290" height="124" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="688" y1="870.0" x2="978" y2="870.0" stroke="#222" stroke-width="1.3"/>
+<text x="833.0" y="860.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">phien_live_viewers</text>
+<text x="695" y="887.9" font-size="14.5">_id (PK)</text><text x="971" y="887.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="695" y="909.9" font-size="14.5">room_id (FK)</text><text x="971" y="909.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="931.9" font-size="14.5">session_id</text><text x="971" y="931.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="953.9" font-size="14.5">last_seen</text><text x="971" y="953.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+</svg>

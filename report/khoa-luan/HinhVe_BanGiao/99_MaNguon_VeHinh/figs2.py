@@ -336,23 +336,23 @@ def tree(d, parent, kids, ymid=None):
 
 def fig_2_1():
     d = Diagram(17.4, 8.2)
-    USED, TRY, BASE = DATA, DEC, NOTE
+    USED, TRY, BASE = DATA, DEC, ("#FFFFFF", "#888888")
     d.box("root", 8.7, 7.4, "Hệ thống gợi ý", w=3.0, h=0.65, style=ACT)
     L1 = 5.9
     d.box("cb", 1.5, L1, "Theo nội dung\n(Content-based)", w=2.5, h=0.8, style=USED)
-    d.box("cf", 5.4, L1, "Lọc cộng tác\n(Collaborative)", w=2.5, h=0.8, style=BASE)
+    d.box("cf", 5.4, L1, "Lọc cộng tác\n(Collaborative)", w=2.5, h=0.8, style=TRY)
     d.box("kb", 10.05, L1, "Dựa trên tri thức\n(Knowledge-based)", w=2.6, h=0.8, style=USED)
     d.box("gb", 13.0, L1, "Dựa trên đồ thị\n(Graph-based)", w=2.4, h=0.8, style=USED)
     d.box("hy", 15.75, L1, "Lai\n(Hybrid)", w=2.1, h=0.8, style=USED)
     L2 = 4.1
-    d.box("mem", 3.4, L2, "Dựa trên bộ nhớ\n(Memory-based)", w=2.3, h=0.8, style=BASE)
-    d.box("mod", 7.4, L2, "Dựa trên mô hình\n(Model-based)", w=2.3, h=0.8, style=BASE)
+    d.box("mem", 3.4, L2, "Dựa trên láng giềng\n(Memory-based)", w=2.3, h=0.8, style=TRY)
+    d.box("mod", 7.4, L2, "Dựa trên mô hình\n(Model-based)", w=2.3, h=0.8, style=TRY)
     d.box("con", 9.05, 2.4, "Ràng buộc\n(Constraint)", w=1.9, h=0.75, style=USED)
     d.box("cas", 11.1, 2.4, "Tình huống\n(Case-based)", w=1.9, h=0.75, style=BASE)
     L3 = 2.4
     d.box("uk", 2.4, L3, "User-based\nkNN", w=1.8, h=0.75, style=BASE)
-    d.box("ik", 4.35, L3, "Item-based\nkNN", w=1.8, h=0.75, style=BASE)
-    d.box("mf", 6.4, L3, "Phân rã ma trận\n(MF / SVD)", w=1.95, h=0.75, style=BASE)
+    d.box("ik", 4.35, L3, "Item-based\nkNN", w=1.8, h=0.75, style=TRY)
+    d.box("mf", 6.4, L3, "Phân rã ma trận\n(MF / Funk MF)", w=1.95, h=0.75, style=TRY)
     d.box("bpr", 8.0, 1.2, "BPR", w=1.3, h=0.6, style=TRY)
     for i, (k, t) in enumerate([("w", "Weighted"), ("sw", "Switching"), ("mx", "Mixed"), ("cs", "Cascade")]):
         d.box(k, 16.0, 4.5 - i * 0.82, t, w=1.6, h=0.6, style=USED if k == "w" else BASE)

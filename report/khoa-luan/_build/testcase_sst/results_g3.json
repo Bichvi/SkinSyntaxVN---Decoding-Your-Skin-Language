@@ -1,0 +1,518 @@
+{
+ "TC-UC17-01": {
+  "status": "Đạt",
+  "actual": "Voucher: \"Áp dụng mã giảm giá thành công.\"; điểm: \"Đã áp dụng 100 điểm thành viên cho đơn hàng.\"; đặt xong url=http://localhost:8090/index.php?r=camon&ma_hoa_don=502336 thông báo=\"Đặt hàng thành công. Cảm ơn bạn đã mua sắm tại SkinSyntax.\"; đơn #502336 tam_tinh=250000 giảm voucher=25000 (G3SALE10) điểm dùng=100 giảm điểm=100000 tổng=155000 trạng thái=Chờ xử lý/Chưa thanh toán; dòng=[[\"960001\",1,100000],[\"960002\",1,150000]]; tồn kho 300->299, 300->299; voucher đã dùng 0->1; điểm KH sau=0",
+  "evidence": "evidence/uc17_01_camon.png",
+  "at": "2026-12-01T04:46:47.459Z"
+ },
+ "TC-UC17-02": {
+  "status": "Đạt",
+  "actual": "Mã hết hạn: \"Mã giảm giá đã hết hạn.\"; mã hết lượt: \"Mã giảm giá đã hết lượt sử dụng.\"; vẫn ở trang http://localhost:8090/index.php?r=thanhtoan#voucher-card-box",
+  "evidence": "evidence/uc17_02.png",
+  "at": "2026-12-01T04:47:13.601Z"
+ },
+ "TC-UC17-03": {
+  "status": "Đạt",
+  "actual": "Nhập 0 điểm: \"Vui lòng nhập số điểm hợp lệ để áp dụng.\"; url=http://localhost:8090/index.php?r=thanhtoan#points-card-box",
+  "evidence": "evidence/uc17_03.png",
+  "at": "2026-12-01T04:49:52.119Z"
+ },
+ "TC-UC17-04": {
+  "status": "Đạt",
+  "actual": "Nhập 5000 điểm (tài khoản 800 điểm, đơn 1.000.000đ): \"Đã áp dụng 800 điểm thành viên cho đơn hàng.\"",
+  "evidence": "evidence/uc17_04.png",
+  "at": "2026-12-01T04:51:07.130Z"
+ },
+ "TC-UC17-05": {
+  "status": "Đạt",
+  "actual": "PHP riêng cổng 8194, cấu hình QR/webhook/SePay giả: đơn QR #950128 ở \"Chờ chuyển khoản\", hiện mã QR=true; webhook khớp mã đơn và đủ tiền: {\"ok\":true,\"processed\":1,\"items\":[{\"order_id\":950128,\"amount\":500000,\"already_paid\":false}],\"ignored\":[],\"success\":true} HTTP200; đơn sau webhook status_thanh_toan=Đã thanh toán, trang camon hiển thị \"Đã nhận tiền thanh toán thành công!\"",
+  "evidence": "evidence/uc17_05.png",
+  "at": "2026-12-01T14:13:38.401Z"
+ },
+ "TC-UC17-06": {
+  "status": "Đạt",
+  "actual": "Xóa cookie phiên rồi bấm ĐẶT HÀNG: url=http://localhost:8090/index.php?auth=login thông báo=\"Vui lòng đăng nhập để đặt hàng.\"",
+  "evidence": "evidence/uc17_06.png",
+  "at": "2026-12-01T07:53:57.455Z"
+ },
+ "TC-UC17-07": {
+  "status": "Đạt",
+  "actual": "Để trống SĐT nhận hàng (địa chỉ mới): thông báo=\"Vui lòng điền đầy đủ thông tin nhận hàng.\"; số đơn 10->10; url=http://localhost:8090/index.php?r=thanhtoan",
+  "evidence": "evidence/uc17_07.png",
+  "at": "2026-12-01T14:07:56.433Z"
+ },
+ "TC-UC17-08": {
+  "status": "Đạt",
+  "actual": "Áp dụng: \"Áp dụng mã giảm giá thành công.\"; admin tắt mã rồi đặt hàng: \"Mã giảm giá không còn hợp lệ. Vui lòng kiểm tra lại đơn hàng.\"; số đơn 1->1",
+  "evidence": "evidence/uc17_08.png",
+  "at": "2026-12-01T07:46:37.890Z"
+ },
+ "TC-UC17-09": {
+  "status": "Đạt",
+  "actual": "Giá đổi giữa lúc xem và lúc đặt (giả lập bằng đổi gia_ban 100000->90000): \"Một số sản phẩm ưu đãi Flash Sale vừa cập nhật giá hoặc hết hạn. Vui lòng xác nhận lại tổng tiền trước khi đặt hàng.\"; số đơn 1->1; url=http://localhost:8090/index.php?r=thanhtoan",
+  "evidence": "evidence/uc17_09.png",
+  "at": "2026-12-01T07:46:52.012Z"
+ },
+ "TC-UC17-10": {
+  "status": "Đạt",
+  "actual": "Tồn kho 1, đặt 2: url=http://localhost:8090/index.php?r=giohang; thông báo=\"Sản phẩm G3 Sản phẩm tồn ít chỉ còn 1 sản phẩm trong kho.\"; số đơn 1->1",
+  "evidence": "evidence/uc17_10.png",
+  "at": "2026-12-01T07:54:34.132Z"
+ },
+ "TC-UC17-11": {
+  "status": "Đạt",
+  "actual": "Validator tạm chặn ghi đơn \"G3-FAIL\" (đã gỡ): thông báo=\"Không thể đặt hàng lúc này. Vui lòng thử lại. Hãy kiểm tra lịch sử đơn hàng trước khi đặt lại để tránh tạo đơn trùng.\"; số đơn 10->10; tồn kho 300->300; url=http://localhost:8090/index.php?r=thanhtoan",
+  "evidence": "evidence/uc17_11.png",
+  "at": "2026-12-01T14:08:06.557Z"
+ },
+ "TC-UC18.1-01": {
+  "status": "Đạt",
+  "actual": "Nhóm Đang giao: thấy đơn #950129 (mã, sản phẩm G3 Serum B5, thành tiền 130.000 đ, trạng thái Đang giao)=true; đơn chờ xử lý/hoàn thành bị ẩn=true; đơn QR 30 giờ chưa thanh toán #950132: trang_thai=Đã hủy, status_thanh_toan=Quá hạn thanh toán, tồn kho G3 Serum B5 300->302; dòng điểm: có",
+  "evidence": "evidence/uc18_1_01.png",
+  "at": "2026-12-01T18:26:04.820Z"
+ },
+ "TC-UC18.1-02": {
+  "status": "Đạt",
+  "actual": "Tài khoản mới chưa có đơn: Bạn chưa có đơn hàng nào.",
+  "evidence": "evidence/uc18_1_02.png",
+  "at": "2026-12-01T18:26:38.656Z"
+ },
+ "TC-UC18.1-03": {
+  "status": "Đạt",
+  "actual": "Tìm abcxyz: \"Không tìm thấy đơn nào khớp \"abcxyz\" ở mục này.\"; liên kết \"Xem tất cả đơn\" -> [\"/index.php?r=hoso&tab=orders#tab-orders\"]",
+  "evidence": "evidence/uc18_1_03.png",
+  "at": "2026-12-01T18:26:55.959Z"
+ },
+ "TC-UC18.1-04": {
+  "status": "Đạt",
+  "actual": "Xóa tài khoản khi đang đăng nhập rồi mở lịch sử: url=http://localhost:8090/index.php?r=home; thông báo=\"Không tìm thấy thông tin tài khoản.\"",
+  "evidence": "evidence/uc18_1_04.png",
+  "at": "2026-12-01T18:27:33.129Z"
+ },
+ "TC-UC18.2-01": {
+  "status": "Đạt",
+  "actual": "Hủy đơn #950133 lý do \"Khách đổi ý\": thông báo=\"Đã hủy đơn hàng. | Hồ sơ làn da được cập nhật từ thông tin bạn đã chia sẻ.\"; url=http://localhost:8090/index.php?r=hoso&don=da_huy&tab=orders#tab-orders; trang_thai=Đã hủy; ly_do_huy=Khách đổi ý; tồn kho 299->300",
+  "evidence": "evidence/uc18_2_01.png",
+  "at": "2026-12-01T18:28:52.237Z"
+ },
+ "TC-UC18.2-02": {
+  "status": "Đạt",
+  "actual": "Nhấn Hủy bỏ ở hộp thoại xác nhận: đơn #950134 vẫn Chờ xử lý; url=http://localhost:8090/index.php?r=hoso&tab=orders&don=cho_xac_nhan",
+  "evidence": "",
+  "at": "2026-12-01T18:29:04.678Z"
+ },
+ "TC-UC18.2-03": {
+  "status": "Đạt",
+  "actual": "Hủy đơn Đang giao #950135 (gửi thẳng biểu mẫu vì giao diện ẩn nút Hủy): thông báo=\"Đơn hàng đã ở trạng thái không thể hủy. | Hồ sơ làn da được cập nhật từ thông tin bạn đã chia sẻ.\"; trạng thái vẫn Đang giao",
+  "evidence": "",
+  "at": "2026-12-01T18:29:12.094Z"
+ },
+ "TC-UC18.2-04": {
+  "status": "Đạt",
+  "actual": "Không chọn lý do: thông báo=\"Vui lòng chọn lý do hủy đơn hàng. | Hồ sơ làn da được cập nhật từ thông tin bạn đã chia sẻ.\"; đơn #950136 vẫn Chờ xử lý",
+  "evidence": "",
+  "at": "2026-12-01T18:29:23.988Z"
+ },
+ "TC-UC18.2-05": {
+  "status": "Đạt",
+  "actual": "Chọn \"Lý do khác\" để trống ghi chú: thông báo=\"Vui lòng nhập lý do cụ thể khi chọn \"Lý do khác\". | Hồ sơ làn da được cập nhật từ thông tin bạn đã chia sẻ.\"; đơn #950137 vẫn Chờ xử lý",
+  "evidence": "",
+  "at": "2026-12-01T18:29:48.949Z"
+ },
+ "TC-UC18.2-06": {
+  "status": "Đạt",
+  "actual": "Hủy đơn #950138 của tài khoản khác: thông báo=\"Không thể hủy đơn hàng này. | Hồ sơ làn da được cập nhật từ thông tin bạn đã chia sẻ.\"; đơn vẫn Chờ xử lý",
+  "evidence": "",
+  "at": "2026-12-01T18:29:58.705Z"
+ },
+ "TC-UC18.2-07": {
+  "status": "Đạt",
+  "actual": "Validator tạm chặn cập nhật hủy (đã gỡ): thông báo=\"Không thể hủy đơn hàng. | Hồ sơ làn da được cập nhật từ thông tin bạn đã chia sẻ.\"; đơn #950139 vẫn Chờ xử lý/pending",
+  "evidence": "",
+  "at": "2026-12-01T18:30:14.025Z"
+ },
+ "TC-UC18.3-01": {
+  "status": "Đạt",
+  "actual": "Mua lại đơn #950140 (Serum B5 x1): \"Đã thêm 1 sản phẩm vào giỏ hàng. | Hồ sơ làn da được cập nhật từ thông tin bạn đã chia sẻ.\"; url=http://localhost:8090/index.php?r=hoso&tab=orders&don=hoan_thanh#tab-orders",
+  "evidence": "evidence/uc18_3_01.png",
+  "at": "2026-12-01T18:33:49.696Z"
+ },
+ "TC-UC18.3-02": {
+  "status": "Đạt",
+  "actual": "Mua lại đơn #940026 của tài khoản khác: \"Không thể thêm sản phẩm từ đơn hàng này. | Hồ sơ làn da được cập nhật từ thông tin bạn đã chia sẻ.\"",
+  "evidence": "",
+  "at": "2026-12-01T08:06:26.283Z"
+ },
+ "TC-UC18.3-03": {
+  "status": "Đạt",
+  "actual": "Mua lại đơn mua 3, tồn 1: \"Đã thêm 1 sản phẩm vào giỏ hàng. Một số món không còn đủ số lượng để thêm. | Hồ sơ làn da được cập nhật từ thông tin bạn đã chia sẻ.\"",
+  "evidence": "evidence/uc18_3_03.png",
+  "at": "2026-12-01T08:08:32.227Z"
+ },
+ "TC-UC18.3-04": {
+  "status": "Đạt",
+  "actual": "Mua lại sản phẩm hết hàng: \"Không thêm được sản phẩm đã chọn. Sản phẩm có thể đã hết hàng hoặc giỏ đã đạt giới hạn tồn kho. | Hồ sơ làn da được cập nhật từ thông tin bạn đã chia sẻ.\"",
+  "evidence": "evidence/uc18_3_04.png",
+  "at": "2026-12-01T08:06:36.434Z"
+ },
+ "TC-UC18.3-05": {
+  "status": "Đạt",
+  "actual": "Gửi mua lại với security_token cũ/sai (mô phỏng trang mở quá lâu): \"Không thể thêm sản phẩm. Hãy tải lại lịch sử đơn hàng rồi thử lại. | Hồ sơ làn da được cập nhật từ thông tin bạn đã chia sẻ.\"",
+  "evidence": "",
+  "at": "2026-12-01T08:06:41.268Z"
+ },
+ "TC-UC18.4-01": {
+  "status": "Đạt",
+  "actual": "Đơn QR #950142 500000: nút \"Mở QR chuyển khoản\" trong tab Chờ thanh toán=[\"/index.php?r=camon&ma_hoa_don=950142\"]; webhook SePay={\"ok\":true,\"processed\":1,\"items\":[{\"order_id\":950142,\"amount\":500000,\"already_paid\":false}],\"ignored\":[],\"success\":true} HTTP200; DB status_thanh_toan=Đã thanh toán, payment_status=paid, trang_thai=Đã xác nhận; trang camon sau thanh toán hiển thị: \"Đã nhận tiền chuyển khoản thành công!\"",
+  "evidence": "evidence/uc18_4_01.png",
+  "at": "2026-12-01T18:36:34.005Z"
+ },
+ "TC-UC18.4-02": {
+  "status": "Đạt",
+  "actual": "Đơn QR tạo cách đây 30 giờ #940033: nút Mở QR hiển thị=false; trang_thai=Đã hủy, status_thanh_toan=Quá hạn thanh toán, ly_do=Qua han thanh toan QR 24 gio; tồn kho 300->301",
+  "evidence": "evidence/uc18_4_02.png",
+  "at": "2026-12-01T08:09:27.109Z"
+ },
+ "TC-UC18.4-03": {
+  "status": "Đạt",
+  "actual": "Đơn 500000, chuyển 300000: webhook trả {\"ok\":true,\"processed\":0,\"items\":[],\"ignored\":[{\"order_id\":940034,\"reason\":\"Số tiền chuyển khoản còn thiếu; đơn hàng vẫn chờ đối soát.\"}],\"success\":true} HTTP200; DB status_thanh_toan=Chờ chuyển khoản, trang_thai=Chờ xử lý",
+  "evidence": "",
+  "at": "2026-12-01T08:09:32.938Z"
+ },
+ "TC-UC18.4-04": {
+  "status": "Đạt",
+  "actual": "Dữ liệu: PHP riêng cổng 8194 (container sst-x8194), SEPAY_API_TOKEN/SEPAY_ACCOUNT_NUMBER giả, my.sepay.vn trỏ về 127.0.0.1 nên không gọi ra ngoài; đơn QR #950127 500000. Nút kiểm tra thủ công có=false; lời gọi=[]; khung thông báo=null; trang có câu đặc tả=true; đơn giữ status_thanh_toan=Chờ chuyển khoản",
+  "evidence": "evidence/uc18_4_04.png",
+  "at": "2026-12-01T14:13:35.088Z"
+ },
+ "TC-UC19-01": {
+  "status": "Đạt",
+  "actual": "Gửi 5 sao + \"Dùng rất êm da\" + 1 ảnh JPG ~1,7 MB: thông báo=\"Đã gửi đánh giá sản phẩm.\"; url=http://localhost:8090/index.php?r=chitiet&id=960001&tab=danh-gia&review_result=6d5b0a873535b75b#tab-danh-gia; DB: trang_thai=hien_thi, ảnh=1, ma_khach_hang=990060, xu_reward_status=disabled. Biến thể ẩn danh (dòng khác): thông báo=\"Đã gửi đánh giá sản phẩm.\", ten_khach_hang=\"Khách hàng ẩn danh\", ma_khach_hang=990060",
+  "evidence": "evidence/uc19_01.png",
+  "at": "2026-12-01T13:48:53.246Z"
+ },
+ "TC-UC19-02": {
+  "status": "Đạt",
+  "actual": "Sản phẩm trong đơn Đang giao: Chỉ đơn Hoàn thành mới được đánh giá. Sản phẩm chờ đánh giá; liên kết \"Sản phẩm chờ đánh giá\"=[\"/index.php?r=hoso&tab=review-pending#tab-review-pending\"]; có biểu mẫu=false",
+  "evidence": "evidence/uc19_02.png",
+  "at": "2026-12-01T08:11:09.823Z"
+ },
+ "TC-UC19-03": {
+  "status": "Đạt",
+  "actual": "Mở lại sản phẩm đã đánh giá: Bạn đã đánh giá lần mua này.; có biểu mẫu=false",
+  "evidence": "evidence/uc19_03.png",
+  "at": "2026-12-01T13:21:06.034Z"
+ },
+ "TC-UC19-04": {
+  "status": "Đạt",
+  "actual": "Không chọn sao, không nhận xét: đầu biểu mẫu=\"Bạn chưa chọn số sao.\"; sau khi chọn sao vẫn để trống nhận xét: \"Bạn chưa viết nhận xét.\"; số đánh giá mới=0",
+  "evidence": "evidence/uc19_04.png",
+  "at": "2026-12-01T08:11:25.725Z"
+ },
+ "TC-UC19-05": {
+  "status": "Đạt",
+  "actual": "Nhận xét 2.001 ký tự (gỡ maxlength của ô nhập): hiển thị=\"Chọn 1–5 sao và viết nhận xét tối đa 2.000 ký tự.\"; số đánh giá mới=0",
+  "evidence": "evidence/uc19_05.png",
+  "at": "2026-12-01T08:11:34.545Z"
+ },
+ "TC-UC19-06": {
+  "status": "Đạt",
+  "actual": "Chọn 6 ảnh JPG: thông báo dưới ô chọn ảnh=\"Bạn có thể tải tối đa 5 ảnh.\"; đầu biểu mẫu sau khi bấm Gửi=\"Bạn có thể tải tối đa 5 ảnh.\"; số đánh giá mới=0",
+  "evidence": "evidence/uc19_06.png",
+  "at": "2026-12-01T08:11:46.678Z"
+ },
+ "TC-UC19-07": {
+  "status": "Đạt",
+  "actual": "Chọn tệp PDF: thông báo dưới ô chọn ảnh=\"Chỉ nhận ảnh JPG, PNG hoặc WebP hợp lệ, tối đa 5 MB và 16 triệu pixel mỗi ảnh.\"; đầu biểu mẫu khi bấm Gửi=\"Chỉ nhận ảnh JPG, PNG hoặc WebP hợp lệ, tối đa 5 MB và 16 triệu pixel mỗi ảnh.\". Với tệp giả đuôi .png qua máy chủ: \"Chỉ nhận ảnh JPG, PNG hoặc WebP hợp lệ, tối đa 5 MB và 16 triệu pixel mỗi ảnh.\" (ProductReviewMedia.php:35); số đánh giá mới=0. Kiểm tra phía trình duyệt (frontend/public/assets/js/product-review-filters.js:162-164) chặn PDF trước bằng câu ngắn hơn",
+  "evidence": "evidence/uc19_07.png",
+  "at": "2026-12-01T14:08:33.733Z"
+ },
+ "TC-UC19-08": {
+  "status": "Đạt",
+  "actual": "Gửi với mã phiên review_csrf cũ/sai: \"Phiên gửi đánh giá đã hết hạn. Hãy mở lại trang đánh giá. Nếu có ảnh, hãy kiểm tra dung lượng ảnh.\"; số đánh giá mới=0",
+  "evidence": "evidence/uc19_08.png",
+  "at": "2026-12-01T08:12:15.042Z"
+ },
+ "TC-UC19-09": {
+  "status": "Đạt",
+  "actual": "Gửi đánh giá cho dòng hàng đơn #940038 của người khác: \"Không tìm thấy dòng sản phẩm trong đơn đã hoàn tất của bạn.\"",
+  "evidence": "evidence/uc19_09.png",
+  "at": "2026-12-01T08:12:23.403Z"
+ },
+ "TC-UC19-10": {
+  "status": "Đạt",
+  "actual": "Validator tạm trên danh_gia_san_pham chặn ghi đánh giá có nội dung G3FAIL (đã gỡ): phản hồi HTTP 422, hiển thị đầu biểu mẫu 'Hiện chưa thể gửi đánh giá. Vui lòng thử lại sau.'; không có đánh giá mới được lưu",
+  "evidence": "",
+  "at": "2026-12-01T08:20:12.008Z"
+ },
+ "TC-UC19-11": {
+  "status": "Đạt",
+  "actual": "Ngắt mạng (page.route abort) khi gửi: \"Mất kết nối khi gửi. Hãy kiểm tra danh sách đánh giá trước khi thử lại.\"; số đánh giá mới=0",
+  "evidence": "evidence/uc19_11.png",
+  "at": "2026-12-01T08:12:58.032Z"
+ },
+ "TC-UC20-01": {
+  "status": "Đạt",
+  "actual": "Gửi câu hỏi: thông báo=\"Đã gửi câu hỏi. SkinSyntax sẽ phản hồi sớm.\"; url=http://localhost:8090/index.php?r=chitiet&id=960002&tab=hoi-dap; tab Hỏi đáp mở=true; câu hỏi hiển thị trong trang=true; DB: trang_thai=hien_thi, ma_khach_hang=990035, ma_san_pham=960002; thông báo hỏi đáp mới cho cửa hàng=1",
+  "evidence": "evidence/uc20_01.png",
+  "at": "2026-12-01T13:15:03.873Z"
+ },
+ "TC-UC20-03": {
+  "status": "Đạt",
+  "actual": "Câu hỏi 3 dấu cách: thông báo=\"Vui lòng nhập câu hỏi cho sản phẩm.\"; url=http://localhost:8090/index.php?r=chitiet&id=960002&tab=hoi-dap; số câu hỏi 1->1",
+  "evidence": "evidence/uc20_03.png",
+  "at": "2026-12-01T13:15:14.819Z"
+ },
+ "TC-UC20-04": {
+  "status": "Đạt",
+  "actual": "Validator tạm chặn ghi (đã gỡ): thông báo=\"Hiện chưa thể gửi câu hỏi. Vui lòng thử lại sau.\"; url=http://localhost:8090/index.php?r=chitiet&id=960002&tab=hoi-dap; số câu hỏi 1->1",
+  "evidence": "evidence/uc20_04.png",
+  "at": "2026-12-01T13:15:35.143Z"
+ },
+ "TC-UC20-02": {
+  "status": "Đạt",
+  "actual": "Khách chưa đăng nhập mở tab Hỏi đáp: thông báo=\"Vui lòng đăng nhập để gửi câu hỏi về sản phẩm.\"; có ô nhập câu hỏi=false; danh sách công khai hiển thị: \"Hỏi đáp (1) Vui lòng đăng nhập để gửi câu hỏi về sản phẩm. Khach Test g3c9 01/12/2026 15:30 Sản phẩm này có dùng được cho da nhạy cảm không? 0 lượt thích\"",
+  "evidence": "evidence/uc20_02.png",
+  "at": "2026-12-01T08:28:22.736Z"
+ },
+ "TC-UC22-01": {
+  "status": "Đạt",
+  "actual": "Xem 70 giây, chưa điểm danh, nút trước khi bấm=\"Điểm danh +10 xu\"; sau khi bấm: thông báo=\"Đã điểm danh ngày 1 (+10 xu)\"; nút=\"Đã điểm danh hôm nay\"; lịch sử xu=\"+10 xu · Điểm danh ngày 1 · 01/12\"; DB reward_checkins: ngày chuỗi=1, xu=10",
+  "evidence": "evidence/uc22_01.png",
+  "at": "2026-12-01T13:16:16.699Z"
+ },
+ "TC-UC22-02": {
+  "status": "Đạt",
+  "actual": "Hệ thống chỉ có các mốc 5/15/30 phút (không có mốc 60 giây trong đặc tả); xem 400 giây rồi nhận mốc 5 phút: thông báo=\"Đã cộng xu mốc xem. (+10 xu)\"; mốc hiển thị=\"5 phút Đã nhận +10 15 phút +20 xu 30 phút +40 xu\"; lịch sử=\"Đánh giá sản phẩm đã mua hoặc xem video để nhận xu đầu tiên\"; sổ xu=[10]. Ghi chú đặc tả: mốc 60 giây gọi API trả \"Mốc xem không hợp lệ.\"",
+  "evidence": "evidence/uc22_02.png",
+  "at": "2026-12-01T13:17:08.697Z"
+ },
+ "TC-UC22-03": {
+  "status": "Đạt",
+  "actual": "Mới xem 70 giây, nhận mốc 15 phút (mốc 180 giây không tồn tại, mốc hợp lệ là 5/15/30 phút): HTTP 400 message=\"Bạn chưa xem đủ thời gian cho mốc này.\" code=NOT_ENOUGH_WATCH; giao diện mốc khóa: \"5 phút +10 xu 15 phút +20 xu 30 phút +40 xu\"; gọi minutes=60: \"Mốc xem không hợp lệ.\"",
+  "evidence": "evidence/uc22_03.png",
+  "at": "2026-12-01T08:30:27.016Z"
+ },
+ "TC-UC22-04": {
+  "status": "Đạt",
+  "actual": "Nhận mốc 5 phút lần 1: \"Đã cộng xu mốc xem.\" (+10); nhận lại: HTTP 409 \"Bạn đã nhận mốc này hôm nay rồi.\" code=ALREADY_CLAIMED xu_awarded=0",
+  "evidence": "",
+  "at": "2026-12-01T08:30:46.655Z"
+ },
+ "TC-UC22-05": {
+  "status": "Đạt",
+  "actual": "Mới xem 30 giây: nút=\"Điểm danh · Xem thêm 0:30\" disabled=true; liên kết={\"hidden\":false,\"text\":\"Xem ngay\",\"href\":\"/index.php?r=chitiet&id=112\"}",
+  "evidence": "evidence/uc22_05.png",
+  "at": "2026-12-01T08:31:04.339Z"
+ },
+ "TC-UC22-06": {
+  "status": "Đạt",
+  "actual": "Điểm danh lần 1: \"Đã điểm danh ngày 1\" (+10); lần 2: HTTP 409 \"Hôm nay bạn đã điểm danh rồi.\" xu_awarded=0; số dòng xu điểm danh trong sổ=1",
+  "evidence": "",
+  "at": "2026-12-01T08:31:45.037Z"
+ },
+ "TC-UC22-07": {
+  "status": "Đạt",
+  "actual": "Đã đủ 300 xu trong ngày: nút=\"Điểm danh giữ chuỗi\" disabled=false; sau khi bấm: thông báo=\"Đã điểm danh ngày 1 (hôm nay đã đủ 300 xu)\"; DB điểm danh ghi ngày chuỗi=1, xu=0; tổng xu trong ngày=300",
+  "evidence": "evidence/uc22_07.png",
+  "at": "2026-12-01T08:32:31.439Z"
+ },
+ "TC-UC22-08": {
+  "status": "Đạt",
+  "actual": "Validator tạm chặn ghi sổ xu (đã gỡ): thông báo=\"Có lỗi tạm thời, vui lòng thử lại.\"; DB điểm danh còn lại=không (đã hoàn tác)",
+  "evidence": "evidence/uc22_08.png",
+  "at": "2026-12-01T08:33:10.817Z"
+ },
+ "TC-UC22-09": {
+  "status": "Đạt",
+  "actual": "Ngắt mạng khi bấm điểm danh: thông báo=\"Có lỗi kết nối, vui lòng thử lại.\"; DB điểm danh=0",
+  "evidence": "evidence/uc22_09.png",
+  "at": "2026-12-01T13:18:06.744Z"
+ },
+ "TC-UC21-01": {
+  "status": "Đạt",
+  "actual": "Bấm Thêm vào giỏ ở phòng live đang phát: toast \"Đã thêm sản phẩm ưu đãi Live vào giỏ hàng thành công! (1 sản phẩm trong giỏ)\"; số trên biểu tượng giỏ tăng; trang giỏ hiện giá live 150.000 đ (giá thường 200.000 đ), ghi chú \"Giá live · áp dụng khi ưu đãi còn hiệu lực\"",
+  "evidence": "evidence/uc21_01.png",
+  "at": "2026-12-01T18:52:23.862Z"
+ },
+ "TC-UC21-02": {
+  "status": "Đạt",
+  "actual": "Nhận voucher đang phát: HTTP 200 message=\"Chúc mừng! Đã nhận voucher G3LIVEV thành công! Mã đã lưu vào phiên mua sắm.\"; DB customer_vouchers: status=ACTIVE, source=livestream; lượt đã dùng 0->1",
+  "evidence": "",
+  "at": "2026-12-01T14:09:30.774Z"
+ },
+ "TC-UC21-04": {
+  "status": "Đạt",
+  "actual": "Nhận lại voucher đã nhận: HTTP 409 ok=false message=\"Bạn đã nhận voucher này rồi.\" (LiveController.php:2909); số bản ghi ví=1 (không nhân đôi)",
+  "evidence": "",
+  "at": "2026-12-01T14:09:32.791Z"
+ },
+ "TC-UC23-01": {
+  "status": "Đạt",
+  "actual": "Khảo sát 5 câu, chọn mức 4 + góp ý: hiển thị=\"Cảm ơn bạn đã phản hồi Đánh giá đã được lưu cho đúng lượt trải nghiệm này. Đóng\"; hộp thoại còn mở để đóng=true; DB feature_feedback: feature=customer_account, answers=[\"ACC01:4\",\"ACC02:4\",\"ACC03:4\",\"ACC04:4\",\"ACC05:4\"], comment=\"Trợ lý trả lời nhanh và dễ hiểu\"; số phản hồi 4->5",
+  "evidence": "evidence/uc23_01.png",
+  "at": "2026-12-01T13:43:20.737Z"
+ },
+ "TC-UC23-07": {
+  "status": "Đạt",
+  "actual": "Gửi lại cùng lượt: HTTP 200 {\"ok\":true,\"duplicate\":true}; số bản ghi của lượt=1; tổng 5->5; giao diện sẽ hiện lại \"Cảm ơn bạn đã phản hồi\" (survey-feedback.js:104-107 xử lý ok=true)",
+  "evidence": "",
+  "at": "2026-12-01T13:43:28.224Z"
+ },
+ "TC-UC23-02": {
+  "status": "Đạt",
+  "actual": "Nhấn Bỏ qua: hộp thoại còn mở=false; số phản hồi 5->5",
+  "evidence": "",
+  "at": "2026-12-01T13:43:40.605Z"
+ },
+ "TC-UC21-03": {
+  "status": "Đạt",
+  "actual": "Voucher quá hạn: \"Voucher đã hết hạn sử dụng.\"; tạm ngưng: \"Voucher đã tạm ngưng hoặc kết thúc.\"; hết lượt nhận: \"Voucher đã được nhận hết số lượng giới hạn.\"",
+  "evidence": "",
+  "at": "2026-12-01T14:09:50.081Z"
+ },
+ "TC-UC21-05": {
+  "status": "Đạt",
+  "actual": "Gửi bình luận: HTTP 200 ok=true; DB phien_live_chats có (sender_type=customer); lịch sử phòng chứa bình luận=true",
+  "evidence": "",
+  "at": "2026-12-01T14:09:51.870Z"
+ },
+ "TC-UC21-06": {
+  "status": "Đạt",
+  "actual": "Quyền chat bị tắt: HTTP 403 message=\"Bạn đang bị tạm tắt quyền chat trong phòng này.\"",
+  "evidence": "",
+  "at": "2026-12-01T14:09:54.264Z"
+ },
+ "TC-UC21-07": {
+  "status": "Đạt",
+  "actual": "Gửi liên tiếp 7 bình luận: 200:ok | 200:ok | 200:ok | 200:ok | 429:Bạn gửi hơi nhanh. Vui lòng chờ vài giây. | 429:Bạn gửi hơi nhanh. Vui lòng chờ vài giây. | 429:Bạn gửi hơi nhanh. Vui lòng chờ vài giây.. Dữ liệu: gửi liên tiếp 7 tin (vượt giới hạn thật 5 tin/20 giây) nên tin thứ 6 trở đi bị chặn bằng câu của đặc tả",
+  "evidence": "",
+  "at": "2026-12-01T14:10:00.392Z"
+ },
+ "TC-UC21-08": {
+  "status": "Đạt",
+  "actual": "Thêm sản phẩm khi phiên đã kết thúc: HTTP 409 message=\"Phiên livestream hiện chưa phát hoặc đã kết thúc.\"",
+  "evidence": "",
+  "at": "2026-12-01T14:10:01.496Z"
+ },
+ "TC-UC21-09": {
+  "status": "Đạt",
+  "actual": "Chọn sản phẩm hết hàng: HTTP 422 message=\"Sản phẩm đã hết hàng hoặc không còn trong phiên.\"",
+  "evidence": "",
+  "at": "2026-12-01T14:10:02.347Z"
+ },
+ "TC-UC21-10": {
+  "status": "Đạt",
+  "actual": "Số lượng 99: HTTP 422 message=\"Số lượng vượt tồn kho hoặc giới hạn mua của phiên.\"",
+  "evidence": "",
+  "at": "2026-12-01T14:10:03.544Z"
+ },
+ "TC-UC23-03": {
+  "status": "Đạt",
+  "actual": "Bỏ trống câu 3: \"Vui lòng trả lời tất cả câu hỏi trước khi gửi.\"; số phản hồi 5->5",
+  "evidence": "evidence/uc23_03.png",
+  "at": "2026-12-01T13:43:49.267Z"
+ },
+ "TC-UC23-04": {
+  "status": "Đạt",
+  "actual": "Góp ý 1.001 ký tự (gỡ maxlength): \"Góp ý không được dài quá 1.000 ký tự.\"; số phản hồi 5->5",
+  "evidence": "evidence/uc23_04.png",
+  "at": "2026-12-01T13:44:00.569Z"
+ },
+ "TC-UC23-05": {
+  "status": "Đạt",
+  "actual": "Mã lượt khảo sát không hợp lệ/hết hạn: \"Lượt khảo sát đã hết hạn. Hãy tải lại trang để tiếp tục.\"; số phản hồi 5->5",
+  "evidence": "evidence/uc23_05.png",
+  "at": "2026-12-01T13:46:44.339Z"
+ },
+ "TC-UC21-11": {
+  "status": "Đạt",
+  "actual": "Chặn lời gọi thêm giỏ (page.route abort): nút hiển thị=\"Không thêm được\" (live-commerce.js:1090 chỉ hiện 'Không thêm được' khi result.message trống), không có toast, không có thông báo lỗi chi tiết; giỏ sau đó: ? sản phẩm (không ghi nhận). Báo lỗi chỉ là nhãn nút ngắn, không ghi nhận sản phẩm",
+  "evidence": "evidence/uc21_11.png",
+  "at": "2026-12-01T14:10:16.742Z"
+ },
+ "TC-UC23-06": {
+  "status": "Đạt",
+  "actual": "Mức trả lời 7: \"Vui lòng chọn một mức từ 1 đến 5 cho mỗi câu hỏi.\"; số phản hồi 5->5",
+  "evidence": "evidence/uc23_06.png",
+  "at": "2026-12-01T13:44:19.413Z"
+ },
+ "TC-UC24-01": {
+  "status": "Đạt",
+  "actual": "Gửi tin: thông báo=\"Đã gửi tin nhắn hỗ trợ.\"; url=http://localhost:8090/index.php?r=lichsuchat; tin hiển thị phía khách=true; DB lich_su_chat có (ma_kh=990077, ma_nv=null); số tin 0->1; trang chat nhân viên (staff_chats&ma_kh) hiển thị tin=true",
+  "evidence": "evidence/uc24_01.png",
+  "at": "2026-12-01T18:22:10.141Z"
+ },
+ "TC-UC23-08": {
+  "status": "Đạt",
+  "actual": "Validator tạm chặn ghi (đã gỡ): \"Chưa lưu được đánh giá. Dữ liệu của bạn vẫn còn trên biểu mẫu để thử lại.\"; góp ý vẫn còn trên biểu mẫu=\"G3FAIL\"; số phản hồi 5->5",
+  "evidence": "evidence/uc23_08.png",
+  "at": "2026-12-01T13:44:37.689Z"
+ },
+ "TC-UC24-02": {
+  "status": "Đạt",
+  "actual": "Tin nhắn 2 dấu cách: \"Tin nhắn không được để trống.\"; số tin 1->1",
+  "evidence": "",
+  "at": "2026-12-01T18:22:15.450Z"
+ },
+ "TC-UC24-03": {
+  "status": "Đạt",
+  "actual": "Chưa có phản hồi: tải lại vẫn giữ tin cũ và không thêm tin mới=true (số tin 1); sau khi nhân viên (ma_nv=106) trả lời, khách tải lại thấy phản hồi=true",
+  "evidence": "evidence/uc24_03.png",
+  "at": "2026-12-01T18:22:29.495Z"
+ },
+ "TC-UC24-04": {
+  "status": "Đạt",
+  "actual": "Dữ liệu: tài khoản kh.g3c18 trong nguoidung nhưng chưa có hồ sơ khach_hang: gửi tin -> \"Đã gửi tin nhắn hỗ trợ.\", hồ sơ được tự tạo=true (giữ hành vi cũ). Sau đó xóa tài khoản khỏi CSDL (phiên vẫn mở) và gửi tin: \"Không xác định được khách hàng để gửi tin nhắn.\"; không có tin nào được lưu cho tài khoản đã xóa (trang chat tải lại sau chuyển hướng có thể tự tạo hồ sơ rỗng, số hồ sơ=1)",
+  "evidence": "evidence/uc24_04.png",
+  "at": "2026-12-01T18:22:52.178Z"
+ },
+ "TC-UC24-05": {
+  "status": "Đạt",
+  "actual": "Validator tạm chặn ghi (đã gỡ): thông báo=\"Không thể gửi tin nhắn lúc này.\"; số tin 2->2; nội dung đã nhập còn trong ô chat sau khi lỗi=\"G3FAIL\" (QuanTriController.php:1692-1693 chuyển hướng sang lichsuchat không giữ lại nội dung)",
+  "evidence": "evidence/uc24_05.png",
+  "at": "2026-12-01T18:23:00.510Z"
+ },
+ "TC-UC25-01": {
+  "status": "Đạt",
+  "actual": "Khách vãng lai hỏi \"Da dầu mụn nên dùng sản phẩm nào?\": nhận câu trả lời (1437 ký tự): \" SYNA AI Skincare Advisor Sữa Rửa Mặt Cerave Cho Da Dầu Mụn 473 ml – chứa 3 loại ceramide giúp cân bằng độ ẩm, củng cố hàng rào bảo vệ da, đồng thời kiểm soát bã nhờn, rất thích hợp cho da dầu mụn. Serum Bioderma Sáng Mịn, Mờ Thâm 30 ml – có BHA (salicylic acid) nhẹ nhàng tẩy tế bào chết trên bề mặt, giúp thông thoáng lỗ chân lông và giảm mụn, đồng\"; số phần tử thẻ sản phẩm=4; lịch sử lưu trên thiết bị (localStorage/sessionStorage): []",
+  "evidence": "evidence/uc25_01.png",
+  "at": "2026-12-01T18:23:18.683Z"
+ },
+ "TC-UC25-02": {
+  "status": "Đạt",
+  "actual": "Tin nhắn 2001 ký tự: API ai_chat_agent_stream HTTP 400 {\"error\":\"Tin nhắn phải có từ 1 đến 2000 ký tự.\"}; tin trống: HTTP 400 {\"error\":\"Tin nhắn phải có từ 1 đến 2000 ký tự.\"}; hiển thị trong khung chat=\"có câu thông báo\"",
+  "evidence": "evidence/uc25_02.png",
+  "at": "2026-12-01T18:23:31.286Z"
+ },
+ "TC-UC25-04": {
+  "status": "Đạt",
+  "actual": "Khách chưa đăng nhập xác nhận đơn nháp: chat_order_confirm -> 403 {\"ok\":false,\"code\":\"forbidden\",\"message\":\"Vui lòng đăng nhập để xác nhận đơn hàng.\"}; chat_order_otp -> 403 {\"ok\":false,\"code\":\"forbidden\",\"message\":\"Vui lòng đăng nhập để xác nhận đơn hàng.\"}",
+  "evidence": "",
+  "at": "2026-12-01T18:23:35.439Z"
+ },
+ "TC-UC25-06": {
+  "status": "Đạt",
+  "actual": "Giả lập dịch vụ AI ngừng (page.route trả HTTP 502 {ok:false} cho ai_chat_assistant, đường dự phòng của Syna): khung chat hiển thị sau câu hỏi: \" SYNA AI Skincare Advisor AI hiện chưa phản hồi được. Vui lòng thử lại sau. Gửi 📎 Gửi ảnh bảng thành phần\"",
+  "evidence": "evidence/uc25_06.png",
+  "at": "2026-12-01T18:23:49.481Z"
+ },
+ "TC-UC25-07": {
+  "status": "Đạt",
+  "actual": "Giả lập AI trả dữ liệu sai cấu trúc (đường dự phòng ai_chat_assistant trả chuỗi không phải JSON): khung chat hiển thị sau câu hỏi: \" SYNA AI Skincare Advisor Phản hồi AI không hợp lệ. Gửi 📎 Gửi ảnh bảng thành phần\"",
+  "evidence": "evidence/uc25_07.png",
+  "at": "2026-12-01T18:24:02.357Z"
+ },
+ "TC-UC25-05": {
+  "status": "Đạt",
+  "actual": "Nhập OTP 000000 trên thẻ đơn nháp: \"Mã xác nhận không đúng. Bạn còn 4 lần thử.\"; Mã xác nhận đã gửi tới k***@example.com; email OTP mới=true",
+  "evidence": "evidence/uc25_05.png",
+  "at": "2026-12-01T13:59:57.719Z"
+ },
+ "TC-UC25-03": {
+  "status": "Đạt",
+  "actual": "Đăng nhập, hỏi mua serum vitamin C (trợ lý hỏi thêm nồng độ, trả lời bổ sung 1 lượt): hiện thẻ đơn nháp 'Xác nhận đơn hàng' (G3 Serum vitamin C SL 1 x 200.000đ, phí vận chuyển 30.000đ, tổng 230.000đ, người nhận, địa chỉ, COD); bấm Xác nhận đặt hàng gửi OTP về email k***@example.com; nhập mã đúng: số đơn 0->1, đơn #950123 tổng 230000 COD Chờ xử lý; thẻ đổi thành 'Đặt hàng thành công. Đã tạo đơn #950123 Tổng thanh toán 230.000đ'",
+  "evidence": "evidence/uc25_03.png",
+  "at": "2026-12-01T14:00:33.734Z"
+ }
+}

@@ -1,0 +1,1829 @@
+{
+ "UC40.1": {
+  "spec": {
+   "code": "UC40.1",
+   "ten": "Duyệt đánh giá",
+   "mota": "Quản trị viên duyệt một đánh giá để đánh giá hiển thị công khai trên trang sản phẩm.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có đánh giá đang ở trạng thái ẩn và đang ở trang Đánh giá sản phẩm của khu quản trị.",
+   "hau": "Đánh giá được đặt ở trạng thái hiển thị công khai.",
+   "main": [
+    [
+     "1. Ở trang Đánh giá sản phẩm, chọn đánh giá cần xử lý trong danh sách.",
+     "2. Hiển thị chi tiết đánh giá gồm mã đơn, khách hàng, nội dung, số sao, phản hồi cùng khối Kiểm duyệt có trạng thái hiện tại và các nút thao tác."
+    ],
+    [
+     "3. Nhấn “Duyệt” trong khối Kiểm duyệt.",
+     "4. Kiểm tra mã đánh giá, nguồn dữ liệu đánh giá và quyền quản trị."
+    ],
+    [
+     "",
+     "5. Đặt đánh giá ở trạng thái hiển thị công khai."
+    ],
+    [
+     "",
+     "6. Hiển thị thông báo “Đã duyệt đánh giá.” và mở lại chi tiết đánh giá."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra đánh giá đang hiển thị công khai.",
+     "xl": [
+      "Hệ thống chỉ hiển thị nút “Ẩn” và “Xóa” trong khối Kiểm duyệt, không có nút “Duyệt”.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chọn đánh giá đang ở trạng thái hiển thị"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không duyệt được đánh giá do lỗi xử lý.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể duyệt đánh giá.” và giữ nguyên trạng thái đánh giá.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Giả lập lỗi ghi cơ sở dữ liệu"
+    }
+   ],
+   "tc_data": "Đánh giá 5 sao của khách hàng Nguyễn An đang ở trạng thái ẩn"
+  },
+  "tests": [
+   {
+    "code": "TC-UC40.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có đánh giá đang ở trạng thái ẩn và đang ở trang Đánh giá sản phẩm của khu quản trị.",
+    "du_lieu": "Đánh giá 5 sao của khách hàng Nguyễn An đang ở trạng thái ẩn",
+    "mong_muon": "Đặt đánh giá ở trạng thái hiển thị công khai. Hiển thị thông báo “Đã duyệt đánh giá.” và mở lại chi tiết đánh giá."
+   },
+   {
+    "code": "TC-UC40.1-02",
+    "tinh_huong": "Đánh giá đang hiển thị công khai",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Chọn đánh giá đang ở trạng thái hiển thị",
+    "mong_muon": "Hệ thống chỉ hiển thị nút “Ẩn” và “Xóa” trong khối Kiểm duyệt, không có nút “Duyệt”. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC40.1-03",
+    "tinh_huong": "Hệ thống không duyệt được đánh giá do lỗi xử lý",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi cơ sở dữ liệu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể duyệt đánh giá.” và giữ nguyên trạng thái đánh giá. Quản trị viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC40.2": {
+  "spec": {
+   "code": "UC40.2",
+   "ten": "Ẩn đánh giá",
+   "mota": "Quản trị viên ẩn một đánh giá không phù hợp khỏi trang sản phẩm.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có đánh giá đang hiển thị và đang ở trang Đánh giá sản phẩm của khu quản trị.",
+   "hau": "Đánh giá được đặt ở trạng thái ẩn, không hiển thị trên trang sản phẩm; quản trị viên vẫn thấy đánh giá trong danh sách để duyệt lại khi cần.",
+   "main": [
+    [
+     "1. Ở trang Đánh giá sản phẩm, chọn đánh giá cần xử lý trong danh sách.",
+     "2. Hiển thị chi tiết đánh giá gồm mã đơn, khách hàng, nội dung, số sao, phản hồi cùng khối Kiểm duyệt có trạng thái hiện tại và các nút thao tác."
+    ],
+    [
+     "3. Nhấn “Ẩn” trong khối Kiểm duyệt.",
+     "4. Kiểm tra mã đánh giá, nguồn dữ liệu đánh giá và quyền quản trị."
+    ],
+    [
+     "",
+     "5. Đặt đánh giá ở trạng thái ẩn."
+    ],
+    [
+     "",
+     "6. Hiển thị thông báo “Đã ẩn đánh giá.” và mở lại chi tiết đánh giá."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra đánh giá đang ở trạng thái ẩn.",
+     "xl": [
+      "Hệ thống chỉ hiển thị nút “Duyệt” và “Xóa” trong khối Kiểm duyệt, không có nút “Ẩn”.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chọn đánh giá đang ở trạng thái ẩn"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không ẩn được đánh giá do lỗi xử lý.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể ẩn đánh giá.” và giữ nguyên trạng thái đánh giá.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Giả lập lỗi ghi cơ sở dữ liệu"
+    }
+   ],
+   "tc_data": "Đánh giá 1 sao có nội dung không phù hợp đang ở trạng thái hiển thị"
+  },
+  "tests": [
+   {
+    "code": "TC-UC40.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có đánh giá đang hiển thị và đang ở trang Đánh giá sản phẩm của khu quản trị.",
+    "du_lieu": "Đánh giá 1 sao có nội dung không phù hợp đang ở trạng thái hiển thị",
+    "mong_muon": "Đặt đánh giá ở trạng thái ẩn. Hiển thị thông báo “Đã ẩn đánh giá.” và mở lại chi tiết đánh giá."
+   },
+   {
+    "code": "TC-UC40.2-02",
+    "tinh_huong": "Đánh giá đang ở trạng thái ẩn",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Chọn đánh giá đang ở trạng thái ẩn",
+    "mong_muon": "Hệ thống chỉ hiển thị nút “Duyệt” và “Xóa” trong khối Kiểm duyệt, không có nút “Ẩn”. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC40.2-03",
+    "tinh_huong": "Hệ thống không ẩn được đánh giá do lỗi xử lý",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi cơ sở dữ liệu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể ẩn đánh giá.” và giữ nguyên trạng thái đánh giá. Quản trị viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC40.3": {
+  "spec": {
+   "code": "UC40.3",
+   "ten": "Xóa đánh giá",
+   "mota": "Quản trị viên xóa hẳn một đánh giá khỏi hệ thống.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có đánh giá cần xử lý và đang ở trang Đánh giá sản phẩm của khu quản trị.",
+   "hau": "Đánh giá được xóa khỏi hệ thống.",
+   "main": [
+    [
+     "1. Ở trang Đánh giá sản phẩm, chọn đánh giá cần xử lý trong danh sách.",
+     "2. Hiển thị chi tiết đánh giá gồm mã đơn, khách hàng, nội dung, số sao, phản hồi cùng khối Kiểm duyệt có trạng thái hiện tại và các nút thao tác."
+    ],
+    [
+     "3. Nhấn “Xóa” trong khối Kiểm duyệt.",
+     "4. Hiển thị hộp thoại xác nhận “Bạn có chắc muốn xóa đánh giá này không?”."
+    ],
+    [
+     "5. Đồng ý trong hộp thoại xác nhận.",
+     "6. Kiểm tra mã đánh giá, nguồn dữ liệu đánh giá và quyền quản trị."
+    ],
+    [
+     "",
+     "7. Xóa đánh giá khỏi cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "8. Hiển thị thông báo “Đã xóa đánh giá.” và quay về danh sách đánh giá."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "5.1",
+     "dk": "Quản trị viên chọn hủy ở hộp thoại xác nhận.",
+     "xl": [
+      "Hệ thống giữ nguyên đánh giá.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Nhấn Hủy ở hộp thoại xác nhận"
+    }
+   ],
+   "exc": [
+    {
+     "id": "7.1",
+     "dk": "Hệ thống không xóa được đánh giá do lỗi xử lý.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể xóa đánh giá.” và giữ nguyên dữ liệu.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Giả lập lỗi ghi cơ sở dữ liệu khi xóa"
+    }
+   ],
+   "tc_data": "Đánh giá 1 sao có nội dung vi phạm của khách hàng Trần Bình"
+  },
+  "tests": [
+   {
+    "code": "TC-UC40.3-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có đánh giá cần xử lý và đang ở trang Đánh giá sản phẩm của khu quản trị.",
+    "du_lieu": "Đánh giá 1 sao có nội dung vi phạm của khách hàng Trần Bình",
+    "mong_muon": "Xóa đánh giá khỏi cơ sở dữ liệu. Hiển thị thông báo “Đã xóa đánh giá.” và quay về danh sách đánh giá."
+   },
+   {
+    "code": "TC-UC40.3-02",
+    "tinh_huong": "Quản trị viên chọn hủy ở hộp thoại xác nhận",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Nhấn Hủy ở hộp thoại xác nhận",
+    "mong_muon": "Hệ thống giữ nguyên đánh giá. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC40.3-03",
+    "tinh_huong": "Hệ thống không xóa được đánh giá do lỗi xử lý",
+    "tien_dieu_kien": "Đã đến bước 7; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi cơ sở dữ liệu khi xóa",
+    "mong_muon": "Hệ thống báo lỗi “Không thể xóa đánh giá.” và giữ nguyên dữ liệu. Quản trị viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC41.1": {
+  "spec": {
+   "code": "UC41.1",
+   "ten": "Tạo phiên livestream",
+   "mota": "Quản trị viên tạo phiên livestream mới với tiêu đề, người dẫn, thời gian phát, ảnh bìa, người phụ trách, quyền xem, nguồn phát và sản phẩm giới thiệu đầu tiên.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập và đang ở trang Quản lý phiên phát trực tiếp (Live Commerce).",
+   "hau": "Phiên mới được lưu và xuất hiện trong danh sách livestream.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý phiên phát trực tiếp (Live Commerce), chuyển sang tab tạo phiên mới.",
+     "2. Hiển thị biểu mẫu “Khởi tạo phiên livestream mới” (Tiêu đề phiên livestream, Người dẫn, Mô tả tóm tắt, Ảnh bìa, Người phụ trách phát, Hình thức phát, Thời gian bắt đầu và kết thúc, Quyền xem, nguồn phát, cấu hình phiên, sản phẩm giới thiệu đầu tiên, giá ưu đãi)."
+    ],
+    [
+     "3. Nhập thông tin phiên livestream.",
+     ""
+    ],
+    [
+     "4. Nhấn “Lưu & Về danh sách” hoặc “Lưu & Mở Live Studio ngay”.",
+     "5. Kiểm tra tiêu đề phiên và dữ liệu bắt buộc."
+    ],
+    [
+     "",
+     "6. Lưu phiên mới vào cơ sở dữ liệu, kèm ảnh bìa nếu có."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã tạo phiên LiveStream mới thành công!” và cập nhật danh sách (hoặc mở Live Studio)."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên rời khỏi biểu mẫu mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chuyển sang tab khác khi chưa lưu"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra tiêu đề phiên bị bỏ trống.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng nhập tiêu đề cho phiên live.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Tiêu đề phiên: để trống"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra người phụ trách phát không phải tài khoản đang hoạt động.",
+     "xl": [
+      "Hệ thống báo lỗi “Hãy chọn tài khoản người phụ trách phát đang hoạt động.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Chọn tài khoản nhân viên đã bị khóa làm người phụ trách"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra ảnh bìa vượt giới hạn hoặc không đúng loại tệp cho phép.",
+     "xl": [
+      "Hệ thống báo lỗi “Ảnh bìa không hợp lệ hoặc vượt quá 5 MB. Hãy chọn JPG, PNG hoặc WebP.” hoặc “Ảnh bìa chỉ hỗ trợ JPG, PNG hoặc WebP.” tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Ảnh bìa là tệp GIF dung lượng 8 MB"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được phiên livestream do lỗi dữ liệu.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể lưu phiên live. Hãy kiểm tra tiêu đề và kết nối dữ liệu rồi thử lại.”",
+      "Quản trị viên quay lại bước 4."
+     ],
+     "data": "Giả lập lỗi ghi cơ sở dữ liệu"
+    },
+    {
+     "id": "6.2",
+     "dk": "Hệ thống đã tải được ảnh bìa nhưng không tạo được phiên.",
+     "xl": [
+      "Hệ thống báo lỗi “Ảnh bìa đã tải lên nhưng phiên chưa được lưu. Hãy kiểm tra kết nối dữ liệu rồi thử lại.”",
+      "Quản trị viên kiểm tra danh sách phiên rồi quay lại bước 4."
+     ],
+     "data": "Giả lập lỗi ghi phiên sau khi tải ảnh bìa thành công"
+    }
+   ],
+   "tc_data": "Tiêu đề Săn sale cuối tuần, người dẫn Lan Anh, ảnh bìa bia.jpg 1 MB, bắt đầu 13/12/2026 20:00, kết thúc 13/12/2026 22:00, nhấn Lưu & Về danh sách"
+  },
+  "tests": [
+   {
+    "code": "TC-UC41.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập và đang ở trang Quản lý phiên phát trực tiếp (Live Commerce).",
+    "du_lieu": "Tiêu đề Săn sale cuối tuần, người dẫn Lan Anh, ảnh bìa bia.jpg 1 MB, bắt đầu 13/12/2026 20:00, kết thúc 13/12/2026 22:00, nhấn Lưu & Về danh sách",
+    "mong_muon": "Lưu phiên mới vào cơ sở dữ liệu, kèm ảnh bìa nếu có. Hiển thị thông báo “Đã tạo phiên LiveStream mới thành công!” và cập nhật danh sách (hoặc mở Live Studio)."
+   },
+   {
+    "code": "TC-UC41.1-02",
+    "tinh_huong": "Quản trị viên rời khỏi biểu mẫu mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chuyển sang tab khác khi chưa lưu",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC41.1-03",
+    "tinh_huong": "Tiêu đề phiên bị bỏ trống",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Tiêu đề phiên: để trống",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng nhập tiêu đề cho phiên live.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC41.1-04",
+    "tinh_huong": "Người phụ trách phát không phải tài khoản đang hoạt động",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn tài khoản nhân viên đã bị khóa làm người phụ trách",
+    "mong_muon": "Hệ thống báo lỗi “Hãy chọn tài khoản người phụ trách phát đang hoạt động.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC41.1-05",
+    "tinh_huong": "Ảnh bìa vượt giới hạn hoặc không đúng loại tệp cho phép",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Ảnh bìa là tệp GIF dung lượng 8 MB",
+    "mong_muon": "Hệ thống báo lỗi “Ảnh bìa không hợp lệ hoặc vượt quá 5 MB. Hãy chọn JPG, PNG hoặc WebP.” hoặc “Ảnh bìa chỉ hỗ trợ JPG, PNG hoặc WebP.” tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC41.1-06",
+    "tinh_huong": "Hệ thống không lưu được phiên livestream do lỗi dữ liệu",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi cơ sở dữ liệu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể lưu phiên live. Hãy kiểm tra tiêu đề và kết nối dữ liệu rồi thử lại.” Quản trị viên quay lại bước 4."
+   },
+   {
+    "code": "TC-UC41.1-07",
+    "tinh_huong": "Hệ thống đã tải được ảnh bìa nhưng không tạo được phiên",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi phiên sau khi tải ảnh bìa thành công",
+    "mong_muon": "Hệ thống báo lỗi “Ảnh bìa đã tải lên nhưng phiên chưa được lưu. Hãy kiểm tra kết nối dữ liệu rồi thử lại.” Quản trị viên kiểm tra danh sách phiên rồi quay lại bước 4."
+   }
+  ]
+ },
+ "UC41.2": {
+  "spec": {
+   "code": "UC41.2",
+   "ten": "Sửa phiên livestream",
+   "mota": "Quản trị viên sửa tiêu đề, người dẫn, khung giờ, sản phẩm ghim và giá ưu đãi của một phiên livestream trong hộp thoại chỉnh sửa.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có phiên cần chỉnh sửa và đang ở trang Quản lý phiên phát trực tiếp (Live Commerce).",
+   "hau": "Thông tin phiên livestream được cập nhật và danh sách phiên hiển thị dữ liệu mới.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý phiên phát trực tiếp (Live Commerce), chọn “Sửa thông tin phiên” ở phiên cần chỉnh sửa.",
+     "2. Hiển thị hộp thoại “Chỉnh sửa phiên phát” với thông tin hiện có (Tiêu đề, Người dẫn, Thời gian bắt đầu, Thời gian kết thúc, Sản phẩm ghim, Giá ưu đãi trong live)."
+    ],
+    [
+     "3. Chỉnh sửa thông tin cần thay đổi.",
+     ""
+    ],
+    [
+     "4. Nhấn “Cập nhật phiên phát”.",
+     "5. Kiểm tra mã phiên và các trường bắt buộc."
+    ],
+    [
+     "",
+     "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã cập nhật phiên live #{mã phiên}.” và trở về danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên đóng hộp thoại mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Nhấn nút đóng hộp thoại sau khi sửa tiêu đề",
+     "_o": "3.1"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra tiêu đề hoặc khung giờ bị bỏ trống.",
+     "xl": [
+      "Hệ thống yêu cầu nhập các trường bắt buộc và không lưu.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Xóa trống ô Tiêu đề và ô Thời gian bắt đầu",
+     "_o": "4.1"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được thông tin phiên.",
+     "xl": [
+      "Hệ thống báo “Không thể cập nhật phiên live #{mã phiên}.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Phiên LV-2025-001; đổi tiêu đề thành Săn deal da khô; khung giờ 20:00 đến 21:30 ngày 05/12"
+  },
+  "tests": [
+   {
+    "code": "TC-UC41.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có phiên cần chỉnh sửa và đang ở trang Quản lý phiên phát trực tiếp (Live Commerce).",
+    "du_lieu": "Phiên LV-2025-001; đổi tiêu đề thành Săn deal da khô; khung giờ 20:00 đến 21:30 ngày 05/12",
+    "mong_muon": "Lưu thông tin đã cập nhật vào cơ sở dữ liệu. Hiển thị thông báo “Đã cập nhật phiên live #{mã phiên}.” và trở về danh sách."
+   },
+   {
+    "code": "TC-UC41.2-02",
+    "tinh_huong": "Quản trị viên đóng hộp thoại mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhấn nút đóng hộp thoại sau khi sửa tiêu đề",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC41.2-03",
+    "tinh_huong": "Tiêu đề hoặc khung giờ bị bỏ trống",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Xóa trống ô Tiêu đề và ô Thời gian bắt đầu",
+    "mong_muon": "Hệ thống yêu cầu nhập các trường bắt buộc và không lưu. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC41.2-04",
+    "tinh_huong": "Hệ thống không lưu được thông tin phiên",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu",
+    "mong_muon": "Hệ thống báo “Không thể cập nhật phiên live #{mã phiên}.” Quản trị viên quay lại bước 3."
+   }
+  ]
+ },
+ "UC41.3": {
+  "spec": {
+   "code": "UC41.3",
+   "ten": "Xóa phiên livestream",
+   "mota": "Quản trị viên xóa một phiên livestream khỏi danh sách quản lý.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có phiên cần xóa và đang ở trang Quản lý phiên phát trực tiếp (Live Commerce).",
+   "hau": "Phiên được chọn bị xóa khỏi danh sách quản lý.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý phiên phát trực tiếp (Live Commerce), nhấn “Xóa phiên” ở phiên cần xử lý.",
+     "2. Hiển thị hộp thoại xác nhận “Bạn có chắc chắn muốn xóa phiên phát này?”."
+    ],
+    [
+     "3. Đồng ý trong hộp thoại xác nhận.",
+     "4. Kiểm tra mã phiên và phiên tồn tại."
+    ],
+    [
+     "",
+     "5. Xóa phiên khỏi danh sách quản lý."
+    ],
+    [
+     "",
+     "6. Hiển thị thông báo “Đã xóa phiên LiveStream!” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên không đồng ý trong hộp thoại xác nhận.",
+     "xl": [
+      "Hệ thống giữ nguyên dữ liệu.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chọn Hủy trong hộp thoại xác nhận"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không xóa được phiên.",
+     "xl": [
+      "Hệ thống báo “Không thể xóa phiên LiveStream.” và giữ nguyên dữ liệu.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi xóa"
+    }
+   ],
+   "tc_data": "Phiên LV-2025-001 chưa phát; đồng ý xóa"
+  },
+  "tests": [
+   {
+    "code": "TC-UC41.3-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có phiên cần xóa và đang ở trang Quản lý phiên phát trực tiếp (Live Commerce).",
+    "du_lieu": "Phiên LV-2025-001 chưa phát; đồng ý xóa",
+    "mong_muon": "Xóa phiên khỏi danh sách quản lý. Hiển thị thông báo “Đã xóa phiên LiveStream!” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC41.3-02",
+    "tinh_huong": "Quản trị viên không đồng ý trong hộp thoại xác nhận",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chọn Hủy trong hộp thoại xác nhận",
+    "mong_muon": "Hệ thống giữ nguyên dữ liệu. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC41.3-03",
+    "tinh_huong": "Hệ thống không xóa được phiên",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi xóa",
+    "mong_muon": "Hệ thống báo “Không thể xóa phiên LiveStream.” và giữ nguyên dữ liệu. Quản trị viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC41.4": {
+  "spec": {
+   "code": "UC41.4",
+   "ten": "Cập nhật trạng thái livestream",
+   "mota": "Quản trị viên hoặc nhân viên được phân công phát điều hành trạng thái phát của phiên livestream trong Live Studio: bắt đầu phát, tạm dừng hoặc kết thúc phiên.",
+   "actor": "Quản trị viên; Nhân viên được phân công phát",
+   "actor_phu": "Không",
+   "tien": "Người dùng đã đăng nhập với vai trò quản trị viên hoặc là nhân viên được phân công phát phiên, và đang ở Live Studio của phiên.",
+   "hau": "Trạng thái phiên được lưu và phản ánh cho người xem; phiên đã kết thúc không thể phát lại.",
+   "main": [
+    [
+     "1. Ở giao diện Live Studio của phiên, mở phòng phát và kiểm tra nguồn phát.",
+     "2. Hiển thị trạng thái hiện tại của phiên, nguồn phát và các nút điều khiển phù hợp."
+    ],
+    [
+     "3. Bật camera và micro hoặc chọn nguồn phát.",
+     ""
+    ],
+    [
+     "4. Nhấn “Bắt đầu phát”, “Tạm dừng” hoặc “Kết thúc phiên phát”.",
+     "5. Kiểm tra quyền phát (quản trị viên, hoặc nhân viên được phân công phát phiên), trạng thái hiện tại hợp lệ và luồng hình ảnh đã được dịch vụ phát video xác nhận."
+    ],
+    [
+     "",
+     "6. Lưu trạng thái mới của phiên, bắt đầu hoặc dừng ghi hình theo trạng thái."
+    ],
+    [
+     "",
+     "7. Cập nhật nhãn trạng thái “Đang phát” hoặc trạng thái mới và phản ánh cho người xem."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Người dùng đóng Live Studio mà không đổi trạng thái.",
+     "xl": [
+      "Hệ thống giữ nguyên trạng thái hiện tại.",
+      "Người dùng kết thúc use case."
+     ],
+     "data": "Đóng Live Studio khi phiên đang ở trạng thái chờ",
+     "_o": "3.1"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra phiên đã kết thúc.",
+     "xl": [
+      "Hệ thống báo “Phiên đã kết thúc và không thể phát lại.” và không đổi trạng thái.",
+      "Người dùng quay lại bước 3."
+     ],
+     "data": "Chọn Bắt đầu phát ở phiên đã kết thúc",
+     "_o": "4.1"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra nhân viên chưa được phân công phát phiên.",
+     "xl": [
+      "Hệ thống báo “Bạn chưa được phân công phát phiên này.” và không đổi trạng thái.",
+      "Người dùng kết thúc use case."
+     ],
+     "data": "Đăng nhập nhân viên không có trong danh sách phân công của phiên",
+     "_o": "4.2"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.3",
+     "dk": "Hệ thống không nhận được xác nhận luồng hình ảnh từ dịch vụ phát video.",
+     "xl": [
+      "Hệ thống báo chưa nhận được luồng hình ảnh đang phát và giữ nguyên trạng thái.",
+      "Người dùng quay lại bước 3."
+     ],
+     "data": "Giả lập dịch vụ phát video chưa nhận luồng hình ảnh",
+     "_o": "4.3"
+    }
+   ],
+   "tc_data": "Phiên LV-2025-001 đang chờ; camera và micro hoạt động; nhấn Bắt đầu phát"
+  },
+  "tests": [
+   {
+    "code": "TC-UC41.4-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Người dùng đã đăng nhập với vai trò quản trị viên hoặc là nhân viên được phân công phát phiên, và đang ở Live Studio của phiên.",
+    "du_lieu": "Phiên LV-2025-001 đang chờ; camera và micro hoạt động; nhấn Bắt đầu phát",
+    "mong_muon": "Lưu trạng thái mới của phiên, bắt đầu hoặc dừng ghi hình theo trạng thái. Cập nhật nhãn trạng thái “Đang phát” hoặc trạng thái mới và phản ánh cho người xem."
+   },
+   {
+    "code": "TC-UC41.4-02",
+    "tinh_huong": "Người dùng đóng Live Studio mà không đổi trạng thái",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Đóng Live Studio khi phiên đang ở trạng thái chờ",
+    "mong_muon": "Hệ thống giữ nguyên trạng thái hiện tại. Người dùng kết thúc use case."
+   },
+   {
+    "code": "TC-UC41.4-03",
+    "tinh_huong": "Phiên đã kết thúc",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn Bắt đầu phát ở phiên đã kết thúc",
+    "mong_muon": "Hệ thống báo “Phiên đã kết thúc và không thể phát lại.” và không đổi trạng thái. Người dùng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC41.4-04",
+    "tinh_huong": "Nhân viên chưa được phân công phát phiên",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Đăng nhập nhân viên không có trong danh sách phân công của phiên",
+    "mong_muon": "Hệ thống báo “Bạn chưa được phân công phát phiên này.” và không đổi trạng thái. Người dùng kết thúc use case."
+   },
+   {
+    "code": "TC-UC41.4-05",
+    "tinh_huong": "Hệ thống không nhận được xác nhận luồng hình ảnh từ dịch vụ phát video",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ phát video chưa nhận luồng hình ảnh",
+    "mong_muon": "Hệ thống báo chưa nhận được luồng hình ảnh đang phát và giữ nguyên trạng thái. Người dùng quay lại bước 3."
+   }
+  ]
+ },
+ "UC41.5": {
+  "spec": {
+   "code": "UC41.5",
+   "ten": "Phát voucher trong livestream",
+   "mota": "Quản trị viên phát một voucher lên màn hình phiên livestream đang điều hành, bằng voucher có sẵn hoặc voucher chớp nhoáng tạo mới, để người xem nhận trong thời gian giới hạn.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, phiên tồn tại, có voucher hợp lệ để phát và đang ở tab Voucher của Live Studio.",
+   "hau": "Voucher được phát lên màn hình phiên trong thời gian giới hạn; người xem đủ điều kiện có thể nhận.",
+   "main": [
+    [
+     "1. Ở giao diện Live Studio, mở tab “Voucher / Ưu đãi”.",
+     "2. Hiển thị mục tạo voucher chớp nhoáng, danh sách voucher hệ thống và voucher đang phát trên màn hình."
+    ],
+    [
+     "3. Chọn voucher có sẵn trong danh sách “Hoặc chọn Voucher có sẵn”.",
+     ""
+    ],
+    [
+     "4. Nhấn “Phát ngay”.",
+     "5. Kiểm tra quyền quản trị, phiên tồn tại và mã voucher."
+    ],
+    [
+     "",
+     "6. Đặt voucher làm voucher đang phát của phiên với thời lượng 15 phút."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã phát voucher” kèm mã voucher và hiển thị voucher trên màn hình live."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Quản trị viên tạo voucher chớp nhoáng.",
+     "xl": [
+      "Hệ thống tạo voucher mới, phát lên màn hình và báo “Đã tạo và phát voucher”.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Tên: Flash 20; mã: FLASH20; giảm 20%; phát 5 phút; đơn tối thiểu 200000; số lượng 50",
+     "_o": "2.1"
+    },
+    {
+     "id": "2.2",
+     "dk": "Quản trị viên kết thúc voucher đang phát.",
+     "xl": [
+      "Hệ thống báo “Đã kết thúc phát voucher trên màn hình.”",
+      "Quản trị viên tiếp tục bước 3."
+     ],
+     "data": "Chọn kết thúc phát khi đang có voucher trên màn hình",
+     "_o": "2.2"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra thiếu mã voucher.",
+     "xl": [
+      "Hệ thống báo “Thiếu mã voucher.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Nhấn Phát ngay khi chưa chọn voucher",
+     "_o": "4.1"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra voucher không tồn tại.",
+     "xl": [
+      "Hệ thống báo “Voucher không tồn tại trên hệ thống.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Mã voucher: KHONGCO99",
+     "_o": "4.2"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được voucher đang phát của phiên.",
+     "xl": [
+      "Hệ thống báo “Không lưu được voucher cho phiên này.” và giữ trạng thái cũ của màn hình live.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Phiên LV-2025-001; voucher có sẵn SALE10; nhấn Phát ngay"
+  },
+  "tests": [
+   {
+    "code": "TC-UC41.5-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, phiên tồn tại, có voucher hợp lệ để phát và đang ở tab Voucher của Live Studio.",
+    "du_lieu": "Phiên LV-2025-001; voucher có sẵn SALE10; nhấn Phát ngay",
+    "mong_muon": "Đặt voucher làm voucher đang phát của phiên với thời lượng 15 phút. Hiển thị thông báo “Đã phát voucher” kèm mã voucher và hiển thị voucher trên màn hình live."
+   },
+   {
+    "code": "TC-UC41.5-02",
+    "tinh_huong": "Quản trị viên tạo voucher chớp nhoáng",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Tên: Flash 20; mã: FLASH20; giảm 20%; phát 5 phút; đơn tối thiểu 200000; số lượng 50",
+    "mong_muon": "Hệ thống tạo voucher mới, phát lên màn hình và báo “Đã tạo và phát voucher”. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC41.5-03",
+    "tinh_huong": "Quản trị viên kết thúc voucher đang phát",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Chọn kết thúc phát khi đang có voucher trên màn hình",
+    "mong_muon": "Hệ thống báo “Đã kết thúc phát voucher trên màn hình.” Quản trị viên tiếp tục bước 3."
+   },
+   {
+    "code": "TC-UC41.5-04",
+    "tinh_huong": "Thiếu mã voucher",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Nhấn Phát ngay khi chưa chọn voucher",
+    "mong_muon": "Hệ thống báo “Thiếu mã voucher.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC41.5-05",
+    "tinh_huong": "Voucher không tồn tại",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Mã voucher: KHONGCO99",
+    "mong_muon": "Hệ thống báo “Voucher không tồn tại trên hệ thống.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC41.5-06",
+    "tinh_huong": "Hệ thống không lưu được voucher đang phát của phiên",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu",
+    "mong_muon": "Hệ thống báo “Không lưu được voucher cho phiên này.” và giữ trạng thái cũ của màn hình live. Quản trị viên quay lại bước 3."
+   }
+  ]
+ },
+ "UC42.1": {
+  "spec": {
+   "code": "UC42.1",
+   "ten": "Thiết lập chiến dịch thưởng",
+   "mota": "Quản trị viên cấu hình chiến dịch voucher và xu thưởng cho một video đã xuất bản: loại giảm, mức giảm, điều kiện đơn, thời gian, hạn ngạch, giới hạn mỗi khách và sản phẩm áp dụng.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, video đã được xuất bản lên sản phẩm và kết xuất xong, và quản trị viên đang ở trang Video trang sản phẩm và voucher.",
+   "hau": "Cấu hình chiến dịch thưởng được lưu và gắn với video đã chọn.",
+   "main": [
+    [
+     "1. Ở giao diện trang Video trang sản phẩm và voucher, chọn video đã xuất bản và mở “Cấu hình voucher xem video”.",
+     "2. Hiển thị biểu mẫu (Tên chiến dịch ưu đãi, Loại giảm giá, Mức giảm, Mức giảm tối đa, Đơn hàng tối thiểu, Ngày bắt đầu, Ngày kết thúc, Tổng hạn ngạch phát hành, Giới hạn nhận mỗi khách hàng, Thưởng xu, sản phẩm áp dụng)."
+    ],
+    [
+     "3. Nhập thông tin chiến dịch thưởng và chọn sản phẩm áp dụng.",
+     ""
+    ],
+    [
+     "4. Nhấn “Lưu cấu hình voucher”.",
+     "5. Kiểm tra tên chiến dịch, loại và mức giảm, ngày bắt đầu và kết thúc, sản phẩm áp dụng."
+    ],
+    [
+     "",
+     "6. Lưu cấu hình chiến dịch vào cơ sở dữ liệu và gắn với video đã chọn."
+    ],
+    [
+     "",
+     "7. Hiển thị “Đã tạo cấu hình chiến dịch voucher xem video thành công.” khi tạo, hoặc “Đã cập nhật cấu hình chiến dịch voucher xem video thành công.” khi cập nhật; tải lại danh sách video."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên đóng hộp thoại mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Nhấn nút đóng hộp thoại sau khi nhập tên chiến dịch",
+     "_o": "3.1"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra tên chiến dịch, ngày bắt đầu, ngày kết thúc hoặc sản phẩm áp dụng bị bỏ trống.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng nhập tên chiến dịch ưu đãi.”, “Vui lòng chọn ngày bắt đầu và kết thúc.” hoặc “Vui lòng chọn ít nhất 1 sản phẩm áp dụng voucher.” tương ứng.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Tên chiến dịch để trống",
+     "_o": "4.1"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra mức giảm không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Mức giảm phần trăm phải từ 1 đến 100%.” hoặc “Mức giảm tiền cố định phải lớn hơn 0 VNĐ.” tương ứng.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Loại giảm phần trăm, mức giảm: 150",
+     "_o": "4.2"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra thời gian hoặc hạn ngạch không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Ngày bắt đầu phải trước ngày kết thúc.” hoặc “Tổng hạn ngạch phát hành phải lớn hơn 0.” tương ứng.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Ngày bắt đầu 20/12, ngày kết thúc 10/12; hạn ngạch: 0",
+     "_o": "4.3"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra hạn ngạch sửa thấp hơn số voucher thực tế đã phát.",
+     "xl": [
+      "Hệ thống báo lỗi “Hạn ngạch ({hạn ngạch}) không thể nhỏ hơn số voucher đã phát hành thực tế ({đã phát}).”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Chiến dịch đã phát 40 voucher, sửa hạn ngạch còn 30",
+     "_o": "4.4"
+    },
+    {
+     "id": "5.5",
+     "dk": "Hệ thống kiểm tra video chưa xuất bản hoặc chưa kết xuất xong.",
+     "xl": [
+      "Hệ thống báo lỗi “Video chưa được xuất bản lên sản phẩm.” hoặc “Chỉ video có trạng thái kết xuất READY mới được tạo voucher xem video.” tương ứng.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chọn video ở trạng thái nháp hoặc đang kết xuất",
+     "_o": "4.5"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được cấu hình chiến dịch.",
+     "xl": [
+      "Hệ thống báo “Lỗi lưu cấu hình: {lý do}”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Video VD-001 đã xuất bản; tên Xem video nhận voucher; giảm 10%; tối đa 50000; đơn tối thiểu 200000; hạn ngạch 100; mỗi khách 1; 2 sản phẩm áp dụng"
+  },
+  "tests": [
+   {
+    "code": "TC-UC42.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, video đã được xuất bản lên sản phẩm và kết xuất xong, và quản trị viên đang ở trang Video trang sản phẩm và voucher.",
+    "du_lieu": "Video VD-001 đã xuất bản; tên Xem video nhận voucher; giảm 10%; tối đa 50000; đơn tối thiểu 200000; hạn ngạch 100; mỗi khách 1; 2 sản phẩm áp dụng",
+    "mong_muon": "Lưu cấu hình chiến dịch vào cơ sở dữ liệu và gắn với video đã chọn. Hiển thị “Đã tạo cấu hình chiến dịch voucher xem video thành công.” khi tạo, hoặc “Đã cập nhật cấu hình chiến dịch voucher xem video thành công.” khi cập nhật; tải lại danh sách video."
+   },
+   {
+    "code": "TC-UC42.1-02",
+    "tinh_huong": "Quản trị viên đóng hộp thoại mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhấn nút đóng hộp thoại sau khi nhập tên chiến dịch",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC42.1-03",
+    "tinh_huong": "Tên chiến dịch, ngày bắt đầu, ngày kết thúc hoặc sản phẩm áp dụng bị bỏ trống",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Tên chiến dịch để trống",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng nhập tên chiến dịch ưu đãi.”, “Vui lòng chọn ngày bắt đầu và kết thúc.” hoặc “Vui lòng chọn ít nhất 1 sản phẩm áp dụng voucher.” tương ứng. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC42.1-04",
+    "tinh_huong": "Mức giảm không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Loại giảm phần trăm, mức giảm: 150",
+    "mong_muon": "Hệ thống báo lỗi “Mức giảm phần trăm phải từ 1 đến 100%.” hoặc “Mức giảm tiền cố định phải lớn hơn 0 VNĐ.” tương ứng. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC42.1-05",
+    "tinh_huong": "Thời gian hoặc hạn ngạch không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Ngày bắt đầu 20/12, ngày kết thúc 10/12; hạn ngạch: 0",
+    "mong_muon": "Hệ thống báo lỗi “Ngày bắt đầu phải trước ngày kết thúc.” hoặc “Tổng hạn ngạch phát hành phải lớn hơn 0.” tương ứng. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC42.1-06",
+    "tinh_huong": "Hạn ngạch sửa thấp hơn số voucher thực tế đã phát",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chiến dịch đã phát 40 voucher, sửa hạn ngạch còn 30",
+    "mong_muon": "Hệ thống báo lỗi “Hạn ngạch ({hạn ngạch}) không thể nhỏ hơn số voucher đã phát hành thực tế ({đã phát}).” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC42.1-07",
+    "tinh_huong": "Video chưa xuất bản hoặc chưa kết xuất xong",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn video ở trạng thái nháp hoặc đang kết xuất",
+    "mong_muon": "Hệ thống báo lỗi “Video chưa được xuất bản lên sản phẩm.” hoặc “Chỉ video có trạng thái kết xuất READY mới được tạo voucher xem video.” tương ứng. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC42.1-08",
+    "tinh_huong": "Hệ thống không lưu được cấu hình chiến dịch",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu",
+    "mong_muon": "Hệ thống báo “Lỗi lưu cấu hình: {lý do}” Quản trị viên quay lại bước 3."
+   }
+  ]
+ },
+ "UC42.2": {
+  "spec": {
+   "code": "UC42.2",
+   "ten": "Bật hoặc tắt chiến dịch thưởng",
+   "mota": "Quản trị viên tắt hoặc kích hoạt lại chiến dịch voucher và xu thưởng của một video bằng nút trong hộp thoại cấu hình.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, video đã có chiến dịch thưởng và quản trị viên đang ở trang Video trang sản phẩm và voucher.",
+   "hau": "Trạng thái hoạt động của chiến dịch thưởng được cập nhật.",
+   "main": [
+    [
+     "1. Ở giao diện trang Video trang sản phẩm và voucher, mở “Cấu hình voucher xem video” của video đã có chiến dịch.",
+     "2. Hiển thị cấu hình hiện tại và nút “Tắt chiến dịch” (đang hoạt động) hoặc “Kích hoạt chiến dịch” (đang tắt)."
+    ],
+    [
+     "3. Nhấn “Tắt chiến dịch” hoặc “Kích hoạt chiến dịch”.",
+     "4. Kiểm tra mã chiến dịch tồn tại."
+    ],
+    [
+     "",
+     "5. Đảo trạng thái hoạt động của chiến dịch."
+    ],
+    [
+     "",
+     "6. Hiển thị kết quả kích hoạt hoặc tạm dừng chiến dịch và tải lại danh sách video."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên đóng hộp thoại mà không đổi trạng thái.",
+     "xl": [
+      "Hệ thống giữ nguyên chiến dịch.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Nhấn nút đóng hộp thoại cấu hình"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra thiếu mã chiến dịch.",
+     "xl": [
+      "Hệ thống báo thiếu mã chiến dịch và không đổi trạng thái.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Mở cấu hình của video chưa có mã chiến dịch"
+    },
+    {
+     "id": "4.2",
+     "dk": "Hệ thống kiểm tra video liên kết chưa đủ điều kiện để kích hoạt.",
+     "xl": [
+      "Hệ thống báo “Không thể kích hoạt: Video liên kết chưa xuất bản hoặc chưa ở trạng thái READY.”",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Kích hoạt chiến dịch của video đang ở trạng thái nháp"
+    },
+    {
+     "id": "4.3",
+     "dk": "Hệ thống kiểm tra video đã có chiến dịch khác đang hoạt động.",
+     "xl": [
+      "Hệ thống từ chối kích hoạt và nêu mã chiến dịch đang hoạt động của video.",
+      "Quản trị viên tắt chiến dịch đang hoạt động rồi quay lại bước 3."
+     ],
+     "data": "Kích hoạt chiến dịch thứ hai của cùng một video"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không đổi được trạng thái chiến dịch.",
+     "xl": [
+      "Hệ thống báo “Lỗi cập nhật: {lý do}” và giữ nguyên trạng thái chiến dịch.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi cập nhật"
+    }
+   ],
+   "tc_data": "Video VD-001 có chiến dịch đang hoạt động; nhấn Tắt chiến dịch"
+  },
+  "tests": [
+   {
+    "code": "TC-UC42.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, video đã có chiến dịch thưởng và quản trị viên đang ở trang Video trang sản phẩm và voucher.",
+    "du_lieu": "Video VD-001 có chiến dịch đang hoạt động; nhấn Tắt chiến dịch",
+    "mong_muon": "Đảo trạng thái hoạt động của chiến dịch. Hiển thị kết quả kích hoạt hoặc tạm dừng chiến dịch và tải lại danh sách video."
+   },
+   {
+    "code": "TC-UC42.2-02",
+    "tinh_huong": "Quản trị viên đóng hộp thoại mà không đổi trạng thái",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhấn nút đóng hộp thoại cấu hình",
+    "mong_muon": "Hệ thống giữ nguyên chiến dịch. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC42.2-03",
+    "tinh_huong": "Thiếu mã chiến dịch",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Mở cấu hình của video chưa có mã chiến dịch",
+    "mong_muon": "Hệ thống báo thiếu mã chiến dịch và không đổi trạng thái. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC42.2-04",
+    "tinh_huong": "Video liên kết chưa đủ điều kiện để kích hoạt",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Kích hoạt chiến dịch của video đang ở trạng thái nháp",
+    "mong_muon": "Hệ thống báo “Không thể kích hoạt: Video liên kết chưa xuất bản hoặc chưa ở trạng thái READY.” Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC42.2-05",
+    "tinh_huong": "Video đã có chiến dịch khác đang hoạt động",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Kích hoạt chiến dịch thứ hai của cùng một video",
+    "mong_muon": "Hệ thống từ chối kích hoạt và nêu mã chiến dịch đang hoạt động của video. Quản trị viên tắt chiến dịch đang hoạt động rồi quay lại bước 3."
+   },
+   {
+    "code": "TC-UC42.2-06",
+    "tinh_huong": "Hệ thống không đổi được trạng thái chiến dịch",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi cập nhật",
+    "mong_muon": "Hệ thống báo “Lỗi cập nhật: {lý do}” và giữ nguyên trạng thái chiến dịch. Quản trị viên quay lại bước 3."
+   }
+  ]
+ },
+ "UC43.1": {
+  "spec": {
+   "code": "UC43.1",
+   "ten": "Tạo chiến dịch video",
+   "mota": "Quản trị viên tạo chương trình video sản phẩm hoặc livestream cho phân hệ Syna - KOC ảo: chọn sản phẩm, mục đích và lịch, nội dung và nhân vật, chế độ duyệt kịch bản; hệ thống tạo công việc dựng video.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Nhà cung cấp mô hình ngôn ngữ lớn",
+   "tien": "Quản trị viên đã đăng nhập, sản phẩm có đủ thông tin để viết kịch bản và quản trị viên đang ở giao diện Syna - KOC ảo.",
+   "hau": "Chương trình và công việc tạo video được ghi nhận; tiến độ xử lý được hiển thị ở bảng Hoạt động.",
+   "main": [
+    [
+     "1. Ở giao diện Syna - KOC ảo, chọn tab “Thủ công” và chọn sản phẩm ở Bước 1.",
+     "2. Hiển thị trình hướng dẫn 4 bước: Sản phẩm, Mục đích và lịch, Nội dung và nhân vật, Xem lại và tạo."
+    ],
+    [
+     "3. Nhập thông tin chương trình qua từng bước, nhấn “Tiếp tục” đến Bước 4.",
+     ""
+    ],
+    [
+     "4. Chọn “Tạo & tự đăng” hoặc “Tạo & duyệt kịch bản”.",
+     "5. Kiểm tra dữ liệu chương trình (sản phẩm, mục đích, lịch phát, kênh phát, chế độ duyệt)."
+    ],
+    [
+     "",
+     "6. Lưu chương trình và tạo công việc dựng video gửi sang dịch vụ Syna."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã tạo chương trình. Theo dõi tiến độ ở bảng Hoạt động.” và cập nhật bảng Hoạt động."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Quản trị viên chọn tab “Tự động”, nhập yêu cầu vào ô “Bạn muốn làm gì?”, chọn chế độ duyệt rồi nhấn “Giao cho Syna”.",
+     "xl": [
+      "Hệ thống tạo chương trình theo yêu cầu và báo “Đã giao cho Syna. Kết quả hiện ở thẻ bên dưới.”",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Yêu cầu: Làm video giới thiệu kem chống nắng cho da dầu; chế độ duyệt kịch bản",
+     "_o": "1.1"
+    },
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên rời khỏi trình hướng dẫn mà không tạo.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Đóng trình hướng dẫn ở Bước 2",
+     "_o": "3.1"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra thiếu thông tin, cấu hình hoặc chế độ duyệt không hợp lệ.",
+     "xl": [
+      "Hệ thống báo dữ liệu chương trình không hợp lệ kèm lý do.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Bỏ trống lịch phát và kênh phát",
+     "_o": "4.1"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được chương trình hoặc không kết nối được dịch vụ Syna.",
+     "xl": [
+      "Hệ thống báo “Không thể kết nối đến dịch vụ Syna” kèm lý do.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Giả lập dịch vụ Syna ngừng hoạt động",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Sản phẩm Kem chống nắng SPF50; mục đích video giới thiệu; lịch phát 08:00 ngày 06/12; kênh phát trang sản phẩm; chọn Tạo & duyệt kịch bản"
+  },
+  "tests": [
+   {
+    "code": "TC-UC43.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, sản phẩm có đủ thông tin để viết kịch bản và quản trị viên đang ở giao diện Syna - KOC ảo.",
+    "du_lieu": "Sản phẩm Kem chống nắng SPF50; mục đích video giới thiệu; lịch phát 08:00 ngày 06/12; kênh phát trang sản phẩm; chọn Tạo & duyệt kịch bản",
+    "mong_muon": "Lưu chương trình và tạo công việc dựng video gửi sang dịch vụ Syna. Hiển thị thông báo “Đã tạo chương trình. Theo dõi tiến độ ở bảng Hoạt động.” và cập nhật bảng Hoạt động."
+   },
+   {
+    "code": "TC-UC43.1-02",
+    "tinh_huong": "Quản trị viên chọn tab “Tự động”, nhập yêu cầu vào ô “Bạn muốn làm gì?”, chọn chế độ duyệt rồi nhấn “Giao cho Syna”",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Yêu cầu: Làm video giới thiệu kem chống nắng cho da dầu; chế độ duyệt kịch bản",
+    "mong_muon": "Hệ thống tạo chương trình theo yêu cầu và báo “Đã giao cho Syna. Kết quả hiện ở thẻ bên dưới.” Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC43.1-03",
+    "tinh_huong": "Quản trị viên rời khỏi trình hướng dẫn mà không tạo",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Đóng trình hướng dẫn ở Bước 2",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC43.1-04",
+    "tinh_huong": "Thiếu thông tin, cấu hình hoặc chế độ duyệt không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Bỏ trống lịch phát và kênh phát",
+    "mong_muon": "Hệ thống báo dữ liệu chương trình không hợp lệ kèm lý do. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC43.1-05",
+    "tinh_huong": "Hệ thống không lưu được chương trình hoặc không kết nối được dịch vụ Syna",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ Syna ngừng hoạt động",
+    "mong_muon": "Hệ thống báo “Không thể kết nối đến dịch vụ Syna” kèm lý do. Quản trị viên quay lại bước 3."
+   }
+  ]
+ },
+ "UC43.2": {
+  "spec": {
+   "code": "UC43.2",
+   "ten": "Duyệt kịch bản video",
+   "mota": "Quản trị viên đọc, sửa lời giới thiệu trong kịch bản video do AI viết rồi chấp nhận; hệ thống kiểm tra lại kịch bản trước khi tiếp tục tạo giọng nói và dựng video.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Nhà cung cấp mô hình ngôn ngữ lớn",
+   "tien": "Quản trị viên đã đăng nhập, công việc đang chờ duyệt kịch bản thủ công và quản trị viên đang ở giao diện Syna - KOC ảo.",
+   "hau": "Kịch bản đạt kiểm tra được duyệt và công việc chuyển sang tạo giọng nói, dựng video. Nếu hệ thống đã sửa nội dung, bản sửa quay về chờ duyệt; nếu vẫn không đạt, công việc dừng ở trạng thái cần xử lý.",
+   "main": [
+    [
+     "1. Ở bảng Hoạt động của giao diện Syna - KOC ảo, lọc “Cần bạn” và chọn công việc đang chờ duyệt kịch bản.",
+     "2. Hiển thị mục “Chỉnh sửa & duyệt kịch bản” gồm mã công việc, nội dung kịch bản và sản phẩm liên quan."
+    ],
+    [
+     "3. Đọc và chỉnh sửa trực tiếp lời giới thiệu nếu cần.",
+     ""
+    ],
+    [
+     "4. Nhấn “Chấp nhận & tạo video”.",
+     "5. Kiểm tra có mã công việc và nội dung, công việc đang ở trạng thái chờ duyệt, kịch bản dài từ 40 đến 20.000 ký tự."
+    ],
+    [
+     "",
+     "6. Chạy lại bộ kiểm tra kịch bản (luật cố định, kiểm duyệt bằng mô hình ngôn ngữ, đối chiếu dữ liệu gốc) và tự sửa phần còn lỗi, tối đa 3 lần."
+    ],
+    [
+     "",
+     "7. Khi kịch bản đạt và không bị hệ thống sửa nội dung, lưu kịch bản đã duyệt và chuyển công việc sang bước tạo giọng nói và dựng video."
+    ],
+    [
+     "",
+     "8. Cập nhật chi tiết công việc và thông báo “Đang tạo giọng & video…” khi duyệt xong; nếu nội dung bị sửa hoặc chưa đạt, hiển thị kết quả tương ứng và chưa coi là video đã sẵn sàng."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên đóng mục chỉnh sửa mà không duyệt.",
+     "xl": [
+      "Hệ thống giữ công việc ở trạng thái chờ duyệt.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Đóng mục Chỉnh sửa & duyệt kịch bản",
+     "_o": "3.1"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra thiếu mã công việc hoặc nội dung kịch bản.",
+     "xl": [
+      "Hệ thống báo thiếu nội dung kịch bản và không duyệt.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Xóa toàn bộ nội dung kịch bản rồi nhấn Chấp nhận",
+     "_o": "4.1"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra công việc không còn ở trạng thái chờ duyệt.",
+     "xl": [
+      "Hệ thống báo lỗi “Kịch bản không ở trạng thái chờ duyệt.”",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Duyệt công việc đã được duyệt trước đó",
+     "_o": "4.2"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra độ dài kịch bản ngắn hơn 40 ký tự hoặc dài hơn 20.000 ký tự.",
+     "xl": [
+      "Hệ thống báo “Kịch bản cần ít nhất 40 ký tự.” hoặc “Kịch bản không được vượt quá 20.000 ký tự.” tương ứng.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Kịch bản chỉ có 20 ký tự",
+     "_o": "4.3"
+    },
+    {
+     "id": "6.1",
+     "dk": "Hệ thống đã tự sửa nội dung kịch bản.",
+     "xl": [
+      "Hệ thống lưu bản đã sửa, đưa công việc về trạng thái chờ duyệt và chưa tạo video.",
+      "Quản trị viên quay lại bước 2."
+     ],
+     "data": "Kịch bản chứa lời hứa công dụng vượt mức, bị bộ kiểm tra sửa lại",
+     "_o": "5.1"
+    },
+    {
+     "id": "6.2",
+     "dk": "Hệ thống kiểm tra kịch bản vẫn không đạt sau 3 lần tự sửa.",
+     "xl": [
+      "Hệ thống dừng công việc ở trạng thái cần xử lý kèm lý do chưa đạt và không tạo video.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Kịch bản nêu thông tin sai lệch với dữ liệu sản phẩm gốc",
+     "_o": "5.2"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.3",
+     "dk": "Hệ thống kiểm tra dịch vụ mô hình ngôn ngữ đang hết hạn mức sử dụng.",
+     "xl": [
+      "Hệ thống báo AI đang hết hạn mức, đề nghị thử lại sau ít phút và giữ công việc ở trạng thái chờ duyệt.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Giả lập dịch vụ mô hình ngôn ngữ trả về lỗi hết hạn mức",
+     "_o": "5.3"
+    },
+    {
+     "id": "7.1",
+     "dk": "Hệ thống không lưu được kịch bản đã duyệt hoặc không kết nối được dịch vụ Syna.",
+     "xl": [
+      "Hệ thống báo “Không thể duyệt kịch bản: {lý do}”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Giả lập dịch vụ Syna ngừng hoạt động",
+     "_o": "6.1"
+    }
+   ],
+   "tc_data": "Công việc JOB-001 chờ duyệt; kịch bản 300 ký tự; sửa câu mở đầu rồi nhấn Chấp nhận & tạo video"
+  },
+  "tests": [
+   {
+    "code": "TC-UC43.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, công việc đang chờ duyệt kịch bản thủ công và quản trị viên đang ở giao diện Syna - KOC ảo.",
+    "du_lieu": "Công việc JOB-001 chờ duyệt; kịch bản 300 ký tự; sửa câu mở đầu rồi nhấn Chấp nhận & tạo video",
+    "mong_muon": "Khi kịch bản đạt và không bị hệ thống sửa nội dung, lưu kịch bản đã duyệt và chuyển công việc sang bước tạo giọng nói và dựng video. Cập nhật chi tiết công việc và thông báo “Đang tạo giọng & video…” khi duyệt xong; nếu nội dung bị sửa hoặc chưa đạt, hiển thị kết quả tương ứng và chưa coi là video đã sẵn sàng."
+   },
+   {
+    "code": "TC-UC43.2-02",
+    "tinh_huong": "Quản trị viên đóng mục chỉnh sửa mà không duyệt",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Đóng mục Chỉnh sửa & duyệt kịch bản",
+    "mong_muon": "Hệ thống giữ công việc ở trạng thái chờ duyệt. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC43.2-03",
+    "tinh_huong": "Thiếu mã công việc hoặc nội dung kịch bản",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Xóa toàn bộ nội dung kịch bản rồi nhấn Chấp nhận",
+    "mong_muon": "Hệ thống báo thiếu nội dung kịch bản và không duyệt. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC43.2-04",
+    "tinh_huong": "Công việc không còn ở trạng thái chờ duyệt",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Duyệt công việc đã được duyệt trước đó",
+    "mong_muon": "Hệ thống báo lỗi “Kịch bản không ở trạng thái chờ duyệt.” Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC43.2-05",
+    "tinh_huong": "Độ dài kịch bản ngắn hơn 40 ký tự hoặc dài hơn 20.000 ký tự",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Kịch bản chỉ có 20 ký tự",
+    "mong_muon": "Hệ thống báo “Kịch bản cần ít nhất 40 ký tự.” hoặc “Kịch bản không được vượt quá 20.000 ký tự.” tương ứng. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC43.2-06",
+    "tinh_huong": "Hệ thống đã tự sửa nội dung kịch bản",
+    "tien_dieu_kien": "Đã đến bước 6 của luồng chính.",
+    "du_lieu": "Kịch bản chứa lời hứa công dụng vượt mức, bị bộ kiểm tra sửa lại",
+    "mong_muon": "Hệ thống lưu bản đã sửa, đưa công việc về trạng thái chờ duyệt và chưa tạo video. Quản trị viên quay lại bước 2."
+   },
+   {
+    "code": "TC-UC43.2-07",
+    "tinh_huong": "Kịch bản vẫn không đạt sau 3 lần tự sửa",
+    "tien_dieu_kien": "Đã đến bước 6 của luồng chính.",
+    "du_lieu": "Kịch bản nêu thông tin sai lệch với dữ liệu sản phẩm gốc",
+    "mong_muon": "Hệ thống dừng công việc ở trạng thái cần xử lý kèm lý do chưa đạt và không tạo video. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC43.2-08",
+    "tinh_huong": "Dịch vụ mô hình ngôn ngữ đang hết hạn mức sử dụng",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ mô hình ngôn ngữ trả về lỗi hết hạn mức",
+    "mong_muon": "Hệ thống báo AI đang hết hạn mức, đề nghị thử lại sau ít phút và giữ công việc ở trạng thái chờ duyệt. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC43.2-09",
+    "tinh_huong": "Hệ thống không lưu được kịch bản đã duyệt hoặc không kết nối được dịch vụ Syna",
+    "tien_dieu_kien": "Đã đến bước 7; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ Syna ngừng hoạt động",
+    "mong_muon": "Hệ thống báo “Không thể duyệt kịch bản: {lý do}” Quản trị viên quay lại bước 3."
+   }
+  ]
+ },
+ "UC43.3": {
+  "spec": {
+   "code": "UC43.3",
+   "ten": "Xuất bản video sản phẩm",
+   "mota": "Quản trị viên xuất bản một video đã tạo lên trang các sản phẩm liên kết hoặc hủy xuất bản trong hộp thoại quản lý xuất bản video.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có video đã tạo xong cần xuất bản và đang ở trang Video trang sản phẩm và voucher.",
+   "hau": "Thông tin xuất bản video được lưu và gắn với các sản phẩm được chọn.",
+   "main": [
+    [
+     "1. Ở giao diện trang Video trang sản phẩm và voucher, chọn video cần xử lý và mở “Quản lý xuất bản video lên sản phẩm”.",
+     "2. Hiển thị video xem trước, tiêu đề hiển thị, độ ưu tiên, danh sách sản phẩm liên kết và sản phẩm chính."
+    ],
+    [
+     "3. Chọn các sản phẩm liên kết và nhấn “Xuất bản lên trang sản phẩm”.",
+     "4. Kiểm tra video đã sẵn sàng và có ít nhất một sản phẩm liên kết."
+    ],
+    [
+     "",
+     "5. Lưu thông tin xuất bản và gắn video với các sản phẩm đã chọn."
+    ],
+    [
+     "",
+     "6. Hiển thị thông báo “Đã xuất bản video lên trang sản phẩm thành công.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên chọn Hủy xuất bản cho video đã xuất bản.",
+     "xl": [
+      "Hệ thống gỡ video khỏi trang sản phẩm và báo “Đã gỡ video khỏi trang sản phẩm (chuyển sang nháp).”",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chọn Hủy xuất bản ở video đang hiển thị trên trang sản phẩm"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra chưa chọn sản phẩm liên kết.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng chọn ít nhất một sản phẩm liên kết để xuất bản video.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Bỏ chọn toàn bộ sản phẩm liên kết"
+    },
+    {
+     "id": "4.2",
+     "dk": "Hệ thống kiểm tra video chưa hoàn tất hoặc không tồn tại.",
+     "xl": [
+      "Hệ thống báo lỗi “Video chưa hoàn tất hoặc không tồn tại trong hệ thống.”",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Chọn video đang dựng dở"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.2",
+     "dk": "Hệ thống không hủy được xuất bản.",
+     "xl": [
+      "Hệ thống báo “Lỗi hủy xuất bản: {lý do}”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi hủy xuất bản"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không lưu được thông tin xuất bản.",
+     "xl": [
+      "Hệ thống báo “Lỗi xuất bản: {lý do}” và giữ nguyên trạng thái video.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu"
+    }
+   ],
+   "tc_data": "Video VD-001 đã tạo xong; liên kết 2 sản phẩm Kem chống nắng và Sữa rửa mặt; nhấn Xuất bản lên trang sản phẩm"
+  },
+  "tests": [
+   {
+    "code": "TC-UC43.3-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có video đã tạo xong cần xuất bản và đang ở trang Video trang sản phẩm và voucher.",
+    "du_lieu": "Video VD-001 đã tạo xong; liên kết 2 sản phẩm Kem chống nắng và Sữa rửa mặt; nhấn Xuất bản lên trang sản phẩm",
+    "mong_muon": "Lưu thông tin xuất bản và gắn video với các sản phẩm đã chọn. Hiển thị thông báo “Đã xuất bản video lên trang sản phẩm thành công.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC43.3-02",
+    "tinh_huong": "Quản trị viên chọn Hủy xuất bản cho video đã xuất bản",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chọn Hủy xuất bản ở video đang hiển thị trên trang sản phẩm",
+    "mong_muon": "Hệ thống gỡ video khỏi trang sản phẩm và báo “Đã gỡ video khỏi trang sản phẩm (chuyển sang nháp).” Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC43.3-03",
+    "tinh_huong": "Chưa chọn sản phẩm liên kết",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Bỏ chọn toàn bộ sản phẩm liên kết",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng chọn ít nhất một sản phẩm liên kết để xuất bản video.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC43.3-04",
+    "tinh_huong": "Video chưa hoàn tất hoặc không tồn tại",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Chọn video đang dựng dở",
+    "mong_muon": "Hệ thống báo lỗi “Video chưa hoàn tất hoặc không tồn tại trong hệ thống.” Quản trị viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC43.3-05",
+    "tinh_huong": "Hệ thống không hủy được xuất bản",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi hủy xuất bản",
+    "mong_muon": "Hệ thống báo “Lỗi hủy xuất bản: {lý do}” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC43.3-06",
+    "tinh_huong": "Hệ thống không lưu được thông tin xuất bản",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu",
+    "mong_muon": "Hệ thống báo “Lỗi xuất bản: {lý do}” và giữ nguyên trạng thái video. Quản trị viên quay lại bước 3."
+   }
+  ]
+ },
+ "UC43.4": {
+  "spec": {
+   "code": "UC43.4",
+   "ten": "Hủy chiến dịch video",
+   "mota": "Quản trị viên hủy một chương trình video hoặc livestream chưa lên sóng; các phần chưa tạo xong dừng lại, video đã xong được giữ.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có chương trình cần hủy và đang ở giao diện Syna - KOC ảo.",
+   "hau": "Chương trình được chuyển sang trạng thái đã hủy khi còn được phép hủy.",
+   "main": [
+    [
+     "1. Ở bảng Hoạt động của giao diện Syna - KOC ảo, chọn chương trình cần hủy và nhấn “Hủy chương trình”.",
+     "2. Hiển thị hộp thoại xác nhận “Hủy chương trình này? Các phần chưa tạo xong sẽ dừng lại và không thể khôi phục.”"
+    ],
+    [
+     "3. Đồng ý trong hộp thoại xác nhận.",
+     "4. Kiểm tra chương trình tồn tại và đang ở trạng thái được phép hủy."
+    ],
+    [
+     "",
+     "5. Chuyển chương trình sang trạng thái đã hủy, dừng các phần chưa tạo xong và giữ video đã hoàn thành."
+    ],
+    [
+     "",
+     "6. Hiển thị thông báo “Đã hủy chương trình.” và cập nhật bảng Hoạt động."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên không đồng ý trong hộp thoại xác nhận.",
+     "xl": [
+      "Hệ thống giữ nguyên chương trình.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chọn Hủy bỏ trong hộp thoại xác nhận"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra chương trình đang lên sóng.",
+     "xl": [
+      "Hệ thống báo “Chương trình đang lên sóng nên không thể hủy. Hãy dừng phiên live ở nơi phát.” và không thay đổi dữ liệu.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chọn chương trình livestream đang phát"
+    },
+    {
+     "id": "4.2",
+     "dk": "Hệ thống kiểm tra chương trình ở trạng thái không cho phép hủy.",
+     "xl": [
+      "Hệ thống báo trạng thái hiện tại của chương trình và không thay đổi dữ liệu.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chọn chương trình đã hoàn thành hoặc đã hủy"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không cập nhật được chương trình.",
+     "xl": [
+      "Hệ thống báo “Không thể cập nhật chương trình” kèm lý do và giữ nguyên trạng thái.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi hủy"
+    }
+   ],
+   "tc_data": "Chương trình CT-001 đang tạo video; đồng ý hủy"
+  },
+  "tests": [
+   {
+    "code": "TC-UC43.4-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có chương trình cần hủy và đang ở giao diện Syna - KOC ảo.",
+    "du_lieu": "Chương trình CT-001 đang tạo video; đồng ý hủy",
+    "mong_muon": "Chuyển chương trình sang trạng thái đã hủy, dừng các phần chưa tạo xong và giữ video đã hoàn thành. Hiển thị thông báo “Đã hủy chương trình.” và cập nhật bảng Hoạt động."
+   },
+   {
+    "code": "TC-UC43.4-02",
+    "tinh_huong": "Quản trị viên không đồng ý trong hộp thoại xác nhận",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chọn Hủy bỏ trong hộp thoại xác nhận",
+    "mong_muon": "Hệ thống giữ nguyên chương trình. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC43.4-03",
+    "tinh_huong": "Chương trình đang lên sóng",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Chọn chương trình livestream đang phát",
+    "mong_muon": "Hệ thống báo “Chương trình đang lên sóng nên không thể hủy. Hãy dừng phiên live ở nơi phát.” và không thay đổi dữ liệu. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC43.4-04",
+    "tinh_huong": "Chương trình ở trạng thái không cho phép hủy",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Chọn chương trình đã hoàn thành hoặc đã hủy",
+    "mong_muon": "Hệ thống báo trạng thái hiện tại của chương trình và không thay đổi dữ liệu. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC43.4-05",
+    "tinh_huong": "Hệ thống không cập nhật được chương trình",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi hủy",
+    "mong_muon": "Hệ thống báo “Không thể cập nhật chương trình” kèm lý do và giữ nguyên trạng thái. Quản trị viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC44": {
+  "spec": {
+   "code": "UC44",
+   "ten": "Giám sát chất lượng tìm kiếm",
+   "mota": "Quản trị viên theo dõi trạng thái các dịch vụ tìm kiếm (Neo4j, Chroma, Redis và cơ sở dữ liệu chính), độ lệch số lượng dữ liệu, cảnh báo và lịch sử các tác vụ định kỳ.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập và đang ở trang Vận hành tìm kiếm; đây là giao diện giám sát chỉ đọc.",
+   "hau": "Thông tin giám sát được hiển thị; thao tác xem không thay đổi dữ liệu nghiệp vụ.",
+   "main": [
+    [
+     "1. Ở giao diện trang Vận hành tìm kiếm, nhấn “Tải lại”.",
+     "2. Yêu cầu bản tổng hợp trạng thái dịch vụ và các tác vụ định kỳ."
+    ],
+    [
+     "",
+     "3. Đọc số liệu, thời điểm chạy gần nhất và cảnh báo."
+    ],
+    [
+     "",
+     "4. Hiển thị trạng thái từng dịch vụ, độ lệch số lượng so với dữ liệu gốc và bảng tác vụ định kỳ."
+    ],
+    [
+     "5. Xem một nhóm trạng thái hoặc cảnh báo.",
+     ""
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Hệ thống kiểm tra không có cảnh báo.",
+     "xl": [
+      "Hệ thống hiển thị “Không có cảnh báo.”",
+      "Hệ thống tiếp tục bước 4."
+     ],
+     "data": "Các dịch vụ đều hoạt động bình thường, số lượng khớp dữ liệu gốc"
+    },
+    {
+     "id": "3.2",
+     "dk": "Hệ thống kiểm tra tác vụ chưa chạy hoặc chưa có số liệu.",
+     "xl": [
+      "Hệ thống hiển thị nhãn “chưa chạy” hoặc ký hiệu trống, không thay bằng số 0.",
+      "Hệ thống tiếp tục bước 4."
+     ],
+     "data": "Tác vụ định kỳ mới thiết lập, chưa có lần chạy nào"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra dịch vụ giám sát không phản hồi.",
+     "xl": [
+      "Hệ thống hiển thị “Không thể tải trạng thái dịch vụ. Vui lòng thử lại sau.”",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ giám sát ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Neo4j, Chroma, Redis hoạt động; Chroma lệch 5 bản ghi so với dữ liệu gốc; có 1 cảnh báo"
+  },
+  "tests": [
+   {
+    "code": "TC-UC44-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập và đang ở trang Vận hành tìm kiếm; đây là giao diện giám sát chỉ đọc.",
+    "du_lieu": "Neo4j, Chroma, Redis hoạt động; Chroma lệch 5 bản ghi so với dữ liệu gốc; có 1 cảnh báo",
+    "mong_muon": "Đọc số liệu, thời điểm chạy gần nhất và cảnh báo. Hiển thị trạng thái từng dịch vụ, độ lệch số lượng so với dữ liệu gốc và bảng tác vụ định kỳ."
+   },
+   {
+    "code": "TC-UC44-02",
+    "tinh_huong": "Không có cảnh báo",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Các dịch vụ đều hoạt động bình thường, số lượng khớp dữ liệu gốc",
+    "mong_muon": "Hệ thống hiển thị “Không có cảnh báo.” Hệ thống tiếp tục bước 4."
+   },
+   {
+    "code": "TC-UC44-03",
+    "tinh_huong": "Tác vụ chưa chạy hoặc chưa có số liệu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Tác vụ định kỳ mới thiết lập, chưa có lần chạy nào",
+    "mong_muon": "Hệ thống hiển thị nhãn “chưa chạy” hoặc ký hiệu trống, không thay bằng số 0. Hệ thống tiếp tục bước 4."
+   },
+   {
+    "code": "TC-UC44-04",
+    "tinh_huong": "Dịch vụ giám sát không phản hồi",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ giám sát ngừng hoạt động",
+    "mong_muon": "Hệ thống hiển thị “Không thể tải trạng thái dịch vụ. Vui lòng thử lại sau.” Quản trị viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC45": {
+  "spec": {
+   "code": "UC45",
+   "ten": "Xem và xuất báo cáo phản hồi",
+   "mota": "Quản trị viên xem điểm và danh sách phản hồi đánh giá trải nghiệm tính năng theo bộ lọc và xuất báo cáo phản hồi ra tệp CSV.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có quyền xem dữ liệu phản hồi và đang ở trang Khảo sát & đánh giá.",
+   "hau": "Danh sách phản hồi hoặc tệp CSV được tạo đúng theo bộ lọc.",
+   "main": [
+    [
+     "1. Ở giao diện trang Khảo sát & đánh giá, chọn khoảng ngày, chức năng, vai trò hoặc phiên bản khảo sát rồi nhấn “Áp dụng”.",
+     "2. Kiểm tra bộ lọc và quyền xem dữ liệu."
+    ],
+    [
+     "",
+     "3. Tổng hợp điểm theo tiêu chí và danh sách phản hồi phù hợp."
+    ],
+    [
+     "",
+     "4. Hiển thị điểm theo từng tiêu chí, phân bố mức Likert, góp ý tự do và số lượng phản hồi."
+    ],
+    [
+     "5. Nhấn “CSV tổng hợp” hoặc “CSV phản hồi” nếu cần.",
+     "6. Tạo và tải tệp CSV theo bộ lọc hiện tại."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra bộ lọc có giá trị không hợp lệ.",
+     "xl": [
+      "Hệ thống bỏ giá trị sai, dùng giá trị mặc định và vẫn tổng hợp kết quả.",
+      "Hệ thống tiếp tục bước 3."
+     ],
+     "data": "Phiên bản khảo sát: 99"
+    },
+    {
+     "id": "3.1",
+     "dk": "Hệ thống kiểm tra không có phản hồi theo bộ lọc.",
+     "xl": [
+      "Hệ thống hiển thị “Chưa có phản hồi trong phạm vi đang lọc” với số lượng 0.",
+      "Hệ thống tiếp tục bước 4."
+     ],
+     "data": "Khoảng ngày chưa có phản hồi nào"
+    },
+    {
+     "id": "3.2",
+     "dk": "Hệ thống kiểm tra có phản hồi nhưng không có góp ý tự do.",
+     "xl": [
+      "Hệ thống hiển thị “Chưa có góp ý tự do trong phạm vi này.” và vẫn hiển thị thống kê điểm.",
+      "Hệ thống tiếp tục bước 4."
+     ],
+     "data": "Phản hồi chỉ có điểm Likert, không có góp ý"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.3",
+     "dk": "Hệ thống không tải hoặc không tổng hợp được số liệu.",
+     "xl": [
+      "Hệ thống báo “Chưa tải được số liệu.”",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Giả lập cơ sở dữ liệu phản hồi ngừng hoạt động"
+    },
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không tạo được tệp CSV.",
+     "xl": [
+      "Hệ thống báo lỗi xuất dữ liệu và cho phép thử lại.",
+      "Quản trị viên quay lại bước 5."
+     ],
+     "data": "Giả lập lỗi ghi tệp khi xuất CSV"
+    }
+   ],
+   "tc_data": "Khoảng ngày 01/11 đến 30/11; chức năng Chatbot; vai trò Khách hàng; phiên bản khảo sát 2; xuất CSV tổng hợp"
+  },
+  "tests": [
+   {
+    "code": "TC-UC45-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có quyền xem dữ liệu phản hồi và đang ở trang Khảo sát & đánh giá.",
+    "du_lieu": "Khoảng ngày 01/11 đến 30/11; chức năng Chatbot; vai trò Khách hàng; phiên bản khảo sát 2; xuất CSV tổng hợp",
+    "mong_muon": "Hiển thị điểm theo từng tiêu chí, phân bố mức Likert, góp ý tự do và số lượng phản hồi. Tạo và tải tệp CSV theo bộ lọc hiện tại."
+   },
+   {
+    "code": "TC-UC45-02",
+    "tinh_huong": "Bộ lọc có giá trị không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Phiên bản khảo sát: 99",
+    "mong_muon": "Hệ thống bỏ giá trị sai, dùng giá trị mặc định và vẫn tổng hợp kết quả. Hệ thống tiếp tục bước 3."
+   },
+   {
+    "code": "TC-UC45-03",
+    "tinh_huong": "Không có phản hồi theo bộ lọc",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Khoảng ngày chưa có phản hồi nào",
+    "mong_muon": "Hệ thống hiển thị “Chưa có phản hồi trong phạm vi đang lọc” với số lượng 0. Hệ thống tiếp tục bước 4."
+   },
+   {
+    "code": "TC-UC45-04",
+    "tinh_huong": "Có phản hồi nhưng không có góp ý tự do",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Phản hồi chỉ có điểm Likert, không có góp ý",
+    "mong_muon": "Hệ thống hiển thị “Chưa có góp ý tự do trong phạm vi này.” và vẫn hiển thị thống kê điểm. Hệ thống tiếp tục bước 4."
+   },
+   {
+    "code": "TC-UC45-05",
+    "tinh_huong": "Hệ thống không tải hoặc không tổng hợp được số liệu",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu phản hồi ngừng hoạt động",
+    "mong_muon": "Hệ thống báo “Chưa tải được số liệu.” Quản trị viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC45-06",
+    "tinh_huong": "Hệ thống không tạo được tệp CSV",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi tệp khi xuất CSV",
+    "mong_muon": "Hệ thống báo lỗi xuất dữ liệu và cho phép thử lại. Quản trị viên quay lại bước 5."
+   }
+  ]
+ }
+}

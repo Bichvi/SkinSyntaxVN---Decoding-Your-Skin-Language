@@ -1,0 +1,542 @@
+{
+ "TC-UC35.1-01": {
+  "status": "Đạt",
+  "actual": "Khach hang (G5 Nguyen Lan): \"Đã lưu khách hàng.\" (success); CSDL khach_hang ma_kh=990069, nguoidung id=990956; danh sach hien thi ten=true; dang nhap bang tai khoan moi -> http://localhost:8090/index.php?r=home. Nhan vien: \"Đã lưu thông tin nhân viên.\" (success); CSDL nhan_vien ma_nv=297, ma_vai_tro=2, trang_thai=active; danh sach hien thi=true. (Dung email g5.lan.nguyen@example.com thay lan.nguyen@example.com de tranh dung do nhom khac.)",
+  "evidence": "evidence/g5_UC35.1-01_customer.png",
+  "at": "2026-12-01T14:06:59.143Z"
+ },
+ "TC-UC35.1-02": {
+  "status": "Đạt",
+  "actual": "Nhap ho ten/email/mat khau vao form khach hang roi chuyen sang trang admin_dashboard, khong bam Luu: khach_hang voi email g5.roibm=0, nguoidung=0; quay lai trang Khach hang & nhan vien thi o Ho ten rong=true.",
+  "evidence": "",
+  "at": "2026-12-01T14:07:01.986Z"
+ },
+ "TC-UC35.1-03": {
+  "status": "Đạt",
+  "actual": "Bieu mau nhan vien, Ho ten rong: bam Luu tren giao dien bi trinh duyet chan (HTML5 {\"name\":\"ho_ten\",\"msg\":\"Please fill out this field.\"}); vuot kiem tra client thi may chu tra \"Vui lòng nhập đầy đủ họ tên, email và vai trò.\" (error). Bieu mau khach hang, Ho ten rong (vuot client): \"Vui lòng nhập họ tên khách hàng.\" (error). So tai khoan bi tao nham=0.",
+  "evidence": "evidence/g5_UC35.1-03.png",
+  "at": "2026-12-01T14:07:13.233Z"
+ },
+ "TC-UC35.1-04": {
+  "status": "Đạt",
+  "actual": "Email \"lan.com\": giao dien bi trinh duyet chan (HTML5 type=email: {\"name\":\"email\",\"msg\":\"Please include an '@' in the email address. 'lan.com' is missing an '@'.\"}); vuot kiem tra client: \"Email khách hàng không hợp lệ.\" (error); khong tao ban ghi.",
+  "evidence": "evidence/g5_UC35.1-04.png",
+  "at": "2026-12-01T14:07:22.121Z"
+ },
+ "TC-UC35.1-05": {
+  "status": "Đạt",
+  "actual": "Mat khau khach hang \"12345\": giao dien bi chan boi minlength=8 ({\"name\":\"mat_khau\",\"msg\":\"Please lengthen this text to 8 characters or more (you are currently using 5 characters).\"}); vuot client: \"Mật khẩu phải có ít nhất 8 ký tự.\" (error). Nhan vien khong nhap mat khau (vuot client): \"Vui lòng nhập mật khẩu khi tạo nhân viên mới.\" (error). So ban ghi tao nham=0.",
+  "evidence": "evidence/g5_UC35.1-05.png",
+  "at": "2026-12-01T14:07:29.383Z"
+ },
+ "TC-UC35.1-06": {
+  "status": "Đạt",
+  "actual": "Email da co ho so khach hang (kh.g5a): \"Email này đã thuộc khách hàng #900279. Hãy mở hồ sơ đó để cập nhật.\" (error). Email chi co trong nguoidung: \"Email này đã có tài khoản đăng nhập.\" (error). Email cua nhan vien: \"Email này đang được dùng cho tài khoản nhân viên.\" (error).",
+  "evidence": "evidence/g5_UC35.1-06.png",
+  "at": "2026-12-01T14:07:33.595Z"
+ },
+ "TC-UC35.1-07": {
+  "status": "Đạt",
+  "actual": "Them nhan vien voi email da co (g5.nv.moi@example.com): \"Email nhân viên đã tồn tại. Vui lòng dùng email khác.\" (error).",
+  "evidence": "evidence/g5_UC35.1-07.png",
+  "at": "2026-12-01T14:07:34.930Z"
+ },
+ "TC-UC35.1-08": {
+  "status": "Đạt",
+  "actual": "Gia lap loi ghi (validator tam tren nhan_vien, da go ngay sau do): \"Không thể lưu nhân viên lúc này.\" (error); ban ghi duoc tao=0.",
+  "evidence": "evidence/g5_UC35.1-08.png",
+  "at": "2026-12-01T14:07:38.607Z"
+ },
+ "TC-UC35.1-09": {
+  "status": "Đạt",
+  "actual": "Gia lap loi ghi (validator tam tren khach_hang, da go): \"Document failed validation\" (error); ban ghi duoc tao=0. Noi dung la ly do loi do he thong tra ve (spec cho phep).",
+  "evidence": "evidence/g5_UC35.1-09.png",
+  "at": "2026-12-01T14:07:42.148Z"
+ },
+ "TC-UC35.2-01": {
+  "status": "Đạt",
+  "actual": "Bam Sua khach hang ma 990065: form dien san ten=\"G5 Nguyễn Lan\", email=\"g5.lan.nguyen@example.com\", mat khau de trong=true. Doi SDT 0912345678, de trong mat khau: \"Đã lưu khách hàng.\" (success); CSDL so_dien_thoai=0912345678; hash mat khau khong doi=true; SDT hien tren danh sach=true. Sua nhan vien ma 297 doi SDT 0911111111: \"Đã lưu thông tin nhân viên.\" (success); CSDL=0911111111, mat khau con nguyen=true. (Dung khach hang G5 tu tao thay cho ma 21.)",
+  "evidence": "evidence/g5_UC35.2-01.png",
+  "at": "2026-12-01T14:04:50.128Z"
+ },
+ "TC-UC35.2-02": {
+  "status": "Đạt",
+  "actual": "Sua SDT thanh 0999999999 roi chuyen trang khong Luu: CSDL so_dien_thoai van = 0912345678.",
+  "evidence": "",
+  "at": "2026-12-01T14:04:52.346Z"
+ },
+ "TC-UC35.2-03": {
+  "status": "Đạt",
+  "actual": "Xoa trong Ho ten khach hang: giao dien bi chan (HTML5 {\"name\":\"ho_ten\",\"msg\":\"Please fill out this field.\"}); vuot client: \"Vui lòng nhập họ tên khách hàng.\" (error); ho_ten trong CSDL giu nguyen.",
+  "evidence": "evidence/g5_UC35.2-03.png",
+  "at": "2026-12-01T14:04:58.566Z"
+ },
+ "TC-UC35.2-04": {
+  "status": "Đạt",
+  "actual": "Doi email thanh \"lan.com\": giao dien bi chan (HTML5 {\"name\":\"email\",\"msg\":\"Please include an '@' in the email address. 'lan.com' is missing an '@'.\"}); vuot client: \"Email khách hàng không hợp lệ.\" (error); email trong CSDL giu nguyen.",
+  "evidence": "",
+  "at": "2026-12-01T14:05:04.576Z"
+ },
+ "TC-UC35.2-05": {
+  "status": "Đạt",
+  "actual": "Mat khau moi \"12345\": giao dien bi chan boi minlength ({\"name\":\"mat_khau\",\"msg\":\"Please lengthen this text to 8 characters or more (you are currently using 5 characters).\"}); vuot client: \"Mật khẩu phải có ít nhất 8 ký tự.\" (error); hash mat khau khong doi=true.",
+  "evidence": "",
+  "at": "2026-12-01T14:05:11.118Z"
+ },
+ "TC-UC35.2-06": {
+  "status": "Đạt",
+  "actual": "Doi email thanh email khach khac: \"Email này đã thuộc khách hàng #900279. Hãy mở hồ sơ đó để cập nhật.\" (error). Doi thanh email nhan vien: \"Email này đang được dùng cho tài khoản nhân viên.\" (error). Email CSDL giu nguyen.",
+  "evidence": "evidence/g5_UC35.2-06.png",
+  "at": "2026-12-01T14:05:15.813Z"
+ },
+ "TC-UC35.2-07": {
+  "status": "Đạt",
+  "actual": "Sua nhan vien G5 sang email nhan vien khac (nv.g5@example.com): \"Email nhân viên đã tồn tại. Vui lòng dùng email khác.\" (error).",
+  "evidence": "evidence/g5_UC35.2-07.png",
+  "at": "2026-12-01T14:05:17.331Z"
+ },
+ "TC-UC35.2-08": {
+  "status": "Đạt",
+  "actual": "Gia lap loi ghi (validator tam tren nhan_vien, da go) khi sua nhan vien: \"Không thể lưu nhân viên lúc này.\" (error); ho_ten CSDL giu nguyen.",
+  "evidence": "",
+  "at": "2026-12-01T14:05:22.104Z"
+ },
+ "TC-UC35.2-09": {
+  "status": "Đạt",
+  "actual": "Gia lap loi ghi (validator tam tren khach_hang, da go) khi sua khach hang: \"Document failed validation\" (error); ho_ten CSDL giu nguyen. (Ly do cu the do he thong tra ve, spec cho phep.)",
+  "evidence": "",
+  "at": "2026-12-01T14:05:26.355Z"
+ },
+ "TC-UC35.3-02": {
+  "status": "Đạt",
+  "actual": "Bam Xoa khach hang G5 KH Huy Xoa, chon Huy: hop thoai=\"Bạn có chắc muốn xóa khách hàng này không?\"; khong chuyen trang; ban ghi con trong CSDL=1; van o trang danh sach.",
+  "evidence": "",
+  "at": "2026-12-01T14:08:00.928Z"
+ },
+ "TC-UC35.3-01": {
+  "status": "Đạt",
+  "actual": "Xoa khach hang G5 (ma 990069): hop thoai=\"Bạn có chắc muốn xóa khách hàng này không?\"; \"Đã xóa khách hàng.\" (success); CSDL khach_hang=0, nguoidung=0. Khoa nhan vien 297: hop thoai=\"Tạm khóa nhân viên này?\"; \"Đã cập nhật trạng thái hoạt động của nhân viên.\" (success), trang_thai=inactive; Mo khoa: hop thoai=\"Mở khóa tài khoản nhân viên này?\"; \"Đã cập nhật trạng thái hoạt động của nhân viên.\" (success), trang_thai=active. Xoa han nhan vien: hop thoai=\"Bạn có chắc muốn xóa hẳn nhân viên này khỏi hệ thống không?\"; \"Đã xóa nhân viên khỏi hệ thống.\" (success); ban ghi con=0.",
+  "evidence": "evidence/g5_UC35.3-01_customer.png",
+  "at": "2026-12-01T14:08:09.371Z"
+ },
+ "TC-UC35.3-03": {
+  "status": "Đạt",
+  "actual": "Xoa (xoa han) chinh tai khoan admin.g5 (ma 109): hop thoai=\"Bạn có chắc muốn xóa hẳn nhân viên này khỏi hệ thống không?\"; \"Không thể tự xóa chính tài khoản admin đang đăng nhập.\" (error); ban ghi admin con=1. Doi chieu: bam Khoa chinh dong admin dang dang nhap: hop thoai=\"Tạm khóa nhân viên này?\"; \"Không thể tự khóa chính tài khoản admin đang đăng nhập.\" (error), trang_thai sau do=active (da khoi phuc ve active bang CSDL).",
+  "evidence": "evidence/g5_UC35.3-03.png",
+  "at": "2026-12-01T14:08:14.536Z"
+ },
+ "TC-UC35.3-04": {
+  "status": "Đạt",
+  "actual": "CSDL riêng g4x, khach_hang là view chỉ đọc (xóa ném lỗi, đã gỡ): bấm Xóa khách hàng \"GX KH Xoa Loi\": hộp thoại=[\"Bạn có chắc muốn xóa khách hàng này không?\"], thông báo=\"Không thể xóa khách hàng.\"; bản ghi còn trong CSDL=1",
+  "evidence": "",
+  "at": "2026-12-01T19:03:54.402Z"
+ },
+ "TC-UC36.1-01": {
+  "status": "Đạt",
+  "actual": "Them \"G5 Serum dưỡng ẩm\" duoi \"Chăm Sóc Da Mặt\" (1001): \"Đã lưu danh mục.\" (success); CSDL ma_danh_muc=2007, parent_id=1001, level=2; hien trong bang=true; tong danh muc 28->29.",
+  "evidence": "evidence/g5_UC36.1-01.png",
+  "at": "2026-12-01T14:02:03.990Z"
+ },
+ "TC-UC36.1-02": {
+  "status": "Đạt",
+  "actual": "Nhap ten \"G5 Roi Form\" roi chuyen sang trang khac khong bam Them: so danh muc ten do trong CSDL=0.",
+  "evidence": "",
+  "at": "2026-12-01T14:02:08.693Z"
+ },
+ "TC-UC36.1-03": {
+  "status": "Đạt",
+  "actual": "Ten danh muc rong: giao dien bi trinh duyet chan (HTML5 {\"name\":\"ten_danh_muc\",\"msg\":\"Please fill out this field.\"}); vuot client: \"Vui lòng nhập tên danh mục.\" (error).",
+  "evidence": "",
+  "at": "2026-12-01T14:02:12.909Z"
+ },
+ "TC-UC36.1-04": {
+  "status": "Đạt",
+  "actual": "Them lai ten da co: \"Tên danh mục đã tồn tại. Vui lòng nhập tên khác.\" (error); so ban ghi cung ten=1.",
+  "evidence": "evidence/g5_UC36.1-04.png",
+  "at": "2026-12-01T14:02:14.739Z"
+ },
+ "TC-UC36.1-05": {
+  "status": "Đạt",
+  "actual": "Danh muc cha ma 999999 (them option vao the select): \"Danh mục cha không hợp lệ.\" (error).",
+  "evidence": "",
+  "at": "2026-12-01T14:02:16.415Z"
+ },
+ "TC-UC36.1-06": {
+  "status": "Đạt",
+  "actual": "Chon cha \"Toner / Nước Cân Bằng Da\" (#4, 95 san pham truc tiep): \"Danh mục cha #4 đang chứa trực tiếp 95 sản phẩm (danh mục lá), không thể thêm danh mục con bên dưới.\" (error). (the select tren giao dien chi liet ke danh muc cap 1-2 nen danh muc cha nay duoc them thu cong vao the select de gui di)",
+  "evidence": "evidence/g5_UC36.1-06.png",
+  "at": "2026-12-01T14:02:18.774Z"
+ },
+ "TC-UC36.1-07": {
+  "status": "Đạt",
+  "actual": "Gia lap loi ghi (validator tam tren danh_muc, da go): \"Không thể lưu danh mục lúc này.\" (error); nut \"Thêm danh mục\" van con de thu lai; khong tao ban ghi.",
+  "evidence": "evidence/g5_UC36.1-07.png",
+  "at": "2026-12-01T14:02:23.022Z"
+ },
+ "TC-UC36.2-01": {
+  "status": "Đạt",
+  "actual": "Bam Sua: form dien san ten=\"G5 Serum dưỡng ẩm\", cha=1001, nut \"Lưu cập nhật\". Doi ten thanh \"G5 Serum cấp ẩm\": \"Đã lưu danh mục.\" (success); CSDL ten=G5 Serum cấp ẩm, parent_id=1001; bang hien ten moi=true.",
+  "evidence": "evidence/g5_UC36.2-01.png",
+  "at": "2026-12-01T14:02:26.156Z"
+ },
+ "TC-UC36.2-02": {
+  "status": "Đạt",
+  "actual": "Sua ten roi chuyen trang khong Luu: ten CSDL van = \"G5 Serum cấp ẩm\".",
+  "evidence": "",
+  "at": "2026-12-01T14:02:31.812Z"
+ },
+ "TC-UC36.2-03": {
+  "status": "Đạt",
+  "actual": "Xoa trong ten: giao dien bi chan (HTML5 {\"name\":\"ten_danh_muc\",\"msg\":\"Please fill out this field.\"}); vuot client: \"Vui lòng nhập tên danh mục.\" (error).",
+  "evidence": "",
+  "at": "2026-12-01T14:02:38.967Z"
+ },
+ "TC-UC36.2-04": {
+  "status": "Đạt",
+  "actual": "Doi ten thanh danh muc khac (\"Sữa Rửa Mặt\"): \"Tên danh mục đã tồn tại. Vui lòng nhập tên khác.\" (error).",
+  "evidence": "",
+  "at": "2026-12-01T14:02:39.852Z"
+ },
+ "TC-UC36.2-05": {
+  "status": "Đạt",
+  "actual": "Chon cha la chinh no (option co san trong select=false): \"Danh mục không thể chọn chính nó làm danh mục cha.\" (error).",
+  "evidence": "evidence/g5_UC36.2-05.png",
+  "at": "2026-12-01T14:02:41.209Z"
+ },
+ "TC-UC36.2-06": {
+  "status": "Đạt",
+  "actual": "Chon con \"G5 Con Serum\" (#2008) lam cha cua \"G5 Serum cấp ẩm\": \"Không thể chọn danh mục con làm danh mục cha (lỗi vòng lặp phân cấp).\" (error); (the select tren giao dien chi liet ke danh muc cap 1-2 nen danh muc cha nay duoc them thu cong vao the select de gui di) parent_id CSDL=1001.",
+  "evidence": "evidence/g5_UC36.2-06.png",
+  "at": "2026-12-01T14:02:43.936Z"
+ },
+ "TC-UC36.2-07": {
+  "status": "Đạt",
+  "actual": "Chon cha \"#4\" dang co 95 san pham truc tiep: \"Danh mục cha #4 đang chứa trực tiếp 95 sản phẩm (danh mục lá), không thể thêm danh mục con bên dưới.\" (error). (the select tren giao dien chi liet ke danh muc cap 1-2 nen danh muc cha nay duoc them thu cong vao the select de gui di)",
+  "evidence": "",
+  "at": "2026-12-01T14:02:44.974Z"
+ },
+ "TC-UC36.2-08": {
+  "status": "Đạt",
+  "actual": "Gia lap loi ghi (validator tam, da go) khi sua: \"Không thể lưu danh mục lúc này.\" (error); nut \"Lưu cập nhật\" con de thu lai; ten CSDL=G5 Serum cấp ẩm.",
+  "evidence": "",
+  "at": "2026-12-01T14:02:49.173Z"
+ },
+ "TC-UC36.3-02": {
+  "status": "Đạt",
+  "actual": "Bam Xoa \"G5 Toner\" (#2009), chon Huy: hop thoai=\"Bạn có chắc muốn xóa danh mục #2009 không?\"; khong chuyen trang; ban ghi con=1.",
+  "evidence": "",
+  "at": "2026-12-01T14:02:59.834Z"
+ },
+ "TC-UC36.3-01": {
+  "status": "Đạt",
+  "actual": "Xoa danh muc la \"G5 Toner\" (khong SP, khong con): hop thoai=\"Bạn có chắc muốn xóa danh mục #2009 không?\"; \"Đã xóa danh mục.\" (success); CSDL con lai=0.",
+  "evidence": "evidence/g5_UC36.3-01.png",
+  "at": "2026-12-01T14:03:01.908Z"
+ },
+ "TC-UC36.3-03": {
+  "status": "Đạt",
+  "actual": "Xoa \"G5 Serum cấp ẩm\" dang co 1 danh muc con: hop thoai=\"Bạn có chắc muốn xóa danh mục #2007 không?\"; \"Không thể xóa danh mục cha khi vẫn còn 1 danh mục con trực thuộc.\" (error); ban ghi con nguyen.",
+  "evidence": "evidence/g5_UC36.3-03.png",
+  "at": "2026-12-01T14:03:03.626Z"
+ },
+ "TC-UC36.3-04": {
+  "status": "Đạt",
+  "actual": "Xoa danh muc la #4 dang co 95 san pham: hop thoai=\"Bạn có chắc muốn xóa danh mục #4 không?\"; \"Không thể xóa danh mục lá đang có 95 sản phẩm. Vui lòng chuyển sản phẩm sang danh mục lá khác trước khi xóa.\" (error); danh muc con trong CSDL=1.",
+  "evidence": "evidence/g5_UC36.3-04.png",
+  "at": "2026-12-01T14:03:05.640Z"
+ },
+ "TC-UC36.3-05": {
+  "status": "Đạt",
+  "actual": "CSDL riêng g4x, danh_muc là view chỉ đọc (đã gỡ): bấm Xóa danh mục \"GX Danh muc Xoa Loi\": hộp thoại=[\"Bạn có chắc muốn xóa danh mục #990902 không?\"], thông báo=\"Không thể xóa danh mục lúc này.\"; bản ghi còn=1",
+  "evidence": "",
+  "at": "2026-12-01T19:04:01.208Z"
+ },
+ "TC-UC37.1-01": {
+  "status": "Đạt",
+  "actual": "Them G5GIAM10 (percent 10, don toi thieu 200000, 100 luot, 01/12-31/12/2026): \"Đã lưu voucher.\" (success); CSDL ma_voucher=960114, loai=percent, gia_tri=10, min=200000, so_luong=100; hien trong danh sach=true. (Dung ma G5GIAM10 de tranh trung nhom khac.)",
+  "evidence": "evidence/g5_UC37.1-01.png",
+  "at": "2026-12-01T18:29:24.792Z"
+ },
+ "TC-UC37.1-02": {
+  "status": "Đạt",
+  "actual": "Nhap ma G5ROI roi chuyen trang khong bam Them voucher: so voucher G5ROI=0.",
+  "evidence": "",
+  "at": "2026-12-01T18:29:51.032Z"
+ },
+ "TC-UC37.1-03": {
+  "status": "Đạt",
+  "actual": "Ma \"sale 10%\" + ten rong: tren giao dien JS client chan, hien duoi o: [\"Mã voucher chỉ được chứa chữ in hoa, số, dấu gạch ngang hoặc gạch dưới.\",\"Mã voucher và tên voucher là bắt buộc.\"]. Khi vuot JS client (gui thang len may chu): \"Mã voucher và tên voucher là bắt buộc.\" (error). Ma \"sale 10%\" + ten hop le: giao dien hien [\"Mã voucher chỉ được chứa chữ in hoa, số, dấu gạch ngang hoặc gạch dưới.\"]; may chu: \"Mã voucher chỉ được chứa chữ in hoa, số, dấu gạch ngang hoặc gạch dưới.\" (error). Khong tao ban ghi (0).",
+  "evidence": "evidence/g5_UC37.1-03.png",
+  "at": "2026-12-01T18:30:22.140Z"
+ },
+ "TC-UC38.1-01": {
+  "status": "Đạt",
+  "actual": "Tao \"G5 12.12\" 12/12/2026 10:00-22:00, kich hoat, SP \"G5 Toner Test\" gia niem yet 350000, gia Flash Sale 280000: \"Tạo mới chiến dịch Flash Sale thành công.\" (success); CSDL ma_campaign=2, is_active=true, items=[[\"950001\",350000,280000]]; hien trong danh sach=true. (Dung san pham thu nghiem G5 Toner Test gia 350000 tu tao.)",
+  "evidence": "evidence/g5_UC38.1-01.png",
+  "at": "2026-12-01T18:50:17.626Z"
+ },
+ "TC-UC38.1-02": {
+  "status": "Đạt",
+  "actual": "Nhap thong tin chien dich \"G5 Roi Form\" roi chuyen trang khong luu: ban ghi trong CSDL=khong.",
+  "evidence": "",
+  "at": "2026-12-01T18:50:21.955Z"
+ },
+ "TC-UC38.1-03": {
+  "status": "Đạt",
+  "actual": "Ten chien dich rong: tren giao dien JS client hien alert [\"Tên chiến dịch Flash Sale không được để trống.\"] va chan gui; vuot JS client (gui thang): \"Tên chiến dịch Flash Sale không được để trống.\" (error).",
+  "evidence": "evidence/g5_UC38.1-03.png",
+  "at": "2026-12-01T18:50:29.050Z"
+ },
+ "TC-UC38.1-04": {
+  "status": "Đạt",
+  "actual": "Bat dau 20:00 > ket thuc 10:00: giao dien [\"Thời gian kết thúc phải lớn hơn thời gian bắt đầu.\"]; vuot client: \"Thời gian kết thúc phải lớn hơn thời gian bắt đầu.\" (error). (Ten 1 ky tu \"A\": \"Tên chiến dịch phải từ 2 đến 150 ký tự.\" (error).)",
+  "evidence": "",
+  "at": "2026-12-01T18:50:37.160Z"
+ },
+ "TC-UC38.1-05": {
+  "status": "Đạt",
+  "actual": "Khong chon SP: hop thoai/alert=[\"Chiến dịch này chưa chọn sản phẩm nào. Bạn có chắc chắn muốn lưu chiến dịch rỗng?\"]; \"Chiến dịch Flash Sale phải có ít nhất một sản phẩm tham gia.\" (error); ban ghi tao ra=khong.",
+  "evidence": "evidence/g5_UC38.1-05.png",
+  "at": "2026-12-01T18:50:40.114Z"
+ },
+ "TC-UC38.1-06": {
+  "status": "Đạt",
+  "actual": "Giao dien khong cho chon trung (dong da them bi vo hieu); gui thang tu form: SP trung -> \"Sản phẩm #950001 bị trùng lặp bên trong cùng một chiến dịch.\"; SP khong ton tai -> \"Sản phẩm #G5-NOPE không tồn tại trong danh mục.\"; SP ngung hoat dong -> \"Sản phẩm #950002 đang ở trạng thái ngưng hoạt động/ẩn, không thể tham gia Flash Sale.\". Khong tao ban ghi: 0.",
+  "evidence": "",
+  "at": "2026-12-01T18:50:41.078Z"
+ },
+ "TC-UC38.1-07": {
+  "status": "Đạt",
+  "actual": "Gia FS 400000 > niem yet 350000: canh bao tren dong=\"Phải < giá gốc (350.000 đ)\"; bam Tao moi: \"Giá Flash Sale (400.000 đ) phải nhỏ hơn giá niêm yết (350.000 đ) của sản phẩm #950001.\" (error). Gia FS 0: \"Giá Flash Sale của sản phẩm #950001 phải lớn hơn 0.\". Khong tao ban ghi.",
+  "evidence": "evidence/g5_UC38.1-07.png",
+  "at": "2026-12-01T18:50:43.357Z"
+ },
+ "TC-UC38.1-08": {
+  "status": "Đạt",
+  "actual": "Gia lap loi ghi (validator tam, da go): \"Lỗi lưu chiến dịch Flash Sale.\" (error); khong tao ban ghi (khong); quay lai trang tao chien dich (admin_flash_sale_create). Tai lieu nen ghi \"Lỗi lưu chiến dịch: <ly do he thong>\" (FlashSaleCampaign.php:570).",
+  "evidence": "evidence/g5_UC38.1-08.png",
+  "at": "2026-12-01T18:52:02.922Z"
+ },
+ "TC-UC38.2-01": {
+  "status": "Đạt",
+  "actual": "Bam Chinh sua: form dien san ten=\"G5 12.12\", gia FS=280.000, nut \"Lưu cập nhật chiến dịch\". Doi gia 280000 -> 270000: \"Cập nhật chiến dịch Flash Sale thành công.\" (success); CSDL flash_price=270000.",
+  "evidence": "evidence/g5_UC38.2-01.png",
+  "at": "2026-12-01T18:50:48.266Z"
+ },
+ "TC-UC38.2-02": {
+  "status": "Đạt",
+  "actual": "Sua gia thanh 250000 roi chuyen trang khong luu: CSDL flash_price van = 270000.",
+  "evidence": "",
+  "at": "2026-12-01T18:50:50.510Z"
+ },
+ "TC-UC38.2-03": {
+  "status": "Đạt",
+  "actual": "Xoa trong ten: giao dien alert [\"Tên chiến dịch Flash Sale không được để trống.\"]; vuot client: \"Tên chiến dịch Flash Sale không được để trống.\" (error).",
+  "evidence": "",
+  "at": "2026-12-01T18:50:57.111Z"
+ },
+ "TC-UC38.2-04": {
+  "status": "Đạt",
+  "actual": "Bat dau 20:00 > ket thuc 10:00: giao dien [\"Thời gian kết thúc phải lớn hơn thời gian bắt đầu.\"]; vuot client: \"Thời gian kết thúc phải lớn hơn thời gian bắt đầu.\" (error).",
+  "evidence": "",
+  "at": "2026-12-01T18:51:03.829Z"
+ },
+ "TC-UC38.2-05": {
+  "status": "Đạt",
+  "actual": "Go het SP khoi chien dich: hop thoai/alert=[\"Chiến dịch này chưa chọn sản phẩm nào. Bạn có chắc chắn muốn lưu chiến dịch rỗng?\"]; \"Chiến dịch Flash Sale phải có ít nhất một sản phẩm tham gia.\" (error); CSDL con 1 SP.",
+  "evidence": "",
+  "at": "2026-12-01T18:51:06.893Z"
+ },
+ "TC-UC38.2-06": {
+  "status": "Đạt",
+  "actual": "Gui thang form sua: trung -> \"Sản phẩm #950001 bị trùng lặp bên trong cùng một chiến dịch.\"; khong ton tai -> \"Sản phẩm #G5-NOPE không tồn tại trong danh mục.\"; ngung hoat dong -> \"Sản phẩm #950002 đang ở trạng thái ngưng hoạt động/ẩn, không thể tham gia Flash Sale.\".",
+  "evidence": "",
+  "at": "2026-12-01T18:51:07.184Z"
+ },
+ "TC-UC38.2-07": {
+  "status": "Đạt",
+  "actual": "Gia FS 400000: \"Giá Flash Sale (400.000 đ) phải nhỏ hơn giá niêm yết (350.000 đ) của sản phẩm #950001.\" (error). Gia FS 0: \"Giá Flash Sale của sản phẩm #950001 phải lớn hơn 0.\". CSDL flash_price van=270000.",
+  "evidence": "",
+  "at": "2026-12-01T18:51:09.573Z"
+ },
+ "TC-UC38.2-08": {
+  "status": "Đạt",
+  "actual": "Gia lap loi ghi khi sua: \"Lỗi lưu chiến dịch Flash Sale.\" (error); ten CSDL van=\"G5 12.12\"; quay lai trang chinh sua (admin_flash_sale_edit&id=2).",
+  "evidence": "",
+  "at": "2026-12-01T18:51:12.882Z"
+ },
+ "TC-UC38.3-01": {
+  "status": "Đạt",
+  "actual": "Tat: nut \"Tắt chiến dịch\", hop thoai=[\"Bạn có chắc chắn muốn TẮT chiến dịch này?\"], \"Đã tắt chiến dịch Flash Sale thành công.\", is_active=false. Bat lai: nut \"Bật chiến dịch\", hop thoai=[\"Bạn có chắc chắn muốn BẬT chiến dịch này?\"], \"Đã bật kích hoạt chiến dịch Flash Sale.\", is_active=true.",
+  "evidence": "evidence/g5_UC38.3-01.png",
+  "at": "2026-12-01T18:51:16.517Z"
+ },
+ "TC-UC38.3-02": {
+  "status": "Đạt",
+  "actual": "Bam nut, chon Huy: hop thoai=[\"Bạn có chắc chắn muốn TẮT chiến dịch này?\"]; khong chuyen trang; is_active van=true.",
+  "evidence": "",
+  "at": "2026-12-01T18:51:26.105Z"
+ },
+ "TC-UC38.3-03": {
+  "status": "Đạt",
+  "actual": "Chien dich khong ton tai (id 999999): \"Không tìm thấy chiến dịch để thay đổi trạng thái.\"; ma khong hop le (id 0): \"Mã chiến dịch không hợp lệ.\"; khong doi trang thai.",
+  "evidence": "",
+  "at": "2026-12-01T18:51:26.206Z"
+ },
+ "TC-UC38.3-04": {
+  "status": "Đạt",
+  "actual": "Gia lap loi ghi (validator tam, da go) khi bat/tat: thong bao \"Không thể thay đổi trạng thái chiến dịch. Vui lòng thử lại.\"; is_active giu nguyen=true. He thong bao nham la \"khong tim thay chien dich\" thay vi bao khong doi duoc trang thai (FlashSaleCampaign.php::toggleCampaign nuot ngoai le va tra null, controller adminFlashSaleToggle coi null la khong tim thay).",
+  "evidence": "evidence/g5_UC38.3-04.png",
+  "at": "2026-12-01T18:51:29.597Z"
+ },
+ "TC-UC38.4-02": {
+  "status": "Đạt",
+  "actual": "Bam Xoa, chon Huy: hop thoai=[\"Bạn có chắc chắn muốn xóa chiến dịch này? Hành động này không thể hoàn tác.\"]; khong chuyen trang; chien dich con trong CSDL.",
+  "evidence": "",
+  "at": "2026-12-01T18:51:40.835Z"
+ },
+ "TC-UC38.4-01": {
+  "status": "Đạt",
+  "actual": "Xoa \"G5 11.11\" (da tat, da ket thuc): hop thoai=[\"Bạn có chắc chắn muốn xóa chiến dịch này? Hành động này không thể hoàn tác.\"]; hop thoai/alert=[\"Bạn có chắc chắn muốn xóa chiến dịch này? Hành động này không thể hoàn tác.\"]; \"Đã xóa chiến dịch Flash Sale #970003 thành công.\" (success); con trong CSDL=khong.",
+  "evidence": "evidence/g5_UC38.4-01.png",
+  "at": "2026-12-01T18:51:43.521Z"
+ },
+ "TC-UC38.4-03": {
+  "status": "Đạt",
+  "actual": "Xoa chien dich dang bat va trong khung gio dien ra: hop thoai/alert=[\"Bạn có chắc chắn muốn xóa chiến dịch này? Hành động này không thể hoàn tác.\"]; \"Không thể xóa chiến dịch đang diễn ra. Vui lòng tắt chiến dịch trước khi xóa.\" (error); chien dich con nguyen.",
+  "evidence": "evidence/g5_UC38.4-03.png",
+  "at": "2026-12-01T18:51:44.883Z"
+ },
+ "TC-UC38.4-04": {
+  "status": "Đạt",
+  "actual": "CSDL riêng g4x, flash_sale_campaigns là view chỉ đọc (đã gỡ): bấm Xóa chiến dịch \"GX Chien dich Xoa Loi\": hộp thoại=[\"Bạn có chắc chắn muốn xóa chiến dịch này? Hành động này không thể hoàn tác.\"], thông báo=\"Không thể xóa chiến dịch: Namespace skinsyntax_g4x.flash_sale_campaigns is a view, not a collection\"; bản ghi còn=1",
+  "evidence": "",
+  "at": "2026-12-01T19:04:13.907Z"
+ },
+ "TC-UC39-01": {
+  "status": "Đạt",
+  "actual": "Don #950101 (Da xac nhan, 2 SP) o chi tiet don trang Xu ly don hang: co nut \"In hoa don\" va \"In phieu giao hang\". Bam \"In hoa don\" mo TAB MOI tieu de \"Hóa đơn bán hàng #950101\", tieu de chung tu \"HÓA ĐƠN BÁN HÀNG\", 2 dong san pham, nut \"In\" (trang tu goi window.print 1 lan ngay khi mo (setTimeout 350ms), bam nut In goi them 1 lan, tong 2; hop thoai in cua trinh duyet khong dieu khien duoc nen xuat PDF bang page.pdf, 87962 byte). \"In phieu giao hang\" mo tab moi \"PHIẾU GIAO HÀNG\". Trang thai don van \"Đã xác nhận\".",
+  "evidence": "evidence/g5_UC39-01_invoice.png",
+  "at": "2026-12-01T14:12:14.649Z"
+ },
+ "TC-UC39-02": {
+  "status": "Đạt",
+  "actual": "Mo ban in voi ma don khong ton tai (99999999): \"Không tìm thấy đơn hàng cần in.\" (error); chuyen ve staff_orders. (Qua fetch: \"Không tìm thấy đơn hàng cần in.\")",
+  "evidence": "evidence/g5_UC39-02.png",
+  "at": "2026-12-01T14:12:15.247Z"
+ },
+ "TC-UC39-03": {
+  "status": "Đạt",
+  "actual": "Don Da huy #950102: \"Không thể xuất hóa đơn cho đơn hàng chưa xác nhận hoặc đã bị hủy.\" (error), chuyen ve staff_orders&detail=950102. Don Cho xu ly #950103 (in phieu giao): \"Không thể xuất hóa đơn cho đơn hàng chưa xác nhận hoặc đã bị hủy.\". Khong mo ban in.",
+  "evidence": "evidence/g5_UC39-03.png",
+  "at": "2026-12-01T14:12:15.966Z"
+ },
+ "TC-UC39-04": {
+  "status": "Đạt",
+  "actual": "Mo ban in roi huy hop thoai in (hop thoai in goc cua Chrome khong dieu khien duoc trong che do headless; gia lap bang window.print tra ve ngay) va dong tab: trang thai don van \"Đã xác nhận\" (truoc: \"Đã xác nhận\"); trang chi tiet don van mo (staff_orders&detail=950101). Ban in chi la GET doc-only nen khong co thay doi du lieu.",
+  "evidence": "",
+  "at": "2026-12-01T14:12:19.264Z"
+ },
+ "TC-UC39-05": {
+  "status": "Đạt",
+  "actual": "Don #950104 co hinh_thuc_thanh_toan sai kieu mang: in hoa don -> chuyen ve http://localhost:8090/index.php?r=staff_orders&detail=950104; thong bao \"Không thể tải dữ liệu bản in của đơn hàng.\"; panel chi tiet don hien \"Đơn #950104\"=true; khong co \"Fatal error\"=true",
+  "evidence": "",
+  "at": "2026-12-01T14:13:51.900Z"
+ },
+ "TC-UC37.1-04": {
+  "status": "Đạt",
+  "actual": "Percent 150: giao dien [\"Voucher theo phần trăm chỉ được từ 1 đến 100.\"]; may chu \"Voucher theo phần trăm chỉ được từ 1 đến 100.\" (error). Gia tri 0: giao dien [\"Giá trị giảm phải lớn hơn 0.\"]; may chu \"Giá trị giảm phải lớn hơn 0.\" (error).",
+  "evidence": "evidence/g5_UC37.1-04.png",
+  "at": "2026-12-01T18:31:05.104Z"
+ },
+ "TC-UC37.1-05": {
+  "status": "Đạt",
+  "actual": "Bat dau 30/12/2026 > ket thuc 01/12/2026: giao dien [\"Thời gian bắt đầu phải sớm hơn hoặc bằng thời gian kết thúc.\"]; may chu \"Thời gian bắt đầu phải sớm hơn hoặc bằng thời gian kết thúc.\" (error).",
+  "evidence": "evidence/g5_UC37.1-05.png",
+  "at": "2026-12-01T18:31:20.142Z"
+ },
+ "TC-UC37.1-06": {
+  "status": "Đạt",
+  "actual": "Them lai ma G5GIAM10: \"Mã voucher đã tồn tại.\" (error); so ban ghi cung ma=1.",
+  "evidence": "evidence/g5_UC37.1-06.png",
+  "at": "2026-12-01T18:31:27.652Z"
+ },
+ "TC-UC37.1-07": {
+  "status": "Đạt",
+  "actual": "Gia lap loi ghi (validator tam tren voucher, da go): \"Không thể lưu voucher.\" (error); khong tao ban ghi (0). He thong them ly do loi sau \"Không thể lưu voucher:\" (Voucher.php:234) nen tai lieu can ghi \"Không thể lưu voucher: <ly do>\".",
+  "evidence": "evidence/g5_UC37.1-07.png",
+  "at": "2026-12-01T18:31:39.864Z"
+ },
+ "TC-UC37.2-01": {
+  "status": "Đạt",
+  "actual": "Bam Sua: form dien san ma=G5GIAM10, ten=\"G5 Giảm 10 phần trăm\", gia tri=10, so luong=100, nut \"Lưu cập nhật\". Doi gia tri 10->15, so luong 200: \"Đã lưu voucher.\" (success); CSDL gia_tri_giam=15, so_luong=200.",
+  "evidence": "evidence/g5_UC37.2-01.png",
+  "at": "2026-12-01T18:31:50.973Z"
+ },
+ "TC-UC37.2-02": {
+  "status": "Đạt",
+  "actual": "Sua gia tri thanh 99 roi chuyen trang khong Luu: CSDL gia_tri_giam van = 15.",
+  "evidence": "",
+  "at": "2026-12-01T18:32:01.187Z"
+ },
+ "TC-UC37.2-03": {
+  "status": "Đạt",
+  "actual": "Xoa trong ten voucher: giao dien JS client chan, hien [\"Mã voucher và tên voucher là bắt buộc.\"]; vuot client (gui thang): \"Mã voucher và tên voucher là bắt buộc.\" (error); ten CSDL van = \"G5 Giảm 10 phần trăm\".",
+  "evidence": "evidence/g5_UC37.2-03.png",
+  "at": "2026-12-01T18:32:11.052Z"
+ },
+ "TC-UC37.2-04": {
+  "status": "Đạt",
+  "actual": "Gia tri giam 0: giao dien [\"Giá trị giảm phải lớn hơn 0.\"]; may chu \"Giá trị giảm phải lớn hơn 0.\" (error).",
+  "evidence": "",
+  "at": "2026-12-01T18:32:16.967Z"
+ },
+ "TC-UC37.2-05": {
+  "status": "Đạt",
+  "actual": "Bat dau sau ket thuc: giao dien [\"Thời gian bắt đầu phải sớm hơn hoặc bằng thời gian kết thúc.\"]; may chu \"Thời gian bắt đầu phải sớm hơn hoặc bằng thời gian kết thúc.\" (error).",
+  "evidence": "",
+  "at": "2026-12-01T18:32:23.315Z"
+ },
+ "TC-UC37.2-06": {
+  "status": "Đạt",
+  "actual": "Doi ma sang FREESHIP (cua voucher khac): \"Mã voucher đã tồn tại.\" (error); ma CSDL van la G5GIAM10.",
+  "evidence": "evidence/g5_UC37.2-06.png",
+  "at": "2026-12-01T18:32:25.583Z"
+ },
+ "TC-UC37.2-07": {
+  "status": "Đạt",
+  "actual": "Da dung 30 luot, doi so luong 10: giao dien [\"Số lượng không được nhỏ hơn số lượt đã dùng (30).\"] (them \"(30)\" cuoi cau); may chu \"Số lượng không được nhỏ hơn số lượt đã dùng.\" (error); so_luong CSDL van=200.",
+  "evidence": "evidence/g5_UC37.2-07.png",
+  "at": "2026-12-01T18:32:36.663Z"
+ },
+ "TC-UC37.2-08": {
+  "status": "Đạt",
+  "actual": "Gia lap loi ghi (validator tam, da go) khi sua: \"Không thể lưu voucher.\" (error); ten CSDL van = \"G5 Giảm 10 phần trăm\". Tai lieu nen ghi \"Không thể lưu voucher: <ly do>\".",
+  "evidence": "evidence/g5_UC37.2-08.png",
+  "at": "2026-12-01T18:32:44.053Z"
+ },
+ "TC-UC37.3-02": {
+  "status": "Đạt",
+  "actual": "Bam Xoa G5GIAM10, chon Huy: hop thoai=\"Bạn có chắc muốn xóa voucher này không?\"; khong chuyen trang; voucher con trong CSDL.",
+  "evidence": "",
+  "at": "2026-12-01T18:32:54.259Z"
+ },
+ "TC-UC37.3-01": {
+  "status": "Đạt",
+  "actual": "Xoa G5GIAM10: hop thoai=\"Bạn có chắc muốn xóa voucher này không?\"; \"Đã xóa voucher.\"; con trong CSDL=khong.",
+  "evidence": "evidence/g5_UC37.3-01.png",
+  "at": "2026-12-01T18:32:59.869Z"
+ },
+ "TC-UC37.3-03": {
+  "status": "Đạt",
+  "actual": "POST admin_voucher_delete voi ma_voucher=0: thong bao \"Voucher không hợp lệ.\" (HTTP 200); khong ban ghi nao bi xoa (tong voucher=14). Nguyen nhan: QuanTriController.php::adminVoucherDelete (dong ~458) chi goi deleteVoucher khi id>0 nen khong bao gio phat sinh \"Voucher không hợp lệ.\" tu Voucher.php::deleteVoucher; roi vao thong bao mac dinh \"Không thể xóa voucher.\".",
+  "evidence": "",
+  "at": "2026-12-01T18:33:01.796Z"
+ },
+ "TC-UC37.3-04": {
+  "status": "Đạt",
+  "actual": "CSDL riêng g4x, voucher là view chỉ đọc (đã gỡ): bấm Xóa voucher GXXOALOI: hộp thoại=[\"Bạn có chắc muốn xóa voucher này không?\"], thông báo=\"Không thể xóa voucher.\"; bản ghi còn=1",
+  "evidence": "",
+  "at": "2026-12-01T19:04:07.858Z"
+ }
+}

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1326" height="1114" viewBox="0 0 1326 1114">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="288.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Người xem tab “Hỏi đáp” chưa</text>
+<text x="16.0" y="301.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">đăng nhập]</text>
+<line x1="10.0" y1="329.0" x2="1306.0" y2="329.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="345.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="24.0" y="654.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Nội dung câu hỏi bị bỏ</text>
+<text x="24.0" y="667.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">trống hoặc chỉ có khoảng</text>
+<text x="24.0" y="680.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">trắng]</text>
+<line x1="18.0" y1="695.0" x2="1298.0" y2="695.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="711.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="32.0" y="910.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Không lưu được câu hỏi]</text>
+<line x1="26.0" y1="951.0" x2="1290.0" y2="951.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="32.0" y="967.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="26.0" y="879.0" width="1264.0" height="144.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="26.0,879.0 70.0,879.0 70.0,890.0 63.0,897.0 26.0,897.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="892.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="18.0" y="623.0" width="1280.0" height="418.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="18.0,623.0 62.0,623.0 62.0,634.0 55.0,641.0 18.0,641.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="24.0" y="636.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="10.0" y="257.0" width="1296.0" height="802.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,257.0 54.0,257.0 54.0,268.0 47.0,275.0 10.0,275.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="270.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="196.0" y1="135.0" x2="196.0" y2="1089.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="431.0" y1="135.0" x2="431.0" y2="1089.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="666.0" y1="135.0" x2="666.0" y2="1089.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="951.0" y1="135.0" x2="951.0" y2="1089.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1221.0" y1="135.0" x2="1221.0" y2="1089.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="192.0" y="150.0" width="8.0" height="853.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="427.0" y="162.0" width="8.0" height="79.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="662.0" y="150.0" width="8.0" height="853.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="947.0" y="150.0" width="8.0" height="853.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1217.0" y="540.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1217.0" y="796.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="196.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="196.0" y1="45.0" x2="196.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="179.0" y1="55.0" x2="213.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="196.0" y1="73.0" x2="181.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="196.0" y1="73.0" x2="211.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="196.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Khách hàng</text>
+<ellipse cx="443.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="393.0" y1="34.0" x2="393.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="393.0" y1="55.0" x2="424.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="431.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_ChiTietSanPham</text>
+<ellipse cx="678.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="628.0" y1="34.0" x2="628.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="628.0" y1="55.0" x2="659.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="666.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_HoiDapSanPham</text>
+<ellipse cx="951.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="945.8" y1="30.9" x2="953.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="945.8" y1="30.9" x2="956.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="951.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlHoiDap</text>
+<ellipse cx="1221.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="1179.0" y1="76.0" x2="1263.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="1221.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eHoiDap</text>
+<line x1="196.0" y1="174.0" x2="431.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="431.0,174.0 423.8,177.5 423.8,170.5" fill="#222222"/>
+<text x="313.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Mở tab “Hỏi đáp” của sản phẩm</text>
+<text x="313.5" y="168.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">và nhập câu hỏi</text>
+<line x1="431.0" y1="229.0" x2="666.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,229.0 658.8,232.5 658.8,225.5" fill="#222222"/>
+<text x="548.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: moGDHoiDapSanPham()</text>
+<line x1="951.0" y1="303.0" x2="666.0" y2="303.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,303.0 673.2,299.5 673.2,306.5" fill="#222222"/>
+<text x="808.5" y="281.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1.1: showErrorMessage(&quot;Vui lòng đăng</text>
+<text x="808.5" y="297.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">nhập để gửi câu hỏi về sản phẩm.&quot;)</text>
+<line x1="196.0" y1="375.0" x2="666.0" y2="375.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,375.0 658.8,378.5 658.8,371.5" fill="#222222"/>
+<text x="431.0" y="353.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2. Bấm “Gửi”</text>
+<line x1="666.0" y1="430.0" x2="951.0" y2="430.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="951.0,430.0 943.8,433.5 943.8,426.5" fill="#222222"/>
+<text x="808.5" y="408.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.1: guiCauHoi(maSP, noiDung)</text>
+<line x1="956.0" y1="485.0" x2="999.0" y2="485.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="485.0" x2="999.0" y2="500.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="500.0" x2="956.0" y2="500.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="956.0,500.0 963.2,496.5 963.2,503.5" fill="#222222"/>
+<text x="959.0" y="463.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">3. kiemTraCauHoi(maSP, noiDung)</text>
+<line x1="951.0" y1="540.0" x2="1221.0" y2="540.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1221.0,540.0 1213.8,543.5 1213.8,536.5" fill="#222222"/>
+<text x="1086.0" y="518.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1: layHoiDap(maSP)</text>
+<line x1="1221.0" y1="595.0" x2="951.0" y2="595.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="951.0,595.0 958.2,591.5 958.2,598.5" fill="#222222"/>
+<text x="1086.0" y="573.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.2: traVeDuLieu(duLieu)</text>
+<line x1="951.0" y1="669.0" x2="666.0" y2="669.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,669.0 673.2,665.5 673.2,672.5" fill="#222222"/>
+<text x="808.5" y="647.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.2.1: showErrorMessage(&quot;Vui lòng nhập</text>
+<text x="808.5" y="663.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">câu hỏi cho sản phẩm.&quot;)</text>
+<line x1="956.0" y1="741.0" x2="999.0" y2="741.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="741.0" x2="999.0" y2="756.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="756.0" x2="956.0" y2="756.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="956.0,756.0 963.2,752.5 963.2,759.5" fill="#222222"/>
+<text x="959.0" y="719.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">4. ghiNhanCauHoi(taiKhoan, maSP)</text>
+<line x1="951.0" y1="796.0" x2="1221.0" y2="796.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1221.0,796.0 1213.8,799.5 1213.8,792.5" fill="#222222"/>
+<text x="1086.0" y="774.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.1: luuCauHoi(noiDung)</text>
+<line x1="1221.0" y1="851.0" x2="951.0" y2="851.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="951.0,851.0 958.2,847.5 958.2,854.5" fill="#222222"/>
+<text x="1086.0" y="829.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.2: traVeKetQua(ketQua)</text>
+<line x1="951.0" y1="925.0" x2="666.0" y2="925.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,925.0 673.2,921.5 673.2,928.5" fill="#222222"/>
+<text x="808.5" y="903.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.2.1: showErrorMessage(&quot;Hiện chưa thể</text>
+<text x="808.5" y="919.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">gửi câu hỏi. Vui lòng thử lại sau.&quot;)</text>
+<line x1="951.0" y1="997.0" x2="666.0" y2="997.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,997.0 673.2,993.5 673.2,1000.5" fill="#222222"/>
+<text x="808.5" y="975.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5. hienThiCauHoiMoi(cauHoi)</text>
+</svg>

@@ -1,0 +1,86 @@
+{
+ "TC-UC12.1-02": {
+  "status": "Đạt",
+  "actual": "(dịch vụ ngoài giả lập cục bộ: Twilio Verify, sst-mock) Nút \"Gửi mã qua SMS\" bật (disabled=false); nhập 0912345678; thông báo sau gửi=\"Mã OTP đã được gửi qua SMS.\" (hộp nhập mã mở=true); mock SMS sinh mã 6 số, nhập mã đúng; thông báo=\"Đã xác minh và cập nhật số điện thoại.\"; CSDL khach_hang: phone_e164=+84912345678, phone_verified_at={\"$date\":\"2026-12-04T18:07:21.239Z\"}, provider=twilio_verify; dòng tóm tắt trên giao diện=\"0912***678 · Đã xác minh\"",
+  "evidence": "evidence/retest_uc12_1_02.png",
+  "at": "2026-12-04T18:04:25.488Z"
+ },
+ "TC-UC12.1-04": {
+  "status": "Đạt",
+  "actual": "(dịch vụ ngoài giả lập cục bộ: Twilio Verify, sst-mock) Gửi mã lần 1: \"Mã OTP đã được gửi qua SMS.\"; nút \"Gửi lại mã\" ngay sau đó: disabled=true, chữ=\"Gửi lại sau 60 giây\"; bấm \"Nhập lại số\" rồi gửi lại cùng số ngay: thông báo=\"Vui lòng chờ trước khi yêu cầu mã mới.\"; số lời gọi Verifications tới mock=1 (lần 2 bị chặn trước khi gọi dịch vụ SMS)",
+  "evidence": "evidence/retest_uc12_1_04.png",
+  "at": "2026-12-04T18:04:33.990Z"
+ },
+ "TC-UC12.1-05": {
+  "status": "Đạt",
+  "actual": "(dịch vụ ngoài giả lập cục bộ: Twilio Verify, sst-mock) Nhập mã sai 000000 (mã thật do mock sinh khác mã này); thông báo=\"Mã OTP chưa đúng. Vui lòng kiểm tra và thử lại.\"; CSDL: phone_e164=chưa đặt, so_dien_thoai=0900001111 (chưa đổi); hộp nhập mã vẫn mở=true",
+  "evidence": "evidence/retest_uc12_1_05.png",
+  "at": "2026-12-04T18:04:43.502Z"
+ },
+ "TC-UC12.1-06": {
+  "status": "Đạt",
+  "actual": "(dịch vụ ngoài giả lập cục bộ: Twilio Verify, sst-mock) Nhánh hết hạn (mock trả 404 mã 20404 cho mã đã hết hạn): thông báo=\"Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.\", CSDL phone_e164=chưa đặt. Nhánh sai 5 lần liên tiếp: 1: Mã OTP chưa đúng. Vui lòng kiểm tra và thử lại. | 2: Mã OTP chưa đúng. Vui lòng kiểm tra và thử lại. | 3: Mã OTP chưa đúng. Vui lòng kiểm tra và thử lại. | 4: Mã OTP chưa đúng. Vui lòng kiểm tra và thử lại. | 5: Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.; sau đó nhập mã ĐÚNG lần 6: \"Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.\" (mock đã nhận 5 lần kiểm tra); CSDL phone_e164=chưa đặt",
+  "evidence": "evidence/retest_uc12_1_06b.png",
+  "at": "2026-12-04T18:05:07.431Z"
+ },
+ "TC-UC12.1-09": {
+  "status": "Đạt",
+  "actual": "(dịch vụ ngoài giả lập cục bộ: Twilio Verify, sst-mock) Mock Verify ở chế độ ngừng hoạt động (trả 503 cho Verifications); thông báo=\"Chưa thể gửi SMS đến số này. Vui lòng kiểm tra số điện thoại hoặc thử lại sau.\"; vẫn ở bước nhập số (form gửi mã hiển thị=true); CSDL phone_e164=chưa đặt",
+  "evidence": "evidence/retest_uc12_1_09.png",
+  "at": "2026-12-04T18:05:18.154Z"
+ },
+ "TC-UC10-03": {
+  "status": "Đạt",
+  "actual": "(dịch vụ ngoài giả lập cục bộ: Google OAuth/OpenID, sst-mock) Bấm nút Google trên trang đăng nhập: trình duyệt đi qua trang uỷ quyền giả lập (accounts.google.com→127.0.0.1) rồi quay về callback http://localhost:8090/index.php?auth=login…; nhà cung cấp trả email kh.rtb@example.com (đã có tài khoản, chưa liên kết). Giao diện hiện khung \"Xác nhận liên kết Google\" (true): \"Xác nhận liên kết Google SkinSyntax đã có tài khoản cho kh.rtb@example.com. Xác nhận bằng mã gửi vào hộp thư để dùng nút đăng nhập này. Gửi mã xác nhận qua email Google Facebook HOẶC ĐĂNG NHẬP VỚI SKINSYNTAX NHẬP EMAIL NHẬP PASSWO\". Bấm \"Gửi mã xác nhận qua email\": thông báo=\"Đã gửi mã xác nhận. Hãy kiểm tra hộp thư của bạn.\"; mã 6 số đọc từ email=có; nhập mã rồi bấm \"Xác nhận và đăng nhập\": thông báo=\"Đăng nhập bằng Google thành công.\"; truy cập trang hồ sơ sau đó -> r=hoso; CSDL customer_social_identities của tài khoản: [{\"_id\":\"42ae1f45536e94b0745030be95ba1e65091c37eb475b1bb4dee3c007763386d4\",\"created_at\":{\"$date\":\"2026-12-04T18:10:47.294Z\"},\"provider\":\"google\"}]. Lượt bổ sung với email nhân viên nv.rt@example.com: thông báo=\"Hãy dùng tài khoản cá nhân có địa chỉ email hoặc đăng nhập bằng mật khẩu.\", không có khung xác nhận liên kết (true), không tạo liên kết mới (số liên kết google toàn CSDL trước=3, sau=3). Nhật ký mock: [\"auth\",\"token_ok=true\"]",
+  "evidence": "evidence/retest_uc10_03_c.png",
+  "at": "2026-12-04T18:08:02.895Z"
+ },
+ "TC-UC40.3-01": {
+  "status": "Không đạt",
+  "actual": "[CODE] Các nút trước khi xóa: Ẩn/Xóa; hộp thoại xác nhận=\"Bạn có chắc muốn xóa đánh giá này không?\"; thông báo \"Đã xóa đánh giá.\"=true; URL sau=r=admin_reviews; bản ghi trong CSDL (danh_gia_san_pham, ma_danh_gia=970021) sau khi xóa: VẪN CÒN, trang_thai=xoa (chỉ xóa mềm, không xóa khỏi CSDL; QuanTriController::adminReviewDelete gọi updateReviewModerationStatus(...,\"xoa\"), comment \"Keep the purchase claim\"); còn hiện trong danh sách quản trị=false. Mong muốn của testcase: \"Xóa đánh giá khỏi cơ sở dữ liệu\".",
+  "evidence": "evidence/retest_uc40_3_01.png",
+  "at": "2026-12-04T18:08:21.710Z"
+ },
+ "TC-UC09-05": {
+  "status": "Không đạt",
+  "actual": "[DOC] (nguồn nội dung ngừng hoạt động được giả lập cục bộ: trong container sst-php che tệp backend/app/content/support.json bằng tệp JSON hỏng qua docker-compose.uc09.yml, không sửa mã nguồn trên ổ đĩa; sau đó đã khôi phục). Trang he_thong_cua_hang (HomeController::storeNetwork) có nguồn dữ liệu duy nhất là SupportKnowledge::contact() (tệp support.json, chỉ dùng cho số hotline); toàn bộ nội dung còn lại (kênh mua sắm, các bước dịch vụ) viết cứng trong controller. Khi tệp hỏng: HTTP 200, trang vẫn hiển thị đầy đủ, ô hotline rơi về \"Trung tâm hỗ trợ Hotline tiếp nhận (giờ hỗ trợ chưa được công bố)\" (bình thường: \"0398606281 Hotline tiếp nhận (giờ hỗ trợ chưa được công bố)\"), KHÔNG có thông báo kiểu \"chưa thể tải thông tin\" (tìm thấy cảnh báo=null) và KHÔNG có nút \"Thử lại\" (số nút=0); lỗi chỉ ghi log máy chủ (\"Support contact unavailable\"). Giả lập thêm lỗi phía trình duyệt bằng page.route chặn yêu cầu trang: trình duyệt báo page.goto: net::ERR_CONNECTION_FAILED at http://localhost:8090/index.php?r=he_thong_cua_hang, ứng dụng không có cơ chế báo lỗi hay thử lại. Kết luận: hệ thống thiết kế suy giảm êm (trang tĩnh, không phụ thuộc nguồn ngoài), luồng ngoại lệ \"báo chưa thể tải thông tin và cho phép thử lại\" trong đặc tả không tồn tại trong hệ thống; nên sửa tài liệu (bỏ hoặc ghi lại luồng này) hoặc bổ sung thông báo nếu muốn giữ yêu cầu.",
+  "evidence": "evidence/retest_uc09_05_bad.png",
+  "at": "2026-12-04T18:10:05.071Z"
+ },
+ "TC-UC41.4-01": {
+  "status": "Đạt",
+  "actual": "(dịch vụ ngoài giả lập cục bộ: LiveKit server thật chạy cục bộ sst-livekit, camera/micro giả của Chrome) Quản trị viên mở Live Studio phiên #971001 (CSDL trước: trang_thai=scheduled, stream_state=offline; giao diện trước: nút Bắt đầu phát=hiện, nhãn phát=ẩn, \"Mở khi bắt đầu Live\", \"Ghi hình: Chờ phát\"). Bấm “Bắt đầu phát trực tiếp” với camera/micro giả (trình duyệt xuất bản video+audio lên LiveKit thật). Sau đó giao diện: nút Bắt đầu phát=ẩn, Tạm dừng=hiện, Kết thúc=hiện, nhãn trực tiếp=hiện, trạng thái chat=\"Đang nhận tin\", kết nối=\"Đã kết nối phòng phát\", ghi hình=\"Đang phát · Đang chờ bản ghi\", cảnh báo=\"không\". CSDL sau: trang_thai=live, stream_state=live, stream_source=camera, recording_status=not_started (phiên không bật tu_dong_recording nên không bắt đầu ghi hình). Nhật ký máy chủ: [\"publish_confirm live_id=971001 source=camera video_track=1\",\"token_issued live_id=971001 role=publisher status=scheduled\",\"track_probe_result live_id=971001 tracks=2\",\"publish_confirm live_id=971001 source=camera video_track=1\",\"token_issued live_id=971001 role=viewer status=live\",\"token_issued live_id=971001 role=viewer status=live\"]. Phía người xem: nhãn trên phòng xem=[\"ĐANG PHÁT\",\"1 đang xem\",\"Camera trực tiếp\",\"Đã kết nối\"], data-live-status=live.",
+  "evidence": "evidence/retest_uc41_4_01.png",
+  "at": "2026-12-04T18:13:03.621Z"
+ },
+ "TC-UC08-01": {
+  "status": "Đạt",
+  "actual": "(dịch vụ ngoài giả lập cục bộ: LiveKit server thật chạy cục bộ sst-livekit, camera/micro giả của Chrome) Phiên #971001 “RT Chăm sóc da mùa hè” đang được quản trị viên phát thật (context trình duyệt khác giữ phát). Khách vãng lai (chưa đăng nhập) mở danh sách live, lọc “Đang phát”: [\"live|RT Chăm sóc da mùa hè\"]. Mở phòng xem: data-live-status=live, nhãn=[\"ĐANG PHÁT\",\"1 đang xem\",\"Camera trực tiếp\",\"Đã kết nối\"]; thẻ video=[{\"w\":640,\"h\":360,\"t\":14.06,\"paused\":false,\"ready\":4},{\"w\":0,\"h\":0,\"t\":0,\"paused\":true,\"ready\":0}] (đo lại sau 2,5 giây: currentTime tăng=true); sản phẩm ghim “Megaduo” hiện=true; giá ưu đãi 99.000 hiện=true; khung bình luận có ô nhập=true (Trò chuyện trực tiếp Đang mở Tất cả Nổi bật Hỏi đáp Đăng nhập để bình luận). CSDL: trang_thai=live, stream_state=live.",
+  "evidence": "evidence/retest_uc08_01.png",
+  "at": "2026-12-04T18:13:03.634Z"
+ },
+ "TC-UC41.4-05": {
+  "status": "Đạt",
+  "actual": "(dịch vụ ngoài giả lập cục bộ: LiveKit server thật chạy cục bộ sst-livekit, camera/micro giả của Chrome) Phiên #971002 đang chờ (CSDL trước: trang_thai=scheduled, stream_state=offline). Trong lúc bấm “Bắt đầu phát trực tiếp”, trình duyệt kết nối LiveKit thật nhưng bị thu hồi luồng hình (unpublishTrack video) trước khi máy chủ kiểm tra, nên LiveKit không có video track nào. Thông báo trên Studio: \"Lỗi bắt đầu phát: LiveKit chưa xác nhận luồng hình ảnh đang phát.\"; nút Bắt đầu phát hiện lại=hiện, nhãn trực tiếp=ẩn; CSDL sau: trang_thai=scheduled, stream_state=offline (giữ nguyên). Nhật ký máy chủ: [\"token_issued live_id=971002 role=publisher status=scheduled\",\"track_probe_result live_id=971002 tracks=1\",\"track_probe_result live_id=971002 tracks=1\",\"track_probe_result live_id=971002 tracks=1\",\"publish_confirm live_id=971002 source=camera video_track=0\"].",
+  "evidence": "evidence/retest_uc41_4_05.png",
+  "at": "2026-12-04T18:13:24.792Z"
+ },
+ "TC-UC08-03": {
+  "status": "Đạt",
+  "actual": "(bản ghi là tệp mp4 cục bộ 6 giây do ffmpeg tạo, đặt tại public/uploads/live_recordings/rt_replay_971003.mp4 trong volume uploads của sst; hệ thống không tự ghi được trong môi trường thử vì không có R2/Egress; CSDL: recording_status=replay_ready, recording_storage=local, recording_file_path, 95627 byte, video/mp4) Phiên #971003 “RT Xem lại có bản ghi” (CSDL: {\"trang_thai\":\"replay_ready\",\"stream_state\":\"offline\",\"stream_last_seen\":null,\"stream_source\":\"camera\",\"recording_status\":\"replay_ready\",\"recording_error\":\"\"}). Khách vãng lai lọc “Xem lại” trong danh sách: [\"replay_ready|SRM\",\"replay_ready|RT Xem lại có bản ghi\",\"replay_ready|SRM\",\"replay_ready|SRM\",\"replay_ready|SRM\",\"replay_ready|SRM\",\"replay_ready|SRM\",\"replay_ready|tui á\",\"replay_ready|aaaa\",\"replay_ready|aaaa\",\"replay_ready|Syna tư vấn 5 sản phẩm · 11/11 20:00\",\"replay_ready|Syna Live routine thử 2 · Arrahan → B5 →\",\"replay_ready|Syna Live routine · Arrahan → B5 → Bepla\",\"replay_ready|Livestream 15/10\",\"replay_ready|Syna tư vấn 3 sản phẩm · 14/10 20:00\",\"replay_ready|Livestream Giới thiệu sản phẩm 93\"]. Mở phòng: data-live-status=replay_ready, nhãn=[\"Xem lại\",\"0 đang xem\",\"Camera trực tiếp\",\"Ưu đãi của phiên phát\"], thông báo vùng phát=[\"Video xem lại đã sẵn sàng.\"], có chữ “Bản ghi không khả dụng”=false; thẻ video=[{\"src\":\"\",\"w\":0,\"d\":0,\"t\":0,\"paused\":true,\"ready\":0,\"err\":null},{\"src\":\"\",\"w\":0,\"d\":0,\"t\":0,\"paused\":true,\"ready\":0,\"err\":null},{\"src\":\"index.php?r=api_live_recording&id=971003&exp=***&sig=***\",\"w\":640,\"d\":6,\"t\":3.98,\"paused\":false,\"ready\":4,\"err\":null}] (trước khi phát: [{\"src\":\"\",\"w\":0,\"d\":0,\"t\":0,\"paused\":true,\"ready\":0,\"err\":null},{\"src\":\"\",\"w\":0,\"d\":0,\"t\":0,\"paused\":true,\"ready\":0,\"err\":null},{\"src\":\"index.php?r=api_live_recording&id=971003&exp=***&sig=***\",\"w\":640,\"d\":6,\"t\":0,\"paused\":true,\"ready\":4,\"err\":null}]; thao tác=gọi phát trên thẻ video bản ghi, đợi 4 giây); yêu cầu mạng bản ghi: [\"206 index.php?r=api_live_recording&id=971003&exp=***&sig=***\",\"206 index.php?r=api_live_recording&id=971003&exp=***&sig=***\"].",
+  "evidence": "evidence/retest_uc08_03.png",
+  "at": "2026-12-04T18:15:05.149Z"
+ },
+ "TC-UC43.2-07": {
+  "status": "Đạt",
+  "actual": "(dịch vụ ngoài giả lập cục bộ: LLM tương thích Groq, sst-llm, qua GROQ_BASE_URL của sst-idol) Kịch bản gửi duyệt nêu thông tin sai lệch dữ liệu gốc (đủ 7 phần có tiêu đề; sai dung tích 1 lít, Retinol 5 phần trăm, xuất xứ Hàn Quốc, nhóm kem chống nắng, trong khi sản phẩm gốc là gel rửa mặt 200ml); mock LLM: kiểm duyệt phát hiện sai, bước tự sửa luôn trả lại kịch bản sai (4 lần kiểm duyệt, 3 lần sửa). Bấm “Chấp nhận & tạo video”: thông báo trên giao diện=\"Crew AI chưa thể hoàn tất kịch bản.\"; chi tiết công việc=\"THỦ CÔNG · CHI TIẾT CHƯƠNG TRÌNH Đang tạo RT duyet7 1796408500055 Video sản phẩm · không phát sóng Chọn SP Kịch bản Kiểm duyệt Render Trang SP Video đang được chuẩn bị. Tiến độ sẽ tự cập nhật. Syna 3D · giọng đọc đã duyệt, sản phẩm thật và bảng thành phần. Sản phẩm 728 Bị lỗi Thông tin sai lệch so v\"; CSDL job: status=AUTO_REPAIR_EXHAUSTED, current_stage=AUTO_REPAIR_EXHAUSTED, repair_attempt=3, error_message=\"Kịch bản chưa đạt sau 3 lần tự sửa: Thông tin sai lệch so với dữ liệu sản phẩm gốc: \"1 lít\" không có trong dữ liệu sản phẩm\", lịch sử kiểm duyệt=[{\"v\":1,\"passed\":false,\"codes\":[\"LLM_AUDIT\"]},{\"v\":2,\"passed\":false,\"codes\":[\"LLM_AUDIT\"]},{\"v\":3,\"passed\":false,\"codes\":[\"LLM_AUDIT\"]},{\"v\":4,\"passed\":false,\"codes\":[\"LLM_AUDIT\"]}]; không tạo video: video_id=null, final_video_path=null, số bản ghi ai_idol_videos=0; phân đoạn=[{\"status\":\"FAILED\",\"error_message\":\"Thông tin sai lệch so với dữ liệu sản phẩm gốc: \\\"1 lít\\\" không có trong dữ liệu sản phẩm\"}].",
+  "evidence": "evidence/retest_uc43_2_07.png",
+  "at": "2026-12-04T18:18:54.023Z"
+ },
+ "TC-UC43.2-08": {
+  "status": "Đạt",
+  "actual": "(dịch vụ ngoài giả lập cục bộ: LLM tương thích Groq, sst-llm, qua GROQ_BASE_URL của sst-idol) Mock LLM trả HTTP 429 kiểu Groq (code rate_limit_exceeded, \"tokens per day\", \"try again in 7m5.08s\", header retry-after 425) cho mọi lời gọi (9 lời gọi tới mock). Bấm “Chấp nhận & tạo video” với kịch bản hợp lệ: thông báo trên giao diện=\"Không thể duyệt kịch bản: AI đang hết hạn mức token (Groq). Hãy thử lại sau khoảng 7 phút.\"; CSDL job sau đó: status=AWAITING_APPROVAL, current_stage=AWAITING_SCRIPT_APPROVAL, script_status=PENDING_APPROVAL, kịch bản vẫn giữ=true, error_message=null; nút “Chấp nhận & tạo video” hiện lại=true (quản trị viên quay lại bước chọn/duyệt); không tạo video (video_id=null). Phân đoạn=[{\"status\":\"AWAITING_APPROVAL\",\"error_message\":null}].",
+  "evidence": "evidence/retest_uc43_2_08.png",
+  "at": "2026-12-04T18:19:07.346Z"
+ }
+}

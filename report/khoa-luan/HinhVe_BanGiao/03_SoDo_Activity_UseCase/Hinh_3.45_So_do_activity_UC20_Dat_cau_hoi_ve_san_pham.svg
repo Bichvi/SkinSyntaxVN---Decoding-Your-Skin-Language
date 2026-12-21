@@ -1,0 +1,581 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="606.528pt" height="813.3372pt" viewBox="0 0 606.528 813.3372" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-02T13:40:35.226964</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.9.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 813.3372 
+L 606.528 813.3372 
+L 606.528 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 8.424 804.9132 
+L 303.264 804.9132 
+L 303.264 8.424 
+L 8.424 8.424 
+L 8.424 804.9132 
+z
+" clip-path="url(#p0badcd9225)" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 8.424 31.59 
+L 303.264 31.59 
+L 303.264 8.424 
+L 8.424 8.424 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #f5f5f5; stroke: #333333; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 303.264 804.9132 
+L 598.104 804.9132 
+L 598.104 8.424 
+L 303.264 8.424 
+L 303.264 804.9132 
+z
+" clip-path="url(#p0badcd9225)" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 303.264 31.59 
+L 598.104 31.59 
+L 598.104 8.424 
+L 303.264 8.424 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #f5f5f5; stroke: #333333; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 80.028 65.7072 
+C 81.92696 65.7072 83.7484 64.952735 85.091167 63.609967 
+C 86.433935 62.2672 87.1884 60.44576 87.1884 58.5468 
+C 87.1884 56.64784 86.433935 54.8264 85.091167 53.483633 
+C 83.7484 52.140865 81.92696 51.3864 80.028 51.3864 
+C 78.12904 51.3864 76.3076 52.140865 74.964833 53.483633 
+C 73.622065 54.8264 72.8676 56.64784 72.8676 58.5468 
+C 72.8676 60.44576 73.622065 62.2672 74.964833 63.609967 
+C 76.3076 64.952735 78.12904 65.7072 80.028 65.7072 
+z
+" clip-path="url(#p0badcd9225)" style="stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 80.028 77.5008 
+L 90.558 85.9248 
+L 80.028 94.3488 
+L 69.498 85.9248 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #7acff4; stroke: #2c5f7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 17.6904 154.1592 
+L 142.3656 154.1592 
+Q 147.42 154.1592 147.42 149.1048 
+L 147.42 110.3544 
+Q 147.42 105.3 142.3656 105.3 
+L 17.6904 105.3 
+Q 12.636 105.3 12.636 110.3544 
+L 12.636 149.1048 
+Q 12.636 154.1592 17.6904 154.1592 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #7acff4; stroke: #2c5f7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 80.028 179.01 
+L 94.77 189.54 
+L 80.028 200.07 
+L 65.286 189.54 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #7acff4; stroke: #2c5f7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 312.5304 213.9696 
+L 437.2056 213.9696 
+Q 442.26 213.9696 442.26 208.9152 
+L 442.26 170.1648 
+Q 442.26 165.1104 437.2056 165.1104 
+L 312.5304 165.1104 
+Q 307.476 165.1104 307.476 170.1648 
+L 307.476 208.9152 
+Q 307.476 213.9696 312.5304 213.9696 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #7acff4; stroke: #2c5f7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 17.6904 255.2472 
+L 142.3656 255.2472 
+Q 147.42 255.2472 147.42 250.1928 
+L 147.42 235.0296 
+Q 147.42 229.9752 142.3656 229.9752 
+L 17.6904 229.9752 
+Q 12.636 229.9752 12.636 235.0296 
+L 12.636 250.1928 
+Q 12.636 255.2472 17.6904 255.2472 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #7acff4; stroke: #2c5f7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 312.5304 338.6448 
+L 437.2056 338.6448 
+Q 442.26 338.6448 442.26 333.5904 
+L 442.26 271.2528 
+Q 442.26 266.1984 437.2056 266.1984 
+L 312.5304 266.1984 
+Q 307.476 266.1984 307.476 271.2528 
+L 307.476 333.5904 
+Q 307.476 338.6448 312.5304 338.6448 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #7acff4; stroke: #2c5f7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 374.868 363.4956 
+L 389.61 374.0256 
+L 374.868 384.5556 
+L 360.126 374.0256 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #7acff4; stroke: #2c5f7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 459.9504 459.108 
+L 559.3536 459.108 
+Q 564.408 459.108 564.408 454.0536 
+L 564.408 391.716 
+Q 564.408 386.6616 559.3536 386.6616 
+L 459.9504 386.6616 
+Q 454.896 386.6616 454.896 391.716 
+L 454.896 454.0536 
+Q 454.896 459.108 459.9504 459.108 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #7acff4; stroke: #2c5f7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 312.5304 559.3536 
+L 437.2056 559.3536 
+Q 442.26 559.3536 442.26 554.2992 
+L 442.26 480.168 
+Q 442.26 475.1136 437.2056 475.1136 
+L 312.5304 475.1136 
+Q 307.476 475.1136 307.476 480.168 
+L 307.476 554.2992 
+Q 307.476 559.3536 312.5304 559.3536 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #7acff4; stroke: #2c5f7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 374.868 575.7804 
+L 389.61 586.3104 
+L 374.868 596.8404 
+L 360.126 586.3104 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #7acff4; stroke: #2c5f7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 459.9504 683.1864 
+L 559.3536 683.1864 
+Q 564.408 683.1864 564.408 678.132 
+L 564.408 604.0008 
+Q 564.408 598.9464 559.3536 598.9464 
+L 459.9504 598.9464 
+Q 454.896 598.9464 454.896 604.0008 
+L 454.896 678.132 
+Q 454.896 683.1864 459.9504 683.1864 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #7acff4; stroke: #2c5f7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 312.5304 771.6384 
+L 437.2056 771.6384 
+Q 442.26 771.6384 442.26 766.584 
+L 442.26 704.2464 
+Q 442.26 699.192 437.2056 699.192 
+L 312.5304 699.192 
+Q 307.476 699.192 307.476 704.2464 
+L 307.476 766.584 
+Q 307.476 771.6384 312.5304 771.6384 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #7acff4; stroke: #2c5f7c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 374.868 798.5952 
+C 376.990367 798.5952 379.026094 797.751975 380.526834 796.251234 
+C 382.027575 794.750494 382.8708 792.714767 382.8708 790.5924 
+C 382.8708 788.470033 382.027575 786.434306 380.526834 784.933566 
+C 379.026094 783.432825 376.990367 782.5896 374.868 782.5896 
+C 372.745633 782.5896 370.709906 783.432825 369.209166 784.933566 
+C 367.708425 786.434306 366.8652 788.470033 366.8652 790.5924 
+C 366.8652 792.714767 367.708425 794.750494 369.209166 796.251234 
+C 370.709906 797.751975 372.745633 798.5952 374.868 798.5952 
+z
+" clip-path="url(#p0badcd9225)" style="fill: #ffffff; stroke: #000000; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 374.868 795.39408 
+C 376.14142 795.39408 377.362856 794.888145 378.2633 793.9877 
+C 379.163745 793.087256 379.66968 791.86582 379.66968 790.5924 
+C 379.66968 789.31898 379.163745 788.097544 378.2633 787.1971 
+C 377.362856 786.296655 376.14142 785.79072 374.868 785.79072 
+C 373.59458 785.79072 372.373144 786.296655 371.4727 787.1971 
+C 370.572255 788.097544 370.06632 789.31898 370.06632 790.5924 
+C 370.06632 791.86582 370.572255 793.087256 371.4727 793.9877 
+C 372.373144 794.888145 373.59458 795.39408 374.868 795.39408 
+z
+" clip-path="url(#p0badcd9225)" style="stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 442.26 189.54 
+L 591.786 189.54 
+" clip-path="url(#p0badcd9225)" style="fill: none; stroke: #000000; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 591.786 189.54 
+L 591.786 85.9248 
+" clip-path="url(#p0badcd9225)" style="fill: none; stroke: #000000; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 389.61 374.0256 
+L 509.652 374.0256 
+" clip-path="url(#p0badcd9225)" style="fill: none; stroke: #000000; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 564.408 422.8848 
+L 591.786 422.8848 
+" clip-path="url(#p0badcd9225)" style="fill: none; stroke: #000000; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 591.786 422.8848 
+L 591.786 85.9248 
+" clip-path="url(#p0badcd9225)" style="fill: none; stroke: #000000; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 389.61 586.3104 
+L 509.652 586.3104 
+" clip-path="url(#p0badcd9225)" style="fill: none; stroke: #000000; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 564.408 641.0664 
+L 591.786 641.0664 
+" clip-path="url(#p0badcd9225)" style="fill: none; stroke: #000000; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 591.786 641.0664 
+L 591.786 85.9248 
+" clip-path="url(#p0badcd9225)" style="fill: none; stroke: #000000; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 80.028 255.2472 
+L 80.028 260.7228 
+" clip-path="url(#p0badcd9225)" style="fill: none; stroke: #000000; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 80.028 260.7228 
+L 374.868 260.7228 
+" clip-path="url(#p0badcd9225)" style="fill: none; stroke: #000000; stroke-width: 0.9"/>
+   </g>
+   <g id="text_1">
+    <text style="font: 700 11.5px 'Arial'; text-anchor: middle" x="155.844" y="22.982625" transform="rotate(-0 155.844 22.982625)">Khách hàng</text>
+   </g>
+   <g id="text_2">
+    <text style="font: 700 11.5px 'Arial'; text-anchor: middle" x="450.684" y="23.925984" transform="rotate(-0 450.684 23.925984)">Hệ thống</text>
+   </g>
+   <g id="text_3">
+    <text style="font: 11px 'Arial'" transform="translate(20.170813 120.090979)">Khách hàng mở tab “Hỏi</text>
+    <text style="font: 11px 'Arial'" transform="translate(25.609797 133.747651)">đáp” của sản phẩm và</text>
+    <text style="font: 11px 'Arial'" transform="translate(48.531906 145.50244)">nhập câu hỏi</text>
+   </g>
+   <g id="text_4">
+    <text style="font: 11px 'Arial'" transform="translate(322.183156 179.721297)">Hệ thống hiển thị “Vui</text>
+    <text style="font: 11px 'Arial'" transform="translate(319.811281 193.377969)">lòng đăng nhập để gửi</text>
+    <text style="font: 11px 'Arial'" transform="translate(320.758313 207.034641)">câu hỏi về sản phẩm.”</text>
+   </g>
+   <g id="text_5">
+    <text style="font: 11px 'Arial'; text-anchor: middle" x="80.028" y="246.359794" transform="rotate(-0 80.028 246.359794)">Khách hàng bấm “Gửi”</text>
+   </g>
+   <g id="text_6">
+    <text style="font: 11px 'Arial'" transform="translate(322.903313 280.834616)">Hệ thống kiểm tra vai</text>
+    <text style="font: 11px 'Arial'" transform="translate(317.393859 292.718311)">trò khách hàng, mã sản</text>
+    <text style="font: 11px 'Arial'" transform="translate(313.113313 306.374983)">phẩm, mã khách hàng và</text>
+    <text style="font: 11px 'Arial'" transform="translate(317.992844 318.258678)">nội dung câu hỏi không</text>
+    <text style="font: 11px 'Arial'" transform="translate(363.861125 331.555616)">rỗng</text>
+   </g>
+   <g id="text_7">
+    <text style="font: 11px 'Arial'" transform="translate(470.584813 401.466253)">Hệ thống mở lại</text>
+    <text style="font: 11px 'Arial'" transform="translate(470.523797 413.349948)">tab “Hỏi đáp” và</text>
+    <text style="font: 11px 'Arial'" transform="translate(470.418094 426.51798)">báo lỗi “Vui lòng</text>
+    <text style="font: 11px 'Arial'" transform="translate(467.760906 438.401675)">nhập câu hỏi cho</text>
+    <text style="font: 11px 'Arial'" transform="translate(482.140828 451.929441)">sản phẩm.”</text>
+   </g>
+   <g id="text_8">
+    <text style="font: 11px 'Arial'" transform="translate(323.795344 488.706604)">Hệ thống lưu câu hỏi</text>
+    <text style="font: 11px 'Arial'" transform="translate(330.905813 502.363276)">với trạng thái hiển</text>
+    <text style="font: 11px 'Arial'" transform="translate(319.525969 515.962627)">thị, gắn khách hàng và</text>
+    <text style="font: 11px 'Arial'" transform="translate(332.375344 529.619299)">sản phẩm, rồi tạo</text>
+    <text style="font: 11px 'Arial'" transform="translate(319.893781 541.374088)">thông báo hỏi đáp mới</text>
+    <text style="font: 11px 'Arial'" transform="translate(341.220891 553.257784)">cho cửa hàng</text>
+   </g>
+   <g id="text_9">
+    <text style="font: 11px 'Arial'" transform="translate(470.584813 614.215959)">Hệ thống mở lại</text>
+    <text style="font: 11px 'Arial'" transform="translate(470.523797 626.099654)">tab “Hỏi đáp” và</text>
+    <text style="font: 11px 'Arial'" transform="translate(464.698953 638.761685)">báo lỗi “Hiện chưa</text>
+    <text style="font: 11px 'Arial'" transform="translate(471.726922 652.289451)">thể gửi câu hỏi.</text>
+    <text style="font: 11px 'Arial'" transform="translate(473.156922 664.173146)">Vui lòng thử lại</text>
+    <text style="font: 11px 'Arial'" transform="translate(497.425672 675.542935)">sau.”</text>
+   </g>
+   <g id="text_10">
+    <text style="font: 11px 'Arial'" transform="translate(326.627844 713.780993)">Hệ thống mở lại tab</text>
+    <text style="font: 11px 'Arial'" transform="translate(331.45925 727.437665)">“Hỏi đáp”, hiển thị</text>
+    <text style="font: 11px 'Arial'" transform="translate(319.522531 739.192454)">câu hỏi và “Đã gửi câu</text>
+    <text style="font: 11px 'Arial'" transform="translate(329.623625 751.076149)">hỏi. SkinSyntax sẽ</text>
+    <text style="font: 11px 'Arial'" transform="translate(337.941516 764.675501)">phản hồi sớm.”</text>
+   </g>
+   <g id="patch_21">
+    <path d="M 94.77 189.54 
+Q 201.123 189.54 306.469769 189.54 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 301.469769 187.04 
+L 306.469769 189.54 
+L 301.469769 192.04 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 591.786 85.9248 
+Q 341.172 85.9248 91.564231 85.9248 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 96.564231 88.4248 
+L 91.564231 85.9248 
+L 96.564231 83.4248 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 509.652 374.0256 
+Q 509.652 380.3436 509.652 385.655369 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 512.152 380.655369 
+L 509.652 385.655369 
+L 507.152 380.655369 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 591.786 85.9248 
+Q 341.172 85.9248 91.564231 85.9248 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 96.564231 88.4248 
+L 91.564231 85.9248 
+L 96.564231 83.4248 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 509.652 586.3104 
+Q 509.652 592.6284 509.652 597.940169 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 512.152 592.940169 
+L 509.652 597.940169 
+L 507.152 592.940169 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 591.786 85.9248 
+Q 341.172 85.9248 91.564231 85.9248 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 96.564231 88.4248 
+L 91.564231 85.9248 
+L 96.564231 83.4248 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 80.028 66.5496 
+Q 80.028 72.0252 80.028 76.494569 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 82.528 71.494569 
+L 80.028 76.494569 
+L 77.528 71.494569 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 80.028 94.3488 
+Q 80.028 99.8244 80.028 104.293769 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 82.528 99.293769 
+L 80.028 104.293769 
+L 77.528 99.293769 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 80.028 154.1592 
+Q 80.028 166.5846 80.028 178.003769 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 82.528 173.003769 
+L 80.028 178.003769 
+L 77.528 173.003769 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 80.028 200.07 
+Q 80.028 215.0226 80.028 228.968969 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 82.528 223.968969 
+L 80.028 228.968969 
+L 77.528 223.968969 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 374.868 260.7228 
+Q 374.868 263.4606 374.868 265.192169 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 377.368 260.192169 
+L 374.868 265.192169 
+L 372.368 260.192169 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_32">
+    <path d="M 374.868 338.6448 
+Q 374.868 351.0702 374.868 362.489369 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 377.368 357.489369 
+L 374.868 362.489369 
+L 372.368 357.489369 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 374.868 384.5556 
+Q 374.868 429.8346 374.868 474.107369 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 377.368 469.107369 
+L 374.868 474.107369 
+L 372.368 469.107369 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_34">
+    <path d="M 374.868 559.3536 
+Q 374.868 567.567 374.868 574.774169 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 377.368 569.774169 
+L 374.868 574.774169 
+L 372.368 569.774169 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_35">
+    <path d="M 374.868 596.8404 
+Q 374.868 648.0162 374.868 698.185769 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 377.368 693.185769 
+L 374.868 698.185769 
+L 372.368 693.185769 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_36">
+    <path d="M 374.868 771.6384 
+Q 374.868 777.114 374.868 781.583369 
+" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 377.368 776.583369 
+L 374.868 781.583369 
+L 372.368 776.583369 
+z
+" style="stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_11">
+    <g id="patch_37">
+     <path d="M 97.7596 187.814 
+L 280.6346 187.814 
+L 280.6346 177.868687 
+L 97.7596 177.868687 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 9.5px 'Arial'; text-anchor: start" x="98.1396" y="185.434547" transform="rotate(-0 98.1396 185.434547)">[Người xem tab “Hỏi đáp” chưa đăng nhập]</text>
+   </g>
+   <g id="text_12">
+    <g id="patch_38">
+     <path d="M 392.5996 372.2996 
+L 514.823038 372.2996 
+L 514.823038 350.168385 
+L 392.5996 350.168385 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 9.5px 'Arial'" transform="translate(392.9796 359.022682)">[Nội dung câu hỏi bị bỏ trống</text>
+    <text style="font: 9.5px 'Arial'" transform="translate(392.9796 369.920147)">hoặc chỉ có khoảng trắng]</text>
+   </g>
+   <g id="text_13">
+    <g id="patch_39">
+     <path d="M 392.5996 584.5844 
+L 501.030225 584.5844 
+L 501.030225 574.639088 
+L 392.5996 574.639088 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 9.5px 'Arial'; text-anchor: start" x="392.9796" y="582.204947" transform="rotate(-0 392.9796 582.204947)">[Không lưu được câu hỏi]</text>
+   </g>
+   <g id="text_14">
+    <g id="patch_40">
+     <path d="M 83.86 224.412575 
+L 131.524766 224.412575 
+L 131.524766 214.8532 
+L 83.86 214.8532 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 9.5px 'Arial'; text-anchor: start" x="84.24" y="222.033122" transform="rotate(-0 84.24 222.033122)">[Ngược lại]</text>
+   </g>
+   <g id="text_15">
+    <g id="patch_41">
+     <path d="M 378.7 469.550975 
+L 426.364766 469.550975 
+L 426.364766 459.9916 
+L 378.7 459.9916 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 9.5px 'Arial'; text-anchor: start" x="379.08" y="467.171522" transform="rotate(-0 379.08 467.171522)">[Ngược lại]</text>
+   </g>
+   <g id="text_16">
+    <g id="patch_42">
+     <path d="M 378.7 693.629375 
+L 426.364766 693.629375 
+L 426.364766 684.07 
+L 378.7 684.07 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 9.5px 'Arial'; text-anchor: start" x="379.08" y="691.249922" transform="rotate(-0 379.08 691.249922)">[Ngược lại]</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p0badcd9225">
+   <rect x="0" y="0" width="606.528" height="813.3372"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,77 @@
+# Override chay lai testcase: dich vu ngoai gia lap cuc bo. KHONG sua docker-compose.yml.
+# Dung: docker compose -p sstest -f docker-compose.yml -f docker-compose.retest.yml up -d sst-mongo sst-redis sst-php sst-nginx sst-idol sst-mock sst-llm sst-livekit
+services:
+  sst-php:
+    environment:
+      # Twilio Verify (gia lap) - gia tri gia dung dinh dang
+      TWILIO_VERIFY_API_KEY: "SK${SST_FAKE_TWILIO_HEX:-00112233445566778899aabbccddeeff}"
+      TWILIO_VERIFY_API_SECRET: rt-fake-twilio-secret
+      TWILIO_VERIFY_SERVICE_SID: VAffeeddccbbaa99887766554433221100
+      # LiveKit server cuc bo (khoa tu dat, khong dung devkey/secret vi LiveKitConfig::valid() tu choi)
+      LIVEKIT_URL: ws://sst-livekit:7880
+      LIVEKIT_INTERNAL_URL: http://sst-livekit:7880
+      LIVEKIT_API_KEY: rtlivekey
+      LIVEKIT_API_SECRET: rt-livekit-secret-0123456789abcdef0123456789abcdef
+      LIVEKIT_EGRESS_WEBHOOK_URL: ""
+      LIVEKIT_EGRESS_WEBHOOK_SIGNING_KEY: ""
+      LIVEKIT_EGRESS_WEBHOOK_SIGNING_SECRET: ""
+      LIVEKIT_WEBHOOK_API_KEY: ""
+      LIVEKIT_WEBHOOK_API_SECRET: ""
+      LIVE_RECORDING_MODE: ""
+      LIVE_BROWSER_RECORDING_ENABLED: "0"
+      LIVE_RECORDING_PLAYBACK_SECRET: ""
+      LIVE_RECORDING_R2_ACCOUNT_ID: ""
+      LIVE_RECORDING_R2_ACCESS_KEY_ID: ""
+      LIVE_RECORDING_R2_SECRET_ACCESS_KEY: ""
+      LIVE_RECORDING_R2_BUCKET: ""
+      # Google OAuth (gia lap)
+      GOOGLE_OAUTH_CLIENT_ID: rt-client-id.apps.googleusercontent.com
+      GOOGLE_OAUTH_CLIENT_SECRET: rt-client-secret
+      GOOGLE_CLIENT_ID: rt-client-id.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: rt-client-secret
+      GOOGLE_OAUTH_REDIRECT_URI: http://localhost:8090/index.php?r=auth_social_callback&provider=google
+      FACEBOOK_OAUTH_CLIENT_ID: ""
+      FACEBOOK_OAUTH_CLIENT_SECRET: ""
+      FACEBOOK_APP_ID: ""
+      FACEBOOK_APP_SECRET: ""
+      SOCIAL_LOCAL_FALLBACK: "0"
+    volumes:
+      - ./certs/bundle.crt:/etc/ssl/sst/bundle.crt:ro
+      - ./mocks/zz-sst-ca.ini:/usr/local/etc/php/conf.d/zz-sst-ca.ini:ro
+    depends_on: [sst-mock, sst-livekit]
+  sst-idol:
+    environment:
+      GROQ_BASE_URL: http://sst-llm:8000
+      GROQ_API_KEY: gsk_rt_fake_key
+      JINA_API_KEY: ""
+    depends_on: [sst-llm]
+  sst-mock:
+    image: skinsyntax-ai-idol:local
+    container_name: sst-mock
+    entrypoint: ["python", "-u", "/mocks/mock_services.py"]
+    volumes:
+      - ./mocks:/mocks:ro
+      - ./certs:/certs:ro
+    ports: ["127.0.0.1:8443:443", "127.0.0.1:9000:9000"]
+    networks:
+      net:
+        aliases: [verify.twilio.com, accounts.google.com, oauth2.googleapis.com, www.googleapis.com, openidconnect.googleapis.com]
+  sst-llm:
+    image: skinsyntax-ai-idol:local
+    container_name: sst-llm
+    entrypoint: ["python", "-u", "/mocks/mock_llm.py"]
+    volumes:
+      - ./mocks:/mocks:ro
+    ports: ["127.0.0.1:9001:9001"]
+    networks: [net]
+  sst-livekit:
+    image: livekit/livekit-server:latest
+    container_name: sst-livekit
+    command: ["--config", "/etc/livekit.yaml", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1"]
+    environment:
+      LIVEKIT_KEYS: "rtlivekey: rt-livekit-secret-0123456789abcdef0123456789abcdef"
+    volumes:
+      - ./mocks/livekit.yaml:/etc/livekit.yaml:ro
+    ports: ["127.0.0.1:7880:7880/tcp", "127.0.0.1:7881:7881/tcp", "127.0.0.1:7882:7882/udp"]
+    networks:
+      net: { aliases: [sst-livekit] }

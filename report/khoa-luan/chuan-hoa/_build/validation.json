@@ -1,0 +1,26 @@
+{
+  "specifications": 46,
+  "wireframes": 46,
+  "sequences": 46,
+  "testcase_suites": 46,
+  "test_scenarios": 184,
+  "original_backup": "C:\\xampp\\htdocs\\CNM\\SkinSyntaxVN---Decoding-Your-Skin-Language\\report\\khoa-luan\\chuan-hoa\\KLTN_BaoCao_8Chuong_truoc_chuan_hoa.docx",
+  "caption_counts": {
+    "1-Bảng": 7,
+    "1-Hình": 7,
+    "2-Hình": 7,
+    "2-Bảng": 5,
+    "3-Bảng": 50,
+    "3-Hình": 9,
+    "4-Hình": 97,
+    "4-Bảng": 28,
+    "5-Bảng": 2,
+    "5-Hình": 1,
+    "6-Bảng": 51,
+    "6-Hình": 10,
+    "7-Bảng": 6,
+    "8-Bảng": 1
+  },
+  "source_sha256": "0e234fc6e3882e2bd8203f5a75ae1ad6e4f49e672f0e0ec6eea257e5e6871da0",
+  "staged_docx": "C:\\xampp\\htdocs\\CNM\\SkinSyntaxVN---Decoding-Your-Skin-Language\\report\\khoa-luan\\chuan-hoa\\KLTN_BaoCao_8Chuong_da_chuan_hoa.docx"
+}

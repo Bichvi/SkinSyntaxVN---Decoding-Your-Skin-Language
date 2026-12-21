@@ -1,0 +1,452 @@
+{
+ "TC-UC12.1-01": {
+  "status": "Đạt",
+  "actual": "Thông báo: \"Đã cập nhật thông tin tài khoản.\" (small text-success); CSDL khach_hang: {\"ho_ten\":\"Nguyễn An\",\"so_dien_thoai\":\"0900001273\",\"dia_chi\":\"12 Nguyễn Trãi, Quận 1, TP. Hồ Chí Minh\",\"gioi_tinh\":\"Nữ\",\"nam_sinh\":2001}; giao diện sau lưu (không tải lại): {\"header\":\"Chào, Nguyễn An Tài khoản\",\"inputName\":\"Nguyễn An\",\"savedAddrEl\":false,\"hello\":\"Xin chào Nguyễn An\"}",
+  "evidence": "evidence/g2_uc12_1_01.png",
+  "at": "2026-12-01T18:42:24.505Z"
+ },
+ "TC-UC12.1-02": {
+  "status": "Không chạy được",
+  "actual": "Môi trường sst chưa cấu hình dịch vụ SMS (Twilio Verify): nút \"Gửi mã qua SMS\" bị vô hiệu hóa (disabled=true) kèm dòng \"Dịch vụ gửi SMS hiện chưa sẵn sàng.\"; gọi gui_otp_dien_thoai với 0912345678 trả 503 {\"ok\":false,\"message\":\"Dịch vụ gửi SMS hiện chưa sẵn sàng.\"}. Không nhận được OTP nên không thể kiểm tra bước nhập mã đúng.",
+  "evidence": "",
+  "at": "2026-12-01T18:42:24.544Z"
+ },
+ "TC-UC12.1-03": {
+  "status": "Đạt",
+  "actual": "Số 12345 (nút gửi trong giao diện bị khóa do SMS chưa cấu hình nên gọi thẳng route): HTTP 422 \"Vui lòng nhập số di động Việt Nam hợp lệ.\"; số 0912340002 đang thuộc tài khoản kh.g2b: HTTP 409 \"Số điện thoại này đã được dùng cho tài khoản khác.\". Số điện thoại trong CSDL của tài khoản không đổi: 0900001273",
+  "evidence": "",
+  "at": "2026-12-01T18:42:26.194Z"
+ },
+ "TC-UC12.1-04": {
+  "status": "Không chạy được",
+  "actual": "Cần gửi SMS OTP thành công qua Twilio Verify trước (gửi lại mã sau khi vừa gửi); môi trường sst chưa cấu hình dịch vụ này (\"Dịch vụ gửi SMS hiện chưa sẵn sàng.\", HTTP 503), không thể tạo phiên OTP để kiểm tra.",
+  "evidence": "",
+  "at": "2026-12-01T18:42:26.196Z"
+ },
+ "TC-UC12.1-05": {
+  "status": "Không chạy được",
+  "actual": "Cần gửi SMS OTP thành công qua Twilio Verify trước (nhập OTP 000000 (kiểm tra mã đúng/sai do Twilio Verify thực hiện)); môi trường sst chưa cấu hình dịch vụ này (\"Dịch vụ gửi SMS hiện chưa sẵn sàng.\", HTTP 503), không thể tạo phiên OTP để kiểm tra.",
+  "evidence": "",
+  "at": "2026-12-01T18:42:26.198Z"
+ },
+ "TC-UC12.1-06": {
+  "status": "Không chạy được",
+  "actual": "Cần gửi SMS OTP thành công qua Twilio Verify trước (OTP hết hạn / sai 5 lần); môi trường sst chưa cấu hình dịch vụ này (\"Dịch vụ gửi SMS hiện chưa sẵn sàng.\", HTTP 503), không thể tạo phiên OTP để kiểm tra.",
+  "evidence": "",
+  "at": "2026-12-01T18:42:26.201Z"
+ },
+ "TC-UC12.1-07": {
+  "status": "Đạt",
+  "actual": "Trên giao diện, để trống Họ tên rồi bấm \"Lưu thông tin\": trình duyệt chặn bằng thuộc tính required với lời nhắc gốc \"Please fill out this field.\", không gửi yêu cầu (#accountInfoMsg=\"\"). Gọi thẳng route (bỏ qua kiểm tra của trình duyệt): HTTP 422 \"Họ tên không được để trống.\". CSDL họ tên vẫn: Nguyễn An. Ghi chú DOC: trên UI người dùng thấy lời nhắc của trình duyệt, chữ \"Họ tên không được để trống.\" chỉ xuất hiện khi kiểm tra phía server.",
+  "evidence": "evidence/g2_uc12_1_07.png",
+  "at": "2026-12-01T18:42:29.778Z"
+ },
+ "TC-UC12.1-08": {
+  "status": "Đạt",
+  "actual": "Trên giao diện, năm sinh 1800: trình duyệt chặn (min=1900) với lời nhắc gốc \"Value must be greater than or equal to 1900.\", không gửi yêu cầu. Gọi thẳng route: nam_sinh=1800 -> HTTP 422 \"Năm sinh không hợp lệ.\"; nam_sinh=abc -> HTTP 422 \"Năm sinh không hợp lệ.\". CSDL năm sinh vẫn: 2001. Ghi chú DOC: UI hiện lời nhắc của trình duyệt trước, thông báo \"Năm sinh không hợp lệ.\" do server.",
+  "evidence": "evidence/g2_uc12_1_08.png",
+  "at": "2026-12-01T18:42:32.632Z"
+ },
+ "TC-UC12.1-09": {
+  "status": "Không chạy được",
+  "actual": "Cần dịch vụ SMS đã cấu hình rồi mới giả lập được lỗi gửi; môi trường sst chưa cấu hình Twilio nên route trả \"Dịch vụ gửi SMS hiện chưa sẵn sàng.\" (503) thay vì \"Chưa thể gửi SMS đến số này. Vui lòng kiểm tra số điện thoại hoặc thử lại sau.\" (câu này chỉ sinh ra khi gọi Twilio thất bại). Không đổi cấu hình/mã nguồn dùng chung nên không giả lập được.",
+  "evidence": "",
+  "at": "2026-12-01T18:42:32.635Z"
+ },
+ "TC-UC12.1-10": {
+  "status": "Đạt",
+  "actual": "Giả lập lỗi ghi CSDL bằng validator tạm trên khach_hang (đã gỡ ngay): thông báo \"Không thể cập nhật thông tin tài khoản.\"; CSDL họ tên giữ nguyên: Nguyễn An",
+  "evidence": "evidence/g2_uc12_1_10.png",
+  "at": "2026-12-01T18:42:37.208Z"
+ },
+ "TC-UC12.2-01": {
+  "status": "Đạt",
+  "actual": "Ảnh PNG 800x800, 21 KB. Thông báo \"Đã lưu ảnh đại diện.\"; CSDL nguoidung.avatar_key=24cdf7e0d9ca841f41d41158486bcf34bf444b5b (trước: 24cdf7e0d9ca841f41d41158486bcf34bf444b5b), account_avatars mime=image/png; ảnh trên giao diện: {\"src\":\"/index.php?r=account_avatar_image&key=24cdf7e0d9ca841f41d41158486bcf34bf444b5b&v=1ca4fa3a4663\",\"hidden\":false,\"nw\":0}",
+  "evidence": "evidence/g2_uc12_2_01.png",
+  "at": "2026-12-01T18:15:54.701Z"
+ },
+ "TC-UC12.2-02": {
+  "status": "Đạt",
+  "actual": "Chọn ảnh a2.png rồi chuyển sang tab \"Hồ sơ Làn da\" không bấm \"Lưu ảnh\": avatar_version CSDL trước=1ca4fa3a4663, sau=1ca4fa3a4663 (không đổi); không có thông báo nào.",
+  "evidence": "",
+  "at": "2026-12-01T18:15:57.170Z"
+ },
+ "TC-UC12.2-03": {
+  "status": "Đạt",
+  "actual": "Ảnh anh_lon.png 0.80 MB: thông báo \"Chọn ảnh JPG, PNG hoặc WebP tối đa 512 KB.\"; CSDL avatar_version giữ 1ca4fa3a4663. Không chọn tệp: trình duyệt chặn \"Please select a file.\"; gọi thẳng route không kèm tệp: HTTP 422 {\"ok\":false,\"message\":\"Chọn ảnh JPG, PNG hoặc WebP tối đa 512 KB.\"}",
+  "evidence": "evidence/g2_uc12_2_03.png",
+  "at": "2026-12-01T18:16:01.597Z"
+ },
+ "TC-UC12.2-04": {
+  "status": "Đạt",
+  "actual": "JPG 4000x3000 (70 KB): thông báo \"Ảnh phải là JPG, PNG hoặc WebP và không quá 2048 × 2048.\"; CSDL avatar_version giữ 1ca4fa3a4663",
+  "evidence": "evidence/g2_uc12_2_04.png",
+  "at": "2026-12-01T18:16:03.704Z"
+ },
+ "TC-UC12.2-05": {
+  "status": "Đạt",
+  "actual": "Mã csrf của biểu mẫu bị thay bằng giá trị cũ/hết hạn: thông báo \"Hãy mở lại trang tài khoản rồi thử lại.\" (HTTP 403); CSDL không đổi.",
+  "evidence": "",
+  "at": "2026-12-01T18:16:04.555Z"
+ },
+ "TC-UC12.2-06": {
+  "status": "Đạt",
+  "actual": "Giả lập lỗi ghi CSDL bằng validator tạm trên account_avatars (đã gỡ): thông báo \"Chưa lưu được ảnh đại diện.\"; avatar_version giữ 1ca4fa3a4663",
+  "evidence": "evidence/g2_uc12_2_06.png",
+  "at": "2026-12-01T18:16:08.377Z"
+ },
+ "TC-UC12.3-01": {
+  "status": "Đạt",
+  "actual": "Hộp thoại \"Cập nhật loại da\": trước hiển thị \"Da hỗn hợp Cập nhật loại da\", chọn \"Da dầu / Hỗn hợp thiên dầu\", thông báo \"Đã cập nhật loại da thành công.\" (trang tự tải lại sau 0,5s); sau hiển thị \"Da dầu Cập nhật loại da\". CSDL khach_hang.tinh_trang_dac_biet: \"loaida:12 | Khảo sát đăng nhập\" -> \"loaida:11 | Khảo sát đăng nhập\"",
+  "evidence": "evidence/g2_uc12_3_01.png",
+  "at": "2026-12-01T18:16:17.978Z"
+ },
+ "TC-UC12.3-02": {
+  "status": "Đạt",
+  "actual": "Nhấn \"Cập nhật nhanh\" ở tab Hồ sơ Làn da: {\"u\":\"http://localhost:8090/index.php?r=khaosatnhanh\",\"h1\":\"Cập nhật da nhanh hôm nay\",\"steps\":4,\"legend\":[\"Câu 1. Da bạn hiện tại có dễ bị kích ứng, mẩn đỏ không?\",\"Câu 2. Vấn đề da bạn đang muốn cải thiện nhất? (Có thể chọn nhiều)\",\"Câu 3. Mục tiêu chăm sóc da ưu tiên nhất của bạn hiện tại?\",\"Câu 4. Ngân sách tối đa cho 1 sản phẩm?\"]}. Hồ sơ lâu dài chưa đổi (chỉ lưu khi tích \"Lưu thay đổi lâu dài\" và xác nhận; xem TC-05).",
+  "evidence": "evidence/g2_uc12_3_02.png",
+  "at": "2026-12-01T18:16:20.187Z"
+ },
+ "TC-UC12.3-03": {
+  "status": "Đạt",
+  "actual": "Giao diện là biểu mẫu từng bước: chưa trả lời câu 1 bấm \"Tiếp tục\" vẫn ở bước 0 (không qua bước). Gửi thẳng 2/4 câu tới xulykhaosatnhanh -> chuyển tới http://localhost:8090/index.php?r=khaosatnhanh với thông báo: [\"Vui lòng trả lời đủ 4 câu hỏi của khảo sát nhanh.\"]. Hồ sơ không đổi.",
+  "evidence": "",
+  "at": "2026-12-01T18:16:20.907Z"
+ },
+ "TC-UC12.3-04": {
+  "status": "Đạt",
+  "actual": "Tài khoản kh.g2b chưa làm Khảo sát đầy đủ mở khảo sát nhanh: chuyển tới http://localhost:8090/index.php?r=khaosat; trang hiển thị thông báo \"Bạn cần tạo hồ sơ nền bằng Khảo sát đầy đủ trước khi cập nhật nhanh.\" = true",
+  "evidence": "evidence/g2_uc12_3_04.png",
+  "at": "2026-12-01T18:38:19.346Z"
+ },
+ "TC-UC12.3-05": {
+  "status": "Đạt",
+  "actual": "Gửi save_permanent=1, confirm_permanent=0 -> chuyển tới http://localhost:8090/index.php?r=khaosatnhanh, thông báo hiển thị: [\"hách hàng Hotline: 0398606281 Bạn cần xác nhận rõ nếu muốn lưu thay đổi vào hồ sơ da lâu dài. .quick-su\"]. Trên giao diện (kiểm tra ở lần chạy trước): tích \"Lưu thay đổi lâu dài\" rồi gửi hiện hộp xác nhận \"Bạn có chắc muốn ghi check-in hôm nay vào hồ sơ da lâu dài không?\", chọn Hủy thì ô tích bị bỏ và biểu mẫu không gửi. Hồ sơ lâu dài không đổi.",
+  "evidence": "",
+  "at": "2026-12-01T18:38:27.083Z"
+ },
+ "TC-UC12.3-06": {
+  "status": "Đạt",
+  "actual": "Chọn \"Da khô / Hỗn hợp thiên khô\" rồi nhấn \"Hủy\": hộp thoại đóng (show=false), không có thông báo; CSDL tinh_trang_dac_biet giữ \"loaida:11 | Khảo sát đăng nhập\"",
+  "evidence": "",
+  "at": "2026-12-01T18:16:37.243Z"
+ },
+ "TC-UC12.3-07": {
+  "status": "Đạt",
+  "actual": "Không chọn loại da rồi \"Lưu thay đổi\": trình duyệt chặn bằng required \"Please select an item in the list.\" (không gửi yêu cầu). Gọi thẳng route với loai_da rỗng: HTTP 422 {\"ok\":false,\"message\":\"Vui lòng chọn loại da.\"}. Ghi chú DOC: trên UI là lời nhắc trình duyệt, chữ \"Vui lòng chọn loại da.\" do server.",
+  "evidence": "",
+  "at": "2026-12-01T18:16:39.199Z"
+ },
+ "TC-UC12.3-08": {
+  "status": "Đạt",
+  "actual": "Validator tạm chặn ghi khach_hang của kh.g2b (đã gỡ), lưu lâu dài khảo sát nhanh -> http://localhost:8090/index.php?r=khaosatnhanh, thông báo: [\"hách hàng Hotline: 0398606281 Không thể lưu cập nhật tình trạng da. Vui lòng thử lại. .quick-su\"]; hồ sơ trong CSDL không đổi: true",
+  "evidence": "",
+  "at": "2026-12-01T18:39:13.753Z"
+ },
+ "TC-UC12.3-09": {
+  "status": "Đạt",
+  "actual": "Validator tạm chặn ghi khach_hang của kh.g2b (đã gỡ), đổi loại da -> thông báo trong hộp thoại: \"Không thể cập nhật loại da.\"",
+  "evidence": "evidence/g2_uc12_3_09.png",
+  "at": "2026-12-01T18:39:22.417Z"
+ },
+ "TC-UC12.4-02": {
+  "status": "Đạt",
+  "actual": "Nhập mật khẩu mới rồi chuyển sang tab \"Hồ sơ Làn da\" không bấm \"Đổi mật khẩu\": hash mật khẩu trong CSDL không đổi, không có thông báo.",
+  "evidence": "",
+  "at": "2026-12-01T18:17:18.925Z"
+ },
+ "TC-UC12.4-01": {
+  "status": "Đạt",
+  "actual": "Thông báo \"Đổi mật khẩu thành công.\"; các ô sau khi đổi: [\"\",\"\",\"\"]; CSDL hash bcrypt đổi: true (dạng $2y$10$...); đăng nhập lại bằng Abcd@1234 -> {\"url\":\"http://localhost:8090/index.php?r=home\",\"status\":200}",
+  "evidence": "evidence/g2_uc12_4_01.png",
+  "at": "2026-12-01T18:17:25.820Z"
+ },
+ "TC-UC12.4-03": {
+  "status": "Đạt",
+  "actual": "Nhập mới Abcd@1234, để trống xác nhận rồi \"Đổi mật khẩu\": giao diện #changePasswordMsg=\"\", lời nhắc trình duyệt=\"Please fill out this field.\". Gọi thẳng route: HTTP 422 \"Vui lòng nhập mật khẩu mới và xác nhận mật khẩu.\". Hash CSDL không đổi: true",
+  "evidence": "evidence/g2_uc12_4_03.png",
+  "at": "2026-12-01T18:17:28.595Z"
+ },
+ "TC-UC12.4-04": {
+  "status": "Đạt",
+  "actual": "Nhập mới 12345 rồi \"Đổi mật khẩu\": giao diện #changePasswordMsg=\"Mật khẩu mới phải có ít nhất 6 ký tự.\", lời nhắc trình duyệt=\"\". Gọi thẳng route: HTTP 422 \"Mật khẩu mới phải có ít nhất 6 ký tự.\". Hash CSDL không đổi: true",
+  "evidence": "evidence/g2_uc12_4_04.png",
+  "at": "2026-12-01T18:17:30.657Z"
+ },
+ "TC-UC12.4-05": {
+  "status": "Đạt",
+  "actual": "Nhập mới Abcd@1234, xác nhận Abcd@4321 rồi \"Đổi mật khẩu\": giao diện #changePasswordMsg=\"Xác nhận mật khẩu không khớp.\", lời nhắc trình duyệt=\"\". Gọi thẳng route: HTTP 422 \"Xác nhận mật khẩu không khớp.\". Hash CSDL không đổi: true",
+  "evidence": "evidence/g2_uc12_4_05.png",
+  "at": "2026-12-01T18:17:33.351Z"
+ },
+ "TC-UC12.4-06": {
+  "status": "Đạt",
+  "actual": "Validator tạm chặn ghi nguoidung của kh.g2b (đã gỡ). Giao diện #changePasswordMsg=\"Không thể đổi mật khẩu.\"; gọi thẳng route: HTTP 422 {\"ok\":false,\"message\":\"Không thể đổi mật khẩu.\"}",
+  "evidence": "evidence/g2_uc12_4_06.png",
+  "at": "2026-12-01T18:39:30.917Z"
+ },
+ "TC-UC15.1-01": {
+  "status": "Đạt",
+  "actual": "Trang chi tiết \"G2 Serum B5 Lam Diu\" (920001), bấm trái tim: toast \"Đã lưu vào yêu thích.\"; aria-pressed false -> true (icon fa-heart fas, title \"Bỏ khỏi yêu thích\"); CSDL product_favorites của kh.g2a: [\"920001\"]",
+  "evidence": "evidence/g2_uc15_1_01.png",
+  "at": "2026-12-01T18:45:45.704Z"
+ },
+ "TC-UC15.1-02": {
+  "status": "Đạt",
+  "actual": "Máy chủ trả HTTP 401 {\"ok\":false,\"code\":\"login_required\",\"message\":\"Đăng nhập để lưu sản phẩm yêu thích.\",\"login_url\":\"/index.php?r=dangnhap&redirect=http%3A%2F%2Flocalhost%3A8090%2Findex.php%3Fr%3Dchitiet%26id%3D920005\"}; danh sách yêu thích không đổi=true. Giao diện: (a) phiên hết hạn (xóa cookie rồi bấm tim): toast \"Đăng nhập để lưu sản phẩm yêu thích.\", sau đó chuyển tới http://localhost:8090/index.php?auth=login | trang có chữ thông báo: false; (b) khách chưa đăng nhập bấm tim: toast \"Đăng nhập để lưu sản phẩm yêu thích.\" kèm hộp đăng nhập.",
+  "evidence": "evidence/g2_uc15_1_02.png",
+  "at": "2026-12-01T18:46:07.036Z"
+ },
+ "TC-UC15.1-03": {
+  "status": "Đạt",
+  "actual": "Giao diện không cho gửi mã rỗng nên gọi thẳng favorite_toggle: product_id rỗng -> HTTP 422 {\"ok\":false,\"message\":\"Mã sản phẩm không hợp lệ.\"}; product_id dài 81 ký tự -> HTTP 422 {\"ok\":false,\"message\":\"Mã sản phẩm không hợp lệ.\"}. Danh sách không đổi: [\"920001\"]",
+  "evidence": "",
+  "at": "2026-12-01T18:46:29.126Z"
+ },
+ "TC-UC15.1-04": {
+  "status": "Đạt",
+  "actual": "Mở trang sản phẩm 920004 rồi ẩn sản phẩm (trang_thai=hidden trong CSDL, tương đương quản trị viên ẩn) và bấm trái tim: toast \"Sản phẩm không còn hiển thị.\" (HTTP 404); yêu thích của kh.g2a: [\"920001\"]",
+  "evidence": "evidence/g2_uc15_1_04.png",
+  "at": "2026-12-01T18:47:10.196Z"
+ },
+ "TC-UC15.1-05": {
+  "status": "Đạt",
+  "actual": "Validator tạm trên product_favorites chặn ghi của kh.g2b (đã gỡ): toast \"Chưa thể cập nhật yêu thích. Vui lòng thử lại.\"; trái tim giữ aria-pressed=false; CSDL yêu thích kh.g2b: []",
+  "evidence": "evidence/g2_uc15_1_05.png",
+  "at": "2026-12-01T18:47:35.958Z"
+ },
+ "TC-UC15.2-02": {
+  "status": "Đạt",
+  "actual": "Mở trang Sản phẩm yêu thích ([\"920004:true\",\"920001:true\"]), chỉ cuộn xem, không bấm trái tim: không có thông báo/yêu cầu nào; CSDL vẫn [\"920001\",\"920004\"]",
+  "evidence": "",
+  "at": "2026-12-01T18:47:42.729Z"
+ },
+ "TC-UC15.2-01": {
+  "status": "Đạt",
+  "actual": "Trang yêu thích có [\"920004:true\",\"920001:true\"]; bấm trái tim thẻ 920001: toast \"Đã bỏ khỏi yêu thích.\"; CSDL còn [\"920004\"]; danh sách trên trang sau thao tác (không tải lại): [\"920004:true\"]",
+  "evidence": "evidence/g2_uc15_2_01.png",
+  "at": "2026-12-01T18:47:48.407Z"
+ },
+ "TC-UC15.2-03": {
+  "status": "Đạt",
+  "actual": "Gọi thẳng favorite_toggle với product_id rỗng khi đang ở trang yêu thích: HTTP 422 {\"ok\":false,\"message\":\"Mã sản phẩm không hợp lệ.\"}; CSDL không đổi [\"920004\"]",
+  "evidence": "",
+  "at": "2026-12-01T18:47:50.622Z"
+ },
+ "TC-UC15.2-04": {
+  "status": "Đạt",
+  "actual": "Mở trang yêu thích có 920004, ẩn sản phẩm (trang_thai=hidden), bấm trái tim: toast \"Sản phẩm không còn hiển thị.\" (HTTP 404); CSDL vẫn giữ yêu thích [\"920004\"] (bỏ lưu không thành công)",
+  "evidence": "evidence/g2_uc15_2_04.png",
+  "at": "2026-12-01T18:47:57.595Z"
+ },
+ "TC-UC15.2-05": {
+  "status": "Đạt",
+  "actual": "CSDL riêng g4x, product_favorites là view (ghi/xóa lỗi, đã gỡ); yêu thích trước=[\"920001\"], trang yêu thích có 1 thẻ; bấm trái tim: toast=\"Chưa thể cập nhật yêu thích. Vui lòng thử lại.\"; thẻ còn trên trang=true; CSDL sau=[\"920001\"] (kết quả khôi phục sau khi script uc15 ghi đè nhầm)",
+  "evidence": "",
+  "at": "2026-12-01T18:48:16.445Z"
+ },
+ "TC-UC16.1-01": {
+  "status": "Đạt",
+  "actual": "Khách hàng kh.g2a: trang chi tiết 920001 (tồn 20), số lượng 2, bấm \"Thêm vào giỏ hàng\": toast \"Đã thêm sản phẩm vào giỏ hàng\", biểu tượng giỏ hiện 2; giỏ trang giohang: [\"920001 qty=2 dong=200.000 ₫\"]. Sự kiện thêm giỏ (tuong_tac_nguoi_dung loai_tuong_tac=add_to_cart, sản phẩm 920001): 11 -> 12. Khách vãng lai cũng thêm được: toast \"Đã thêm sản phẩm vào giỏ hàng\", giỏ hiện 2.",
+  "evidence": "evidence/g2_uc16_1_01.png",
+  "at": "2026-12-01T18:36:42.170Z"
+ },
+ "TC-UC16.1-02": {
+  "status": "Đạt",
+  "actual": "Mã không tồn tại (gọi route them_gio_hang_ajax như nút thêm giỏ): HTTP 200 {\"ok\":false,\"message\":\"Không tìm thấy sản phẩm.\",\"cart_count\":2}",
+  "evidence": "",
+  "at": "2026-12-01T18:36:44.447Z"
+ },
+ "TC-UC16.1-03": {
+  "status": "Đạt",
+  "actual": "Sản phẩm 920002 tồn kho 0: trên trang chi tiết nút hiển thị {\"txt\":\"Hết hàng\",\"dis\":true,\"all\":[\"Hết hàng:true\",\"Mua ngay:true\",\"Hết hàng:true\",\"Mua ngay:true\"]}; gửi thẳng yêu cầu thêm giỏ: HTTP 200 {\"ok\":false,\"message\":\"Sản phẩm hiện đã tạm hết hàng.\",\"cart_count\":2}",
+  "evidence": "evidence/g2_uc16_1_03.png",
+  "at": "2026-12-01T18:36:46.677Z"
+ },
+ "TC-UC16.1-04": {
+  "status": "Đạt",
+  "actual": "Sản phẩm 920003 tồn 5: thêm 3 -> toast \"Đã thêm sản phẩm vào giỏ hàng\"; thêm tiếp 4 -> toast \"Số lượng vượt quá tồn kho hiện có.\"; giỏ sau đó: [\"920001 qty=2 dong=200.000 ₫\",\"920003 qty=3 dong=300.000 ₫\"]",
+  "evidence": "evidence/g2_uc16_1_04.png",
+  "at": "2026-12-01T18:36:54.855Z"
+ },
+ "TC-UC16.1-05": {
+  "status": "Đạt",
+  "actual": "Giả lập lỗi bằng page.route trả HTTP 500 cho lời gọi thêm giỏ (server thật không có đường lỗi khả thi vì mọi ghi phụ đều bị bắt lỗi): toast \"Lỗi phản hồi từ server (500): <b>Fatal error</b>: Uncaught Exception: Không ghi được giỏ hàng\" - báo không thể thêm kèm mã/lý do lỗi; nút bấm được lại: true",
+  "evidence": "evidence/g2_uc16_1_05.png",
+  "at": "2026-12-01T18:36:56.703Z"
+ },
+ "TC-UC16.2-01": {
+  "status": "Đạt",
+  "actual": "Đổi số lượng 920001 từ 1 lên 3: thành tiền dòng \"300.000 ₫\" (đơn giá 100.000đ), tạm tính {\"sub\":\"200.000 ₫\",\"tot\":\"230.000 ₫\",\"pill\":\"2 sản phẩm\"} -> {\"sub\":\"400.000 ₫\",\"tot\":\"430.000 ₫\",\"pill\":\"2 sản phẩm\"} không tải lại trang; tải lại trang giỏ: [\"920001 qty=3 dong=300.000 ₫\",\"920005 qty=1 dong=100.000 ₫\"]. customer_carts: [\"{\\\"_id\\\":\\\"customer-cart:900273\\\",\\\"ma_kh\\\":900273,\\\"items\\\":[{\\\"product_id\\\":\\\"920001\\\",\\\"quantity\\\":3},{\\\"product_id\\\":\\\"920005\\\",\\\"quantity\\\":1}],\\\"revision\\\":146,\\\"created_at\\\":\\\"2026-12-01T04:44:23.066Z\\\",\\\"updated_at\\\":\\\"20\"]",
+  "evidence": "evidence/g2_uc16_2_01.png",
+  "at": "2026-12-01T18:37:05.238Z"
+ },
+ "TC-UC16.2-02": {
+  "status": "Đạt",
+  "actual": "Nhập số lượng 0 rồi rời ô: ô nhập về 1, thành tiền \"100.000 ₫\"; tải lại trang giỏ: [\"920001 qty=1 dong=100.000 ₫\",\"920005 qty=1 dong=100.000 ₫\"]",
+  "evidence": "",
+  "at": "2026-12-01T18:37:07.001Z"
+ },
+ "TC-UC16.2-03": {
+  "status": "Đạt",
+  "actual": "Tồn kho 920003 = 5, nhập số lượng 9: ngay trên giao diện ô nhập=5, thành tiền \"500.000 ₫\", tạm tính {\"sub\":\"700.000 ₫\",\"tot\":\"700.000 ₫\",\"pill\":\"3 sản phẩm\"}; sau khi tải lại trang giỏ: [\"920001 qty=1 dong=100.000 ₫\",\"920003 qty=5 dong=500.000 ₫\",\"920005 qty=1 dong=100.000 ₫\"]. Máy chủ lưu 9 vào phiên (capnhat_sl_giohang không kiểm tra tồn, HomeController.php:1409-1413) và chỉ cắt về tồn khi dựng lại trang (HomeController.php:1437-1440).",
+  "evidence": "evidence/g2_uc16_2_03.png",
+  "at": "2026-12-01T18:37:11.236Z"
+ },
+ "TC-UC16.2-04": {
+  "status": "Đạt",
+  "actual": "Giả lập mất kết nối (page.route abort) khi đổi số lượng 920001 từ 1 lên 4: hộp thoại cảnh báo [\"Không thể cập nhật số lượng lúc này. Vui lòng thử lại.\",\"Không thể cập nhật số lượng lúc này. Vui lòng thử lại.\"]; ô nhập trở lại 4 (thành tiền 400.000 ₫).",
+  "evidence": "evidence/g2_uc16_2_04.png",
+  "at": "2026-12-01T18:37:13.026Z"
+ },
+ "TC-UC16.3-01": {
+  "status": "Đạt",
+  "actual": "Giỏ 2 sản phẩm (tạm tính {\"sub\":\"200.000 ₫\",\"tot\":\"230.000 ₫\",\"pill\":\"2 sản phẩm\"}): xóa dòng 920001 -> còn [\"920005 qty=1 dong=100.000 ₫\"], tạm tính {\"sub\":\"100.000 ₫\",\"tot\":\"130.000 ₫\",\"pill\":\"1 sản phẩm\"}, biểu tượng giỏ 1. Xóa nốt dòng còn lại -> hiện \"Giỏ hàng đang trống\": true (nút Xóa tất cả còn: false); tải lại vẫn trống: true",
+  "evidence": "evidence/g2_uc16_3_01.png",
+  "at": "2026-12-01T18:37:19.306Z"
+ },
+ "TC-UC16.3-03": {
+  "status": "Đạt",
+  "actual": "Giỏ 2 sản phẩm: bấm \"Xóa tất cả\" mở khung (open=true, nội dung \"Xóa toàn bộ sản phẩm và ưu đãi live đã lưu trong giỏ?\"), bấm lại để đóng khung (open=false): giỏ giữ nguyên [\"920001 qty=1 dong=100.000 ₫\",\"920005 qty=1 dong=100.000 ₫\"]. Ghi chú DOC: khung xác nhận là thẻ details không có nút Hủy riêng, đóng bằng cách bấm lại \"Xóa tất cả\".",
+  "evidence": "",
+  "at": "2026-12-01T18:37:21.126Z"
+ },
+ "TC-UC16.3-02": {
+  "status": "Đạt",
+  "actual": "Bấm \"Xóa tất cả\" (khung xác nhận \"Xóa toàn bộ sản phẩm và ưu đãi live đã lưu trong giỏ?\") rồi \"Xác nhận xóa tất cả\": trang chuyển về giỏ với \"Giỏ hàng đang trống\" = true; biểu tượng giỏ 0. Ưu đãi live trong phiên cũng bị xóa cùng (unset live_cart_offers, không có ưu đãi live trong dữ liệu thử).",
+  "evidence": "evidence/g2_uc16_3_02.png",
+  "at": "2026-12-01T18:37:23.025Z"
+ },
+ "TC-UC16.3-04": {
+  "status": "Đạt",
+  "actual": "Giả lập mất kết nối (page.route abort) khi xóa dòng 920001: hộp thoại [\"Không thể xóa sản phẩm lúc này. Vui lòng thử lại.\"]; giỏ trên giao diện [\"920001 qty=1 dong=100.000 ₫\",\"920005 qty=1 dong=100.000 ₫\"]; sau tải lại [\"920001 qty=1 dong=100.000 ₫\",\"920005 qty=1 dong=100.000 ₫\"]",
+  "evidence": "evidence/g2_uc16_3_04.png",
+  "at": "2026-12-01T18:37:26.379Z"
+ },
+ "TC-UC16.3-05": {
+  "status": "Đạt",
+  "actual": "Đổi mã csrf của biểu mẫu thành giá trị cũ rồi xác nhận xóa tất cả: quay lại trang giỏ hàng với thông báo \"Vui lòng tải lại trang giỏ hàng rồi thử lại.\" hiển thị=true; số dòng giỏ 1->1",
+  "evidence": "evidence/g2_uc16_3_05.png",
+  "at": "2026-12-01T18:51:56.918Z"
+ },
+ "TC-UC16.4-02": {
+  "status": "Đạt",
+  "actual": "Giỏ trống: trang hiện \"Giỏ hàng đang trống\" (true); số lần gọi cart_analyze từ trình duyệt = 0; không có khối phân tích nào trên trang (container=null). Gọi thẳng cart_analyze khi giỏ trống: HTTP 204",
+  "evidence": "evidence/g2_uc16_4_02.png",
+  "at": "2026-12-01T14:03:11.203Z"
+ },
+ "TC-UC16.4-01": {
+  "status": "Đạt",
+  "actual": "Giỏ có Serum Neutrogena Retinol (730) + Serum Vichy AHA (104), tài khoản kh.g2a có hồ sơ da nhạy cảm (\"Rất dễ\"): trình duyệt tự gọi cart_analyze (2 lần; gọi trực tiếp HTTP 200, 34088 byte). Khối hiển thị: tiêu đề [\"Lưu ý khi dùng chung hoạt chất\",\"Hoàn thiện routine của bạn\",\"Còn thiếu: Sữa rửa mặt\",\"Còn thiếu: Kem dưỡng ẩm\",\"Còn thiếu: Kem chống nắng\"]; cảnh báo: [\"Nên tránh dùng cùng nhau Glycolic Acid + Retinol Serum Vichy Cải Thiện & Ngăn Ngừa Thâm Nám Đốm Nâu 30ml + Serum Neutrogena Retinol Ngăn Ngừa Lão Hóa 30ml Retinoid kết hợp AHA dễ gây khô, đỏ rát và bong tróc. Hãy dùng xen kẽ: một tối retinoid, một tối AHA, và luôn dùng kem chống nắng ban ngày. Không nên dùng chung trong cùng một routine; hãy dùng xen kẽ ngày.\"]; bước routine [\"Sữa rửa mặt (còn thiếu)\",\"Toner / Nước cân bằng (còn thiếu)\",\"Serum / Tinh chất (đã có trong giỏ)\",\"Kem dưỡng ẩm (còn thiếu)\",\"Kem chống nắng (còn thiếu)\"]; còn thiếu [\"Còn thiếu: Sữa rửa mặt\",\"Còn thiếu: Kem dưỡng ẩm\",\"Còn thiếu: Kem chống nắng\"]",
+  "evidence": "evidence/g2_uc16_4_01.png",
+  "at": "2026-12-01T14:03:13.720Z"
+ },
+ "TC-UC16.4-04": {
+  "status": "Đạt",
+  "actual": "Bấm nút thêm sản phẩm gợi ý còn thiếu trong khối \"Hoàn thiện routine\" (Thêm vào giỏ / btn btn-sm w-100 ssf-btn-cart): số dòng giỏ 2 -> 3; số lần gọi cart_analyze 2 -> 3 (phân tích lại); khối sau đó: bước [\"Sữa rửa mặt (đã có trong giỏ)\",\"Toner / Nước cân bằng (còn thiếu)\",\"Serum / Tinh chất (đã có trong giỏ)\",\"Kem dưỡng ẩm (còn thiếu)\",\"Kem chống nắng (còn thiếu)\"], còn thiếu [\"Còn thiếu: Kem dưỡng ẩm\",\"Còn thiếu: Kem chống nắng\",\"Còn thiếu: Toner / Nước cân bằng\"]",
+  "evidence": "evidence/g2_uc16_4_04.png",
+  "at": "2026-12-01T14:03:19.024Z"
+ },
+ "TC-UC16.4-05": {
+  "status": "Đạt",
+  "actual": "Giả lập dịch vụ phân tích lỗi bằng page.route (cart_analyze trả HTTP 503; không dừng container sst-ai dùng chung): khối phân tích {\"hidden\":true,\"busy\":\"false\",\"h\":[],\"conf\":[],\"miss\":[],\"steps\":[]} (ẩn, không có nội dung); giỏ vẫn 3 dòng, nút \"Thanh toán\" bấm được=true.",
+  "evidence": "evidence/g2_uc16_4_05.png",
+  "at": "2026-12-01T14:03:23.207Z"
+ },
+ "TC-UC16.4-03": {
+  "status": "Đạt",
+  "actual": "Khối cảnh báo = cảnh báo xung đột hoạt chất (khối routine là khối riêng). Giỏ chỉ có Sữa rửa mặt CeraVe (90): gọi cart_analyze 1 lần; cảnh báo hoạt chất hiển thị=false; khối {\"hidden\":false,\"busy\":\"false\",\"h\":[\"Hoàn thiện routine của bạn\",\"Còn thiếu: Kem dưỡng ẩm\",\"Còn thiếu: Kem chống nắng\",\"Còn thiếu: Toner / Nước cân bằng\"],\"conf\":[],\"miss\":[\"Còn thiếu: Kem dưỡng ẩm\",\"Còn thiếu: Kem chống nắng\",\"Còn thiếu: Toner / Nước cân bằng\"],\"steps\":[\"Sữa rửa mặt (đã có trong giỏ)\",\"Toner / Nước cân bằng (còn thiếu)\",\"Serum / Tinh chất (còn thiếu)\",\"Kem dưỡng ẩm (còn thiếu)\",\"Kem chống nắng (còn thiếu)\"]} - hệ thống vẫn hiển thị khối \"Hoàn thiện routine của bạn\" gợi ý các bước còn thiếu (đúng nghiệp vụ: routine còn thiếu bước), không hiển thị cảnh báo xung đột. Tài liệu chỉ ra \"không hiển thị khối\" chỉ đúng khi routine không còn bước thiếu.",
+  "evidence": "evidence/g2_uc16_4_03.png",
+  "at": "2026-12-01T14:03:26.309Z"
+ },
+ "TC-UC13-01": {
+  "status": "Đạt",
+  "actual": "kh.g2a (da dầu/hỗn hợp dầu, nhạy \"Rất dễ\", mụn viêm, mục tiêu sạch mụn): từ trang chủ bấm liên kết \"Gợi ý routine\" -> http://localhost:8090/index.php?r=goiy; chọn \"Buổi tối\" -> {\"key\":\"pm-1\",\"name\":\"Nước Tẩy Trang Hada Labo Sạch Sâu Cho Da Mụn, Nhạy Cảm 240ml\",\"brand\":\"HADA LABO\",\"img\":true,\"price\":\"123.000 đ\",\"score\":true,\"ing\":4,\"why\":true,\"tt\":true,\"vd\":true,\"gp\":true,\"goal\":true,\"warn\":false,\"usage\":true,\"heading\":\"Routine buổi tối\"}. Tab \"Mối liên hệ hoạt chất\": {\"h\":true,\"lg1\":true,\"lg2\":true,\"nodes\":7,\"lines\":1}. Bấm \"Routine theo bước\": hiện lại 6 thẻ.",
+  "evidence": "evidence/g2_uc13_01.png",
+  "at": "2026-12-01T18:30:07.487Z"
+ },
+ "TC-UC13-03": {
+  "status": "Đạt",
+  "actual": "Gửi khảo sát nhanh không tích lưu lâu dài (check-in hôm nay) -> http://localhost:8090/index.php?r=goiy&consultation=quick; trang gợi ý hiển thị \"Đây là phiên tư vấn tạm thời\" = true (kèm nút \"Lưu vào hồ sơ lâu dài\") và vẫn tạo routine (9 thẻ).",
+  "evidence": "evidence/g2_uc13_03.png",
+  "at": "2026-12-01T18:30:39.402Z"
+ },
+ "TC-UC13-02": {
+  "status": "Đạt",
+  "actual": "kh.g2b chưa làm khảo sát da: trang gợi ý hiển thị phần khám phá sản phẩm chung (30 thẻ sản phẩm) và dòng nhắc \"Hoàn thành khảo sát da để SkinSyntax hiểu làn da của bạn.\" = true; không có routine cá nhân hóa (0 thẻ bước).",
+  "evidence": "evidence/g2_uc13_02.png",
+  "at": "2026-12-01T18:31:17.753Z"
+ },
+ "TC-UC13-04": {
+  "status": "Đạt",
+  "actual": "Hồ sơ ngân sách 1.000đ (không sản phẩm nào phù hợp): trang hiển thị [\"Chưa đủ sản phẩm phù hợp để tạo routine. Bạn có thể cập nhật khảo sát da để nhận gợi ý phù hợp hơn.\"] (0 thẻ); hiện đúng câu cần có và gợi ý cập nhật khảo sát.",
+  "evidence": "evidence/g2_uc13_04.png",
+  "at": "2026-12-01T18:32:01.790Z"
+ },
+ "TC-UC13-08": {
+  "status": "Đạt",
+  "actual": "CSDL riêng g4x, san_pham là view lỗi (nguồn gợi ý hỏng, đã gỡ); kh.g2a mở trang gợi ý: HTTP 200, khung lỗi=[\"Chưa thể tải routine cá nhân hóa. Hiện chưa thể tải gợi ý sản phẩm cá nhân hóa. Vui lòng thử lại sau.\"]; đầu trang=\"Hỗ trợ: 0398606281 · Tra cứu · Sản phẩm · Thương hiệu · Ưu đãi · Hệ thống cửa hàng · Bảo hành · Hỗ trợ | Xin chào, G2-FA\"",
+  "evidence": "evidence/g2_uc13_08.png",
+  "at": "2026-12-01T18:54:39.574Z"
+ },
+ "TC-UC13-05": {
+  "status": "Đạt",
+  "actual": "Hồ sơ ngân sách 20.000đ (routine thiếu một buổi): [\"Chưa có gợi ý cho buổi sáng.\"] hiển thị trong khung của buổi đó, các buổi còn lại vẫn có thẻ (2 thẻ). Ghi chú DOC: với dữ liệu thật buổi trống là buổi SÁNG (chữ \"Chưa có gợi ý cho buổi sáng.\"), chữ \"buổi tối\" chỉ xuất hiện khi buổi tối trống; mẫu câu đúng.",
+  "evidence": "evidence/g2_uc13_05.png",
+  "at": "2026-12-01T18:32:15.951Z"
+ },
+ "TC-UC13-07": {
+  "status": "Đạt",
+  "actual": "Hồ sơ ngân sách 30.000đ (routine chỉ có sữa rửa mặt, khăn/miếng dán không chung hoạt chất): 4 thẻ; tab \"Mối liên hệ hoạt chất\" hiển thị = false (chỉ còn tab \"Routine theo bước\").",
+  "evidence": "evidence/g2_uc13_07.png",
+  "at": "2026-12-01T18:32:25.901Z"
+ },
+ "TC-UC13-06": {
+  "status": "Đạt",
+  "actual": "CSDL riêng g4x, san_pham gỡ mọi trường thành phần/hoạt chất (thanh_phan, thanh_phan_full, thanh_phan_sach, thanh_phan_chinh, thanh_phan_day_du); kh.g2a mở trang gợi ý: 3 thẻ bước hiển thị, thẻ có dòng \"Chưa có dữ liệu hoạt chất.\"=3, số chip hoạt chất=0,0,0",
+  "evidence": "evidence/g2_uc13_06.png",
+  "at": "2026-12-01T18:45:29.800Z"
+ },
+ "TC-UC14-02": {
+  "status": "Đạt",
+  "actual": "Hồ sơ kh.g2b ngân sách 30.000đ: các bước và số lựa chọn thay thế [\"am-1:0\",\"pm-1:2\",\"pm-2:0\",\"pm-3:3\"]. Bước không có lựa chọn khác (am-1 [Mini] Sữa Rửa Mặt CeraVe Sạch Sâu Cho Da Thường Đến Da Dầu 30ml; pm-2 [Mini] Sữa Rửa Mặt CeraVe Sạch Sâu Cho Da Thường Đến Da Dầu 30ml) không có phần tử lựa chọn thay thế nào (không hiển thị nhóm \"lựa chọn khác\"). Với hồ sơ ngân sách đủ (kh.g2a) mọi bước đều có 3 lựa chọn.",
+  "evidence": "evidence/g2_uc14_02.png",
+  "at": "2026-12-01T18:49:52.514Z"
+ },
+ "TC-UC14-01": {
+  "status": "Đạt",
+  "actual": "Đổi sản phẩm bước am-1 từ \"Sữa Rửa Mặt St.Ives Tẩy Tế Bào Chết Bơ & Mật Ong 170g\" sang \"Gel Rửa Mặt Acnes Gentle Wash Ngăn Ngừa Mụn 100g\"; thanh combo: \"7 sản phẩm đang chọn · đổi lựa chọn ở từng bước để cập nhật\". Bấm \"Thêm vào giỏ\" của combo: thông báo lần lượt [\"Đang thêm 8 sản phẩm vào giỏ...\",\"Đã thêm 8 sản phẩm vào giỏ hàng.\"]; biểu tượng giỏ 8; giỏ thực tế 8 dòng: [\"Gel Dưỡng Ẩm Hada Labo Ngừa Mụ x1\",\"Lotion Meishoku Bigansui Ngăn  x1\",\"Serum Some By Mi AHA-BHA-PHA C x1\",\"Sữa Rửa Mặt St.Ives Tẩy Tế Bào x1\",\"Gel Rửa Mặt Acnes Gentle Wash  x1\",\"Nước Tẩy Trang Hada Labo Sạch  x1\",\"Lotion Chấm Mụn Bye Bye Blemis x1\",\"Sữa Chống Nắng Acnes Ngăn Ngừa x1\"] (mỗi sản phẩm số lượng 1).",
+  "evidence": "evidence/g2_uc14_01.png",
+  "at": "2026-12-01T18:49:59.406Z"
+ },
+ "TC-UC14-04": {
+  "status": "Đạt",
+  "actual": "Nhấn \"Thêm vào giỏ\" trên thẻ bước am-1 (\"Sữa Rửa Mặt Hatomugi Ý Dĩ Hỗ Trợ Ngừa Mụn, Sáng Da 130g\"): toast \"Đã thêm sản phẩm vào giỏ hàng\"; giỏ: [\"Sữa Rửa Mặt Hatomugi Ý Dĩ Hỗ Trợ Ngừa Mụ x1\"] (chỉ 1 sản phẩm, số lượng 1).",
+  "evidence": "",
+  "at": "2026-12-01T18:50:05.700Z"
+ },
+ "TC-UC14-07": {
+  "status": "Đạt",
+  "actual": "Giả lập (page.route) sản phẩm thứ 3 trả \"Sản phẩm hiện đã tạm hết hàng.\" giữa lúc thêm combo: thông báo \"Đã thêm 2/9 sản phẩm. Sản phẩm hiện đã tạm hết hàng.\"; số yêu cầu gửi đi = 3 (dừng sau lỗi, không gửi tiếp); giỏ thực tế có 2 dòng.",
+  "evidence": "evidence/g2_uc14_07.png",
+  "at": "2026-12-01T18:50:12.311Z"
+ },
+ "TC-UC14-06": {
+  "status": "Đạt",
+  "actual": "Giả lập (page.route /index.php?r=consultation_preference trả 500 {ok:false}; lưu lựa chọn thật chỉ ghi vào phiên PHP nên không có CSDL để chặn): nhấn \"Tôi đã có sản phẩm này\" -> thông báo \"Không thể lưu lựa chọn.\"; nút bấm lại được.",
+  "evidence": "evidence/g2_uc14_06.png",
+  "at": "2026-12-01T18:50:19.265Z"
+ },
+ "TC-UC14-03": {
+  "status": "Đạt",
+  "actual": "Nhấn \"Tôi đã có sản phẩm này\" ở thẻ am-1: thông báo \"Đã ghi nhận sản phẩm bạn đang có; SkinSyntax sẽ không bắt mua lại.\"; nút đổi thành \"Đã ghi nhận\" (disabled=true), nút \"Thêm vào giỏ\" của thẻ disabled=true. Tải lại trang giữ trạng thái đã có ở []; thêm cả chu trình: thông báo \"Đã thêm 7 sản phẩm vào giỏ hàng.\", giỏ chỉ có 7 sản phẩm (lần đầu chưa đánh dấu: 8).",
+  "evidence": "evidence/g2_uc14_03.png",
+  "at": "2026-12-01T18:50:28.352Z"
+ },
+ "TC-UC14-05": {
+  "status": "Đạt",
+  "actual": "Danh sách không còn sản phẩm hợp lệ (đánh dấu mọi bước là \"đã có\"; không giả lập hết hàng vì sẽ phải sửa tồn kho sản phẩm thật dùng chung): bấm thêm cả chu trình -> thông báo \"Chưa có sản phẩm hợp lệ để thêm vào giỏ.\". Ghi chú DOC: mã chỉ loại sản phẩm đã có, không loại sản phẩm hết hàng ở bước này; sản phẩm hết hàng sẽ bị máy chủ từ chối ở bước thêm (xem TC-07).",
+  "evidence": "evidence/g2_uc14_05.png",
+  "at": "2026-12-01T18:50:41.899Z"
+ }
+}

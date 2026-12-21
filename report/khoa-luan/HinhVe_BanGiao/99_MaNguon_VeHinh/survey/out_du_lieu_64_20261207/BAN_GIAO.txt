@@ -1,0 +1,40 @@
+BÀN GIAO MỤC 4.6.2 - KHẢO SÁT 64 PHẢN HỒI
+
+Nguồn phân tích: Văn bản đã dán.txt do người dùng cung cấp, lưu nguyên nội dung dưới tên du_lieu_64.tsv. Đây là dữ liệu từng dòng phản hồi, không phải dữ liệu tạo thêm hoặc mô phỏng. Thời gian 15/11/2026 đến 07/12/2026 do người dùng xác nhận; bản dán không có cột thời gian để kiểm tra độc lập.
+
+Kết quả kiểm tra:
+- 64 dòng, 25 cột từ A1 đến D3, tất cả các dòng đủ trường.
+- Không có dòng trùng hoàn toàn; không có giá trị ngoài thang đo ở B và C.
+- Tần số của toàn bộ 18 tiêu chí B và C khớp ảnh Google Forms đã cung cấp.
+- Nhóm đối tượng: khách hàng 39, nhân viên cửa hàng mỹ phẩm 16, chủ cửa hàng mỹ phẩm 9.
+- Chưa trải nghiệm được loại khỏi n; không quy về điểm 3.
+- Điểm, tỷ lệ và sai số được tính từ dữ liệu phản hồi; không suy đoán quan hệ giữa nhóm và câu trả lời từ biểu đồ tổng hợp.
+- Thống kê theo nhóm có n riêng cho từng tiêu chí. Nhóm chủ cửa hàng dưới 10 người nên kết quả chỉ mang tính tham khảo.
+
+Nội dung bàn giao:
+- Muc_4.6.2_Danh_gia_nguoi_dung.docx: nội dung mục 4.6.2 kèm 5 hình và nhận xét, có thể chép vào báo cáo.
+- Muc_4.6.2_Danh_gia_nguoi_dung.pdf: bản xem trước xuất từ Word.
+- Noi_dung_4.6.2.txt: văn bản thuần để sao chép.
+- Hinh_4.26 đến Hinh_4.30 ở định dạng PNG 300 dpi và SVG.
+- thong_ke.csv: thống kê toàn mẫu, gồm n, số chưa trải nghiệm, mean, std, ci95, số và tỷ lệ mức 4-5, phân bố 1-5.
+- thong_ke_theo_nhom.csv: điểm và n cho C1-C3, B14-B15 theo ba nhóm.
+- tong_hop_cau_hoi_mo.csv: nội dung nguyên văn và tần số, không tự loại câu trả lời trùng nội dung.
+- tao_bao_cao.py: mã tái tạo, đọc trực tiếp du_lieu_64.tsv.
+
+Quy ước:
+- Hình 4.24 và 4.25 đã có trong Google Doc hiện tại nên hình khảo sát đánh số 4.26 đến 4.30.
+- Hình 4.30 so sánh C1-C3 và B14-B15, chia hai phần để phân biệt thang hài lòng và thang đồng ý.
+- Thanh sai số Hình 4.27 là 1,96 × std/sqrt(n), xấp xỉ 95%. Đây là mô tả độ biến thiên theo phép tính thông thường, không chứng minh mẫu đại diện cho tổng thể. Không kiểm định khác biệt giữa các nhóm.
+- Số thập phân trong văn bản và nhãn hình làm tròn half-up, dùng dấu phẩy; CSV giữ số chính xác để tính lại. Tổng tỷ lệ làm tròn có thể lệch nhẹ 100%.
+
+Cần lưu ý trước khi nộp:
+- D1-D3 có nhiều câu lặp nguyên văn: D1 chỉ có 7 nội dung khác nhau, D2 có 6, D3 có 5. Cần kiểm tra nguồn thu thập và xác nhận không có dữ liệu thử hoặc sao chép; bản phân tích không tự kết luận đây là phản hồi giả và không tự ý xóa.
+- C1 giao diện tổng thể có 17 người chọn Chưa trải nghiệm; B14 giá trị tổng thể có 15 người chọn Chưa trải nghiệm. Giữ nguyên câu trả lời, nêu hạn chế; không sửa thành mức trung lập hoặc gán điểm.
+- B1 trong form thực tế ghi Bộ lọc tìm kiếm; hình sử dụng nhãn ngắn Tìm sản phẩm mong muốn để tránh nhầm với B2 bộ lọc.
+- Bảng hỏi tập trung trải nghiệm mua sắm và lựa chọn mỹ phẩm. Không dùng kết quả để kết luận giảm chi phí vận hành, tăng doanh thu hay đo chính xác chuyên môn.
+- Chưa xác nhận phương pháp chọn mẫu nên không tự viết là chọn mẫu ngẫu nhiên hoặc chọn mẫu thuận tiện.
+- Bản Google Doc gốc chưa được chỉnh sửa. Cần chép mục này vào 4.6.2, thay phần chờ dữ liệu và cập nhật danh mục hình, mục lục.
+
+Chạy lại:
+python -X utf8 tao_bao_cao.py
+Sau đó chạy cùng script bằng Python bundled với tùy chọn --docx để tạo Word. Môi trường vẽ cần pandas, numpy, matplotlib, seaborn; bước Word cần python-docx.

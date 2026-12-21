@@ -1,0 +1,134 @@
+name: sstest
+# Moi truong kiem thu tach khoi Atlas: Mongo, Redis rieng; email ghi ra tep; khong R2, khong SePay that.
+x-root: &root C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language
+x-env: &env
+  MONGO_URI: mongodb://sst-mongo:27017/?replicaSet=rs0
+  MONGO_DB: skinsyntax
+  MONGO_DB_NAME: skinsyntax
+  DB_MODE: atlas
+  REDIS_URL: redis://sst-redis:6379/0
+  VALKEY_URL: ""
+  SMTP_HOST: ""
+  SMTP_USER: ""
+  SMTP_PASS: ""
+  MAIL_DEMO_MODE: "0"
+  MAIL_FROM_ADDRESS: test@sst.local
+  R2_ACCOUNT_ID: ""
+  R2_ACCESS_KEY_ID: ""
+  R2_SECRET_ACCESS_KEY: ""
+  R2_BUCKET: ""
+  SEPAY_API_TOKEN: ""
+  SEPAY_POLLING_ENABLED: "0"
+  APP_URL: http://localhost:8090
+services:
+  sst-mongo:
+    image: mongo:7
+    container_name: sst-mongo
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    networks: [net]
+  sst-redis:
+    image: redis:7-alpine
+    container_name: sst-redis
+    networks: [net]
+  sst-php:
+    image: skinsyntax-php-backend
+    container_name: sst-php
+    env_file: [C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/.env]
+    environment:
+      <<: *env
+      FRONTEND_ROOT: /var/www/frontend
+      BACKEND_ROOT: ""
+      DOCKER_USE_ATLAS: "1"
+      AI_CHAT_ENDPOINT: http://sst-ai:5001/api/chat/auto
+      AI_CHAT_STREAM_ENDPOINT: http://sst-ai:5001/api/chat/stream
+      AI_AGENT_ENDPOINT: http://sst-ai:5001/api/agent/chat
+      AI_RECOMMENDATION_ENDPOINT: http://sst-ai:5001/api/recommend/explain
+      AI_HYBRID_RECOMMENDATION_ENDPOINT: http://sst-ai:5001/api/recommend/langchain-rag
+      AI_LLAMA_INDEX_RECOMMENDATION_ENDPOINT: http://sst-ai:5001/api/recommend/profile
+      SEARCH_RECOMMEND_ENDPOINT: http://sst-ai:5001/api/search/recommend
+      HOME_GRAPH_ENABLED: "1"
+      HOME_RECOMMEND_ENDPOINT: http://sst-ai:5001/api/home/recommend
+      SEARCH_BREAKER_REDIS_URL: redis://sst-redis:6379/0
+      AI_GOIY_SYNC_AI: "0"
+      AI_CHAT_TIMEOUT: "60"
+      AI_RECOMMENDATION_TIMEOUT: "20"
+      AI_HYBRID_RECOMMENDATION_TIMEOUT: "30"
+      AI_IDOL_ENDPOINT: http://sst-idol:5003
+      CACHE_DRIVER: valkey
+      SURVEY_PARTICIPANT_SECRET: ""
+    volumes:
+      - C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/backend:/var/www/html
+      - C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/frontend:/var/www/frontend:ro
+      - C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/database:/var/www/database:ro
+      - ./empty.env:/var/www/.env:ro
+      - C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/docker/php/zz-skinsyntax-fpm.conf:/usr/local/etc/php-fpm.d/zz-skinsyntax-fpm.conf:ro
+      - C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/docker/php/zz-skinsyntax-session.ini:/usr/local/etc/php/conf.d/zz-skinsyntax-session.ini:ro
+      - C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/docker/php/local-mail.ini:/usr/local/etc/php/conf.d/zz-local-mail.ini:ro
+      - C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/docker/php/local-sendmail.php:/usr/local/lib/skinsyntax/local-sendmail.php:ro
+      - uploads:/var/www/html/public/uploads
+      - storage:/var/www/html/storage
+      - sessions:/var/lib/php/sessions
+    networks:
+      net: { aliases: [php-backend] }
+  sst-nginx:
+    image: nginx:1.27-alpine
+    container_name: sst-nginx
+    ports: ["127.0.0.1:8090:80"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/frontend/public:/var/www/html/public:ro
+      - uploads:/var/www/html/public/uploads:ro
+    networks:
+      net: { aliases: [nginx] }
+    depends_on: [sst-php]
+  sst-ai:
+    image: skinsyntax-ai-service:latest
+    container_name: sst-ai
+    env_file: [C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/.env]
+    environment:
+      <<: *env
+      CHATBOT_PORT: "5001"
+      GUNICORN_WORKERS: "1"
+      GUNICORN_WORKER_CLASS: gthread
+      GUNICORN_THREADS: "8"
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+      CHROMA_DB_PATH: /app/database/chroma_db
+      CSV_FILE_PATH: /app/database/data_clean_final.csv
+      PYTHONPATH: "/app:/app/chatbot_service"
+      NEO4J_URI: bolt://neo4j:7687
+      SEARCH_GRAPH_ENABLED: "true"
+      SEARCH_RERANK_ENABLED: "true"
+      SEARCH_RERANK_TOP_N: "10"
+      SEARCH_RERANK_BUDGET_MS: "400"
+      SYNA_GRAPH_TOOLS_ENABLED: "true"
+      CHAT_AGENT_PHP_URL: http://sst-nginx:8081/index.php
+    volumes:
+      - C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/database:/app/database:ro
+      - C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/ai-service-flask:/app
+    networks:
+      net: {}
+      main: {}
+  sst-idol:
+    image: skinsyntax-ai-idol:local
+    container_name: sst-idol
+    command: ["gunicorn", "--bind", "0.0.0.0:5003", "--workers", "1", "--threads", "4", "--timeout", "120", "app:app"]
+    env_file: [C:/xampp/htdocs/CNM/SkinSyntaxVN---Decoding-Your-Skin-Language/.env]
+    environment:
+      <<: *env
+      AI_IDOL_REDIS_URL: redis://sst-redis:6379/2
+      AI_IDOL_CATALOG_EVENTS_REDIS_URL: redis://sst-redis:6379/0
+      AI_IDOL_CHROMA_HOST: chromadb
+      AI_IDOL_CHROMA_PORT: "8000"
+      AI_IDOL_AGENT_ENABLED: "true"
+      AI_IDOL_AGENT_ALLOW_AUTO_PUBLISH: "false"
+      AI_IDOL_SCRIPT_COUNCIL_ENABLED: "true"
+      AI_IDOL_RELAXED_AUDIT: "false"
+    networks: [net]
+networks:
+  net: { name: sstest-net }
+  main: { name: skinsyntax-network, external: true }
+volumes:
+  uploads:
+  storage:
+  sessions:

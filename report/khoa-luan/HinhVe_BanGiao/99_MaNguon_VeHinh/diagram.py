@@ -8,9 +8,9 @@ from matplotlib.patches import FancyBboxPatch, Polygon, Circle, Rectangle
 plt.rcParams["font.family"] = "Arial"
 plt.rcParams["svg.fonttype"] = "none"   # giữ chữ thật trong SVG để sửa được
 FS = 8.5
-ACT = ("#7ACFF4", "#2C5F7C")   # xanh biển
-DEC = ("#7ACFF4", "#2C5F7C")   # cùng màu với ô hành động
-NOTE = ("#7ACFF4", "#2C5F7C")
+ACT = ("#FFFFFF", "#333333")   # nền trắng, viền xám đậm
+DEC = ACT
+NOTE = ACT
 DATA = ("#d5e8d4", "#82b366")  # draw.io xanh lá
 EXT = ("#f8cecc", "#b85450")   # draw.io đỏ nhạt
 

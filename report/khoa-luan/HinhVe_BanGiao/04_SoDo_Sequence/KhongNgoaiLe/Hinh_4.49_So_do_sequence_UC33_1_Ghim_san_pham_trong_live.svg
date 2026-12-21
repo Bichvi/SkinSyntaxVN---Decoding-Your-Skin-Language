@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1318" height="1353" viewBox="0 0 1318 1353">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="618.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Nhân viên nhấn “Bỏ ghim”]</text>
+<line x1="10.0" y1="675.0" x2="1298.0" y2="675.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="691.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="24.0" y="780.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Thiếu phiên, sản phẩm</text>
+<text x="24.0" y="793.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">hoặc số lượng dưới 1]</text>
+<line x1="18.0" y1="837.0" x2="1290.0" y2="837.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="853.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Nhân viên chưa được phân</text>
+<text x="24.0" y="866.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">công quản lý sản phẩm của</text>
+<text x="24.0" y="879.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">phiên]</text>
+<line x1="18.0" y1="909.0" x2="1290.0" y2="909.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="925.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Phiên đã kết thúc]</text>
+<line x1="18.0" y1="997.0" x2="1290.0" y2="997.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="1013.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="18.0" y="749.0" width="1272.0" height="485.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="18.0,749.0 62.0,749.0 62.0,760.0 55.0,767.0 18.0,767.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="24.0" y="762.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="10.0" y="587.0" width="1288.0" height="665.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,587.0 54.0,587.0 54.0,598.0 47.0,605.0 10.0,605.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="600.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="188.0" y1="135.0" x2="188.0" y2="1282.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="423.0" y1="135.0" x2="423.0" y2="1282.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="658.0" y1="135.0" x2="658.0" y2="1282.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="943.0" y1="135.0" x2="943.0" y2="1282.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1213.0" y1="135.0" x2="1213.0" y2="1282.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="184.0" y="150.0" width="8.0" height="1064.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="419.0" y="162.0" width="8.0" height="79.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="654.0" y="150.0" width="8.0" height="1064.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="939.0" y="150.0" width="8.0" height="1064.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1209.0" y="339.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1209.0" y="1098.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="188.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="188.0" y1="45.0" x2="188.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="171.0" y1="55.0" x2="205.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="188.0" y1="73.0" x2="173.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="188.0" y1="73.0" x2="203.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="188.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Nhân viên</text>
+<ellipse cx="435.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="385.0" y1="34.0" x2="385.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="385.0" y1="55.0" x2="416.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="423.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_LiveStudio</text>
+<ellipse cx="670.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="620.0" y1="34.0" x2="620.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="620.0" y1="55.0" x2="651.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="658.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_GhimSanPham</text>
+<ellipse cx="943.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="937.8" y1="30.9" x2="945.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="937.8" y1="30.9" x2="948.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="943.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlLivestream</text>
+<ellipse cx="1213.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="1171.0" y1="76.0" x2="1255.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="1213.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eLivestream</text>
+<line x1="188.0" y1="174.0" x2="423.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="423.0,174.0 415.8,177.5 415.8,170.5" fill="#222222"/>
+<text x="305.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Chọn một sản phẩm đã có trong</text>
+<text x="305.5" y="168.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">phiên (*)</text>
+<line x1="423.0" y1="229.0" x2="658.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,229.0 650.8,232.5 650.8,225.5" fill="#222222"/>
+<text x="540.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: moGDGhimSanPham()</text>
+<line x1="658.0" y1="284.0" x2="943.0" y2="284.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="943.0,284.0 935.8,287.5 935.8,280.5" fill="#222222"/>
+<text x="800.5" y="262.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.2: moDanhSachSanPhamLive(maPhien)</text>
+<line x1="943.0" y1="339.0" x2="1213.0" y2="339.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1213.0,339.0 1205.8,342.5 1205.8,335.5" fill="#222222"/>
+<text x="1078.0" y="317.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.1: layChiTietLivestream(ma)</text>
+<line x1="1213.0" y1="394.0" x2="943.0" y2="394.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="943.0,394.0 950.2,390.5 950.2,397.5" fill="#222222"/>
+<text x="1078.0" y="372.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2: traVeDuLieu(duLieu)</text>
+<line x1="943.0" y1="449.0" x2="658.0" y2="449.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,449.0 665.2,445.5 665.2,452.5" fill="#222222"/>
+<text x="800.5" y="427.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.3: hienThiSanPhamLive(maPhien)</text>
+<line x1="188.0" y1="504.0" x2="658.0" y2="504.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,504.0 650.8,507.5 650.8,500.5" fill="#222222"/>
+<text x="423.0" y="482.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3. Bấm “Ghim” trên dòng sản phẩm</text>
+<line x1="658.0" y1="559.0" x2="943.0" y2="559.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="943.0,559.0 935.8,562.5 935.8,555.5" fill="#222222"/>
+<text x="800.5" y="537.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1: ghimSanPhamLive(maSanPham,</text>
+<text x="800.5" y="553.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">thoiLuong)</text>
+<line x1="943.0" y1="649.0" x2="658.0" y2="649.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,649.0 665.2,645.5 665.2,652.5" fill="#222222"/>
+<text x="800.5" y="611.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1.1: showInfoMessage(&quot;Đã bỏ ghim. Sản</text>
+<text x="800.5" y="627.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">phẩm vẫn được giữ trong danh sách của</text>
+<text x="800.5" y="643.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">phiên.&quot;)</text>
+<line x1="948.0" y1="721.0" x2="991.0" y2="721.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="991.0" y1="721.0" x2="991.0" y2="736.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="991.0" y1="736.0" x2="948.0" y2="736.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="948.0,736.0 955.2,732.5 955.2,739.5" fill="#222222"/>
+<text x="951.0" y="699.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">4. kiemTraDieuKien(maSanPham, thoiLuong)</text>
+<line x1="943.0" y1="811.0" x2="658.0" y2="811.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,811.0 665.2,807.5 665.2,814.5" fill="#222222"/>
+<text x="800.5" y="773.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.1: showErrorMessage(&quot;Vui lòng chọn</text>
+<text x="800.5" y="789.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">phiên, sản phẩm và nhập số lượng bán tối</text>
+<text x="800.5" y="805.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">đa.&quot;)</text>
+<line x1="943.0" y1="883.0" x2="658.0" y2="883.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,883.0 665.2,879.5 665.2,886.5" fill="#222222"/>
+<text x="800.5" y="861.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.2: showErrorMessage(&quot;Bạn chưa được phân</text>
+<text x="800.5" y="877.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">công quản lý sản phẩm của phiên này.&quot;)</text>
+<line x1="943.0" y1="971.0" x2="658.0" y2="971.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,971.0 665.2,967.5 665.2,974.5" fill="#222222"/>
+<text x="800.5" y="933.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.3: showErrorMessage(&quot;Phiên LiveStream</text>
+<text x="800.5" y="949.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">này đã KẾT THÚC. Không thể ghim sản phẩm</text>
+<text x="800.5" y="965.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">mới!&quot;)</text>
+<line x1="948.0" y1="1043.0" x2="991.0" y2="1043.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="991.0" y1="1043.0" x2="991.0" y2="1058.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="991.0" y1="1058.0" x2="948.0" y2="1058.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="948.0,1058.0 955.2,1054.5 955.2,1061.5" fill="#222222"/>
+<text x="951.0" y="1021.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">5. xuLyGhimSanPhamLive(maSanPham,</text>
+<text x="951.0" y="1037.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">thoiLuong)</text>
+<line x1="943.0" y1="1098.0" x2="1213.0" y2="1098.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1213.0,1098.0 1205.8,1101.5 1205.8,1094.5" fill="#222222"/>
+<text x="1078.0" y="1076.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.1: ghimSanPhamLive(ma, luaChon)</text>
+<line x1="1213.0" y1="1153.0" x2="943.0" y2="1153.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="943.0,1153.0 950.2,1149.5 950.2,1156.5" fill="#222222"/>
+<text x="1078.0" y="1131.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2: traVeKetQua(ketQua)</text>
+<line x1="943.0" y1="1208.0" x2="658.0" y2="1208.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,1208.0 665.2,1204.5 665.2,1211.5" fill="#222222"/>
+<text x="800.5" y="1186.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6. showSuccessMessage(&quot;Đã ghim sản phẩm</text>
+<text x="800.5" y="1202.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">#{mã sản phẩm} trong {số phút} phút.&quot;)</text>
+<polygon points="24,1294 1278,1294 1294,1310 1294,1328 24,1328" fill="#CFEAF8" stroke="#2C5F7C" stroke-width="1.2"/>
+<polyline points="1278,1294 1278,1310 1294,1310" fill="none" stroke="#2C5F7C" stroke-width="1.2"/>
+<text x="34.0" y="1314.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(*) Chọn một sản phẩm đã có trong phiên và chọn thời lượng ghim mặc định</text>
+</svg>

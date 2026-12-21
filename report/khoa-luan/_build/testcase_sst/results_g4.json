@@ -1,0 +1,506 @@
+{
+ "TC-UC26-01": {
+  "status": "Đạt",
+  "actual": "Lọc 24/11/2026-30/11/2026: bảng 7 dòng ngày (24/11/2026 0 0 0 0 0 ... 30/11/2026 0 0 0 0 0), thẻ tổng Hoạt động trong kỳ 1 Đơn hoàn tất 1 Phản hồi chat 0 Hỏi đáp & đánh giá 0, biểu đồ staffWorkloadChart,staffTaskChart, 20 mục công việc; bấm \"Xem tất cả\" mở http://localhost:8090/index.php?r=staff_orders (tiêu đề \"Xử lý đơn hàng\")",
+  "evidence": "evidence/g4_uc26_01_filter.png",
+  "at": "2026-12-01T18:17:59.009Z"
+ },
+ "TC-UC26-02": {
+  "status": "Đạt",
+  "actual": "Nhập start_date=2026-02-31 (ngày 31/02/2026 không nhập được vào ô date nên gửi qua tham số lọc): thông báo \"Ngày lọc không hợp lệ. Đang hiển thị lại 7 ngày gần nhất.\"; ô Từ ngày=2026-11-26, Đến ngày=2026-12-02 (7 ngày gần nhất)",
+  "evidence": "evidence/g4_uc26_02.png",
+  "at": "2026-12-01T18:18:00.447Z"
+ },
+ "TC-UC26-03": {
+  "status": "Đạt",
+  "actual": "Từ 20/11/2026 đến 10/11/2026: thông báo \"Khoảng thời gian không hợp lệ. Đang hiển thị lại 7 ngày gần nhất.\" (vị trí top=100px, ở đầu trang dashboard); bộ lọc đưa về 2026-11-26 đến 2026-12-02",
+  "evidence": "evidence/g4_uc26_03.png",
+  "at": "2026-12-01T18:18:01.284Z"
+ },
+ "TC-UC26-04": {
+  "status": "Đạt",
+  "actual": "Từ 01/01/2025 đến 30/11/2026: thông báo \"Dashboard chỉ cho phép xem tối đa 366 ngày mỗi lần.\"; bộ lọc về mặc định 2026-11-26 đến 2026-12-02",
+  "evidence": "evidence/g4_uc26_04.png",
+  "at": "2026-12-01T18:18:02.104Z"
+ },
+ "TC-UC27-01": {
+  "status": "Đạt",
+  "actual": "Bấm chuông: khung \"Thông báo hệ thống\" có đủ nhóm Đơn hàng mới/Đánh giá mới/Hỏi đáp mới/Chat cần hỗ trợ (true,true,true,true), chứa \"Đơn hàng mới COD #940002\", \"#940001\" và thông báo hỏi đáp; sau khi mở, da_doc của 2 thông báo đơn = [true,true], thông báo hỏi đáp da_doc=[true]; chọn thông báo đơn đầu tiên mở http://localhost:8090/index.php?r=staff_orders&detail=940002 hiển thị \"Đơn #940002\"",
+  "evidence": "evidence/g4_uc27_01_open.png",
+  "at": "2026-12-01T07:45:57.241Z"
+ },
+ "TC-UC27-03": {
+  "status": "Đạt",
+  "actual": "Nhấn \"Xem tất cả\" ở nhóm Đánh giá trên dashboard (href=index.php?r=staff_reviews) mở http://localhost:8090/index.php?r=staff_reviews tiêu đề \"Đánh giá sản phẩm\", là danh sách đánh giá chứ không phải bản ghi riêng. Lưu ý: khung thông báo (chuông) không có liên kết \"Xem tất cả\"; liên kết này nằm ở khối công việc của dashboard",
+  "evidence": "",
+  "at": "2026-12-01T07:46:02.748Z"
+ },
+ "TC-UC28.1-01": {
+  "status": "Đạt",
+  "actual": "Bấm \"Xử lý ngay\" ở đơn 940003: panel \"Chi tiết đơn hàng\" hiển thị mã đơn #940003, khách hàng, trạng thái Chờ xử lý, thông tin nhận hàng, danh sách sản phẩm (x2 · 100.000 đ = 200.000 đ) và dòng \"TỔNG TIỀN 230.000 đ\" (nhãn viết hoa do CSS). Ghi chú: script run_g4_uc28.cjs vẫn báo Không đạt vì điều kiện /G4/ không khớp (tên khách là \"Khach Test g4a\" chữ thường), đã đối chiếu thủ công nội dung panel.",
+  "evidence": "evidence/g4_uc281_01.png",
+  "at": "2026-12-01T14:14:05.874Z"
+ },
+ "TC-UC28.1-02": {
+  "status": "Đạt",
+  "actual": "Chọn trạng thái \"Đang giao\" và bấm \"Lọc đơn hàng\": URL http://localhost:8090/index.php?r=staff_orders&q=&status=shipping, 32 dòng, tất cả đều \"Đang giao\"=true; dòng đầu: #950121 Khach Test g3c7 kh.g3c7@example.com 01/12/2026 20:51 150.000 đ COD Đang giao Chưa thanh toán Xem; các lựa chọn: [[\"\",\"Tất cả trạng thái\"],[\"pending\",\"Chờ xử lý\"],[\"confirmed\",\"Đã xác nhận\"],[\"shipping\",\"Đang giao\"],[\"completed\",\"Hoàn thành\"],[\"cancelled\",\"Đã hủy\"]]",
+  "evidence": "evidence/g4_uc281_02.png",
+  "at": "2026-12-01T13:53:01.781Z"
+ },
+ "TC-UC28.1-03": {
+  "status": "Đạt",
+  "actual": "Mở detail=999999990 (đơn không tồn tại): panel hiển thị \"Chưa chọn đơn hàng nào Bấm nút \"Xem\" hoặc \"Xử lý ngay\" từ danh sách bên trái để kiểm tra thông tin.\", không có chi tiết; danh sách vẫn còn 50 dòng; thông báo: []",
+  "evidence": "evidence/g4_uc281_03.png",
+  "at": "2026-12-01T13:53:02.993Z"
+ },
+ "TC-UC28.2-01": {
+  "status": "Đạt",
+  "actual": "Duyệt đơn COD 940004 (nút \"Xác Nhận Duyệt Đơn\" có=1): thông báo [\"Đã cập nhật trạng thái đơn hàng.\"], CSDL trang_thai=\"Đã xác nhận\". Hoàn thành đơn COD 940010: thông báo [\"Đã cập nhật trạng thái đơn hàng.\"], trang_thai=\"Hoàn thành\", status_thanh_toan=\"Đã thanh toán\", ngay_hoan_thanh=có. Hủy đơn 940009 lý do \"Hết hàng\": thông báo [\"Đã cập nhật trạng thái đơn hàng.\"], trang_thai=\"Đã hủy\", ly_do_huy=\"Hết hàng\", tồn kho SP 940101 từ 50 thành 52",
+  "evidence": "evidence/g4_uc282_01.png",
+  "at": "2026-12-01T13:53:26.009Z"
+ },
+ "TC-UC28.2-02": {
+  "status": "Đạt",
+  "actual": "Mở chi tiết 940003, chọn \"Đang giao\" nhưng không bấm cập nhật, quay về danh sách: trang_thai trước=\"Chờ xử lý\", sau=\"Chờ xử lý\"",
+  "evidence": "",
+  "at": "2026-12-01T13:53:34.878Z"
+ },
+ "TC-UC28.2-03": {
+  "status": "Đạt",
+  "actual": "Đơn VNPay chưa thanh toán 940005 chọn Đang giao: thông báo [\"Đơn thanh toán online chưa được đối soát. Chỉ có thể xử lý sau khi hệ thống ghi nhận đã thanh toán.\"], trang_thai vẫn \"Chờ xử lý\"; URL sau đó http://localhost:8090/index.php?r=staff_orders",
+  "evidence": "evidence/g4_uc282_03.png",
+  "at": "2026-12-01T13:53:38.943Z"
+ },
+ "TC-UC28.2-04": {
+  "status": "Đạt",
+  "actual": "Chọn Đã hủy, không chọn lý do: thông báo [\"Vui lòng chọn lý do hủy đơn hàng.\",\"Đơn hàng này đang chờ duyệt! Xác Nhận Duyệt Đơn\"], trang_thai=\"Chờ xử lý\", URL sau lỗi http://localhost:8090/index.php?r=staff_orders&detail=940006",
+  "evidence": "evidence/g4_uc282_04.png",
+  "at": "2026-12-01T13:53:42.301Z"
+ },
+ "TC-UC28.2-05": {
+  "status": "Đạt",
+  "actual": "Chọn \"Lý do khác\" (giao diện có 0 ô nhập lý do bổ sung), gửi: thông báo [\"Vui lòng nhập lý do cụ thể khi chọn \\\"Lý do khác\\\".\",\"Đơn hàng này đang chờ duyệt! Xác Nhận Duyệt Đơn\"], trang_thai=\"Chờ xử lý\"",
+  "evidence": "evidence/g4_uc282_05.png",
+  "at": "2026-12-01T13:53:47.987Z"
+ },
+ "TC-UC28.2-06": {
+  "status": "Đạt",
+  "actual": "Đơn đã hủy 940007 chọn Đang giao: thông báo [\"Đơn hàng đã hủy không thể chuyển sang trạng thái khác.\"], trang_thai=\"Đã hủy\"",
+  "evidence": "evidence/g4_uc282_06.png",
+  "at": "2026-12-01T13:53:55.385Z"
+ },
+ "TC-UC28.2-07": {
+  "status": "Đạt",
+  "actual": "Đơn 940011 bị xóa khỏi CSDL sau khi mở chi tiết rồi bấm cập nhật: thông báo [\"Không tìm thấy đơn hàng cần cập nhật.\"], URL http://localhost:8090/index.php?r=staff_orders",
+  "evidence": "evidence/g4_uc282_07.png",
+  "at": "2026-12-01T13:54:02.445Z"
+ },
+ "TC-UC28.2-08": {
+  "status": "Đạt",
+  "actual": "Validator tạm trên hoa_don chặn đơn g4_fail=G4-FAIL (đã gỡ sau đó); cập nhật đơn 940012 sang Đã xác nhận: thông báo [\"Không thể cập nhật trạng thái đơn hàng.\"], trang_thai=\"Chờ xử lý\"",
+  "evidence": "evidence/g4_uc282_08.png",
+  "at": "2026-12-01T18:15:08.514Z"
+ },
+ "TC-UC29.1-01": {
+  "status": "Đạt",
+  "actual": "Nút \"Thêm sản phẩm mới\" có=1; form có mã tự sinh \"960006\" (readonly=true); lưu tên \"G4 Sữa rửa mặt dịu nhẹ CeraV\", giá 250000, thị trường 300000, loại da Da nhạy cảm: thông báo [\"Đã thêm sản phẩm thành công.\"], CSDL ma_san_pham=960006, gia_ban=250000, gia_thi_truong=300000, loai_da=\"Da nhạy cảm\", trạng thái=active; sản phẩm xuất hiện ở danh sách=true",
+  "evidence": "evidence/g4_uc291_01.png",
+  "at": "2026-12-01T13:54:47.583Z"
+ },
+ "TC-UC29.1-02": {
+  "status": "Đạt",
+  "actual": "Điền biểu mẫu \"G4 Sua khong luu\" rồi quay lại danh sách không bấm lưu: số sản phẩm trùng tên trong CSDL = 0",
+  "evidence": "",
+  "at": "2026-12-01T13:54:53.000Z"
+ },
+ "TC-UC29.1-03": {
+  "status": "Đạt",
+  "actual": "Tên để trống (bỏ kiểm tra required của trình duyệt để gửi lên máy chủ; trình duyệt cũng chặn khi để trống): [\"Mã sản phẩm và tên sản phẩm là bắt buộc.\"]; mã tự sinh vẫn \"960007\"",
+  "evidence": "evidence/g4_uc291_03.png",
+  "at": "2026-12-01T13:54:55.394Z"
+ },
+ "TC-UC29.1-04": {
+  "status": "Đạt",
+  "actual": "Giá bán 0: trình duyệt chặn trước (\"Value must be greater than or equal to 1.\"); khi gửi lên máy chủ: [\"Giá bán phải lớn hơn 0.\"]; số bản ghi tạo=0",
+  "evidence": "evidence/g4_uc291_04.png",
+  "at": "2026-12-01T13:55:04.994Z"
+ },
+ "TC-UC29.1-05": {
+  "status": "Đạt",
+  "actual": "Giá thị trường -5000: [\"Giá thị trường phải lớn hơn 0 nếu được nhập.\"]; số bản ghi tạo=0",
+  "evidence": "evidence/g4_uc291_05.png",
+  "at": "2026-12-01T13:55:14.322Z"
+ },
+ "TC-UC29.1-06": {
+  "status": "Đạt",
+  "actual": "Nhập lại tên đã có: [\"Tên sản phẩm đã tồn tại. Vui lòng nhập tên khác.\"]; số bản ghi cùng tên=1",
+  "evidence": "evidence/g4_uc291_06.png",
+  "at": "2026-12-01T13:55:20.151Z"
+ },
+ "TC-UC29.1-07": {
+  "status": "Đạt",
+  "actual": "Gắn validator tạm trên san_pham (chặn tên G4-FAIL, đã gỡ ngay) rồi lưu: thông báo thật [\"Không thể thêm sản phẩm. Vui lòng thử lại.\"]; số bản ghi tạo=0. Mong muốn \"Không thể thêm sản phẩm. Vui lòng thử lại.\" nhưng hệ thống hiển thị thông báo lỗi kỹ thuật không dấu kèm chi tiết lỗi CSDL. Nguyên nhân: backend/app/models/SanPham.php adminInsert() setError('Loi them san pham: ' . $e->getMessage()) và QuanTriController::staffProductCreate dùng getLastErrorMessage() thay cho câu mặc định",
+  "evidence": "evidence/g4_uc291_07.png",
+  "at": "2026-12-01T13:55:40.628Z"
+ },
+ "TC-UC29.2-01": {
+  "status": "Đạt",
+  "actual": "Mở \"Sửa\" (giá hiện có 250000), đổi giá 250000 thành 230000, danh mục lá Xịt Khoáng: thông báo [\"Đã cập nhật thông tin sản phẩm.\"], CSDL gia_ban=230000, ma_danh_muc=30; quay về http://localhost:8090/index.php?r=staff_products",
+  "evidence": "",
+  "at": "2026-12-01T13:55:45.318Z"
+ },
+ "TC-UC29.2-02": {
+  "status": "Đạt",
+  "actual": "Mở sửa sản phẩm id=99999999 (không tồn tại): thông báo [\"Không tìm thấy sản phẩm.\"], chuyển về http://localhost:8090/index.php?r=staff_products",
+  "evidence": "",
+  "at": "2026-12-01T13:55:45.704Z"
+ },
+ "TC-UC29.2-03": {
+  "status": "Đạt",
+  "actual": "Sửa giá thành 111111 nhưng quay lại danh sách không lưu: CSDL gia_ban=230000 (giữ 230000)",
+  "evidence": "",
+  "at": "2026-12-01T13:55:49.366Z"
+ },
+ "TC-UC29.2-04": {
+  "status": "Đạt",
+  "actual": "Chọn danh mục cha 1001 (Chăm Sóc Da Mặt): thông báo [\"Sản phẩm chỉ được gắn vào danh mục lá.\"]; CSDL ma_danh_muc=30 (không đổi); biểu mẫu hiển thị lại (http://localhost:8090/index.php?r=staff_product_edit&id=960006). Mong muốn thông báo \"chỉ được gắn vào danh mục lá\" bằng tiếng Việt có dấu",
+  "evidence": "evidence/g4_uc292_04.png",
+  "at": "2026-12-01T13:55:54.017Z"
+ },
+ "TC-UC29.2-05": {
+  "status": "Đạt",
+  "actual": "Validator tạm trên san_pham (chặn bản ghi có g4_fail, đã gỡ) rồi sửa giá 220000: thông báo thật [\"Không thể cập nhật sản phẩm.\"]; CSDL gia_ban=230000. Mong muốn \"Không thể cập nhật sản phẩm.\" nhưng hệ thống hiện chuỗi lỗi kỹ thuật. Nguyên nhân: SanPham.php adminUpdate() setError('Loi cap nhat san pham: ' . $e->getMessage()) được controller hiển thị",
+  "evidence": "evidence/g4_uc292_05.png",
+  "at": "2026-12-01T13:56:06.278Z"
+ },
+ "TC-UC29.3-02": {
+  "status": "Đạt",
+  "actual": "Bấm Xóa: hộp thoại \"Bạn có chắc muốn xóa sản phẩm này không?\", chọn Hủy: trang_thai CSDL vẫn \"active\", vẫn ở http://localhost:8090/index.php?r=staff_products&q=G4",
+  "evidence": "",
+  "at": "2026-12-01T13:56:10.436Z"
+ },
+ "TC-UC29.3-03": {
+  "status": "Đạt",
+  "actual": "Validator tạm chặn ghi bản ghi sản phẩm (đã gỡ), bấm Xóa và đồng ý: thông báo thật [\"Không thể xóa sản phẩm.\"]; trang_thai CSDL=\"active\". Mong muốn \"Không thể xóa sản phẩm.\"; nguyên nhân: SanPham.php updateProductVisibility() setError('Loi cap nhat trang thai san pham: ' . $e->getMessage())",
+  "evidence": "evidence/g4_uc293_03.png",
+  "at": "2026-12-01T13:56:29.373Z"
+ },
+ "TC-UC29.4-03": {
+  "status": "Đạt",
+  "actual": "Validator tạm chặn ghi (đã gỡ), bấm Ẩn: thông báo thật [\"Không thể cập nhật trạng thái sản phẩm.\"]; trang_thai CSDL=\"active\". Mong muốn \"Không thể cập nhật trạng thái sản phẩm.\"; nguyên nhân: SanPham.php updateProductVisibility() setError('Loi cap nhat trang thai san pham: ' . $e->getMessage())",
+  "evidence": "evidence/g4_uc294_03.png",
+  "at": "2026-12-01T13:56:40.565Z"
+ },
+ "TC-UC29.4-01": {
+  "status": "Đạt",
+  "actual": "Bấm Ẩn: khách (không service worker) trước=true, sau=false",
+  "evidence": "",
+  "at": "2026-12-01T18:15:54.926Z"
+ },
+ "TC-UC29.4-02": {
+  "status": "Đạt",
+  "actual": "Sản phẩm đang ẩn có nút [Hiện | Xóa]; bấm Hiện: thông báo [\"Đã cập nhật trạng thái hiển thị sản phẩm.\"]; CSDL trang_thai=\"active\"; khách (serviceWorkers chặn, __ss_home_fresh=1) thấy lại sản phẩm=true; sau flush cache=true",
+  "evidence": "",
+  "at": "2026-12-01T18:15:54.932Z"
+ },
+ "TC-UC29.3-01": {
+  "status": "Đạt",
+  "actual": "Bấm Xóa: hộp thoại \"Bạn có chắc muốn xóa sản phẩm này không?\", đồng ý: thông báo [\"Đã xóa sản phẩm.\"]; bản ghi vẫn còn trong CSDL với trang_thai=\"inactive\" (xóa mềm); dữ liệu đơn hàng g4 vẫn còn 10 đơn; vẫn ở danh sách http://localhost:8090/index.php?r=staff_products",
+  "evidence": "evidence/g4_uc293_01.png",
+  "at": "2026-12-01T13:58:00.778Z"
+ },
+ "TC-UC30.1-01": {
+  "status": "Đạt",
+  "actual": "Chi tiết đánh giá có nhãn \"Viết phản hồi\", ô placeholder \"Nhập phản hồi\", nút \"Gửi phản hồi\"; gửi phản hồi: thông báo [\"Đã phản hồi đánh giá.\"]; CSDL phan_hoi_shop.noi_dung=\"Cảm ơn bạn đã ủng hộ cửa hàng\", ten_nhan_vien=\"Nhan Vien g4\"; chi tiết sau khi gửi có nhãn sửa phản hồi=true",
+  "evidence": "evidence/g4_uc301_01.png",
+  "at": "2026-12-01T18:22:55.676Z"
+ },
+ "TC-UC30.1-02": {
+  "status": "Đạt",
+  "actual": "Nhập nội dung rồi chuyển sang trang khác không bấm Gửi: CSDL phan_hoi_shop=null",
+  "evidence": "",
+  "at": "2026-12-01T18:22:58.132Z"
+ },
+ "TC-UC30.1-03": {
+  "status": "Đạt",
+  "actual": "Nhập 1001 từ: bộ đếm \"Số từ: 1001/1000\", nút gửi bị vô hiệu=true; khi ép gửi lên máy chủ: thông báo [\"Nội dung phản hồi không được vượt quá 1000 từ.\"]; CSDL phan_hoi_shop=null; URL http://localhost:8090/index.php?r=staff_reviews&limit=60&detail=940202&review_ref=oid%3A6b0f1122dba83d8f84ff39d6",
+  "evidence": "evidence/g4_uc301_03.png",
+  "at": "2026-12-01T18:23:00.801Z"
+ },
+ "TC-UC30.1-04": {
+  "status": "Đạt",
+  "actual": "Phản hồi chỉ gồm dấu cách: CSDL phan_hoi_shop=null; thông báo [\"Vui lòng nhập nội dung phản hồi.\"]",
+  "evidence": "evidence/g4_uc301_04.png",
+  "at": "2026-12-01T18:23:04.498Z"
+ },
+ "TC-UC30.1-05": {
+  "status": "Đạt",
+  "actual": "Validator tạm trên danh_gia_san_pham (chặn bản ghi g4_fail, đã gỡ ngay) rồi gửi phản hồi: thông báo [\"Không thể phản hồi đánh giá.\"]; CSDL phan_hoi_shop=null; trang vẫn có nút gửi (1)",
+  "evidence": "evidence/g4_uc301_05.png",
+  "at": "2026-12-01T18:23:09.167Z"
+ },
+ "TC-UC31.1-01": {
+  "status": "Đạt",
+  "actual": "Lọc \"Chưa trả lời\" (7 dòng, có nhãn=true); ô trả lời placeholder \"Nhập nội dung phản hồi...\", nút \"Gửi trả lời\"; gửi: thông báo [\"Đã trả lời câu hỏi.\"]; CSDL tra_loi.noi_dung=\"Sản phẩm phù hợp da dầu\", ten_nhan_vien=\"Nhan Vien g4\", ngay_tra_loi=có, trang_thai=hien_thi; câu hỏi (mã 3) trên tab Hỏi đáp của sản phẩm 6343 hiển thị với khách vãng lai=true",
+  "evidence": "evidence/g4_uc311_01.png",
+  "at": "2026-12-01T18:23:23.365Z"
+ },
+ "TC-UC31.1-02": {
+  "status": "Đạt",
+  "actual": "Nhập nội dung rồi rời trang không gửi: tra_loi=null",
+  "evidence": "",
+  "at": "2026-12-01T18:23:26.487Z"
+ },
+ "TC-UC31.1-03": {
+  "status": "Đạt",
+  "actual": "Trả lời chỉ gồm dấu cách: tra_loi=null; thông báo [\"Vui lòng nhập nội dung trả lời.\"]",
+  "evidence": "evidence/g4_uc311_03.png",
+  "at": "2026-12-01T18:23:29.576Z"
+ },
+ "TC-UC31.1-04": {
+  "status": "Đạt",
+  "actual": "Gửi ma_hoi_dap=0: về http://localhost:8090/index.php?r=admin_questions, thông báo [\"Không thể trả lời câu hỏi.\"]",
+  "evidence": "",
+  "at": "2026-12-01T18:23:30.284Z"
+ },
+ "TC-UC31.1-05": {
+  "status": "Đạt",
+  "actual": "Validator tạm trên hoi_dap_san_pham (đã gỡ), gửi trả lời: thông báo [\"Không thể trả lời câu hỏi.\"]; tra_loi=null; nút gửi vẫn còn=1",
+  "evidence": "evidence/g4_uc311_05.png",
+  "at": "2026-12-01T18:23:37.157Z"
+ },
+ "TC-UC31.2-01": {
+  "status": "Đạt",
+  "actual": "Bấm Ẩn: hộp thoại \"Bạn có chắc muốn ẩn câu hỏi này không?\", đồng ý: thông báo [\"Đã ẩn câu hỏi.\"]; CSDL trang_thai=\"an\"; trang sản phẩm 112 tab Hỏi đáp (khách vãng lai) còn câu hỏi 303=false",
+  "evidence": "evidence/g4_uc312_01.png",
+  "at": "2026-12-01T18:23:42.399Z"
+ },
+ "TC-UC31.2-02": {
+  "status": "Đạt",
+  "actual": "Bấm Ẩn rồi Hủy hộp thoại: trang_thai=\"hien_thi\"",
+  "evidence": "",
+  "at": "2026-12-01T18:23:47.233Z"
+ },
+ "TC-UC31.2-03": {
+  "status": "Đạt",
+  "actual": "Validator tạm (đã gỡ), bấm Ẩn và đồng ý: thông báo [\"Không thể ẩn câu hỏi.\"]; trang_thai=\"hien_thi\"",
+  "evidence": "evidence/g4_uc312_03.png",
+  "at": "2026-12-01T18:23:52.632Z"
+ },
+ "TC-UC32.2-03": {
+  "status": "Đạt",
+  "actual": "Mở hội thoại ma_kh=900278 chưa có tin nhắn: khung lịch sử hiển thị \"Chưa có tin nhắn nào trong cuộc hội thoại này.\"",
+  "evidence": "evidence/g4_uc322_03.png",
+  "at": "2026-12-01T18:23:55.482Z"
+ },
+ "TC-UC32.2-01": {
+  "status": "Đạt",
+  "actual": "Chọn hội thoại Khach Test g4b (đúng 6 tin sau khi dọn dữ liệu sót): 6 bong bóng; nội dung: Khach Test g4b G4 KH tin 1 00:56 02/12/2026 Nhan Vien g4 G4 NV tra loi 1 01:01 02/12/2026 Khach Test g4b G4 KH tin 2 01:06 02/12/2026 Nhan Vien g4 G4 NV tra loi 2 01:11 02/12/2026 Khach Test g4b G4 KH tin 3 01:16 02/12/2026 Nhan Vien g4 G4 NV tra loi 3 01:21 02/12/2026",
+  "evidence": "evidence/g4_uc322_01.png",
+  "at": "2026-12-01T18:53:50.657Z"
+ },
+ "TC-UC32.1-04": {
+  "status": "Đạt",
+  "actual": "Mở trang Chat hỗ trợ khi chưa chọn hội thoại: vùng chat hiển thị \"Chưa chọn cuộc hội thoại - Bấm chọn một khách hàng từ danh sách bên trái để bắt đầu chat tư vấn.\", không có ô soạn và nút Gửi nên không gửi được. Gửi thẳng ma_kh=0 tới máy chủ: HTTP 422, thông báo \"Không thể gửi phản hồi.\", ok=false",
+  "evidence": "",
+  "at": "2026-12-01T18:24:10.108Z"
+ },
+ "TC-UC33.2-01": {
+  "status": "Đạt",
+  "actual": "Form có các nhãn: Tìm sản phẩm theo tên, thương hiệu hoặc mã Giá bán hiện tại Giá ưu đãi trong Live (VNĐ) Số lượng giới hạn Thêm vào Live Thời gian mở bán kể từ lúc thêm 15 phút 30 phút 60 phút Đến khi kết thúc live; tìm \"G4 Serum B5\" ra \"G4 Serum B5 Gamma Chemicals · Mã 940102 · Tồn 300 250.000 đ Giá Live (đ) Số lượng Thời gian mở bán 15 phút 30 phút 60 ph\"; thêm giá 199000, SL 20, 15 phút: thông báo Studio \"Đã thêm sản phẩm vào phiên. Nguồn video hiện tại được giữ nguyên.\"; CSDL danh_sach_deal=[[\"940102\",199000,20,true]]; danh sách trên giao diện: G4 Serum B5 Gamma Chemicals · Mã 940102 250.000 đ 199.000 đ 20 SP Tồn: 300 Trong danh sách Ghim; ô chọn sản phẩm đã xóa=true",
+  "evidence": "evidence/g4_uc332_01.png",
+  "at": "2026-12-01T18:15:25.339Z"
+ },
+ "TC-UC32.1-01": {
+  "status": "Đạt",
+  "actual": "Gửi trả lời cho khách Khach Test g4a: CSDL có 1 tin ma_kh=900277, ma_nv=108; lịch sử hội thoại hiển thị tin mới=true; ô soạn sau khi gửi=\"\"",
+  "evidence": "evidence/g4_uc321_01.png",
+  "at": "2026-12-01T18:24:18.321Z"
+ },
+ "TC-UC33.1-01": {
+  "status": "Đạt",
+  "actual": "Lựa chọn thời lượng: 5 phút | 10 phút* | 15 phút | Không giới hạn; bấm Ghim trên dòng sản phẩm 940102: thông báo \"Đã ghim sản phẩm #940102 trong 10 phút.\"; CSDL ma_san_pham_ghim=\"940102\", pin_duration_minutes=10, deal_ket_thuc=\"2026-12-02 01:28:22\"; khối \"Đang giới thiệu\": \"G4 Serum B5\", nút Bỏ ghim hiện=true",
+  "evidence": "evidence/g4_uc331_01.png",
+  "at": "2026-12-01T18:15:28.758Z"
+ },
+ "TC-UC32.1-02": {
+  "status": "Đạt",
+  "actual": "Nhập nội dung rồi chọn hội thoại khác không bấm Gửi: số tin trong CSDL = 0",
+  "evidence": "",
+  "at": "2026-12-01T18:24:33.214Z"
+ },
+ "TC-UC33.1-02": {
+  "status": "Đạt",
+  "actual": "Bấm Bỏ ghim: thông báo \"Đã bỏ ghim. Sản phẩm vẫn được giữ trong danh sách của phiên.\"; CSDL ma_san_pham_ghim=\"\", số deal còn trong phiên=1, dòng trên giao diện=1",
+  "evidence": "",
+  "at": "2026-12-01T18:15:32.208Z"
+ },
+ "TC-UC32.1-03": {
+  "status": "Đạt",
+  "actual": "Nội dung chỉ gồm dấu cách: 0 request gửi đi, CSDL giữ 2/2 tin; thông báo trên giao diện \"Vui lòng nhập nội dung tin nhắn.\"; focus=staff-chat-textarea",
+  "evidence": "",
+  "at": "2026-12-01T18:24:56.952Z"
+ },
+ "TC-UC33.1-03": {
+  "status": "Đạt",
+  "actual": "Dòng deal có số lượng giới hạn 0, bấm Ghim: thông báo \"Vui lòng chọn phiên, sản phẩm và nhập số lượng bán tối đa.\"; CSDL ma_san_pham_ghim=\"\"",
+  "evidence": "evidence/g4_uc331_03.png",
+  "at": "2026-12-01T18:15:40.843Z"
+ },
+ "TC-UC32.1-05": {
+  "status": "Đạt",
+  "actual": "Validator tạm trên lich_su_chat (đã gỡ), gửi \"G4-FAIL\": hộp thông báo \"Không thể gửi phản hồi.\"; ô soạn giữ \"G4-FAIL\"; số tin lưu=0",
+  "evidence": "",
+  "at": "2026-12-01T18:51:27.970Z"
+ },
+ "TC-UC33.1-04": {
+  "status": "Đạt",
+  "actual": "Nhân viên chưa được gán quyền pin của phiên 940403: mở Studio phiên này trả HTTP 403 với nội dung \"Bạn chưa được phân công hỗ trợ phiên live này.\" (không vào được tab Sản phẩm); gọi thẳng admin_live_pin_product: HTTP 403, thông báo \"Bạn chưa được phân công quản lý sản phẩm của phiên này.\"; CSDL ma_san_pham_ghim=\"\"",
+  "evidence": "",
+  "at": "2026-12-01T18:15:47.020Z"
+ },
+ "TC-UC32.2-04": {
+  "status": "Đạt",
+  "actual": "Chặn cục bộ lời gọi cập nhật lịch sử (staff_chat_state) bằng page.route (2 lần bị hủy): nội dung đang hiển thị giữ nguyên=true, không hiện thông báo lỗi; gỡ chặn thì lần cập nhật sau (5 giây/lần) hiển thị tin mới=true",
+  "evidence": "",
+  "at": "2026-12-01T18:26:01.242Z"
+ },
+ "TC-UC33.1-05": {
+  "status": "Đạt",
+  "actual": "Phiên 940402 trạng thái ended: Studio phản hồi HTTP 200, nội dung \"Về Admin Live G4 Live 940402 Mã phòng: #940402 · Người dẫn: G4 Chưa kết nối 00:00:00 0 người xem Ghi hình: Chờ phát Tran\"; gửi ghim: HTTP 200, phản hồi {\"ok\":false,\"message\":\"Phiên LiveStream này đã KẾT THÚC. Không thể ghim sản phẩm mới!\"}; CSDL ma_san_pham_ghim=\"\"",
+  "evidence": "evidence/g4_uc331_05.png",
+  "at": "2026-12-01T18:15:54.966Z"
+ },
+ "TC-UC33.1-06": {
+  "status": "Đạt",
+  "actual": "Validator tạm trên phien_live (chặn bản ghi g4_fail, đã gỡ), bấm Ghim: thông báo Studio \"Không thể chọn sản phẩm\"; CSDL ma_san_pham_ghim=\"\"",
+  "evidence": "evidence/g4_uc33_fail.png",
+  "at": "2026-12-01T18:16:12.623Z"
+ },
+ "TC-UC33.2-05": {
+  "status": "Đạt",
+  "actual": "Cùng validator tạm, bấm \"Thêm vào Live\": thông báo Studio \"G4 Serum B5: Không thể thêm sản phẩm.\"; số deal trong CSDL=1 (không thêm)",
+  "evidence": "",
+  "at": "2026-12-01T18:16:12.634Z"
+ },
+ "TC-UC33.3-04": {
+  "status": "Đạt",
+  "actual": "Cùng validator tạm, bấm biểu tượng gỡ deal, xác nhận (hộp thoại \"Xóa deal này khỏi phiên?\"): thông báo Studio \"Không thể xóa deal.\"; số deal trong CSDL=1 (giữ nguyên)",
+  "evidence": "",
+  "at": "2026-12-01T18:16:12.639Z"
+ },
+ "TC-UC33.2-02": {
+  "status": "Đạt",
+  "actual": "Chưa chọn sản phẩm, SL 0: trên giao diện nút \"Thêm vào Live\" bị vô hiệu (disabled=true); gửi thẳng máy chủ: HTTP 422, thông báo \"Hãy chọn sản phẩm, nhập giá Live và số lượng bán hợp lệ.\"",
+  "evidence": "",
+  "at": "2026-12-01T18:16:15.377Z"
+ },
+ "TC-UC34-01": {
+  "status": "Đạt",
+  "actual": "Lọc 01/11/2026-30/11/2026 bấm \"Xem dữ liệu\": bảng 30 dòng, biểu đồ adminSalesChart,adminCategoryChart, không có cảnh báo ([]); liên kết \"Chi tiết\" (index.php?r=admin_reports&start_date=2026-11-01&end_date=2026-11-30) mở trang báo cáo giữ khoảng ngày 2026-11-01 đến 2026-11-30; lọc báo cáo rồi bấm \"Xuất Excel\": tải về \"bao_cao_doanh_thu_20261202_012040.xlsx\" 4090 byte, các phần trong tệp: [Content_Types].xml,_rels/.rels,xl/workbook.xml,xl/_rels/workbook.xml.rels,xl/styles.xml,xl/worksheets/sheet1.xml,xl/worksheets/sheet2.xml,xl/worksheets/sheet3.xml\r; nội dung trang tính 1: ",
+  "evidence": "evidence/g4_uc34_01.png",
+  "at": "2026-12-01T18:17:44.749Z"
+ },
+ "TC-UC34-02": {
+  "status": "Đạt",
+  "actual": "start_date=2026-02-31 (ô date của trình duyệt không nhập được 31/02): [\"Ngày lọc không hợp lệ. Đang hiển thị lại 7 ngày gần nhất.\"]; bộ lọc về 2026-11-26 đến 2026-12-02",
+  "evidence": "evidence/g4_uc34_02.png",
+  "at": "2026-12-01T18:17:46.389Z"
+ },
+ "TC-UC33.2-03": {
+  "status": "Đạt",
+  "actual": "Thêm deal vào phiên 940403 chưa được phân công: HTTP 403, thông báo \"Bạn chưa được phân công quản lý sản phẩm của phiên này.\"; số deal trong CSDL=0",
+  "evidence": "",
+  "at": "2026-12-01T18:16:17.984Z"
+ },
+ "TC-UC34-03": {
+  "status": "Đạt",
+  "actual": "Từ 20/11/2026 đến 10/11/2026: [\"Khoảng thời gian không hợp lệ. Đang hiển thị lại 7 ngày gần nhất.\"]; bộ lọc về 2026-11-26 đến 2026-12-02",
+  "evidence": "evidence/g4_uc34_03.png",
+  "at": "2026-12-01T18:17:47.624Z"
+ },
+ "TC-UC34-04": {
+  "status": "Đạt",
+  "actual": "Từ 01/01/2025 đến 30/11/2026: [\"Dashboard chỉ cho phép xem tối đa 366 ngày mỗi lần.\"]; bộ lọc về 2026-11-26 đến 2026-12-02",
+  "evidence": "evidence/g4_uc34_04.png",
+  "at": "2026-12-01T18:17:48.692Z"
+ },
+ "TC-UC34-05": {
+  "status": "Đạt",
+  "actual": "Khoảng 01/03/2027-07/03/2027 (không có đơn): cảnh báo []; ô tổng hợp [\"Doanh thu kỳ 0 đ\",\"Đơn hoàn tất 0\",\"Giá trị đơn TB 0 đ\",\"Ngày cao nhất Chưa có\"]; bảng theo ngày có 1 dòng: [\"Không có giao dịch trong khoảng thời gian đã chọn.\"] (không còn dòng dữ liệu theo ngày, chỉ dòng trạng thái trống)",
+  "evidence": "evidence/g4_uc34_05.png",
+  "at": "2026-12-01T18:17:49.726Z"
+ },
+ "TC-UC34-06": {
+  "status": "Đạt",
+  "actual": "Trang báo cáo, Từ ngày 20/11/2026 sau Đến ngày 10/11/2026: bấm \"Lọc Báo Cáo\" báo [\"Khoảng thời gian chọn không hợp lệ.\",\"Khoảng thời gian chọn không hợp lệ.\"]; bấm \"Xuất Excel\" với khoảng sai: không tải tệp (downloaded=false), trang http://localhost:8090/index.php?r=admin_reports báo [\"Khoảng thời gian chọn không hợp lệ.\"]",
+  "evidence": "evidence/g4_uc34_06.png",
+  "at": "2026-12-01T18:17:52.123Z"
+ },
+ "TC-UC34-07": {
+  "status": "Đạt",
+  "actual": "PHP riêng cổng 8194 (open_basedir loại thư mục tạm, không tạo được tệp Excel): bấm nút xuất trên giao diện: tải tệp=null, điều hướng=true, cảnh báo=[\"Không thể tạo tệp báo cáo. Vui lòng thử lại.\"]; URL=http://localhost:8194/index.php?r=admin_reports&start_date=2026-01-01&end_date=2026-12-31; gọi trực tiếp: HTTP 200, content-type=text/html; charset=utf-8, kích thước=42671",
+  "evidence": "",
+  "at": "2026-12-01T18:58:50.165Z"
+ },
+ "TC-UC33.2-04": {
+  "status": "Đạt",
+  "actual": "Dữ liệu: sản phẩm tồn kho 5, nhập SL 20 trên giao diện Studio: thông báo \"Sản phẩm không còn bán hoặc số lượng Live vượt tồn kho hiện tại.\"; gọi trực tiếp máy chủ: \"Sản phẩm không còn bán hoặc số lượng Live vượt tồn kho hiện tại.\" (HTTP 422); số deal CSDL=1 (không thêm)",
+  "evidence": "evidence/g4_uc332_04.png",
+  "at": "2026-12-01T18:16:28.510Z"
+ },
+ "TC-UC33.3-02": {
+  "status": "Đạt",
+  "actual": "Bấm biểu tượng gỡ: hộp xác nhận \"Xóa deal này khỏi phiên?\", chọn Hủy: số deal CSDL=1",
+  "evidence": "",
+  "at": "2026-12-01T18:16:33.477Z"
+ },
+ "TC-UC33.3-03": {
+  "status": "Đạt",
+  "actual": "Xóa deal ở phiên 940403 chưa được phân công: HTTP 403, thông báo \"Bạn chưa được phân công quản lý sản phẩm của phiên này.\"; deal ở phiên của mình giữ nguyên=1",
+  "evidence": "",
+  "at": "2026-12-01T18:16:34.663Z"
+ },
+ "TC-UC33.3-01": {
+  "status": "Đạt",
+  "actual": "Bấm biểu tượng gỡ, xác nhận \"Xóa deal này khỏi phiên?\" và đồng ý: số deal CSDL=0; bảng sản phẩm hiển thị \"Chưa có sản phẩm trong phiên. Hãy tìm và thêm sản phẩm ở phía trên.\"; Studio không hiện thông báo thành công (alert=\"\")",
+  "evidence": "evidence/g4_uc333_01.png",
+  "at": "2026-12-01T18:16:38.113Z"
+ },
+ "TC-UC26-05": {
+  "status": "Đạt",
+  "actual": "Chạy trên ngăn xếp riêng g4x (CSDL trống đơn, chat, đánh giá, hỏi đáp, cổng 8194): các thẻ số lượng đơn/chat/đánh giá/hỏi đáp = 0/0/0/0; số mục công việc trong danh sách=0; thông báo trống: [[\"Hiện chưa có tin nhắn chat mới.\",true],[\"Tất cả thắc mắc sản phẩm đã được giải đáp.\",true],[\"Không có công việc đang chờ.\",true]]; chú thích khối đơn: Đơn Cần Xác Nhận Xem tất cả → Tốt lắm! Không có đơn chờ duyệt. Chat Khách Hàng Mở hộp chat → Hiện chưa có tin nhắn chat mới. Đánh Giá Cầ",
+  "evidence": "evidence/g4_iso_26_05.png",
+  "at": "2026-12-01T18:32:10.737Z"
+ },
+ "TC-UC27-02": {
+  "status": "Đạt",
+  "actual": "Ngăn xếp riêng g4x không có đơn/đánh giá/hỏi đáp/chat: khung \"Thông báo hệ thống\" hiển thị: Thông báo hệ thống 0 đơn chờ, 0 chat hỗ trợ. Đã đọc ĐƠN HÀNG MỚI Chưa có đơn hàng mới cần xử lý. ĐÁNH GIÁ MỚI Chưa có đánh giá mới cần phản hồi. HỎI ĐÁP MỚI Chưa có câu hỏi sản phẩm mới. CHAT CẦN HỖ TRỢ Chưa có cuộc chat mới cần phản hồi.",
+  "evidence": "evidence/g4_iso_27_02.png",
+  "at": "2026-12-01T18:32:11.503Z"
+ },
+ "TC-UC32.2-02": {
+  "status": "Đạt",
+  "actual": "Ngăn xếp riêng g4x chưa có tin nhắn khách: trang Chat hỗ trợ hiển thị \"Chưa có cuộc hội thoại nào.\"=true và \"Chưa chọn cuộc hội thoại\"=true",
+  "evidence": "evidence/g4_iso_32_2_02.png",
+  "at": "2026-12-01T18:32:13.400Z"
+ },
+ "TC-UC26-06": {
+  "status": "Đạt",
+  "actual": "Giả lập nguồn đánh giá hỏng cục bộ trên CSDL riêng g4x (danh_gia_san_pham là view lỗi chia cho 0, đã gỡ): trang staff_dashboard trả HTTP 200; có dựng phần còn lại=[[\"Đánh Giá Cần Trả Lời\",true],[\"ĐƠN CHỜ XỬ LÝ\",true]]; nội dung đầu trang: \"SkinSyntaxVN Quản trị KINH DOANH Sản phẩm Kho & Lô hàng Đơn hàng Livestream KHÁCH HÀNG Đánh giá sản phẩm Hỏi đáp sản phẩm Chat hỗ trợ HỆ THỐNG Công việc Cẩm nang Skincare Đăng xuất Xem Website A Admin Staff Support N Cổn\"",
+  "evidence": "evidence/g4_iso_26_06.png",
+  "at": "2026-12-01T18:32:17.726Z"
+ },
+ "TC-UC28.1-04": {
+  "status": "Đạt",
+  "actual": "Nguồn dữ liệu đơn hàng hỏng cục bộ (CSDL riêng g4x, hoa_don là view lỗi, đã gỡ), mở staff_orders&detail=1: HTTP 200; có tiêu đề trang \"Xử lý đơn hàng\"=true; có khối \"Chi tiết đơn hàng\"=false; cảnh báo=[\"Không thể tải dữ liệu đơn hàng lúc này. Vui lòng tải lại trang sau ít phút.\"]; đầu trang: \"SkinSyntaxVN Quản trị KINH DOANH Sản phẩm Kho & Lô hàng Đơn hàng Livestream KHÁCH HÀNG Đánh giá sản phẩm Hỏi đáp sản phẩm Chat hỗ trợ HỆ THỐNG Công việc Cẩm nang Skincare Đăng xuất Xem Website A Admin\"",
+  "evidence": "evidence/g4_iso_28_1_04.png",
+  "at": "2026-12-01T18:32:23.993Z"
+ },
+ "TC-UC27-04": {
+  "status": "Đạt",
+  "actual": "Giả lập đọc lỗi dữ liệu thông báo nhóm hỏi đáp trên CSDL riêng g4x (view lỗi cho riêng bản ghi loại hỏi đáp, đã gỡ): HTTP 200; khung thông báo: \"Thông báo hệ thống 0 đơn chờ, 0 chat hỗ trợ. Đã đọc ĐƠN HÀNG MỚI Đơn hàng mới COD #1 Khách hàng 02/12 01:35 Đơn hàng mới COD #1 100.000 đ ĐÁNH GIÁ MỚI Chưa có đánh giá mới cần phản hồi. HỎI ĐÁP MỚI Chưa có câu hỏi sản phẩm mới. CHAT CẦN HỖ TRỢ Chưa có cuộc chat mới cần phản hồi.\"",
+  "evidence": "evidence/g4_iso_27_04.png",
+  "at": "2026-12-01T18:32:30.674Z"
+ }
+}

@@ -1,6 +1,6 @@
 # Bàn giao hình vẽ báo cáo khóa luận SkinSyntaxVN
 
-Thư mục này chứa toàn bộ 293 hình trong file báo cáo `report/khoa-luan/KLTN_BaoCao_8Chuong.docx`, chia theo loại hình. Mỗi hình được đặt tên theo đúng số hình trong báo cáo, nên muốn sửa Hình 3.25 chỉ cần tìm file bắt đầu bằng `Hinh_3.25_`.
+Thư mục này chứa toàn bộ 311 hình trong file báo cáo `report/khoa-luan/KLTN_BaoCao_8Chuong_V9.docx`, chia theo loại hình. Mỗi hình được đặt tên theo đúng số hình trong báo cáo, nên muốn sửa Hình 3.25 chỉ cần tìm file bắt đầu bằng `Hinh_3.25_`.
 
 ## Cách tìm một hình
 
@@ -11,16 +11,18 @@ Thư mục này chứa toàn bộ 293 hình trong file báo cáo `report/khoa-lu
 
 | Thư mục | Nội dung | Định dạng |
 |---|---|---|
-| `01_SoDo_UseCase` | Sơ đồ use case tổng quát (Hình 3.1) và 4 sơ đồ phân rã (Hình 3.2 đến 3.5) | PNG, SVG, DRAWIO |
-| `02_SoDo_Activity_QuyTrinh` | Sơ đồ activity của quy trình: mua hàng có tư vấn (1.7), quét nhãn (2.3), bốn quy trình ở mục 3.4 (3.6 đến 3.9), CI/CD (6.10) | PNG, SVG |
-| `03_SoDo_Activity_UseCase` | 46 sơ đồ activity của từng use case (Hình 3.10 đến 3.55) | PNG, SVG |
-| `04_SoDo_TuanTu` | 84 sơ đồ tuần tự của use case và use case con (chương 4), kèm 2 file draw.io tổng hợp | PNG, SVG, DRAWIO |
-| `05_ThietKe_GiaoDien` | 84 bản thiết kế giao diện (chương 4) | PNG, SVG |
-| `06_SoDo_LyThuyet_KienTruc` | Sơ đồ lý thuyết và kiến trúc: phân loại gợi ý, RAG, đồ thị tri thức, chatbot, đa agent, MVC, BFF, kiến trúc tổng thể, triển khai, lược đồ dữ liệu | PNG, một phần có SVG |
+| `01_SoDo_UseCase` | Sơ đồ use case tổng quát (Hình 3.7) và 4 sơ đồ phân rã (Hình 3.8 đến 3.11) | PNG, SVG, DRAWIO |
+| `02_SoDo_Activity_QuyTrinh` | Sơ đồ activity của quy trình: mua hàng có tư vấn (1.2), các quy trình ở chương 3, quét nhãn (5.4), CI/CD | PNG, SVG |
+| `03_SoDo_Activity_UseCase` | 82 sơ đồ activity (chương 3): 27 use case thường và 55 use case con của các use case "Quản lý", mỗi use case con một sơ đồ riêng | PNG, SVG |
+| `04_SoDo_Sequence` | 82 sơ đồ sequence của use case và use case con (chương 4) | PNG, SVG, DRAWIO |
+| `05_ThietKe_GiaoDien` | 82 bản thiết kế giao diện (chương 4) | PNG, SVG |
+| `06_SoDo_LyThuyet_KienTruc` | Sơ đồ chức năng (1.1), sơ đồ lý thuyết (2.1 đến 2.4), kiến trúc và triển khai | PNG, SVG, DRAWIO |
 | `07_AnhChupManHinh` | Ảnh chụp màn hình website, Neo4j, MongoDB Atlas | PNG |
-| `08_BieuDo_KhaoSat` | Biểu đồ kết quả khảo sát Google Form (chương 1 và Phụ lục A) | PNG |
+| `08_BieuDo_KhaoSat` | Biểu đồ khảo sát Google Form (Hình 3.1 đến 3.5 và Phụ lục A) | PNG |
 | `09_BieuDo_ThucNghiem` | Biểu đồ kết quả thực nghiệm (Hình 7.1 đến 7.3) | PNG |
-| `99_MaNguon_VeHinh` | Script Python đã dùng để vẽ các sơ đồ, dùng khi muốn vẽ lại hàng loạt | PY |
+| `10_SoDo_Domain_CSDL` | Sơ đồ domain và sơ đồ CSDL: 1 tổng thể và 11 phân rã mỗi loại (Hình 4.86 đến 4.109). File `SoDo_Domain_DayDu.drawio` và `SoDo_CSDL_DayDu.drawio` gom đủ các trang | PNG, SVG, DRAWIO |
+| `98_KhongDungTrongV9` | Hình của bản cũ không còn dùng trong V9 | PNG, SVG |
+| `99_MaNguon_VeHinh` | Script Python đã dùng để vẽ các sơ đồ | PY |
 
 ## Cách sửa từng loại file
 
@@ -41,15 +43,19 @@ Thư mục này chứa toàn bộ 293 hình trong file báo cáo `report/khoa-lu
 
 ## Quy ước màu và kiểu vẽ
 
-- Các sơ đồ dùng nền ô xanh biển `#7ACFF4`, viền `#2C5F7C`, chữ đen, phông Arial.
-- Sơ đồ activity có 2 làn: bên trái là tác nhân, bên phải là Hệ thống. Hình thoi là điểm rẽ nhánh, ô bên cạnh ghi "Nếu …: báo …", mũi tên quay về chỉ bước mà luồng tiếp tục.
-- Sơ đồ use case dùng nền xanh `#7FCCEF`.
+- Các sơ đồ dùng nền ô trắng, viền xám đậm `#333333`, chữ đen, phông Arial.
+- Sơ đồ activity theo ký hiệu UML: có 2 làn (tác nhân và Hệ thống), đúng 1 trạng thái bắt đầu và 1 trạng thái kết thúc. Hình thoi để trống, mọi nhánh ra ghi điều kiện trong ngoặc vuông `[ ]`. Chỗ nhiều luồng hội tụ đi qua merge node (hình thoi rỗng). Ô hành động ghi rõ chủ ngữ ("Khách hàng chọn…", "Hệ thống hiển thị…").
+- Sơ đồ activity dài được tách thành nhiều ảnh `_phan1`, `_phan2`…; các phần nối với nhau bằng connector tròn ghi chữ cái (A, B…). Trạng thái bắt đầu nằm ở phần đầu, trạng thái kết thúc nằm ở phần cuối.
 
 ## Vẽ lại hàng loạt bằng script (khi đặc tả thay đổi)
 
 Các script nằm trong `99_MaNguon_VeHinh` và cần Python 3 với thư viện `matplotlib`, `pillow`, `python-docx`.
 
-- `gen_activity.py`: sinh 46 sơ đồ activity từ file JSON đặc tả use case.
+- `gen_activity.py`: sinh 45 sơ đồ activity từ file JSON đặc tả use case (`specs_act.json`).
+- `gen_activity_con.py`: sinh sơ đồ activity riêng cho từng use case con (UC12.1, UC12.2...).
+- `gen_quytrinh.py`: sinh 7 sơ đồ activity quy trình (Hình 1.2, 3.12 đến 3.15, 5.4, 6.10).
+- `kiemtra_activity.py`: kiểm tra tự động số trạng thái bắt đầu, kết thúc, điều kiện nhánh, merge node và nhãn bị chồng.
+- `svg2png.py`: chuyển SVG sang PNG bằng Chrome.
 - `figs.py`, `figs2.py`, `fig_vlm.py`, `fig_cicd.py`: vẽ các sơ đồ quy trình và kiến trúc; dùng chung bộ vẽ `diagram.py`.
 - `usecase/*.py`: sinh sơ đồ use case dạng `.drawio` và `.svg`.
 - `pil/*.py`: các sơ đồ vẽ bằng thư viện Pillow (mô hình đa agent, MVC, luồng RAG...).

@@ -1,7 +1,7 @@
 # Hình 5.x: luồng RAG của chatbot (nhánh legacy)
 import sys
 exec(open("bff.py", encoding="utf-8").read().split("# Trình duyệt")[0].replace("W, H = 2460, 1460", "W, H = 2460, 1000"))
-PALE = "#7ACFF4"
+PALE = "#FFFFFF"
 def b(x, y, w, h, t, lines, fill="white"):
     box(x, y, w, h, t, lines, fill=fill, ts=29, ls=24)
 # hàng trên: truy xuất

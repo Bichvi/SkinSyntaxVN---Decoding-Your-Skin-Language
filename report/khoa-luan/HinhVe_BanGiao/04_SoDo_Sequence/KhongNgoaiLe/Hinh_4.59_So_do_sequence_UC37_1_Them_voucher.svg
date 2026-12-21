@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1318" height="1315" viewBox="0 0 1318 1315">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="398.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Quản trị viên rời khỏi</text>
+<text x="16.0" y="411.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">biểu mẫu mà không lưu]</text>
+<line x1="10.0" y1="439.0" x2="1298.0" y2="439.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="455.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="24.0" y="654.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Mã hoặc tên voucher bị bỏ</text>
+<text x="24.0" y="667.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">trống, hoặc mã có ký tự</text>
+<text x="24.0" y="680.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">không hợp lệ]</text>
+<line x1="18.0" y1="695.0" x2="1290.0" y2="695.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="711.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Giá trị giảm không hợp</text>
+<text x="24.0" y="724.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">lệ]</text>
+<line x1="18.0" y1="767.0" x2="1290.0" y2="767.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="783.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngày bắt đầu sau ngày kết</text>
+<text x="24.0" y="796.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">thúc]</text>
+<line x1="18.0" y1="855.0" x2="1290.0" y2="855.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="871.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Mã voucher đã tồn tại]</text>
+<line x1="18.0" y1="927.0" x2="1290.0" y2="927.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="943.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="18.0" y="623.0" width="1272.0" height="541.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="18.0,623.0 62.0,623.0 62.0,634.0 55.0,641.0 18.0,641.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="24.0" y="636.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="10.0" y="367.0" width="1288.0" height="815.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,367.0 54.0,367.0 54.0,378.0 47.0,385.0 10.0,385.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="380.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="188.0" y1="135.0" x2="188.0" y2="1212.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="423.0" y1="135.0" x2="423.0" y2="1212.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="658.0" y1="135.0" x2="658.0" y2="1212.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="943.0" y1="135.0" x2="943.0" y2="1212.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1213.0" y1="135.0" x2="1213.0" y2="1212.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="184.0" y="150.0" width="8.0" height="994.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="419.0" y="162.0" width="8.0" height="79.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="654.0" y="150.0" width="8.0" height="994.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="939.0" y="150.0" width="8.0" height="994.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1209.0" y="1028.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="188.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="188.0" y1="45.0" x2="188.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="171.0" y1="55.0" x2="205.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="188.0" y1="73.0" x2="173.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="188.0" y1="73.0" x2="203.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="188.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Quản trị viên</text>
+<ellipse cx="435.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="385.0" y1="34.0" x2="385.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="385.0" y1="55.0" x2="416.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="423.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_QuanLyVoucher</text>
+<ellipse cx="670.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="620.0" y1="34.0" x2="620.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="620.0" y1="55.0" x2="651.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="658.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_ThemVoucher</text>
+<ellipse cx="943.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="937.8" y1="30.9" x2="945.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="937.8" y1="30.9" x2="948.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="943.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlVoucher</text>
+<ellipse cx="1213.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="1171.0" y1="76.0" x2="1255.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="1213.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eVoucher</text>
+<line x1="188.0" y1="174.0" x2="423.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="423.0,174.0 415.8,177.5 415.8,170.5" fill="#222222"/>
+<text x="305.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Chọn “Thêm voucher”</text>
+<line x1="423.0" y1="229.0" x2="658.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,229.0 650.8,232.5 650.8,225.5" fill="#222222"/>
+<text x="540.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: moGDThemVoucher()</text>
+<line x1="663.0" y1="284.0" x2="706.0" y2="284.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="706.0" y1="284.0" x2="706.0" y2="299.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="706.0" y1="299.0" x2="663.0" y2="299.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="663.0,299.0 670.2,295.5 670.2,302.5" fill="#222222"/>
+<text x="666.0" y="262.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">2. hienThiBieuMauVoucher(*)</text>
+<line x1="188.0" y1="339.0" x2="658.0" y2="339.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,339.0 650.8,342.5 650.8,335.5" fill="#222222"/>
+<text x="423.0" y="317.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3. Nhập thông tin voucher</text>
+<line x1="943.0" y1="413.0" x2="658.0" y2="413.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,413.0 665.2,409.5 665.2,416.5" fill="#222222"/>
+<text x="800.5" y="391.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1: giuNguyenDuLieu()</text>
+<line x1="188.0" y1="485.0" x2="658.0" y2="485.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,485.0 650.8,488.5 650.8,481.5" fill="#222222"/>
+<text x="423.0" y="463.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4. Nhấn “Thêm voucher”</text>
+<line x1="658.0" y1="540.0" x2="943.0" y2="540.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="943.0,540.0 935.8,543.5 935.8,536.5" fill="#222222"/>
+<text x="800.5" y="518.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.1: guiThongTinVoucher(thongTin)</text>
+<line x1="948.0" y1="595.0" x2="991.0" y2="595.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="991.0" y1="595.0" x2="991.0" y2="610.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="991.0" y1="610.0" x2="948.0" y2="610.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="948.0,610.0 955.2,606.5 955.2,613.5" fill="#222222"/>
+<text x="951.0" y="573.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">5. kiemTraThongTinVoucher(thongTin)</text>
+<line x1="943.0" y1="669.0" x2="658.0" y2="669.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,669.0 665.2,665.5 665.2,672.5" fill="#222222"/>
+<text x="800.5" y="647.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.1: showErrorMessage(thongBao**)</text>
+<line x1="943.0" y1="741.0" x2="658.0" y2="741.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,741.0 665.2,737.5 665.2,744.5" fill="#222222"/>
+<text x="800.5" y="719.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2: showErrorMessage(thongBao***)</text>
+<line x1="943.0" y1="829.0" x2="658.0" y2="829.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,829.0 665.2,825.5 665.2,832.5" fill="#222222"/>
+<text x="800.5" y="791.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.3: showErrorMessage(&quot;Thời gian bắt đầu</text>
+<text x="800.5" y="807.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">phải sớm hơn hoặc bằng thời gian kết</text>
+<text x="800.5" y="823.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">thúc.&quot;)</text>
+<line x1="943.0" y1="901.0" x2="658.0" y2="901.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,901.0 665.2,897.5 665.2,904.5" fill="#222222"/>
+<text x="800.5" y="879.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.4: showErrorMessage(&quot;Mã voucher đã tồn</text>
+<text x="800.5" y="895.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">tại.&quot;)</text>
+<line x1="948.0" y1="973.0" x2="991.0" y2="973.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="991.0" y1="973.0" x2="991.0" y2="988.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="991.0" y1="988.0" x2="948.0" y2="988.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="948.0,988.0 955.2,984.5 955.2,991.5" fill="#222222"/>
+<text x="951.0" y="951.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">6. luuVoucher(thongTin)</text>
+<line x1="943.0" y1="1028.0" x2="1213.0" y2="1028.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1213.0,1028.0 1205.8,1031.5 1205.8,1024.5" fill="#222222"/>
+<text x="1078.0" y="1006.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6.1: themVoucher(duLieu)</text>
+<line x1="1213.0" y1="1083.0" x2="943.0" y2="1083.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="943.0,1083.0 950.2,1079.5 950.2,1086.5" fill="#222222"/>
+<text x="1078.0" y="1061.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6.2: traVeKetQua(ketQua)</text>
+<line x1="943.0" y1="1138.0" x2="658.0" y2="1138.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="658.0,1138.0 665.2,1134.5 665.2,1141.5" fill="#222222"/>
+<text x="800.5" y="1116.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">7. showSuccessMessage(&quot;Đã lưu voucher.&quot;)</text>
+<polygon points="24,1224 1278,1224 1294,1240 1294,1290 24,1290" fill="#CFEAF8" stroke="#2C5F7C" stroke-width="1.2"/>
+<polyline points="1278,1224 1278,1240 1294,1240" fill="none" stroke="#2C5F7C" stroke-width="1.2"/>
+<text x="34.0" y="1244.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(*) Hiển thị biểu mẫu voucher trống gồm ma_code, ten_voucher, mo_ta, loai_giam, gia_tri_giam, gia_tri_don_toi_thieu, giam_toi_da, so_luong, trang_thai, ngay_bat_dau và ngay_ket_thuc</text>
+<text x="34.0" y="1260.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(**) thongBao: &quot;Mã voucher và tên voucher là bắt buộc.&quot;, &quot;Mã voucher chỉ được chứa chữ in hoa, số, dấu gạch ngang hoặc gạch dưới.&quot;</text>
+<text x="34.0" y="1276.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(***) thongBao: &quot;Giá trị giảm phải lớn hơn 0.&quot;, &quot;Voucher theo phần trăm chỉ được từ 1 đến 100.&quot;</text>
+</svg>

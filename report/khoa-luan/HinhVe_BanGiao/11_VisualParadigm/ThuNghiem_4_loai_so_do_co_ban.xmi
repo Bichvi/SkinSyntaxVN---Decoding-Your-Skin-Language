@@ -1,0 +1,3970 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xmi:XMI xmi:version="2.1" xmlns:uml="http://schema.omg.org/spec/UML/2.0" xmlns:xmi="http://schema.omg.org/spec/XMI/2.1">
+	<xmi:Documentation exporter="Visual Paradigm for UML" exporterVersion="7.0.1">
+		<xmi:Extension extender="Visual Paradigm for UML">
+			<nickname exportedFromDifferentName="false"/>
+		</xmi:Extension>
+	</xmi:Documentation>
+	<xmi:Extension extender="Visual Paradigm for UML">
+		<projectProperties>
+			<projectProperty name="author"/>
+			<projectProperty name="company" value=""/>
+			<projectProperty name="description"/>
+		</projectProperties>
+		<ProjectOptions>
+			<IDPositionRotation>
+				<Positions/>
+				<Positions/>
+			</IDPositionRotation>
+			<CodeSyncOptions addImportInsteadOfQualifiedName="true" autoRealizeInterface="false" braceOnAnnotationTypeDeclaration="\u0000" braceOnClassDeclaration="\u0000" braceOnConstructorDeclaration="\u0000" braceOnEnumDeclaration="\u0000" braceOnMethodDeclaration="\u0000" collectionType="\u0001" commitCodeSynchronizationPathsSetting="false" dataTypeForAssociationCollectionType="java.util.Collection" defaultAttributeType="int" defaultOperationReturnType="void" defaultParameterType="int" generateAnnotationInCodeConvention="true" generateAnnotationOn="\u0000" generatePreAndPostCondition="\u0000" getterTemplate="return this.{attribute};" importQualifiedNameForReferenceType="false" indentationPolicy="\u0000" indentationSize="1" linesAfterImportDeclaration="1" linesAfterPackageDeclaration="1" linesBeforeDiffKindDeclaration="1" linesBeforeFieldDeclaration="0" linesBeforeFirstDeclaration="1" linesBeforeImportDeclaration="1" linesBeforeInnerTypeDeclaration="2" linesBeforeMethodDeclaration="1" linesBeforePackageDeclaration="0" linesInEmptyBody="1" operationTemplate="throw new UnsupportedOperationException();" removeMethodBodyAfterChangedToAbstractMethod="true" reverseGetterSetter="0" reverseInterfaceGetterSetterAsAssociation="true" setterTemplate="this.{attribute} = {parameter};" textFileEncoding="UTF-8" textFileEncodingUseSystemDefault="true" useIsPrefixForReturnBooleanGetters="true" usingJavaGenericsToDefineTypeInReturnedCollection="true"/>
+			<LanguageDataType/>
+			<DiagramOptions activityDiagramControlFlowDisplayOption="\u0000" activityDiagramShowActionCallBehaviorOption="\u0000" activityDiagramShowObjectNodeType="true" activityDiagramShowPartitionHandle="\u0000" addDataStoresExtEntitiesToDecomposedDFD="\u0002" alignColumnProperties="true" alignToGrid="true" autoGenerateRoleName="false" autoSetAttributeType="true" autoSetColumnType="true" autoSyncRoleName="true" bpdAutoStretchPools="true" bpdConnectGatewayWithFlowObjectInDifferentPool="\u0000" bpdDefaultConnectionPointStyle="\u0001" bpdDefaultConnectorStyle="\u0005" bpdDhowIdOption="\u0000" bpdShowActivitiesTypeIcon="true" businessProcessDiagramDefaultLanguage="English" classVisibilityStyle="\u0001" connectorLabelOrientation="\u0000" createOneMessagePerDirection="true" decisionMergeNodeConnectionPointStyle="\u0000" defaultAssociationEndNavigable="\u0001" defaultAssociationEndVisibility="\u0000" defaultAssociationShowFromMultiplicity="true" defaultAssociationShowFromRoleName="true" defaultAssociationShowFromRoleVisibility="true" defaultAssociationShowStereotypes="true" defaultAssociationShowToMultiplicity="true" defaultAssociationShowToRoleName="true" defaultAssociationShowToRoleVisibility="true" defaultAttributeMultiplicity="false" defaultAttributeType="" defaultAttributeVisibility="\u0001" defaultClassAttributeMultiplicity="" defaultClassAttributeMultiplicityOrdered="false" defaultClassAttributeMultiplicityUnique="true" defaultClassInterfaceBall="false" defaultClassVisibility="\u0004" defaultColumnType="integer(10)" defaultConnectionPointStyle="\u0000" defaultConnectorStyle="\u0001" defaultDiagramBackground="Cr:255,255,255,255" defaultDisplayAsRobustnessAnalysisIcon="true" defaultDisplayAsRobustnessAnalysisIconInSequenceDiagram="true" defaultDisplayAsStereotypeIcon="false" defaultFontColor="Cr:0,0,0,255" defaultGenDiagramTypeFromScenario="\u0000" defaultHtmlDocFontColor="Cr:0,0,0,255" defaultLineJumps="\u0000" defaultOperationVisibility="\u0004" defaultParameterDirection="\u0002" defaultShowAttributeInitialValue="true" defaultShowAttributeOption="\u0001" defaultShowClassMemberStereotype="true" defaultShowDirection="true" defaultShowMultiplicityConstraints="false" defaultShowOperationOption="\u0001" defaultShowOperationSignature="true" defaultShowOrderedMultiplicityConstraint="false" defaultShowOwner="false" defaultShowTemplateParameter="true" defaultShowTypeOption="\u0001" defaultShowUniqueMultiplicityConstraint="false" defaultTypeOfSubProcess="\u0000" defaultWrapClassMember="false" drawTextAnnotationOpenRectangleFollowConnectorEnd="true" enableMinimumSize="true" entityColumnConstraintsPresentation="\u0002" erdIndexPattern="IX_{table_name}" erdIndexPatternSyncAutomatically="true" expandedSubProcessDiagramContent="\u0001" foreignKeyArrowHeadSize="\u0002" foreignKeyConnectorEndPointAssociatedColumn="false" foreignKeyNamePattern="{reference_table_name}{reference_column_name}" foreignKeyNamePatternCaseHandling="0" foreignKeyRelationshipPattern="{association_name}" fractionalMetrics="true" generalizationSetNotation="\u0001" graphicAntiAliasing="true" gridColor="Cr:192,192,192,255" gridDiagramFontSize="14" gridHeight="10" gridWidth="10" lineJumpSize="\u0000" modelElementNameAlignment="\u0004" multipleLineClassName="\u0002" paintConnectorThroughLabel="true" primaryKeyConstraintPattern="" primaryKeyNamePattern="ID" renameConstructorAfterRenameClass="\u0000" renameExtensionPointToFollowExtendUseCase="\u0000" shapeAutoFitSize="false" showActivationsInSequenceDiagram="true" showActivityStateNodeCaption="65535" showArtifactOption="\u0002" showAssociatedDiagramNameOfInteraction="false" showAssociationRoleStereotypes="true" showAttributeGetterSetter="false" showClassEmptyCompartments="false" showColumnType="true" showComponentOption="\u0002" showExtraColumnProperties="true" showGrid="false" showMessageOperationSignatureForSequenceAndCommunicationDiagram="false" showMessageStereotypeInSequenceAndCommunicationDiagram="true" showNumberInCollaborationDiagram="true" showNumberInSequenceDiagram="true" showPackageNameStyle="\u0000" showParameterNameInOperationSignature="true" showRowGridLineWithinCompClassDiagram="false" showRowGridLineWithinCompERD="true" showRowGridLineWithinORMDiagram="true" showSchemaNameInERD="true" showTransitionTrigger="\u0000" showUseCaseExtensionPoint="true" showUseCaseID="false" stateShowPrePostConditionAndBodyOfInternalActivities="true" stopTargetLifelineOnCreateDestroyMessage="\u0002" supportHtmlTaggedValue="false" supportMultipleLineAttribute="true" suppressImpliedMultiplicityForAttributeAssociationEnd="false" syncAssociationNameWithAssociationClass="\u0000" syncAssociationRoleNameWithReferencedAttributeName="true" syncDocOfInterfaceToSubClass="\u0000" textAntiAliasing="true" textualAnalysisGenerateRequirementTextOption="\u0001" textualAnalysisHighlightOption="\u0000" useStateNameTab="false">
+				<defaultHtmlDocFont family="Dialog" size="11" style="0"/>
+			</DiagramOptions>
+			<GeneralOptions confirmSubLevelIdWithDot="true"/>
+			<InstantReverseOptions calculateGeneralizationAndRealization="false" createShapeForParentModelOfDraggedClassPackage="false" reverseGetterSetter="\u0000" reverseOperationImplementation="false" showPackageForNewDiagram="\u0001" showPackageOwner="\u0000"/>
+			<ModelQualityOptions enableModelQualityChecking="true"/>
+			<OfficeExchangeOptions generateBlankModel="false" generateTableOfContent="true" insertPageBreak="true"/>
+			<ORMOptions decimalPrecision="19" decimalScale="0" exportCommentToDatabase="true" formattedSQL="false" generateAssociationWithAttribute="false" generateDiagramFromORMWizards="true" getterSetterVisibility="\u0000" idGeneratorType="native" mappingFileColumnOrder="\u0000" numericToClassType="\u0000" quoteSQLIdentifier="\u0000" recreateShapeWhenSync="false" syncToClassDiagramAttributeName="\u0001" syncToClassDiagramAttributeNamePrefix="" syncToClassDiagramAttributeNameSuffix="" syncToClassDiagramClassName="\u0000" syncToClassDiagramClassNamePrefix="" syncToClassDiagramClassNameSuffix="" syncToERDColumnName="\u0000" syncToERDColumnNamePrefix="" syncToERDColumnNameSuffix="" syncToERDTableName="\u0004" syncToERDTableNamePrefix="" syncToERDTableNameSuffix="" synchronizeDefaultValueToColumn="false" synchronizeName="\u0002" tablePerSubclassFKMapping="\u0000" upperCaseSQL="true" useDefaultDecimal="true" wrappingServletRequest="\u0001"/>
+			<RequirementDiagramOptions defaultWrapMember="true" showAttributes="\u0001" supportHTMLAttribute="false"/>
+			<StateCodeEngineOptions autoCreateInitialStateInStateDiagram="true" autoCreateTransitionMethods="true" defaultInitialStateLocationX="-1" defaultInitialStateLocationY="-1" generateDebugMessage="false" generateSample="true" generateTryCatch="true" language="\u0000" regenerateTransitionMethods="false" syncTransitionMethods="true"/>
+			<WarningOptions createORMClassInDefaultPackage="true"/>
+		</ProjectOptions>
+	</xmi:Extension>
+	<uml:Model name="SkinSyntaxVN - Thử nghiệm 4 loại sơ đồ" xmi:id="LZuPjII4OoaQmzBi">
+		<ownedMember isAbstract="false" isLeaf="false" name="Khách vãng lai" visibility="public" xmi:id="yR208OzQek3f3W20" xmi:type="uml:Actor">
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<isRoot xmi:value="false"/>
+				<businessModel xmi:value="false"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isLeaf="false" name="Phân rã use case Khách vãng lai – Hệ thống SkinSyntaxVN" xmi:id="OZUrNsPqPdQ1Og7Y" xmi:type="uml:Model">
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<system/>
+				<isRoot xmi:value="false"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+			<ownedMember isAbstract="false" isLeaf="false" name="Đăng ký tài khoản" xmi:id="Njf72dLqLJ3pKO5R" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<include addition="iiN1yhEcDNSl2u3J" name="&lt;&lt;Include&gt;&gt;" xmi:id="k8ijqKVzTkq9MhZK" xmi:type="uml:Include">
+					<xmi:Extension extender="Visual Paradigm for UML">
+						<qualityScore value="-1"/>
+					</xmi:Extension>
+				</include>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Xác thực email" xmi:id="iiN1yhEcDNSl2u3J" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Đăng ký bằng Google / Facebook" xmi:id="kn8JrH6vQKUwbNrV" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<extend extendedCase="Njf72dLqLJ3pKO5R" name="&lt;&lt;Extend&gt;&gt;" xmi:id="KSJwjSydtWLiBTGi" xmi:type="uml:Extend">
+					<xmi:Extension extender="Visual Paradigm for UML">
+						<qualityScore value="-1"/>
+					</xmi:Extension>
+				</extend>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Tìm kiếm sản phẩm thông minh" xmi:id="zVFSU7zT6kSyOdEp" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Gợi ý tìm kiếm tức thì" xmi:id="vSquety6W3d0dej5" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<extend extendedCase="zVFSU7zT6kSyOdEp" name="&lt;&lt;Extend&gt;&gt;" xmi:id="nytgAtmh7vaV18tT" xmi:type="uml:Extend">
+					<xmi:Extension extender="Visual Paradigm for UML">
+						<qualityScore value="-1"/>
+					</xmi:Extension>
+				</extend>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Xem thêm kết quả tìm kiếm" xmi:id="IvS857M49VDtRFgg" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<extend extendedCase="zVFSU7zT6kSyOdEp" name="&lt;&lt;Extend&gt;&gt;" xmi:id="CLcpdRTQp7Z7403t" xmi:type="uml:Extend">
+					<xmi:Extension extender="Visual Paradigm for UML">
+						<qualityScore value="-1"/>
+					</xmi:Extension>
+				</extend>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Xem sản phẩm theo danh mục" xmi:id="BPuELgEpzXcIDea0" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Xem bộ sưu tập sản phẩm" xmi:id="BXrP3Ix8WSq8pBSn" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<extend extendedCase="BPuELgEpzXcIDea0" name="&lt;&lt;Extend&gt;&gt;" xmi:id="S3an1CnksRDaJJS8" xmi:type="uml:Extend">
+					<xmi:Extension extender="Visual Paradigm for UML">
+						<qualityScore value="-1"/>
+					</xmi:Extension>
+				</extend>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Xem chương trình Flash Sale" xmi:id="f6gocckP4PYyuJVq" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Xem chi tiết sản phẩm" xmi:id="Lhhonba7Fcp2T5nU" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Xem sản phẩm tương tự" xmi:id="ZVMZHc37H4NBZter" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<extend extendedCase="Lhhonba7Fcp2T5nU" name="&lt;&lt;Extend&gt;&gt;" xmi:id="C1hOHyB3XLRfdgDX" xmi:type="uml:Extend">
+					<xmi:Extension extender="Visual Paradigm for UML">
+						<qualityScore value="-1"/>
+					</xmi:Extension>
+				</extend>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Xem video sản phẩm" xmi:id="cHWN4SaVyT7DZ3jH" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<extend extendedCase="Lhhonba7Fcp2T5nU" name="&lt;&lt;Extend&gt;&gt;" xmi:id="D4bqsJ5yWGQGr2dy" xmi:type="uml:Extend">
+					<xmi:Extension extender="Visual Paradigm for UML">
+						<qualityScore value="-1"/>
+					</xmi:Extension>
+				</extend>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Xem gợi ý chu trình dưỡng da" xmi:id="MvEzHmWQl3s5oswR" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<extend extendedCase="Lhhonba7Fcp2T5nU" name="&lt;&lt;Extend&gt;&gt;" xmi:id="Fn5IY5Whiu0sgtQE" xmi:type="uml:Extend">
+					<xmi:Extension extender="Visual Paradigm for UML">
+						<qualityScore value="-1"/>
+					</xmi:Extension>
+				</extend>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Quét nhãn thành phần mỹ phẩm" xmi:id="sGo0R4FJpy02YSYB" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Xem livestream bán hàng" xmi:id="zqFLmUXHOuqZ8fIy" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Xem hệ thống cửa hàng" xmi:id="bK6d0olVj5ky8Kmf" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Chat với trợ lý AI Syna" xmi:id="lXbHxBtBJia5mLgU" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Quản lý giỏ hàng" xmi:id="ZoTGG5aGEB2HXwTz" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<include addition="ELDQUnIrPUDmQouz" name="&lt;&lt;Include&gt;&gt;" xmi:id="sEilPg2uecBk08FN" xmi:type="uml:Include">
+					<xmi:Extension extender="Visual Paradigm for UML">
+						<qualityScore value="-1"/>
+					</xmi:Extension>
+				</include>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Thêm sản phẩm vào giỏ" xmi:id="jAxTJMYd1ux2NOLO" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<extend extendedCase="ZoTGG5aGEB2HXwTz" name="&lt;&lt;Extend&gt;&gt;" xmi:id="SoysO2QXrr5laK98" xmi:type="uml:Extend">
+					<xmi:Extension extender="Visual Paradigm for UML">
+						<qualityScore value="-1"/>
+					</xmi:Extension>
+				</extend>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Cập nhật số lượng" xmi:id="HOhU3hdjFKUBj45m" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<extend extendedCase="ZoTGG5aGEB2HXwTz" name="&lt;&lt;Extend&gt;&gt;" xmi:id="JBqJNnCGJ05LBBJ1" xmi:type="uml:Extend">
+					<xmi:Extension extender="Visual Paradigm for UML">
+						<qualityScore value="-1"/>
+					</xmi:Extension>
+				</extend>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Xóa sản phẩm khỏi giỏ" xmi:id="TsulRGvERlRi1u8Q" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<extend extendedCase="ZoTGG5aGEB2HXwTz" name="&lt;&lt;Extend&gt;&gt;" xmi:id="btruLm7lHw690PqZ" xmi:type="uml:Extend">
+					<xmi:Extension extender="Visual Paradigm for UML">
+						<qualityScore value="-1"/>
+					</xmi:Extension>
+				</extend>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Kiểm tra xung đột thành phần" xmi:id="ELDQUnIrPUDmQouz" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<isRoot xmi:value="false"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="V3xJJUDknp8eNPae" xmi:type="uml:Association">
+			<memberEnd xmi:idref="UDrNYwRYDqplq1Yg"/>
+			<ownedEnd aggregation="none" association="V3xJJUDknp8eNPae" isDerived="false" isNavigable="true" name="" type="yR208OzQek3f3W20" xmi:id="UDrNYwRYDqplq1Yg" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Lci1M7KihN2h6cgf" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="KEEhP1r4i5fzX4OG"/>
+			<ownedEnd aggregation="none" association="V3xJJUDknp8eNPae" isDerived="false" isNavigable="true" name="" type="Njf72dLqLJ3pKO5R" xmi:id="KEEhP1r4i5fzX4OG" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="V2tWzB5Kmu5NpTqc" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="tJNv6lZqjztPpTlO" xmi:type="uml:Association">
+			<memberEnd xmi:idref="tX8e5GLXt15qngNs"/>
+			<ownedEnd aggregation="none" association="tJNv6lZqjztPpTlO" isDerived="false" isNavigable="true" name="" type="yR208OzQek3f3W20" xmi:id="tX8e5GLXt15qngNs" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="xQEBQ0NsVR25XNyx" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="GVQJ8x3Ted0Zx5dV"/>
+			<ownedEnd aggregation="none" association="tJNv6lZqjztPpTlO" isDerived="false" isNavigable="true" name="" type="zVFSU7zT6kSyOdEp" xmi:id="GVQJ8x3Ted0Zx5dV" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Rx4TovWKz5AKMMOs" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="QdDgXlo3LRKfvkML" xmi:type="uml:Association">
+			<memberEnd xmi:idref="LCmS7vz2zeN4e5fJ"/>
+			<ownedEnd aggregation="none" association="QdDgXlo3LRKfvkML" isDerived="false" isNavigable="true" name="" type="yR208OzQek3f3W20" xmi:id="LCmS7vz2zeN4e5fJ" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="k1csguxX9zIROYml" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="qYezyvmLPAHtu8Oc"/>
+			<ownedEnd aggregation="none" association="QdDgXlo3LRKfvkML" isDerived="false" isNavigable="true" name="" type="BPuELgEpzXcIDea0" xmi:id="qYezyvmLPAHtu8Oc" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="hb7me25C89E7OlQ1" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="Q87FkQoDLdCwSl7j" xmi:type="uml:Association">
+			<memberEnd xmi:idref="pgG8BJDwZLUbS7uB"/>
+			<ownedEnd aggregation="none" association="Q87FkQoDLdCwSl7j" isDerived="false" isNavigable="true" name="" type="yR208OzQek3f3W20" xmi:id="pgG8BJDwZLUbS7uB" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="W3iZ4NOaxP5BNou0" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="jMGVkOGxwAfIeAOM"/>
+			<ownedEnd aggregation="none" association="Q87FkQoDLdCwSl7j" isDerived="false" isNavigable="true" name="" type="f6gocckP4PYyuJVq" xmi:id="jMGVkOGxwAfIeAOM" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="HyykRY4d7DeDs3jy" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="CaWzbm8Sio6NS4q3" xmi:type="uml:Association">
+			<memberEnd xmi:idref="aoR2x4CTzLKJGskb"/>
+			<ownedEnd aggregation="none" association="CaWzbm8Sio6NS4q3" isDerived="false" isNavigable="true" name="" type="yR208OzQek3f3W20" xmi:id="aoR2x4CTzLKJGskb" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="wAr91LWnHAcPVKE2" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="yo71UzeRNKFeccSs"/>
+			<ownedEnd aggregation="none" association="CaWzbm8Sio6NS4q3" isDerived="false" isNavigable="true" name="" type="Lhhonba7Fcp2T5nU" xmi:id="yo71UzeRNKFeccSs" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Wq5qtVph8dTnetUQ" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="t6PQfEQ3sRj3y09N" xmi:type="uml:Association">
+			<memberEnd xmi:idref="agoeX5hSObnV6krw"/>
+			<ownedEnd aggregation="none" association="t6PQfEQ3sRj3y09N" isDerived="false" isNavigable="true" name="" type="yR208OzQek3f3W20" xmi:id="agoeX5hSObnV6krw" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="aMFTjBunxdjbJCto" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="DU86R1fQPRZOPTie"/>
+			<ownedEnd aggregation="none" association="t6PQfEQ3sRj3y09N" isDerived="false" isNavigable="true" name="" type="sGo0R4FJpy02YSYB" xmi:id="DU86R1fQPRZOPTie" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="px2KJoiDupxMzlVw" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="OtwS0J2LcFsQ2y18" xmi:type="uml:Association">
+			<memberEnd xmi:idref="wSvIZncvxKIMN1kn"/>
+			<ownedEnd aggregation="none" association="OtwS0J2LcFsQ2y18" isDerived="false" isNavigable="true" name="" type="yR208OzQek3f3W20" xmi:id="wSvIZncvxKIMN1kn" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="xzlpMILiOfzbLBvh" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="OUzixNHp9k57FtME"/>
+			<ownedEnd aggregation="none" association="OtwS0J2LcFsQ2y18" isDerived="false" isNavigable="true" name="" type="zqFLmUXHOuqZ8fIy" xmi:id="OUzixNHp9k57FtME" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="HwbtycnDFeWqfWHH" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="GvtUPKfCCBfFgZnU" xmi:type="uml:Association">
+			<memberEnd xmi:idref="LE5XGCtA18dVUhuG"/>
+			<ownedEnd aggregation="none" association="GvtUPKfCCBfFgZnU" isDerived="false" isNavigable="true" name="" type="yR208OzQek3f3W20" xmi:id="LE5XGCtA18dVUhuG" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="H5UiaEZa0fRILNKg" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="kWOCj0ZqZzi2O6FX"/>
+			<ownedEnd aggregation="none" association="GvtUPKfCCBfFgZnU" isDerived="false" isNavigable="true" name="" type="bK6d0olVj5ky8Kmf" xmi:id="kWOCj0ZqZzi2O6FX" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="ZLn74d5ieVfaWJ2r" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="G02oD3BEGc3O43yf" xmi:type="uml:Association">
+			<memberEnd xmi:idref="uKz2ZIb757lI9CPH"/>
+			<ownedEnd aggregation="none" association="G02oD3BEGc3O43yf" isDerived="false" isNavigable="true" name="" type="yR208OzQek3f3W20" xmi:id="uKz2ZIb757lI9CPH" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="XrHYVqr4C2LLxxHG" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="mDncve5AJoui9ydp"/>
+			<ownedEnd aggregation="none" association="G02oD3BEGc3O43yf" isDerived="false" isNavigable="true" name="" type="lXbHxBtBJia5mLgU" xmi:id="mDncve5AJoui9ydp" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="ABfbSRUZPtepxnKN" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="Tlur2ZujqhbaEGmS" xmi:type="uml:Association">
+			<memberEnd xmi:idref="oOQJWpJoyntMnpLe"/>
+			<ownedEnd aggregation="none" association="Tlur2ZujqhbaEGmS" isDerived="false" isNavigable="true" name="" type="yR208OzQek3f3W20" xmi:id="oOQJWpJoyntMnpLe" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="vCZ0sAXsXQ6bRin2" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="K4seP6GSmrD0bZSy"/>
+			<ownedEnd aggregation="none" association="Tlur2ZujqhbaEGmS" isDerived="false" isNavigable="true" name="" type="ZoTGG5aGEB2HXwTz" xmi:id="K4seP6GSmrD0bZSy" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="B6P9e8CZPR952Bgo" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isActive="false" isLeaf="false" name="YeuCauDatLaiMatKhau" visibility="public" xmi:id="E9JUa7mVkDCjz1Mm" xmi:type="uml:Class">
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<isRoot xmi:value="false"/>
+				<modelType value="Class"/>
+				<businessModel xmi:value="false"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+			<ownedAttribute aggregation="none" isDerived="false" name="maYeuCau" ownerScope="instance" visibility="private" type="int_id" xmi:id="w27EjshsGRUxNFV6" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="email" ownerScope="instance" visibility="private" type="String_id" xmi:id="Q5SUMyw7t9zdsmM3" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="maBam" ownerScope="instance" visibility="private" type="String_id" xmi:id="lAmKR3sNnB6rY3uv" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="hanSuDung" ownerScope="instance" visibility="private" type="Date_id" xmi:id="apf87w0Kka1lNuP4" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="ngayDung" ownerScope="instance" visibility="private" type="Date_id" xmi:id="l913sSi7xaWTjess" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+		</ownedMember>
+		<ownedMember isAbstract="false" isActive="false" isLeaf="false" name="NguoiDung" visibility="public" xmi:id="dPloac0TjMwNTMib" xmi:type="uml:Class">
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<isRoot xmi:value="false"/>
+				<modelType value="Class"/>
+				<businessModel xmi:value="false"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+			<ownedAttribute aggregation="none" isDerived="false" name="maNguoiDung" ownerScope="instance" visibility="private" type="int_id" xmi:id="MXhsB9sQVqBLuiVA" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="hoTen" ownerScope="instance" visibility="private" type="String_id" xmi:id="eE0jS5ca2Z0zB28H" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="email" ownerScope="instance" visibility="private" type="String_id" xmi:id="mRNp5R7pTDBNsA4y" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="matKhau" ownerScope="instance" visibility="private" type="String_id" xmi:id="ROV14Go5o6FKJeip" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="vaiTro" ownerScope="instance" visibility="private" type="String_id" xmi:id="Y2P6g0XwZ1J0AVPq" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="dongYDieuKhoan" ownerScope="instance" visibility="private" type="boolean_id" xmi:id="Z91ZrWBlqjOUE9yI" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="ngayTao" ownerScope="instance" visibility="private" type="Date_id" xmi:id="oGDy13thKre45N5v" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+		</ownedMember>
+		<ownedMember isAbstract="false" isActive="false" isLeaf="false" name="AnhDaiDien" visibility="public" xmi:id="vuFxlmE11R95BVGF" xmi:type="uml:Class">
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<isRoot xmi:value="false"/>
+				<modelType value="Class"/>
+				<businessModel xmi:value="false"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+			<ownedAttribute aggregation="none" isDerived="false" name="maTaiKhoan" ownerScope="instance" visibility="private" type="String_id" xmi:id="J7dvqlFF3hPp5N1D" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="hinhAnh" ownerScope="instance" visibility="private" type="byte___id" xmi:id="vhq7UpFS1oTPOko7" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="dinhDang" ownerScope="instance" visibility="private" type="String_id" xmi:id="Xqv8Fch7uueywdm1" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="ngayCapNhat" ownerScope="instance" visibility="private" type="Date_id" xmi:id="Oebr5EqYyYz69COm" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+		</ownedMember>
+		<ownedMember isAbstract="false" isActive="false" isLeaf="false" name="LienKetMangXaHoi" visibility="public" xmi:id="w4HfoRiY1DHWDA9L" xmi:type="uml:Class">
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<isRoot xmi:value="false"/>
+				<modelType value="Class"/>
+				<businessModel xmi:value="false"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+			<ownedAttribute aggregation="none" isDerived="false" name="maDinhDanh" ownerScope="instance" visibility="private" type="String_id" xmi:id="CNRi5HpHPCvNp1Zj" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="nhaCungCap" ownerScope="instance" visibility="private" type="String_id" xmi:id="eYug1ZFTutgO9u7U" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="ngayLienKet" ownerScope="instance" visibility="private" type="Date_id" xmi:id="VOzXN2O0VEdFBg17" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+		</ownedMember>
+		<ownedMember isAbstract="false" isActive="false" isLeaf="false" name="KhachHang" visibility="public" xmi:id="ACZGq2Mmd9JWkkH9" xmi:type="uml:Class">
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<isRoot xmi:value="false"/>
+				<modelType value="Class"/>
+				<businessModel xmi:value="false"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+			<ownedAttribute aggregation="none" isDerived="false" name="maKH" ownerScope="instance" visibility="private" type="int_id" xmi:id="c8mYhJbJgLxJaqVc" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="hoTen" ownerScope="instance" visibility="private" type="String_id" xmi:id="Gry2xhJ2kdn677GV" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="email" ownerScope="instance" visibility="private" type="String_id" xmi:id="dC2Ux3jScGayu9i8" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="soDienThoai" ownerScope="instance" visibility="private" type="String_id" xmi:id="pMBPLP1zu3BkYxrm" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="diaChi" ownerScope="instance" visibility="private" type="String_id" xmi:id="jmBX5q5dDGNMXvQk" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="gioiTinh" ownerScope="instance" visibility="private" type="String_id" xmi:id="y2xferF4VdxZm7E2" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="namSinh" ownerScope="instance" visibility="private" type="int_id" xmi:id="yIAZRqMXq38rvSxJ" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="diemTichLuy" ownerScope="instance" visibility="private" type="int_id" xmi:id="ilexwEhfsSXsQVOp" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="loaiKH" ownerScope="instance" visibility="private" type="String_id" xmi:id="WeGoFFbYtka5XepO" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+		</ownedMember>
+		<ownedMember isAbstract="false" isActive="false" isLeaf="false" name="NhanVien" visibility="public" xmi:id="ieGLnA7XdIKCV3k2" xmi:type="uml:Class">
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<isRoot xmi:value="false"/>
+				<modelType value="Class"/>
+				<businessModel xmi:value="false"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+			<ownedAttribute aggregation="none" isDerived="false" name="maNV" ownerScope="instance" visibility="private" type="int_id" xmi:id="uv846rsAiP7t03RM" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="hoTen" ownerScope="instance" visibility="private" type="String_id" xmi:id="j8ajzBQOpOPubsju" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="email" ownerScope="instance" visibility="private" type="String_id" xmi:id="RiG7N7Zz7KfwtLxP" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="soDienThoai" ownerScope="instance" visibility="private" type="String_id" xmi:id="WQdZhlAaIaiV1iUz" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="matKhau" ownerScope="instance" visibility="private" type="String_id" xmi:id="Thu94NfNxTQgECXE" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="trangThai" ownerScope="instance" visibility="private" type="String_id" xmi:id="Fio2w5st5qCYIz1b" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+		</ownedMember>
+		<ownedMember isAbstract="false" isActive="false" isLeaf="false" name="VaiTro" visibility="public" xmi:id="ZtyDZbMJMqrONOi4" xmi:type="uml:Class">
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<isRoot xmi:value="false"/>
+				<modelType value="Class"/>
+				<businessModel xmi:value="false"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+			<ownedAttribute aggregation="none" isDerived="false" name="maVaiTro" ownerScope="instance" visibility="private" type="int_id" xmi:id="FBJIN069KrkGfSaJ" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="tenVaiTro" ownerScope="instance" visibility="private" type="String_id" xmi:id="SepaqKCWF6cJf8Sb" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+			<ownedAttribute aggregation="none" isDerived="false" name="moTa" ownerScope="instance" visibility="private" type="String_id" xmi:id="sUNKP0oSgvlKAaD8" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<attribute/>
+					<isVisble xmi:value="true"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedAttribute>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="aJVtIV4Iemewlj43" xmi:type="uml:Association">
+			<memberEnd xmi:idref="aqJwevzev04UtuLN"/>
+			<ownedEnd aggregation="none" association="aJVtIV4Iemewlj43" isDerived="false" isNavigable="true" name="" type="ACZGq2Mmd9JWkkH9" xmi:id="aqJwevzev04UtuLN" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="GzzcqBId774wstZt" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<lowerValue value="0" xmi:id="aqJwevzev04UtuLN_multiplicity_lowerValue" xmi:type="uml:LiteralString"/>
+				<upperValue value="1" xmi:id="aqJwevzev04UtuLN_multiplicity_upperValue" xmi:type="uml:LiteralString"/>
+			</ownedEnd>
+			<memberEnd xmi:idref="iIVosJajsJI1VkLx"/>
+			<ownedEnd aggregation="none" association="aJVtIV4Iemewlj43" isDerived="false" isNavigable="true" name="" type="dPloac0TjMwNTMib" xmi:id="iIVosJajsJI1VkLx" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="uEnW3ScaxikXnJpl" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<lowerValue value="1" xmi:id="iIVosJajsJI1VkLx_multiplicity_lowerValue" xmi:type="uml:LiteralString"/>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="FzY89oPZ7P723LGf" xmi:type="uml:Association">
+			<memberEnd xmi:idref="BpKLDZ1MaCNPMNU5"/>
+			<ownedEnd aggregation="none" association="FzY89oPZ7P723LGf" isDerived="false" isNavigable="true" name="" type="ieGLnA7XdIKCV3k2" xmi:id="BpKLDZ1MaCNPMNU5" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="t9Gsu6Tv0Vo3AOD1" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<lowerValue value="0" xmi:id="BpKLDZ1MaCNPMNU5_multiplicity_lowerValue" xmi:type="uml:LiteralString"/>
+				<upperValue value="*" xmi:id="BpKLDZ1MaCNPMNU5_multiplicity_upperValue" xmi:type="uml:LiteralString"/>
+			</ownedEnd>
+			<memberEnd xmi:idref="on5PETYDFrjr9nDy"/>
+			<ownedEnd aggregation="none" association="FzY89oPZ7P723LGf" isDerived="false" isNavigable="true" name="" type="ZtyDZbMJMqrONOi4" xmi:id="on5PETYDFrjr9nDy" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="IpP0EWFxgMWDonro" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<lowerValue value="1" xmi:id="on5PETYDFrjr9nDy_multiplicity_lowerValue" xmi:type="uml:LiteralString"/>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="Y2esTH2wygsbUDN0" xmi:type="uml:Association">
+			<memberEnd xmi:idref="rjnl4anGhgi7a9Ig"/>
+			<ownedEnd aggregation="none" association="Y2esTH2wygsbUDN0" isDerived="false" isNavigable="true" name="" type="vuFxlmE11R95BVGF" xmi:id="rjnl4anGhgi7a9Ig" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="OHW8IoukpVtsLgVM" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<lowerValue value="0" xmi:id="rjnl4anGhgi7a9Ig_multiplicity_lowerValue" xmi:type="uml:LiteralString"/>
+				<upperValue value="1" xmi:id="rjnl4anGhgi7a9Ig_multiplicity_upperValue" xmi:type="uml:LiteralString"/>
+			</ownedEnd>
+			<memberEnd xmi:idref="Yn1a95u5DLXcJH8X"/>
+			<ownedEnd aggregation="none" association="Y2esTH2wygsbUDN0" isDerived="false" isNavigable="true" name="" type="dPloac0TjMwNTMib" xmi:id="Yn1a95u5DLXcJH8X" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="XeamPAg8XxIQEoUs" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<lowerValue value="1" xmi:id="Yn1a95u5DLXcJH8X_multiplicity_lowerValue" xmi:type="uml:LiteralString"/>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="vkUCmICp2cEaFmQf" xmi:type="uml:Association">
+			<memberEnd xmi:idref="hfAXSEfH1v7kqJY5"/>
+			<ownedEnd aggregation="none" association="vkUCmICp2cEaFmQf" isDerived="false" isNavigable="true" name="" type="w4HfoRiY1DHWDA9L" xmi:id="hfAXSEfH1v7kqJY5" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="AjQxxYtq66j4lVlE" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<lowerValue value="0" xmi:id="hfAXSEfH1v7kqJY5_multiplicity_lowerValue" xmi:type="uml:LiteralString"/>
+				<upperValue value="*" xmi:id="hfAXSEfH1v7kqJY5_multiplicity_upperValue" xmi:type="uml:LiteralString"/>
+			</ownedEnd>
+			<memberEnd xmi:idref="K2KXLQ31knQKWZrU"/>
+			<ownedEnd aggregation="none" association="vkUCmICp2cEaFmQf" isDerived="false" isNavigable="true" name="" type="dPloac0TjMwNTMib" xmi:id="K2KXLQ31knQKWZrU" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="j8qabOYAYxIwYqAy" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<lowerValue value="1" xmi:id="K2KXLQ31knQKWZrU_multiplicity_lowerValue" xmi:type="uml:LiteralString"/>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" name="" xmi:id="Lb397PQMTODlakcx" xmi:type="uml:Association">
+			<memberEnd xmi:idref="UMy2wfxvGZveHeM8"/>
+			<ownedEnd aggregation="none" association="Lb397PQMTODlakcx" isDerived="false" isNavigable="true" name="" type="E9JUa7mVkDCjz1Mm" xmi:id="UMy2wfxvGZveHeM8" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="PsilO6MY1Wxed4Ya" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<lowerValue value="0" xmi:id="UMy2wfxvGZveHeM8_multiplicity_lowerValue" xmi:type="uml:LiteralString"/>
+				<upperValue value="*" xmi:id="UMy2wfxvGZveHeM8_multiplicity_upperValue" xmi:type="uml:LiteralString"/>
+			</ownedEnd>
+			<memberEnd xmi:idref="hdHFmLDwykzCKsoH"/>
+			<ownedEnd aggregation="none" association="Lb397PQMTODlakcx" isDerived="false" isNavigable="true" name="" type="dPloac0TjMwNTMib" xmi:id="hdHFmLDwykzCKsoH" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<associationEnd/>
+					<qualifier name="" xmi:id="qrfR8EyZ67WiRaIM" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm for UML">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+				<lowerValue value="1" xmi:id="hdHFmLDwykzCKsoH_multiplicity_lowerValue" xmi:type="uml:LiteralString"/>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm for UML">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember name="int" visibility="public" xmi:id="int_id" xmi:type="uml:DataType"/>
+		<ownedMember name="String" visibility="public" xmi:id="String_id" xmi:type="uml:DataType"/>
+		<ownedMember name="Date" visibility="public" xmi:id="Date_id" xmi:type="uml:DataType"/>
+		<ownedMember name="boolean" visibility="public" xmi:id="boolean_id" xmi:type="uml:DataType"/>
+		<ownedMember name="byte[]" visibility="public" xmi:id="byte___id" xmi:type="uml:DataType"/>
+	</uml:Model>
+	<uml:Diagram diagramType="UseCaseDiagram" documentation="" name="UC phân rã Khách vãng lai" toolName="Visual Paradigm for UML" xmi:id="nnpy3MPNZEPFqzi0">
+		<xmi:Extension extender="Visual Paradigm for UML">
+			<properties>
+				<ashowAllocatedFrom value="true"/>
+				<ashowAllocatedTo value="true"/>
+				<apmAuthor value="user"/>
+				<apmCreateDateTime value="1796366896087"/>
+				<apmLastModified value="1796366896087"/>
+				<ashowPackageNameStyle value="0"/>
+				<ashowConnectorName value="0"/>
+				<apaintConnectorThroughLabel value="0"/>
+				<ashowActivityStateNodeCaption value="0"/>
+				<aeditable value="true"/>
+				<afollowDiagramParentElement value="false"/>
+				<aautoFitShapesSize value="false"/>
+				<ashowTaggedValues value="false"/>
+				<ahideEmptyTaggedValues value="false"/>
+				<ashowStereotypes value="true"/>
+				<ashowConstraints value="false"/>
+				<aalignToGrid value="true"/>
+				<agridVisible value="false"/>
+				<agridWidth value="10"/>
+				<agridHeight value="10"/>
+				<agridColor value="Cr:192,192,192,255"/>
+				<adiagramBackground value="Cr:255,255,255,255"/>
+				<aconnectorStyle value="0"/>
+				<aconnectorLineJumps value="0"/>
+				<aconnectorLineJumpsSize value="0"/>
+				<aconnectionPointStyle value="0"/>
+				<aconnectorLabelOrientation value="0"/>
+				<amodelElementNameAlignment value="4"/>
+				<azoomRatio value="1.0"/>
+				<amaximized value="false"/>
+				<ax value="0"/>
+				<ay value="0"/>
+				<awidth value="0"/>
+				<aheight value="0"/>
+				<aqualityScore value="-1"/>
+				<a_globalPaletteOption value="true"/>
+				<a_alwaysShowReferenceAndSubdiagramResource value="false"/>
+				<ainitializeDiagramForCreate value="false"/>
+				<arequestValidateSnapToGrid value="false"/>
+				<ashowDefaultPackage value="false"/>
+				<ashowExtendCondition value="false"/>
+				<ashowUseCaseExtensionPoint value="true"/>
+				<ashowUseCaseId value="false"/>
+				<auseCaseDisplayOption value="0"/>
+				<a_actorDisplayOption value="0"/>
+			</properties>
+		</xmi:Extension>
+		<uml:Diagram.element>
+			<uml:DiagramElement geometry="230,60,1010,1337" preferredShapeType="System" subject="OZUrNsPqPdQ1Og7Y" xmi:id="N8gKkgboxhQGTa3V">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="230,60,1010,24"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="8"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="1"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<acaptionAlignment value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="16" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="95,708,30,60" preferredShapeType="Actor" subject="yR208OzQek3f3W20" xmi:id="GSQYFQPPlauFuy31">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="61,768,99,15"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="4"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:0,0,0,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:0,0,0,255" color2="Cr:255,255,255,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="355,163,250,50" preferredShapeType="UseCase" subject="Njf72dLqLJ3pKO5R" xmi:id="vZYXfjY81tQeUzsY">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,134,250,50" preferredShapeType="UseCase" subject="iiN1yhEcDNSl2u3J" xmi:id="JjVcPPljSIdTPziM">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,192,250,50" preferredShapeType="UseCase" subject="kn8JrH6vQKUwbNrV" xmi:id="c6vlcOhpRsIXH6qE">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="355,373,250,50" preferredShapeType="UseCase" subject="zVFSU7zT6kSyOdEp" xmi:id="bNf2MnLib3AGxpwu">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,344,250,50" preferredShapeType="UseCase" subject="vSquety6W3d0dej5" xmi:id="uPgePCUg1AeWyKPA">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,402,250,50" preferredShapeType="UseCase" subject="IvS857M49VDtRFgg" xmi:id="hYwS7texxkS1Pitd">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="355,478,250,50" preferredShapeType="UseCase" subject="BPuELgEpzXcIDea0" xmi:id="a9ImohupuCbMDIH0">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,478,250,50" preferredShapeType="UseCase" subject="BXrP3Ix8WSq8pBSn" xmi:id="q5cYEB48vUAwgAcy">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="355,554,250,50" preferredShapeType="UseCase" subject="f6gocckP4PYyuJVq" xmi:id="flfBMaK6JVoi6UuM">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="355,688,250,50" preferredShapeType="UseCase" subject="Lhhonba7Fcp2T5nU" xmi:id="Ec9KmQzOcOxSDUlP">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,630,250,50" preferredShapeType="UseCase" subject="ZVMZHc37H4NBZter" xmi:id="njPcFj0yizh0KMvz">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,688,250,50" preferredShapeType="UseCase" subject="cHWN4SaVyT7DZ3jH" xmi:id="OO1s7t3w6DWIKv2J">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,746,250,50" preferredShapeType="UseCase" subject="MvEzHmWQl3s5oswR" xmi:id="mff2pvsoflkyeYTM">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="355,822,250,50" preferredShapeType="UseCase" subject="sGo0R4FJpy02YSYB" xmi:id="JkeRlS7yUsit5xjI">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="355,898,250,50" preferredShapeType="UseCase" subject="zqFLmUXHOuqZ8fIy" xmi:id="cx1RDgOvpJUGql7q">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="355,974,250,50" preferredShapeType="UseCase" subject="bK6d0olVj5ky8Kmf" xmi:id="EP2hBkzVcbvYzZyS">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="355,1050,250,50" preferredShapeType="UseCase" subject="lXbHxBtBJia5mLgU" xmi:id="UKsWPixVVMTNATkm">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="355,1213,250,50" preferredShapeType="UseCase" subject="ZoTGG5aGEB2HXwTz" xmi:id="KtVV3B0VqG4pqog6">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,1126,250,50" preferredShapeType="UseCase" subject="jAxTJMYd1ux2NOLO" xmi:id="G75nnNmOIAAO3gni">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,1184,250,50" preferredShapeType="UseCase" subject="HOhU3hdjFKUBj45m" xmi:id="oVzCw2dwWol5yDCJ">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,1242,250,50" preferredShapeType="UseCase" subject="TsulRGvERlRi1u8Q" xmi:id="jGKXoe7Z6jCuJDp6">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,1300,250,50" preferredShapeType="UseCase" subject="ELDQUnIrPUDmQouz" xmi:id="sIxEdqXBTCyaFPze">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="0,0,250,50"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<ashowExtensionPoint value="true"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="N8gKkgboxhQGTa3V"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="14" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="125,716;463,213;" preferredShapeType="Association" subject="V3xJJUDknp8eNPae" xmi:id="HEt8RMmoRkDxEUys">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="284,461,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<ahasMultiplicityAShape value="false"/>
+						<ahasMultiplicityBShape value="false"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="125,724;453,422;" preferredShapeType="Association" subject="tJNv6lZqjztPpTlO" xmi:id="mn0AYuftO9HNmI6I">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="279,570,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<ahasMultiplicityAShape value="false"/>
+						<ahasMultiplicityBShape value="false"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="125,728;442,527;" preferredShapeType="Association" subject="QdDgXlo3LRKfvkML" xmi:id="mncdu6nKZXPM2ef2">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="273,624,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<ahasMultiplicityAShape value="false"/>
+						<ahasMultiplicityBShape value="false"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="125,732;427,602;" preferredShapeType="Association" subject="Q87FkQoDLdCwSl7j" xmi:id="ZQKilCfwAnxqlyuJ">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="266,663,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<ahasMultiplicityAShape value="false"/>
+						<ahasMultiplicityBShape value="false"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="125,737;362,721;" preferredShapeType="Association" subject="CaWzbm8Sio6NS4q3" xmi:id="xyvwFAThSEIIlgI8">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="233,725,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<ahasMultiplicityAShape value="false"/>
+						<ahasMultiplicityBShape value="false"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="125,742;410,826;" preferredShapeType="Association" subject="t6PQfEQ3sRj3y09N" xmi:id="P14RlqRiWUamoVSr">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="257,781,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<ahasMultiplicityAShape value="false"/>
+						<ahasMultiplicityBShape value="false"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="125,746;434,900;" preferredShapeType="Association" subject="OtwS0J2LcFsQ2y18" xmi:id="SqZOmvnfwjV8GCmm">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="269,819,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<ahasMultiplicityAShape value="false"/>
+						<ahasMultiplicityBShape value="false"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="125,749;446,975;" preferredShapeType="Association" subject="GvtUPKfCCBfFgZnU" xmi:id="QjaRf7u5KE0k6DBP">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="275,858,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<ahasMultiplicityAShape value="false"/>
+						<ahasMultiplicityBShape value="false"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="125,752;453,1051;" preferredShapeType="Association" subject="G02oD3BEGc3O43yf" xmi:id="MvvcVNDUCnMyXnNT">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="279,898,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<ahasMultiplicityAShape value="false"/>
+						<ahasMultiplicityBShape value="false"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="125,758;462,1213;" preferredShapeType="Association" subject="Tlur2ZujqhbaEGmS" xmi:id="S5PgpW2NW8nAnMMl">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="283,982,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<ahasMultiplicityAShape value="false"/>
+						<ahasMultiplicityBShape value="false"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="865,210;600,195;" preferredShapeType="Extend" subject="KSJwjSydtWLiBTGi" xmi:id="Y4piYV6oEgH034Wm">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="722,199,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="865,376;600,391;" preferredShapeType="Extend" subject="nytgAtmh7vaV18tT" xmi:id="b2iE3LONAwtRWqxZ">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="722,380,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="865,420;600,405;" preferredShapeType="Extend" subject="CLcpdRTQp7Z7403t" xmi:id="PhRPlCxyMcvdWGIh">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="722,409,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,503;605,503;" preferredShapeType="Extend" subject="S3an1CnksRDaJJS8" xmi:id="sxSYuMNZw6cRAnls">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="722,500,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="877,667;588,701;" preferredShapeType="Extend" subject="C1hOHyB3XLRfdgDX" xmi:id="QqkvrACHmD14Uuw1">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="722,681,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="860,713;605,713;" preferredShapeType="Extend" subject="D4bqsJ5yWGQGr2dy" xmi:id="Irxkw9oI9cbI7ac0">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="722,710,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="877,759;588,725;" preferredShapeType="Extend" subject="Fn5IY5Whiu0sgtQE" xmi:id="yhRGnqAW7GppayAN">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="722,739,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="890,1167;575,1222;" preferredShapeType="Extend" subject="SoysO2QXrr5laK98" xmi:id="vK2gseUnE6bQWnKt">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="722,1191,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="865,1216;600,1231;" preferredShapeType="Extend" subject="JBqJNnCGJ05LBBJ1" xmi:id="Y4reXkH6ou046nUd">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="722,1220,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="865,1260;600,1245;" preferredShapeType="Extend" subject="btruLm7lHw690PqZ" xmi:id="moLFHYFwcSMtdAuw">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="722,1249,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="600,181;865,166;" preferredShapeType="Include" subject="k8ijqKVzTkq9MhZK" xmi:id="PM8bP0AwNtuHjacA">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="722,170,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="575,1254;890,1309;" preferredShapeType="Include" subject="sEilPg2uecBk08FN" xmi:id="T6UTZiOMjGNgQSRx">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="722,1278,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:200,200,240,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+		</uml:Diagram.element>
+	</uml:Diagram>
+	<uml:Diagram diagramType="ClassDiagram" documentation="" name="Domain tài khoản" toolName="Visual Paradigm for UML" xmi:id="ZImjuw3ZEtKkbj4t">
+		<xmi:Extension extender="Visual Paradigm for UML">
+			<properties>
+				<ashowAllocatedFrom value="true"/>
+				<ashowAllocatedTo value="true"/>
+				<apmAuthor value="user"/>
+				<apmCreateDateTime value="1796366896088"/>
+				<apmLastModified value="1796366896088"/>
+				<ashowPackageNameStyle value="0"/>
+				<ashowConnectorName value="0"/>
+				<apaintConnectorThroughLabel value="0"/>
+				<ashowActivityStateNodeCaption value="0"/>
+				<aeditable value="true"/>
+				<afollowDiagramParentElement value="false"/>
+				<aautoFitShapesSize value="false"/>
+				<ashowTaggedValues value="false"/>
+				<ahideEmptyTaggedValues value="false"/>
+				<ashowStereotypes value="true"/>
+				<ashowConstraints value="false"/>
+				<aalignToGrid value="true"/>
+				<agridVisible value="false"/>
+				<agridWidth value="10"/>
+				<agridHeight value="10"/>
+				<agridColor value="Cr:192,192,192,255"/>
+				<adiagramBackground value="Cr:255,255,255,255"/>
+				<aconnectorStyle value="0"/>
+				<aconnectorLineJumps value="0"/>
+				<aconnectorLineJumpsSize value="0"/>
+				<aconnectionPointStyle value="0"/>
+				<aconnectorLabelOrientation value="0"/>
+				<amodelElementNameAlignment value="4"/>
+				<azoomRatio value="1.0"/>
+				<amaximized value="false"/>
+				<ax value="0"/>
+				<ay value="0"/>
+				<awidth value="0"/>
+				<aheight value="0"/>
+				<aqualityScore value="-1"/>
+				<a_globalPaletteOption value="true"/>
+				<a_alwaysShowReferenceAndSubdiagramResource value="false"/>
+				<ainitializeDiagramForCreate value="false"/>
+				<arequestValidateSnapToGrid value="false"/>
+				<ashowDefaultPackage value="true"/>
+				<ashowAttributeGetterSetter value="false"/>
+				<ashowClassOwner value="2"/>
+				<ashowPackageOwner value="2"/>
+				<ashowTemplateInfoOfGeneralizationAndRealization value="false"/>
+				<asuppressImplied1MultiplicityForAttributeAndAssociationEnd value="false"/>
+				<ashowClassEmptyCompartments value="2"/>
+				<ashowAttributesCodeDetails value="2"/>
+				<ashowAttributesType value="1"/>
+				<ashowOperationsParameters value="1"/>
+				<ashowOperationsReturnType value="1"/>
+				<ashowOperationsCodeDetails value="2"/>
+				<ashowParametersCodeDetails value="2"/>
+				<ashowEllipsisForUnshownClassMembers value="2"/>
+				<ageneralizationSetNotation value="2"/>
+				<ashowAssociationNavigationArrows value="3"/>
+			</properties>
+		</xmi:Extension>
+		<uml:Diagram.element>
+			<uml:DiagramElement geometry="16,50,250,154" preferredShapeType="Class" subject="E9JUa7mVkDCjz1Mm" xmi:id="s5JOX2nsffanJfJS">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="16,50,250,23"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="12"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayAsRobustnessAnalysisIcon value="true"/>
+						<avisibilityStyle value="1"/>
+						<ashowAttributeType value="1"/>
+						<ashowOperationType value="1"/>
+						<amSwTpPts value="true"/>
+						<alshRfAts value="true"/>
+						<amShDrAt value="false"/>
+						<akShDrOp value="false"/>
+						<akSwCsMbSt value="false"/>
+						<ashowClassMemberConstraints value="true"/>
+						<alShCmMl value="false"/>
+						<ashowOperationParameterDirection value="false"/>
+						<ashowOperationRaisedExceptions value="false"/>
+						<ashowParameterNameInOperationSignature value="true"/>
+						<ashowOperationTemplateParameters value="false"/>
+						<ashowOperationProperties value="false"/>
+						<awpMbs value="false"/>
+						<aattributeSortType value="0"/>
+						<aoperationSortType value="0"/>
+						<ashowInitialAttributeValue value="true"/>
+						<ashowOperationSignature value="true"/>
+						<ainterfaceBall value="false"/>
+						<ashowEmptyCompartments value="0"/>
+						<ashowEllipsisForUnshownMembers value="0"/>
+						<ashowAttributesCodeDetails value="0"/>
+						<ashowOperationsCodeDetails value="0"/>
+						<ashowParametersCodeDetails value="0"/>
+						<ashowTypeOption value="0"/>
+						<ashowOwnerOption value="3"/>
+						<ashowAttributesType value="0"/>
+						<ashowOperationsParameters value="0"/>
+						<ashowOperationsReturnType value="0"/>
+						<asuppressImplied1MultiplicityForAttribute value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="17" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="312,50,250,200" preferredShapeType="Class" subject="dPloac0TjMwNTMib" xmi:id="HqPICUjxFgr5WDhp">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="312,50,250,23"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="12"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayAsRobustnessAnalysisIcon value="true"/>
+						<avisibilityStyle value="1"/>
+						<ashowAttributeType value="1"/>
+						<ashowOperationType value="1"/>
+						<amSwTpPts value="true"/>
+						<alshRfAts value="true"/>
+						<amShDrAt value="false"/>
+						<akShDrOp value="false"/>
+						<akSwCsMbSt value="false"/>
+						<ashowClassMemberConstraints value="true"/>
+						<alShCmMl value="false"/>
+						<ashowOperationParameterDirection value="false"/>
+						<ashowOperationRaisedExceptions value="false"/>
+						<ashowParameterNameInOperationSignature value="true"/>
+						<ashowOperationTemplateParameters value="false"/>
+						<ashowOperationProperties value="false"/>
+						<awpMbs value="false"/>
+						<aattributeSortType value="0"/>
+						<aoperationSortType value="0"/>
+						<ashowInitialAttributeValue value="true"/>
+						<ashowOperationSignature value="true"/>
+						<ainterfaceBall value="false"/>
+						<ashowEmptyCompartments value="0"/>
+						<ashowEllipsisForUnshownMembers value="0"/>
+						<ashowAttributesCodeDetails value="0"/>
+						<ashowOperationsCodeDetails value="0"/>
+						<ashowParametersCodeDetails value="0"/>
+						<ashowTypeOption value="0"/>
+						<ashowOwnerOption value="3"/>
+						<ashowAttributesType value="0"/>
+						<ashowOperationsParameters value="0"/>
+						<ashowOperationsReturnType value="0"/>
+						<asuppressImplied1MultiplicityForAttribute value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="17" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="608,50,250,131" preferredShapeType="Class" subject="vuFxlmE11R95BVGF" xmi:id="gsg5vjZ4MkaEdTGj">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="608,50,250,23"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="12"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayAsRobustnessAnalysisIcon value="true"/>
+						<avisibilityStyle value="1"/>
+						<ashowAttributeType value="1"/>
+						<ashowOperationType value="1"/>
+						<amSwTpPts value="true"/>
+						<alshRfAts value="true"/>
+						<amShDrAt value="false"/>
+						<akShDrOp value="false"/>
+						<akSwCsMbSt value="false"/>
+						<ashowClassMemberConstraints value="true"/>
+						<alShCmMl value="false"/>
+						<ashowOperationParameterDirection value="false"/>
+						<ashowOperationRaisedExceptions value="false"/>
+						<ashowParameterNameInOperationSignature value="true"/>
+						<ashowOperationTemplateParameters value="false"/>
+						<ashowOperationProperties value="false"/>
+						<awpMbs value="false"/>
+						<aattributeSortType value="0"/>
+						<aoperationSortType value="0"/>
+						<ashowInitialAttributeValue value="true"/>
+						<ashowOperationSignature value="true"/>
+						<ainterfaceBall value="false"/>
+						<ashowEmptyCompartments value="0"/>
+						<ashowEllipsisForUnshownMembers value="0"/>
+						<ashowAttributesCodeDetails value="0"/>
+						<ashowOperationsCodeDetails value="0"/>
+						<ashowParametersCodeDetails value="0"/>
+						<ashowTypeOption value="0"/>
+						<ashowOwnerOption value="3"/>
+						<ashowAttributesType value="0"/>
+						<ashowOperationsParameters value="0"/>
+						<ashowOperationsReturnType value="0"/>
+						<asuppressImplied1MultiplicityForAttribute value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="17" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="16,300,250,108" preferredShapeType="Class" subject="w4HfoRiY1DHWDA9L" xmi:id="h4mHAYbyHbsYJHX3">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="16,300,250,23"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="12"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayAsRobustnessAnalysisIcon value="true"/>
+						<avisibilityStyle value="1"/>
+						<ashowAttributeType value="1"/>
+						<ashowOperationType value="1"/>
+						<amSwTpPts value="true"/>
+						<alshRfAts value="true"/>
+						<amShDrAt value="false"/>
+						<akShDrOp value="false"/>
+						<akSwCsMbSt value="false"/>
+						<ashowClassMemberConstraints value="true"/>
+						<alShCmMl value="false"/>
+						<ashowOperationParameterDirection value="false"/>
+						<ashowOperationRaisedExceptions value="false"/>
+						<ashowParameterNameInOperationSignature value="true"/>
+						<ashowOperationTemplateParameters value="false"/>
+						<ashowOperationProperties value="false"/>
+						<awpMbs value="false"/>
+						<aattributeSortType value="0"/>
+						<aoperationSortType value="0"/>
+						<ashowInitialAttributeValue value="true"/>
+						<ashowOperationSignature value="true"/>
+						<ainterfaceBall value="false"/>
+						<ashowEmptyCompartments value="0"/>
+						<ashowEllipsisForUnshownMembers value="0"/>
+						<ashowAttributesCodeDetails value="0"/>
+						<ashowOperationsCodeDetails value="0"/>
+						<ashowParametersCodeDetails value="0"/>
+						<ashowTypeOption value="0"/>
+						<ashowOwnerOption value="3"/>
+						<ashowAttributesType value="0"/>
+						<ashowOperationsParameters value="0"/>
+						<ashowOperationsReturnType value="0"/>
+						<asuppressImplied1MultiplicityForAttribute value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="17" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="312,300,250,246" preferredShapeType="Class" subject="ACZGq2Mmd9JWkkH9" xmi:id="zueMnRSYAC4vFRMk">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="312,300,250,23"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="12"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayAsRobustnessAnalysisIcon value="true"/>
+						<avisibilityStyle value="1"/>
+						<ashowAttributeType value="1"/>
+						<ashowOperationType value="1"/>
+						<amSwTpPts value="true"/>
+						<alshRfAts value="true"/>
+						<amShDrAt value="false"/>
+						<akShDrOp value="false"/>
+						<akSwCsMbSt value="false"/>
+						<ashowClassMemberConstraints value="true"/>
+						<alShCmMl value="false"/>
+						<ashowOperationParameterDirection value="false"/>
+						<ashowOperationRaisedExceptions value="false"/>
+						<ashowParameterNameInOperationSignature value="true"/>
+						<ashowOperationTemplateParameters value="false"/>
+						<ashowOperationProperties value="false"/>
+						<awpMbs value="false"/>
+						<aattributeSortType value="0"/>
+						<aoperationSortType value="0"/>
+						<ashowInitialAttributeValue value="true"/>
+						<ashowOperationSignature value="true"/>
+						<ainterfaceBall value="false"/>
+						<ashowEmptyCompartments value="0"/>
+						<ashowEllipsisForUnshownMembers value="0"/>
+						<ashowAttributesCodeDetails value="0"/>
+						<ashowOperationsCodeDetails value="0"/>
+						<ashowParametersCodeDetails value="0"/>
+						<ashowTypeOption value="0"/>
+						<ashowOwnerOption value="3"/>
+						<ashowAttributesType value="0"/>
+						<ashowOperationsParameters value="0"/>
+						<ashowOperationsReturnType value="0"/>
+						<asuppressImplied1MultiplicityForAttribute value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="17" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="16,596,250,177" preferredShapeType="Class" subject="ieGLnA7XdIKCV3k2" xmi:id="omuB9v2uREdTu3Fn">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="16,596,250,23"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="12"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayAsRobustnessAnalysisIcon value="true"/>
+						<avisibilityStyle value="1"/>
+						<ashowAttributeType value="1"/>
+						<ashowOperationType value="1"/>
+						<amSwTpPts value="true"/>
+						<alshRfAts value="true"/>
+						<amShDrAt value="false"/>
+						<akShDrOp value="false"/>
+						<akSwCsMbSt value="false"/>
+						<ashowClassMemberConstraints value="true"/>
+						<alShCmMl value="false"/>
+						<ashowOperationParameterDirection value="false"/>
+						<ashowOperationRaisedExceptions value="false"/>
+						<ashowParameterNameInOperationSignature value="true"/>
+						<ashowOperationTemplateParameters value="false"/>
+						<ashowOperationProperties value="false"/>
+						<awpMbs value="false"/>
+						<aattributeSortType value="0"/>
+						<aoperationSortType value="0"/>
+						<ashowInitialAttributeValue value="true"/>
+						<ashowOperationSignature value="true"/>
+						<ainterfaceBall value="false"/>
+						<ashowEmptyCompartments value="0"/>
+						<ashowEllipsisForUnshownMembers value="0"/>
+						<ashowAttributesCodeDetails value="0"/>
+						<ashowOperationsCodeDetails value="0"/>
+						<ashowParametersCodeDetails value="0"/>
+						<ashowTypeOption value="0"/>
+						<ashowOwnerOption value="3"/>
+						<ashowAttributesType value="0"/>
+						<ashowOperationsParameters value="0"/>
+						<ashowOperationsReturnType value="0"/>
+						<asuppressImplied1MultiplicityForAttribute value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="17" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="312,596,250,108" preferredShapeType="Class" subject="ZtyDZbMJMqrONOi4" xmi:id="dV2RonUWOvBw2iWv">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="312,596,250,23"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="12"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:127,204,239,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<adisplayStereotypeIcon value="false"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="0"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayAsRobustnessAnalysisIcon value="true"/>
+						<avisibilityStyle value="1"/>
+						<ashowAttributeType value="1"/>
+						<ashowOperationType value="1"/>
+						<amSwTpPts value="true"/>
+						<alshRfAts value="true"/>
+						<amShDrAt value="false"/>
+						<akShDrOp value="false"/>
+						<akSwCsMbSt value="false"/>
+						<ashowClassMemberConstraints value="true"/>
+						<alShCmMl value="false"/>
+						<ashowOperationParameterDirection value="false"/>
+						<ashowOperationRaisedExceptions value="false"/>
+						<ashowParameterNameInOperationSignature value="true"/>
+						<ashowOperationTemplateParameters value="false"/>
+						<ashowOperationProperties value="false"/>
+						<awpMbs value="false"/>
+						<aattributeSortType value="0"/>
+						<aoperationSortType value="0"/>
+						<ashowInitialAttributeValue value="true"/>
+						<ashowOperationSignature value="true"/>
+						<ainterfaceBall value="false"/>
+						<ashowEmptyCompartments value="0"/>
+						<ashowEllipsisForUnshownMembers value="0"/>
+						<ashowAttributesCodeDetails value="0"/>
+						<ashowOperationsCodeDetails value="0"/>
+						<ashowParametersCodeDetails value="0"/>
+						<ashowTypeOption value="0"/>
+						<ashowOwnerOption value="3"/>
+						<ashowAttributesType value="0"/>
+						<ashowOperationsParameters value="0"/>
+						<ashowOperationsReturnType value="0"/>
+						<asuppressImplied1MultiplicityForAttribute value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:127,204,239,255" color2="Cr:127,204,239,255" style="1" transparency="0" type="2"/>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="17" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="437,300;437,250;" preferredShapeType="Association" subject="aJVtIV4Iemewlj43" xmi:id="awsTG1g12SW1XS7E">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="427,275,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<roleA multiplicity="438,276,34,20"/>
+					<roleB multiplicity="410,254,30,20"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<amultiplicityBRectangle value="Re:410.0,254.0,30.0,20.0"/>
+						<amultiplicityARectangle value="Re:438.0,276.0,34.0,20.0"/>
+						<ahasMultiplicityAShape value="true"/>
+						<ahasMultiplicityBShape value="true"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="266,670;312,665;" preferredShapeType="Association" subject="FzY89oPZ7P723LGf" xmi:id="OJGNJz5DsQxq6otq">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="279,667,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<roleA multiplicity="287,670,34,20"/>
+					<roleB multiplicity="296,644,30,20"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<amultiplicityBRectangle value="Re:296.0,644.0,30.0,20.0"/>
+						<amultiplicityARectangle value="Re:287.0,670.0,34.0,20.0"/>
+						<ahasMultiplicityAShape value="true"/>
+						<ahasMultiplicityBShape value="true"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="608,130;562,135;" preferredShapeType="Association" subject="Y2esTH2wygsbUDN0" xmi:id="W2pQNXVXowtXYaNm">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="575,132,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<roleA multiplicity="592,109,34,20"/>
+					<roleB multiplicity="583,135,30,20"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<amultiplicityBRectangle value="Re:583.0,135.0,30.0,20.0"/>
+						<amultiplicityARectangle value="Re:592.0,109.0,34.0,20.0"/>
+						<ahasMultiplicityAShape value="true"/>
+						<ahasMultiplicityBShape value="true"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="219,300;312,236;" preferredShapeType="Association" subject="vkUCmICp2cEaFmQf" xmi:id="Er8kIV2eBGcWzXpO">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="255,268,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<roleA multiplicity="226,291,34,20"/>
+					<roleB multiplicity="278,224,30,20"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<amultiplicityBRectangle value="Re:278.0,224.0,30.0,20.0"/>
+						<amultiplicityARectangle value="Re:226.0,291.0,34.0,20.0"/>
+						<ahasMultiplicityAShape value="true"/>
+						<ahasMultiplicityBShape value="true"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="266,137;312,140;" preferredShapeType="Association" subject="Lb397PQMTODlakcx" xmi:id="zXG70Dr0m7jj95ip">
+				<xmi:Extension extender="Visual Paradigm for UML">
+					<captionBounds value="279,138,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<roleA multiplicity="279,139,34,20"/>
+					<roleB multiplicity="304,117,30,20"/>
+					<properties>
+						<azOrder value="-1"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="1"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+						<ahasRoleAShape value="false"/>
+						<ahasRoleBShape value="false"/>
+						<ashowMultiplicityConstraints value="false"/>
+						<amultiplicityBRectangle value="Re:304.0,117.0,30.0,20.0"/>
+						<amultiplicityARectangle value="Re:279.0,139.0,34.0,20.0"/>
+						<ahasMultiplicityAShape value="true"/>
+						<ahasMultiplicityBShape value="true"/>
+						<ashowOrderedMultiplicityConstraint value="false"/>
+						<ashowUniqueMultiplicityConstraint value="false"/>
+						<a0SwDr value="false"/>
+						<ashowStereotypes value="true"/>
+						<ashowFromRoleName value="true"/>
+						<ashowToRoleName value="true"/>
+						<ashowFromMultiplicity value="true"/>
+						<ashowToMultiplicity value="true"/>
+						<ashowFromRoleVisibility value="true"/>
+						<ashowToRoleVisibility value="true"/>
+						<ashowAssociationEndPropertyStrings value="false"/>
+						<ahasAssociationEndPropertyStringsAShape value="false"/>
+						<ahasAssociationEndPropertyStringsBShape value="false"/>
+						<afromRoleInternalWidth value="-2147483648"/>
+						<afromRoleInternalHeight value="-2147483648"/>
+						<atoRoleInternalWidth value="-2147483648"/>
+						<atoRoleInternalHeight value="-2147483648"/>
+						<afromMultiplicityInternalWidth value="-2147483648"/>
+						<afromMultiplicityInternalHeight value="-2147483648"/>
+						<atoMultiplicityInternalWidth value="-2147483648"/>
+						<atoMultiplicityInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsAInternalHeight value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalWidth value="-2147483648"/>
+						<aassociationEndPropertyStringsBInternalHeight value="-2147483648"/>
+						<asuppressImplied1MultiplicityForAssociationEnd value="0"/>
+						<ashowNavigationArrows value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Arial" size="12" style="0"/>
+				<elementLine color="Cr:0,0,0,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+		</uml:Diagram.element>
+	</uml:Diagram>
+</xmi:XMI>

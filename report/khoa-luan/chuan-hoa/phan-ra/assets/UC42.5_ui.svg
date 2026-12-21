@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="730" viewBox="0 0 1000 730">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="20" y="20" width="960" height="690" fill="white" stroke="#222222" stroke-width="1.5"/>
+<rect x="20" y="20" width="960" height="55" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="500" y="55" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#c62828">Phát voucher trong livestream</text>
+<text x="50" y="110" font-family="Arial" font-size="18" font-weight="bold" text-anchor="start" fill="#222222">Thông tin</text>
+<text x="55" y="132" font-family="Arial" font-size="16" font-weight="normal" text-anchor="start" fill="#222222">Mã phiên</text>
+<rect x="55" y="141" width="570" height="30" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="55" y="199" font-family="Arial" font-size="16" font-weight="normal" text-anchor="start" fill="#222222">Voucher</text>
+<rect x="55" y="208" width="570" height="30" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="55" y="266" font-family="Arial" font-size="16" font-weight="normal" text-anchor="start" fill="#222222">Số lượng phát</text>
+<rect x="55" y="275" width="570" height="30" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="55" y="333" font-family="Arial" font-size="16" font-weight="normal" text-anchor="start" fill="#222222">Thời gian nhận</text>
+<rect x="55" y="342" width="570" height="30" fill="white" stroke="#222222" stroke-width="1.5"/>
+<rect x="665" y="125" width="280" height="190" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="685" y="153" font-family="Arial" font-size="17" font-weight="bold" text-anchor="start" fill="#222222">Thông báo</text>
+<text x="685" y="184" font-family="Arial" font-size="15" font-weight="normal" text-anchor="start" fill="#222222">Vui lòng kiểm tra thông tin</text>
+<text x="685" y="203" font-family="Arial" font-size="15" font-weight="normal" text-anchor="start" fill="#222222">trước khi xác nhận.</text>
+<text x="685" y="260" font-family="Arial" font-size="15" font-weight="normal" text-anchor="start" fill="#222222">Nội dung hợp lệ được lưu sau</text>
+<text x="685" y="279" font-family="Arial" font-size="15" font-weight="normal" text-anchor="start" fill="#222222">khi gửi.</text>
+<rect x="362.5" y="650" width="130" height="32" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="427.5" y="671" font-family="Arial" font-size="14" font-weight="normal" text-anchor="middle" fill="#222222">Lưu</text>
+<rect x="507.5" y="650" width="130" height="32" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="572.5" y="671" font-family="Arial" font-size="14" font-weight="normal" text-anchor="middle" fill="#222222">Hủy</text>
+</svg>

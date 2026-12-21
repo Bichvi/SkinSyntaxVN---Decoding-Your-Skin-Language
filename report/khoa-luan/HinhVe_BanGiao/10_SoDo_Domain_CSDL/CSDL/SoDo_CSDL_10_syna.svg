@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1004" height="1760" font-family="Arial">
+<rect width="100%" height="100%" fill="white"/>
+<polyline points="306.0,277.0 352.0,277.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="316.0" y="273.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<text x="342.0" y="292.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="497.0,708.0 497.0,683.0 497.0,683.0 497.0,658.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="501.0" y="702.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="501.0" y="672.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="352.0,737.0 306.0,737.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="342.0" y="733.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="316.0" y="752.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="688.0,847.0 642.0,847.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="678.0" y="843.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<text x="652.0" y="862.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="833.0,1278.0 833.0,1253.0 878.0,1253.0 878.0,1228.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="837.0" y="1272.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="882.0" y="1242.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="497.0,1278.0 497.0,1253.0 788.0,1253.0 788.0,1228.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="501.0" y="1272.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<text x="792.0" y="1242.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="306.0,1494.0 352.0,1494.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="316.0" y="1490.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<text x="342.0" y="1509.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="161.0,1278.0 161.0,1253.0 161.0,1253.0 161.0,766.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="165.0" y="1272.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="165.0" y="780.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="688.0,178.0 642.0,178.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="678.0" y="174.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="652.0" y="193.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<rect x="16" y="50.0" width="290" height="454" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="80.0" x2="306" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">ai_idol_agent_runs</text>
+<text x="23" y="97.9" font-size="14.5">_id (PK)</text><text x="299" y="97.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="23" y="119.9" font-size="14.5">campaign_id (FK)</text><text x="299" y="119.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="141.9" font-size="14.5">brief</text><text x="299" y="141.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="163.9" font-size="14.5">mode</text><text x="299" y="163.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="185.9" font-size="14.5">overrides</text><text x="299" y="185.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="23" y="207.9" font-size="14.5">status</text><text x="299" y="207.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="229.9" font-size="14.5">current_stage</text><text x="299" y="229.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="251.9" font-size="14.5">intent_classification</text><text x="299" y="251.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="23" y="273.9" font-size="14.5">normalized_brief</text><text x="299" y="273.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="23" y="295.9" font-size="14.5">plan</text><text x="299" y="295.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="23" y="317.9" font-size="14.5">decisions</text><text x="299" y="317.9" font-size="13.0" fill="#555" text-anchor="end">Array</text>
+<text x="23" y="339.9" font-size="14.5">error_message</text><text x="299" y="339.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="361.9" font-size="14.5">idempotency_key</text><text x="299" y="361.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="383.9" font-size="14.5">created_by</text><text x="299" y="383.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="405.9" font-size="14.5">retry_count</text><text x="299" y="405.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="23" y="427.9" font-size="14.5">created_at</text><text x="299" y="427.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="449.9" font-size="14.5">updated_at</text><text x="299" y="449.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="471.9" font-size="14.5">stage_history</text><text x="299" y="471.9" font-size="13.0" fill="#555" text-anchor="end">Array</text>
+<text x="23" y="493.9" font-size="14.5">campaign_created</text><text x="299" y="493.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<rect x="352" y="50.0" width="290" height="608" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="80.0" x2="642" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">ai_idol_campaigns</text>
+<text x="359" y="97.9" font-size="14.5">_id (PK)</text><text x="635" y="97.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="359" y="119.9" font-size="14.5">name</text><text x="635" y="119.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="141.9" font-size="14.5">product_ids</text><text x="635" y="141.9" font-size="13.0" fill="#555" text-anchor="end">Array</text>
+<text x="359" y="163.9" font-size="14.5">platforms</text><text x="635" y="163.9" font-size="13.0" fill="#555" text-anchor="end">Array</text>
+<text x="359" y="185.9" font-size="14.5">pending_external_platforms</text><text x="635" y="185.9" font-size="13.0" fill="#555" text-anchor="end">Array</text>
+<text x="359" y="207.9" font-size="14.5">scheduled_at</text><text x="635" y="207.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="229.9" font-size="14.5">timezone</text><text x="635" y="229.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="251.9" font-size="14.5">duration_minutes</text><text x="635" y="251.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="273.9" font-size="14.5">interaction_enabled</text><text x="635" y="273.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="295.9" font-size="14.5">content_mode</text><text x="635" y="295.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="317.9" font-size="14.5">purpose</text><text x="635" y="317.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="339.9" font-size="14.5">configuration</text><text x="635" y="339.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="359" y="361.9" font-size="14.5">idempotency_key</text><text x="635" y="361.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="383.9" font-size="14.5">status</text><text x="635" y="383.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="405.9" font-size="14.5">progress</text><text x="635" y="405.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="359" y="427.9" font-size="14.5">master_video_path</text><text x="635" y="427.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="449.9" font-size="14.5">error_message</text><text x="635" y="449.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="471.9" font-size="14.5">created_by</text><text x="635" y="471.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="493.9" font-size="14.5">created_at</text><text x="635" y="493.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="515.9" font-size="14.5">updated_at</text><text x="635" y="515.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="537.9" font-size="14.5">completed_at</text><text x="635" y="537.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="559.9" font-size="14.5">duration_seconds</text><text x="635" y="559.9" font-size="13.0" fill="#555" text-anchor="end">Double</text>
+<text x="359" y="581.9" font-size="14.5">ends_at</text><text x="635" y="581.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="603.9" font-size="14.5">started_at</text><text x="635" y="603.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="625.9" font-size="14.5">replay</text><text x="635" y="625.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="359" y="647.9" font-size="14.5">cancelled_at</text><text x="635" y="647.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="688" y="50.0" width="290" height="256" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="688" y1="80.0" x2="978" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="833.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">ai_idol_broadcasts</text>
+<text x="695" y="97.9" font-size="14.5">_id (PK)</text><text x="971" y="97.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="695" y="119.9" font-size="14.5">campaign_id (FK)</text><text x="971" y="119.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="141.9" font-size="14.5">platform</text><text x="971" y="141.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="163.9" font-size="14.5">created_at</text><text x="971" y="163.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="695" y="185.9" font-size="14.5">ends_at</text><text x="971" y="185.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="695" y="207.9" font-size="14.5">note</text><text x="971" y="207.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="229.9" font-size="14.5">started_at</text><text x="971" y="229.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="695" y="251.9" font-size="14.5">status</text><text x="971" y="251.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="273.9" font-size="14.5">updated_at</text><text x="971" y="273.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="695" y="295.9" font-size="14.5">completed_at</text><text x="971" y="295.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="16" y="708.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="738.0" x2="306" y2="738.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="728.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">san_pham</text>
+<text x="23" y="755.9" font-size="14.5">ma_san_pham (PK)</text><text x="299" y="755.9" font-size="13.0" fill="#555" text-anchor="end">Int64</text>
+<rect x="352" y="708.0" width="290" height="278" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="738.0" x2="642" y2="738.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="728.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">ai_idol_segments</text>
+<text x="359" y="755.9" font-size="14.5">_id (PK)</text><text x="635" y="755.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="359" y="777.9" font-size="14.5">campaign_id (FK)</text><text x="635" y="777.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="799.9" font-size="14.5">product_id (FK)</text><text x="635" y="799.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="821.9" font-size="14.5">position</text><text x="635" y="821.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="843.9" font-size="14.5">status</text><text x="635" y="843.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="865.9" font-size="14.5">job_id</text><text x="635" y="865.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="887.9" font-size="14.5">error_message</text><text x="635" y="887.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="909.9" font-size="14.5">created_at</text><text x="635" y="909.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="931.9" font-size="14.5">updated_at</text><text x="635" y="931.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="953.9" font-size="14.5">video_id</text><text x="635" y="953.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="975.9" font-size="14.5">video_path</text><text x="635" y="975.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<rect x="688" y="708.0" width="290" height="520" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="688" y1="738.0" x2="978" y2="738.0" stroke="#222" stroke-width="1.3"/>
+<text x="833.0" y="728.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">ai_idol_jobs</text>
+<text x="695" y="755.9" font-size="14.5">_id (PK)</text><text x="971" y="755.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="695" y="777.9" font-size="14.5">segment_id (FK)</text><text x="971" y="777.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="799.9" font-size="14.5">product_id</text><text x="971" y="799.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="821.9" font-size="14.5">campaign_id</text><text x="971" y="821.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="843.9" font-size="14.5">content_mode</text><text x="971" y="843.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="865.9" font-size="14.5">purpose</text><text x="971" y="865.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="887.9" font-size="14.5">configuration</text><text x="971" y="887.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="695" y="909.9" font-size="14.5">status</text><text x="971" y="909.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="931.9" font-size="14.5">current_stage</text><text x="971" y="931.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="953.9" font-size="14.5">retry_count</text><text x="971" y="953.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="695" y="975.9" font-size="14.5">error_message</text><text x="971" y="975.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="997.9" font-size="14.5">failed_stage</text><text x="971" y="997.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1019.9" font-size="14.5">product_snapshot</text><text x="971" y="1019.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="695" y="1041.9" font-size="14.5">artifacts</text><text x="971" y="1041.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="695" y="1063.9" font-size="14.5">created_at</text><text x="971" y="1063.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="695" y="1085.9" font-size="14.5">updated_at</text><text x="971" y="1085.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="695" y="1107.9" font-size="14.5">script_approved_at</text><text x="971" y="1107.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="695" y="1129.9" font-size="14.5">script_status</text><text x="971" y="1129.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1151.9" font-size="14.5">script_version</text><text x="971" y="1151.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="695" y="1173.9" font-size="14.5">final_video_path</text><text x="971" y="1173.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1195.9" font-size="14.5">video_id</text><text x="971" y="1195.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1217.9" font-size="14.5">requeue_count</text><text x="971" y="1217.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<rect x="16" y="1278.0" width="290" height="432" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="1308.0" x2="306" y2="1308.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="1298.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">ai_product_videos</text>
+<text x="23" y="1325.9" font-size="14.5">publish_key (PK)</text><text x="299" y="1325.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1347.9" font-size="14.5">video_id (FK)</text><text x="299" y="1347.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1369.9" font-size="14.5">primary_product_id (FK)</text><text x="299" y="1369.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1391.9" font-size="14.5">associated_product_ids</text><text x="299" y="1391.9" font-size="13.0" fill="#555" text-anchor="end">Array</text>
+<text x="23" y="1413.9" font-size="14.5">avatar_mode</text><text x="299" y="1413.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1435.9" font-size="14.5">campaign_id</text><text x="299" y="1435.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1457.9" font-size="14.5">created_at</text><text x="299" y="1457.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="1479.9" font-size="14.5">display_priority</text><text x="299" y="1479.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="23" y="1501.9" font-size="14.5">duration</text><text x="299" y="1501.9" font-size="13.0" fill="#555" text-anchor="end">Double</text>
+<text x="23" y="1523.9" font-size="14.5">format</text><text x="299" y="1523.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1545.9" font-size="14.5">is_published</text><text x="299" y="1545.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="23" y="1567.9" font-size="14.5">job_id</text><text x="299" y="1567.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1589.9" font-size="14.5">published_at</text><text x="299" y="1589.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="1611.9" font-size="14.5">resolution</text><text x="299" y="1611.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1633.9" font-size="14.5">segment_id</text><text x="299" y="1633.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1655.9" font-size="14.5">source</text><text x="299" y="1655.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1677.9" font-size="14.5">title</text><text x="299" y="1677.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1699.9" font-size="14.5">updated_at</text><text x="299" y="1699.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="352" y="1278.0" width="290" height="432" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="1308.0" x2="642" y2="1308.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="1298.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">ai_idol_videos</text>
+<text x="359" y="1325.9" font-size="14.5">_id (PK)</text><text x="635" y="1325.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="359" y="1347.9" font-size="14.5">job_id (FK)</text><text x="635" y="1347.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1369.9" font-size="14.5">product_id</text><text x="635" y="1369.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1391.9" font-size="14.5">file_path</text><text x="635" y="1391.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1413.9" font-size="14.5">duration</text><text x="635" y="1413.9" font-size="13.0" fill="#555" text-anchor="end">Double</text>
+<text x="359" y="1435.9" font-size="14.5">format</text><text x="635" y="1435.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1457.9" font-size="14.5">resolution</text><text x="635" y="1457.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1479.9" font-size="14.5">purpose</text><text x="635" y="1479.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1501.9" font-size="14.5">campaign_id</text><text x="635" y="1501.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1523.9" font-size="14.5">product_page_file_path</text><text x="635" y="1523.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1545.9" font-size="14.5">product_page_block_reason</text><text x="635" y="1545.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1567.9" font-size="14.5">price_claim</text><text x="635" y="1567.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="359" y="1589.9" font-size="14.5">created_at</text><text x="635" y="1589.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="1611.9" font-size="14.5">aired_at</text><text x="635" y="1611.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="1633.9" font-size="14.5">campaign_name</text><text x="635" y="1633.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1655.9" font-size="14.5">media</text><text x="635" y="1655.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="359" y="1677.9" font-size="14.5">product_page_ready_at</text><text x="635" y="1677.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="1699.9" font-size="14.5">updated_at</text><text x="635" y="1699.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="688" y="1278.0" width="290" height="278" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="688" y1="1308.0" x2="978" y2="1308.0" stroke="#222" stroke-width="1.3"/>
+<text x="833.0" y="1298.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">ai_idol_scripts</text>
+<text x="695" y="1325.9" font-size="14.5">_id (PK)</text><text x="971" y="1325.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="695" y="1347.9" font-size="14.5">job_id (FK)</text><text x="971" y="1347.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1369.9" font-size="14.5">version</text><text x="971" y="1369.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="695" y="1391.9" font-size="14.5">content_mode</text><text x="971" y="1391.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1413.9" font-size="14.5">created_at</text><text x="971" y="1413.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="695" y="1435.9" font-size="14.5">product_id</text><text x="971" y="1435.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1457.9" font-size="14.5">script_text</text><text x="971" y="1457.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1479.9" font-size="14.5">status</text><text x="971" y="1479.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1501.9" font-size="14.5">updated_at</text><text x="971" y="1501.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="695" y="1523.9" font-size="14.5">approved_at</text><text x="971" y="1523.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="695" y="1545.9" font-size="14.5">approved_by</text><text x="971" y="1545.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+</svg>

@@ -1,0 +1,602 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2478" height="1697" viewBox="0 0 2478 1697" font-family="Arial, Helvetica, sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<polyline points="344.0,122.5 440.0,122.5" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="362.0" y1="122.5" x2="344.0" y2="111.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="362.0" y1="122.5" x2="344.0" y2="122.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="362.0" y1="122.5" x2="344.0" y2="133.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="371.0" cy="122.5" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="430.0" y1="112.5" x2="430.0" y2="132.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="422.0" y1="112.5" x2="422.0" y2="132.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="600.0,334.0 600.0,250.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="610.0" y1="324.0" x2="590.0" y2="324.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="600.0" cy="308.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="590.0" y1="260.0" x2="610.0" y2="260.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="590.0" y1="268.0" x2="610.0" y2="268.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1272.0,93.5 1176.0,93.5" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1254.0" y1="93.5" x2="1272.0" y2="104.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1254.0" y1="93.5" x2="1272.0" y2="93.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1254.0" y1="93.5" x2="1272.0" y2="82.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1245.0" cy="93.5" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1186.0" y1="103.5" x2="1186.0" y2="83.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1194.0" y1="103.5" x2="1194.0" y2="83.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1688.0,137.0 1592.0,137.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1670.0" y1="137.0" x2="1688.0" y2="148.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1670.0" y1="137.0" x2="1688.0" y2="137.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1670.0" y1="137.0" x2="1688.0" y2="126.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1661.0" cy="137.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1602.0" y1="147.0" x2="1602.0" y2="127.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1610.0" y1="147.0" x2="1610.0" y2="127.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1848.0,250.0 1848.0,334.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1848.0" y1="268.0" x2="1859.0" y2="250.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1848.0" y1="268.0" x2="1848.0" y2="250.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1848.0" y1="268.0" x2="1837.0" y2="250.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1848.0" cy="277.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1858.0" y1="324.0" x2="1838.0" y2="324.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1848.0" cy="308.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<polyline points="1962.0,334.0 1962.0,292.0 2164.0,292.0 2164.0,221.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1962.0" y1="316.0" x2="1951.0" y2="334.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1962.0" y1="316.0" x2="1962.0" y2="334.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1962.0" y1="316.0" x2="1973.0" y2="334.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1962.0" cy="307.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="2154.0" y1="231.0" x2="2174.0" y2="231.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2154.0" y1="239.0" x2="2174.0" y2="239.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="2424.0,86.0 2458.0,86.0 2458.0,181.0 2424.0,181.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="2442.0" y1="86.0" x2="2424.0" y2="75.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2442.0" y1="86.0" x2="2424.0" y2="86.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2442.0" y1="86.0" x2="2424.0" y2="97.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="2451.0" cy="86.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="2434.0" y1="191.0" x2="2434.0" y2="171.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="2450.0" cy="181.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<polyline points="2008.0,389.5 2104.0,389.5" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="2026.0" y1="389.5" x2="2008.0" y2="378.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2026.0" y1="389.5" x2="2008.0" y2="389.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2026.0" y1="389.5" x2="2008.0" y2="400.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="2035.0" cy="389.5" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="2094.0" y1="379.5" x2="2094.0" y2="399.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2086.0" y1="379.5" x2="2086.0" y2="399.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="2008.0,533.5 2104.0,533.5" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="2026.0" y1="533.5" x2="2008.0" y2="522.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2026.0" y1="533.5" x2="2008.0" y2="533.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2026.0" y1="533.5" x2="2008.0" y2="544.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="2035.0" cy="533.5" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="2094.0" y1="523.5" x2="2094.0" y2="543.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2086.0" y1="523.5" x2="2086.0" y2="543.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="2008.0,776.5 2104.0,776.5" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="2026.0" y1="776.5" x2="2008.0" y2="765.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2026.0" y1="776.5" x2="2008.0" y2="776.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2026.0" y1="776.5" x2="2008.0" y2="787.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="2035.0" cy="776.5" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="2094.0" y1="766.5" x2="2094.0" y2="786.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2086.0" y1="766.5" x2="2086.0" y2="786.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="2008.0,920.5 2104.0,920.5" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="2026.0" y1="920.5" x2="2008.0" y2="909.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2026.0" y1="920.5" x2="2008.0" y2="920.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2026.0" y1="920.5" x2="2008.0" y2="931.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="2035.0" cy="920.5" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="2094.0" y1="910.5" x2="2094.0" y2="930.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2086.0" y1="910.5" x2="2086.0" y2="930.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="344.0,447.0 440.0,447.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="362.0" y1="447.0" x2="344.0" y2="436.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="362.0" y1="447.0" x2="344.0" y2="447.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="362.0" y1="447.0" x2="344.0" y2="458.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="371.0" cy="447.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="430.0" y1="437.0" x2="430.0" y2="457.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="422.0" y1="437.0" x2="422.0" y2="457.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="344.0,771.5 440.0,771.5" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="354.0" y1="781.5" x2="354.0" y2="761.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="370.0" cy="771.5" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="430.0" y1="761.5" x2="430.0" y2="781.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="422.0" y1="761.5" x2="422.0" y2="781.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="856.0,447.0 760.0,447.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="838.0" y1="447.0" x2="856.0" y2="458.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="838.0" y1="447.0" x2="856.0" y2="447.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="838.0" y1="447.0" x2="856.0" y2="436.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="829.0" cy="447.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="770.0" y1="457.0" x2="770.0" y2="437.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="778.0" y1="457.0" x2="778.0" y2="437.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1016.0,334.0 1016.0,292.0 1734.0,292.0 1734.0,334.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1016.0" y1="316.0" x2="1005.0" y2="334.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1016.0" y1="316.0" x2="1016.0" y2="334.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1016.0" y1="316.0" x2="1027.0" y2="334.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1016.0" cy="307.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1744.0" y1="324.0" x2="1724.0" y2="324.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1744.0" y1="316.0" x2="1724.0" y2="316.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1592.0,461.5 1688.0,461.5" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1610.0" y1="461.5" x2="1592.0" y2="450.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1610.0" y1="461.5" x2="1592.0" y2="461.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1610.0" y1="461.5" x2="1592.0" y2="472.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1619.0" cy="461.5" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1678.0" y1="451.5" x2="1678.0" y2="471.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1670.0" y1="451.5" x2="1670.0" y2="471.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1332.0,589.0 1332.0,631.0 760.0,631.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1332.0" y1="607.0" x2="1343.0" y2="589.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1332.0" y1="607.0" x2="1332.0" y2="589.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1332.0" y1="607.0" x2="1321.0" y2="589.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1332.0" cy="616.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="770.0" y1="641.0" x2="770.0" y2="621.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="778.0" y1="641.0" x2="778.0" y2="621.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1482.0,589.0 1482.0,673.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1472.0" y1="599.0" x2="1492.0" y2="599.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1482.0" cy="615.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1492.0" y1="663.0" x2="1472.0" y2="663.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1492.0" y1="655.0" x2="1472.0" y2="655.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="856.0,743.0 760.0,743.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="838.0" y1="743.0" x2="856.0" y2="754.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="838.0" y1="743.0" x2="856.0" y2="743.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="838.0" y1="743.0" x2="856.0" y2="732.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="829.0" cy="743.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="770.0" y1="753.0" x2="770.0" y2="733.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="778.0" y1="753.0" x2="778.0" y2="733.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1272.0,771.5 1176.0,771.5" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1254.0" y1="771.5" x2="1272.0" y2="782.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1254.0" y1="771.5" x2="1272.0" y2="771.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1254.0" y1="771.5" x2="1272.0" y2="760.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1248.0" y1="761.5" x2="1248.0" y2="781.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1186.0" y1="781.5" x2="1186.0" y2="761.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1194.0" y1="781.5" x2="1194.0" y2="761.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1592.0,771.5 1688.0,771.5" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1610.0" y1="771.5" x2="1592.0" y2="760.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1610.0" y1="771.5" x2="1592.0" y2="771.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1610.0" y1="771.5" x2="1592.0" y2="782.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1619.0" cy="771.5" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1678.0" y1="761.5" x2="1678.0" y2="781.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1670.0" y1="761.5" x2="1670.0" y2="781.5" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1016.0,1015.0 1016.0,1108.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1016.0" y1="1033.0" x2="1027.0" y2="1015.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1016.0" y1="1033.0" x2="1016.0" y2="1015.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1016.0" y1="1033.0" x2="1005.0" y2="1015.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1016.0" cy="1042.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1026.0" y1="1098.0" x2="1006.0" y2="1098.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1016.0" cy="1082.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<polyline points="760.0,1221.0 856.0,1221.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="778.0" y1="1221.0" x2="760.0" y2="1210.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="778.0" y1="1221.0" x2="760.0" y2="1221.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="778.0" y1="1221.0" x2="760.0" y2="1232.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="787.0" cy="1221.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="846.0" y1="1211.0" x2="846.0" y2="1231.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="838.0" y1="1211.0" x2="838.0" y2="1231.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="600.0,1108.0 600.0,1024.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="600.0" y1="1090.0" x2="589.0" y2="1108.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="600.0" y1="1090.0" x2="600.0" y2="1108.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="600.0" y1="1090.0" x2="611.0" y2="1108.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="600.0" cy="1081.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="590.0" y1="1034.0" x2="610.0" y2="1034.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="590.0" y1="1042.0" x2="610.0" y2="1042.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="600.0,1334.0 600.0,1405.0 1332.0,1405.0 1332.0,1334.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="590.0" y1="1344.0" x2="610.0" y2="1344.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="600.0" cy="1360.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1322.0" y1="1344.0" x2="1342.0" y2="1344.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1322.0" y1="1352.0" x2="1342.0" y2="1352.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="344.0,1168.0 392.0,1168.0 392.0,980.0 440.0,980.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="362.0" y1="1168.0" x2="344.0" y2="1157.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="362.0" y1="1168.0" x2="344.0" y2="1168.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="362.0" y1="1168.0" x2="344.0" y2="1179.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="371.0" cy="1168.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="430.0" y1="970.0" x2="430.0" y2="990.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="422.0" y1="970.0" x2="422.0" y2="990.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1592.0,1221.0 1688.0,1221.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1610.0" y1="1221.0" x2="1592.0" y2="1210.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1610.0" y1="1221.0" x2="1592.0" y2="1221.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1610.0" y1="1221.0" x2="1592.0" y2="1232.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1619.0" cy="1221.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1678.0" y1="1211.0" x2="1678.0" y2="1231.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1670.0" y1="1211.0" x2="1670.0" y2="1231.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1482.0,1334.0 1482.0,1447.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1482.0" y1="1352.0" x2="1493.0" y2="1334.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1482.0" y1="1352.0" x2="1482.0" y2="1334.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1482.0" y1="1352.0" x2="1471.0" y2="1334.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1482.0" cy="1361.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1492.0" y1="1437.0" x2="1472.0" y2="1437.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1482.0" cy="1421.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<polyline points="1592.0,1560.0 1748.0,1560.0 1748.0,1334.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1610.0" y1="1560.0" x2="1592.0" y2="1549.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1610.0" y1="1560.0" x2="1592.0" y2="1560.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1610.0" y1="1560.0" x2="1592.0" y2="1571.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1619.0" cy="1560.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1738.0" y1="1344.0" x2="1758.0" y2="1344.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1738.0" y1="1352.0" x2="1758.0" y2="1352.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1948.0,1334.0 1948.0,1560.0 2104.0,1560.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1948.0" y1="1352.0" x2="1959.0" y2="1334.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1948.0" y1="1352.0" x2="1948.0" y2="1334.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1948.0" y1="1352.0" x2="1937.0" y2="1334.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1948.0" cy="1361.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="2094.0" y1="1550.0" x2="2094.0" y2="1570.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2086.0" y1="1550.0" x2="2086.0" y2="1570.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="1848.0,1108.0 1848.0,1024.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="1848.0" y1="1090.0" x2="1837.0" y2="1108.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1848.0" y1="1090.0" x2="1848.0" y2="1108.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1848.0" y1="1090.0" x2="1859.0" y2="1108.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="1848.0" cy="1081.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1838.0" y1="1034.0" x2="1858.0" y2="1034.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1838.0" y1="1042.0" x2="1858.0" y2="1042.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<polyline points="2164.0,1108.0 2164.0,1066.0 1948.0,1066.0 1948.0,1024.0" stroke="#163E73" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+<line x1="2164.0" y1="1090.0" x2="2153.0" y2="1108.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2164.0" y1="1090.0" x2="2164.0" y2="1108.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="2164.0" y1="1090.0" x2="2175.0" y2="1108.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<circle cx="2164.0" cy="1081.0" r="6.5" stroke="#163E73" stroke-width="2.2" fill="#fff"/>
+<line x1="1938.0" y1="1034.0" x2="1958.0" y2="1034.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<line x1="1938.0" y1="1042.0" x2="1958.0" y2="1042.0" stroke="#163E73" stroke-width="2.2" fill="none"/>
+<rect x="24.0" y="24.0" width="320" height="197.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M25.2 25.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="25.2" y="25.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="184.0" y="52.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">chat_conversations</text>
+<rect x="25.2" y="71.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="34.0" y="92.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="74.0" y="92.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">_id</text>
+<text x="34.0" y="121.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="74.0" y="121.3" font-size="19" fill="#0E2F5C" font-style="italic">user_email</text>
+<text x="74.0" y="150.3" font-size="19" fill="#0E2F5C">title</text>
+<text x="74.0" y="179.3" font-size="19" fill="#0E2F5C">messages</text>
+<text x="74.0" y="208.3" font-size="19" fill="#0E2F5C">updated_at</text>
+<line x1="68.0" y1="66.0" x2="68.0" y2="217.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="440.0" y="24.0" width="320" height="226.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M441.2 25.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="441.2" y="25.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="600.0" y="52.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">nguoidung</text>
+<rect x="441.2" y="71.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="450.0" y="92.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="490.0" y="92.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">id</text>
+<text x="490.0" y="121.3" font-size="19" fill="#0E2F5C">ho_ten</text>
+<text x="490.0" y="150.3" font-size="19" fill="#0E2F5C">email</text>
+<text x="490.0" y="179.3" font-size="19" fill="#0E2F5C">mat_khau</text>
+<text x="490.0" y="208.3" font-size="19" fill="#0E2F5C">vai_tro</text>
+<text x="490.0" y="237.3" font-size="19" fill="#0E2F5C">ngay_tao</text>
+<line x1="484.0" y1="66.0" x2="484.0" y2="246.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="856.0" y="24.0" width="320" height="139.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M857.2 25.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="857.2" y="25.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="1016.0" y="52.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">vai_tro</text>
+<rect x="857.2" y="71.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="866.0" y="92.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="906.0" y="92.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_vai_tro</text>
+<text x="906.0" y="121.3" font-size="19" fill="#0E2F5C">ten_vai_tro</text>
+<text x="906.0" y="150.3" font-size="19" fill="#0E2F5C">mo_ta</text>
+<line x1="900.0" y1="66.0" x2="900.0" y2="159.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="1272.0" y="24.0" width="320" height="226.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M1273.2 25.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="1273.2" y="25.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="1432.0" y="52.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">nhan_vien</text>
+<rect x="1273.2" y="71.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="1282.0" y="92.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="1322.0" y="92.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_nv</text>
+<text x="1282.0" y="121.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1322.0" y="121.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_vai_tro</text>
+<text x="1322.0" y="150.3" font-size="19" fill="#0E2F5C">ho_ten</text>
+<text x="1322.0" y="179.3" font-size="19" fill="#0E2F5C">email</text>
+<text x="1322.0" y="208.3" font-size="19" fill="#0E2F5C">so_dien_thoai</text>
+<text x="1322.0" y="237.3" font-size="19" fill="#0E2F5C">trang_thai</text>
+<line x1="1316.0" y1="66.0" x2="1316.0" y2="246.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="1688.0" y="24.0" width="320" height="226.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M1689.2 25.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="1689.2" y="25.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="1848.0" y="52.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">phien_live</text>
+<rect x="1689.2" y="71.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="1698.0" y="92.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="1738.0" y="92.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_phong</text>
+<text x="1698.0" y="121.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1738.0" y="121.3" font-size="19" fill="#0E2F5C" font-style="italic">publisher_staff_id</text>
+<text x="1698.0" y="150.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1738.0" y="150.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_san_pham_ghim</text>
+<text x="1738.0" y="179.3" font-size="19" fill="#0E2F5C">tieu_de</text>
+<text x="1738.0" y="208.3" font-size="19" fill="#0E2F5C">danh_sach_deal</text>
+<text x="1738.0" y="237.3" font-size="19" fill="#0E2F5C">trang_thai</text>
+<line x1="1732.0" y1="66.0" x2="1732.0" y2="246.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="2104.0" y="24.0" width="320" height="197.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M2105.2 25.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="2105.2" y="25.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="2264.0" y="52.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">danh_muc</text>
+<rect x="2105.2" y="71.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="2114.0" y="92.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="2154.0" y="92.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_danh_muc</text>
+<text x="2114.0" y="121.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="2154.0" y="121.3" font-size="19" fill="#0E2F5C" font-style="italic">parent_id</text>
+<text x="2154.0" y="150.3" font-size="19" fill="#0E2F5C">ten_danh_muc</text>
+<text x="2154.0" y="179.3" font-size="19" fill="#0E2F5C">level</text>
+<text x="2154.0" y="208.3" font-size="19" fill="#0E2F5C">trang_thai</text>
+<line x1="2148.0" y1="66.0" x2="2148.0" y2="217.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="24.0" y="334.0" width="320" height="226.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M25.2 335.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="25.2" y="335.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="184.0" y="362.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">skin_profiles</text>
+<rect x="25.2" y="381.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="34.0" y="402.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="74.0" y="402.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">profile_id</text>
+<text x="34.0" y="431.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="74.0" y="431.3" font-size="19" fill="#0E2F5C" font-style="italic">owner_ma_kh</text>
+<text x="74.0" y="460.3" font-size="19" fill="#0E2F5C">display_name</text>
+<text x="74.0" y="489.3" font-size="19" fill="#0E2F5C">profile_type</text>
+<text x="74.0" y="518.3" font-size="19" fill="#0E2F5C">base_profile</text>
+<text x="74.0" y="547.3" font-size="19" fill="#0E2F5C">current_state</text>
+<line x1="68.0" y1="376.0" x2="68.0" y2="556.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="440.0" y="334.0" width="320" height="690.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M441.2 335.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="441.2" y="335.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="600.0" y="362.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">khach_hang</text>
+<rect x="441.2" y="381.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="450.0" y="402.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="490.0" y="402.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_kh</text>
+<text x="450.0" y="431.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="490.0" y="431.3" font-size="19" fill="#0E2F5C" font-style="italic">email</text>
+<text x="490.0" y="460.3" font-size="19" fill="#0E2F5C">ho_ten</text>
+<text x="490.0" y="489.3" font-size="19" fill="#0E2F5C">so_dien_thoai</text>
+<text x="490.0" y="518.3" font-size="19" fill="#0E2F5C">gioi_tinh</text>
+<text x="490.0" y="547.3" font-size="19" fill="#0E2F5C">nam_sinh</text>
+<text x="490.0" y="576.3" font-size="19" fill="#0E2F5C">dia_chi</text>
+<text x="490.0" y="605.3" font-size="19" fill="#0E2F5C">diemtl</text>
+<text x="490.0" y="634.3" font-size="19" fill="#0E2F5C">loaikh</text>
+<text x="490.0" y="663.3" font-size="19" fill="#0E2F5C">van_de_da</text>
+<text x="490.0" y="692.3" font-size="19" fill="#0E2F5C">muc_do_nhay_cam</text>
+<text x="490.0" y="721.3" font-size="19" fill="#0E2F5C">muc_tieu_cham_soc</text>
+<text x="490.0" y="750.3" font-size="19" fill="#0E2F5C">thanh_phan_tranh</text>
+<text x="490.0" y="779.3" font-size="19" fill="#0E2F5C">ngan_sach</text>
+<text x="490.0" y="808.3" font-size="19" fill="#0E2F5C">so_buoc_skincare</text>
+<text x="490.0" y="837.3" font-size="19" fill="#0E2F5C">tinh_trang_dac_biet</text>
+<text x="490.0" y="866.3" font-size="19" fill="#0E2F5C">privacy_consent</text>
+<text x="490.0" y="895.3" font-size="19" fill="#0E2F5C">recommendation_consent</text>
+<text x="490.0" y="924.3" font-size="19" fill="#0E2F5C">terms_agree</text>
+<text x="490.0" y="953.3" font-size="19" fill="#0E2F5C">created_at</text>
+<text x="490.0" y="982.3" font-size="19" fill="#0E2F5C">updated_at</text>
+<line x1="484.0" y1="376.0" x2="484.0" y2="1020.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="856.0" y="334.0" width="320" height="226.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M857.2 335.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="857.2" y="335.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="1016.0" y="362.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">hoi_dap_san_pham</text>
+<rect x="857.2" y="381.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="866.0" y="402.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="906.0" y="402.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_hoi_dap</text>
+<text x="866.0" y="431.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="906.0" y="431.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_khach_hang</text>
+<text x="866.0" y="460.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="906.0" y="460.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_san_pham</text>
+<text x="906.0" y="489.3" font-size="19" fill="#0E2F5C">cau_hoi</text>
+<text x="906.0" y="518.3" font-size="19" fill="#0E2F5C">tra_loi</text>
+<text x="906.0" y="547.3" font-size="19" fill="#0E2F5C">trang_thai</text>
+<line x1="900.0" y1="376.0" x2="900.0" y2="556.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="1272.0" y="334.0" width="320" height="255.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M1273.2 335.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="1273.2" y="335.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="1432.0" y="362.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">danh_gia_san_pham</text>
+<rect x="1273.2" y="381.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="1282.0" y="402.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="1322.0" y="402.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_danh_gia</text>
+<text x="1282.0" y="431.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1322.0" y="431.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_khach_hang</text>
+<text x="1282.0" y="460.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1322.0" y="460.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_san_pham</text>
+<text x="1282.0" y="489.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1322.0" y="489.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_chi_tiet_hoa_don</text>
+<text x="1322.0" y="518.3" font-size="19" fill="#0E2F5C">so_sao</text>
+<text x="1322.0" y="547.3" font-size="19" fill="#0E2F5C">noi_dung</text>
+<text x="1322.0" y="576.3" font-size="19" fill="#0E2F5C">trang_thai</text>
+<line x1="1316.0" y1="376.0" x2="1316.0" y2="585.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="1688.0" y="334.0" width="320" height="690.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M1689.2 335.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="1689.2" y="335.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="1848.0" y="362.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">san_pham</text>
+<rect x="1689.2" y="381.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="1698.0" y="402.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="1738.0" y="402.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_san_pham</text>
+<text x="1698.0" y="431.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1738.0" y="431.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_danh_muc</text>
+<text x="1698.0" y="460.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1738.0" y="460.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_thuong_hieu</text>
+<text x="1698.0" y="489.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1738.0" y="489.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_loai_da</text>
+<text x="1698.0" y="518.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1738.0" y="518.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_xuat_xu</text>
+<text x="1698.0" y="547.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1738.0" y="547.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_noi_san_xuat</text>
+<text x="1738.0" y="576.3" font-size="19" fill="#0E2F5C">ten_san_pham</text>
+<text x="1738.0" y="605.3" font-size="19" fill="#0E2F5C">gia_ban</text>
+<text x="1738.0" y="634.3" font-size="19" fill="#0E2F5C">gia_thi_truong</text>
+<text x="1738.0" y="663.3" font-size="19" fill="#0E2F5C">phan_tram_giam</text>
+<text x="1738.0" y="692.3" font-size="19" fill="#0E2F5C">dung_tich</text>
+<text x="1738.0" y="721.3" font-size="19" fill="#0E2F5C">thanh_phan</text>
+<text x="1738.0" y="750.3" font-size="19" fill="#0E2F5C">mo_ta</text>
+<text x="1738.0" y="779.3" font-size="19" fill="#0E2F5C">hdsd</text>
+<text x="1738.0" y="808.3" font-size="19" fill="#0E2F5C">link_hinh_anh</text>
+<text x="1738.0" y="837.3" font-size="19" fill="#0E2F5C">so_luong_ton_kho</text>
+<text x="1738.0" y="866.3" font-size="19" fill="#0E2F5C">so_luong_da_ban</text>
+<text x="1738.0" y="895.3" font-size="19" fill="#0E2F5C">diem_danh_gia</text>
+<text x="1738.0" y="924.3" font-size="19" fill="#0E2F5C">so_luong_danh_gia</text>
+<text x="1738.0" y="953.3" font-size="19" fill="#0E2F5C">luot_xem</text>
+<text x="1738.0" y="982.3" font-size="19" fill="#0E2F5C">trang_thai</text>
+<text x="1738.0" y="1011.3" font-size="19" fill="#0E2F5C">ngay_tao</text>
+<line x1="1732.0" y1="376.0" x2="1732.0" y2="1020.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="2104.0" y="334.5" width="320" height="110.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M2105.2 335.7 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="2105.2" y="335.7" width="317" height="8" fill="#1F5FAD"/>
+<text x="2264.0" y="363.1" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">thuong_hieu</text>
+<rect x="2105.2" y="381.5" width="317" height="29" fill="#E8F0FB"/>
+<text x="2114.0" y="402.8" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="2154.0" y="402.8" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_thuong_hieu</text>
+<text x="2154.0" y="431.8" font-size="19" fill="#0E2F5C">ten_thuong_hieu</text>
+<line x1="2148.0" y1="376.5" x2="2148.0" y2="440.5" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="2104.0" y="478.5" width="320" height="110.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M2105.2 479.7 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="2105.2" y="479.7" width="317" height="8" fill="#1F5FAD"/>
+<text x="2264.0" y="507.1" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">loai_da</text>
+<rect x="2105.2" y="525.5" width="317" height="29" fill="#E8F0FB"/>
+<text x="2114.0" y="546.8" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="2154.0" y="546.8" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_loai_da</text>
+<text x="2154.0" y="575.8" font-size="19" fill="#0E2F5C">ten_loai_da</text>
+<line x1="2148.0" y1="520.5" x2="2148.0" y2="584.5" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="24.0" y="673.0" width="320" height="197.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M25.2 674.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="25.2" y="674.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="184.0" y="701.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">customer_carts</text>
+<rect x="25.2" y="720.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="34.0" y="741.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="74.0" y="741.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">_id</text>
+<text x="34.0" y="770.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="74.0" y="770.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_kh</text>
+<text x="74.0" y="799.3" font-size="19" fill="#0E2F5C">items</text>
+<text x="74.0" y="828.3" font-size="19" fill="#0E2F5C">revision</text>
+<text x="74.0" y="857.3" font-size="19" fill="#0E2F5C">updated_at</text>
+<line x1="68.0" y1="715.0" x2="68.0" y2="866.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="856.0" y="673.0" width="320" height="342.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M857.2 674.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="857.2" y="674.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="1016.0" y="701.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">hoa_don</text>
+<rect x="857.2" y="720.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="866.0" y="741.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="906.0" y="741.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_hoa_don</text>
+<text x="866.0" y="770.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="906.0" y="770.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_kh</text>
+<text x="866.0" y="799.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="906.0" y="799.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_voucher</text>
+<text x="906.0" y="828.3" font-size="19" fill="#0E2F5C">ten_nguoi_nhan</text>
+<text x="906.0" y="857.3" font-size="19" fill="#0E2F5C">sdt_nguoi_nhan</text>
+<text x="906.0" y="886.3" font-size="19" fill="#0E2F5C">dia_chi_giao_hang</text>
+<text x="906.0" y="915.3" font-size="19" fill="#0E2F5C">tong_tien</text>
+<text x="906.0" y="944.3" font-size="19" fill="#0E2F5C">hinh_thuc_thanh_toan</text>
+<text x="906.0" y="973.3" font-size="19" fill="#0E2F5C">trang_thai</text>
+<text x="906.0" y="1002.3" font-size="19" fill="#0E2F5C">ngay_dat</text>
+<line x1="900.0" y1="715.0" x2="900.0" y2="1011.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="1272.0" y="673.0" width="320" height="197.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M1273.2 674.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="1273.2" y="674.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="1432.0" y="701.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">chi_tiet_hoa_don</text>
+<rect x="1273.2" y="720.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="1282.0" y="741.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="1322.0" y="741.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">id</text>
+<text x="1282.0" y="770.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1322.0" y="770.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_hoa_don</text>
+<text x="1282.0" y="799.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1322.0" y="799.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_san_pham</text>
+<text x="1322.0" y="828.3" font-size="19" fill="#0E2F5C">so_luong</text>
+<text x="1322.0" y="857.3" font-size="19" fill="#0E2F5C">don_gia</text>
+<line x1="1316.0" y1="715.0" x2="1316.0" y2="866.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="2104.0" y="721.5" width="320" height="110.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M2105.2 722.7 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="2105.2" y="722.7" width="317" height="8" fill="#1F5FAD"/>
+<text x="2264.0" y="750.1" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">xuat_xu</text>
+<rect x="2105.2" y="768.5" width="317" height="29" fill="#E8F0FB"/>
+<text x="2114.0" y="789.8" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="2154.0" y="789.8" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_xuat_xu</text>
+<text x="2154.0" y="818.8" font-size="19" fill="#0E2F5C">ten_xuat_xu</text>
+<line x1="2148.0" y1="763.5" x2="2148.0" y2="827.5" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="2104.0" y="865.5" width="320" height="110.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M2105.2 866.7 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="2105.2" y="866.7" width="317" height="8" fill="#1F5FAD"/>
+<text x="2264.0" y="894.1" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">noi_san_xuat</text>
+<rect x="2105.2" y="912.5" width="317" height="29" fill="#E8F0FB"/>
+<text x="2114.0" y="933.8" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="2154.0" y="933.8" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_nsx</text>
+<text x="2154.0" y="962.8" font-size="19" fill="#0E2F5C">ten_nsx</text>
+<line x1="2148.0" y1="907.5" x2="2148.0" y2="971.5" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="24.0" y="1108.0" width="320" height="197.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M25.2 1109.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="25.2" y="1109.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="184.0" y="1136.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">reward_xu_ledger</text>
+<rect x="25.2" y="1155.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="34.0" y="1176.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="74.0" y="1176.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">source_key</text>
+<text x="34.0" y="1205.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="74.0" y="1205.3" font-size="19" fill="#0E2F5C" font-style="italic">ma_kh</text>
+<text x="74.0" y="1234.3" font-size="19" fill="#0E2F5C">source</text>
+<text x="74.0" y="1263.3" font-size="19" fill="#0E2F5C">amount_xu</text>
+<text x="74.0" y="1292.3" font-size="19" fill="#0E2F5C">date_vn</text>
+<line x1="68.0" y1="1150.0" x2="68.0" y2="1301.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="440.0" y="1108.0" width="320" height="226.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M441.2 1109.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="441.2" y="1109.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="600.0" y="1136.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">customer_vouchers</text>
+<rect x="441.2" y="1155.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="450.0" y="1176.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="490.0" y="1176.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">entitlement_id</text>
+<text x="450.0" y="1205.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="490.0" y="1205.3" font-size="19" fill="#0E2F5C" font-style="italic">customer_id</text>
+<text x="450.0" y="1234.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="490.0" y="1234.3" font-size="19" fill="#0E2F5C" font-style="italic">voucher_id</text>
+<text x="450.0" y="1263.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="490.0" y="1263.3" font-size="19" fill="#0E2F5C" font-style="italic">watch_session_id</text>
+<text x="490.0" y="1292.3" font-size="19" fill="#0E2F5C">status</text>
+<text x="490.0" y="1321.3" font-size="19" fill="#0E2F5C">claimed_at</text>
+<line x1="484.0" y1="1150.0" x2="484.0" y2="1330.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="856.0" y="1108.0" width="320" height="255.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M857.2 1109.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="857.2" y="1109.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="1016.0" y="1136.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">voucher</text>
+<rect x="857.2" y="1155.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="866.0" y="1176.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="906.0" y="1176.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">ma_voucher</text>
+<text x="906.0" y="1205.3" font-size="19" fill="#0E2F5C">ma_code</text>
+<text x="906.0" y="1234.3" font-size="19" fill="#0E2F5C">loai_giam</text>
+<text x="906.0" y="1263.3" font-size="19" fill="#0E2F5C">gia_tri_giam</text>
+<text x="906.0" y="1292.3" font-size="19" fill="#0E2F5C">gia_tri_don_toi_thieu</text>
+<text x="906.0" y="1321.3" font-size="19" fill="#0E2F5C">ngay_ket_thuc</text>
+<text x="906.0" y="1350.3" font-size="19" fill="#0E2F5C">trang_thai</text>
+<line x1="900.0" y1="1150.0" x2="900.0" y2="1359.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="1272.0" y="1108.0" width="320" height="226.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M1273.2 1109.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="1273.2" y="1109.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="1432.0" y="1136.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">ai_video_watch_sessions</text>
+<rect x="1273.2" y="1155.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="1282.0" y="1176.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="1322.0" y="1176.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">watch_session_id</text>
+<text x="1282.0" y="1205.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1322.0" y="1205.3" font-size="19" fill="#0E2F5C" font-style="italic">video_id</text>
+<text x="1282.0" y="1234.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1322.0" y="1234.3" font-size="19" fill="#0E2F5C" font-style="italic">campaign_id</text>
+<text x="1322.0" y="1263.3" font-size="19" fill="#0E2F5C">watched_seconds</text>
+<text x="1322.0" y="1292.3" font-size="19" fill="#0E2F5C">is_eligible</text>
+<text x="1322.0" y="1321.3" font-size="19" fill="#0E2F5C">is_rewarded</text>
+<line x1="1316.0" y1="1150.0" x2="1316.0" y2="1330.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="1688.0" y="1108.0" width="320" height="226.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M1689.2 1109.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="1689.2" y="1109.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="1848.0" y="1136.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">ai_product_videos</text>
+<rect x="1689.2" y="1155.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="1698.0" y="1176.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="1738.0" y="1176.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">publish_key</text>
+<text x="1698.0" y="1205.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1738.0" y="1205.3" font-size="19" fill="#0E2F5C" font-style="italic">campaign_id</text>
+<text x="1698.0" y="1234.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1738.0" y="1234.3" font-size="19" fill="#0E2F5C" font-style="italic">primary_product_id</text>
+<text x="1738.0" y="1263.3" font-size="19" fill="#0E2F5C">title</text>
+<text x="1738.0" y="1292.3" font-size="19" fill="#0E2F5C">is_published</text>
+<text x="1738.0" y="1321.3" font-size="19" fill="#0E2F5C">published_at</text>
+<line x1="1732.0" y1="1150.0" x2="1732.0" y2="1330.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="2104.0" y="1108.0" width="320" height="226.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M2105.2 1109.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="2105.2" y="1109.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="2264.0" y="1136.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">inventory_batches</text>
+<rect x="2105.2" y="1155.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="2114.0" y="1176.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="2154.0" y="1176.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">_id</text>
+<text x="2114.0" y="1205.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="2154.0" y="1205.3" font-size="19" fill="#0E2F5C" font-style="italic">product_id</text>
+<text x="2154.0" y="1234.3" font-size="19" fill="#0E2F5C">batch_code</text>
+<text x="2154.0" y="1263.3" font-size="19" fill="#0E2F5C">expires_on</text>
+<text x="2154.0" y="1292.3" font-size="19" fill="#0E2F5C">available_quantity</text>
+<text x="2154.0" y="1321.3" font-size="19" fill="#0E2F5C">status</text>
+<line x1="2148.0" y1="1150.0" x2="2148.0" y2="1330.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="1272.0" y="1447.0" width="320" height="226.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M1273.2 1448.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="1273.2" y="1448.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="1432.0" y="1475.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">ai_video_reward_campaigns</text>
+<rect x="1273.2" y="1494.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="1282.0" y="1515.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="1322.0" y="1515.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">campaign_id</text>
+<text x="1282.0" y="1544.3" font-size="16" font-weight="bold" fill="#1F5FAD">FK</text>
+<text x="1322.0" y="1544.3" font-size="19" fill="#0E2F5C" font-style="italic">video_id</text>
+<text x="1322.0" y="1573.3" font-size="19" fill="#0E2F5C">discount_type</text>
+<text x="1322.0" y="1602.3" font-size="19" fill="#0E2F5C">discount_value</text>
+<text x="1322.0" y="1631.3" font-size="19" fill="#0E2F5C">total_quota</text>
+<text x="1322.0" y="1660.3" font-size="19" fill="#0E2F5C">is_active</text>
+<line x1="1316.0" y1="1489.0" x2="1316.0" y2="1669.0" stroke="#B9CDEB" stroke-width="1"/>
+<rect x="2104.0" y="1447.0" width="320" height="226.0" rx="5" fill="#fff" stroke="#1F5FAD" stroke-width="2.4"/>
+<path d="M2105.2 1448.2 h317 v40 h-317 z" fill="#1F5FAD"/>
+<rect x="2105.2" y="1448.2" width="317" height="8" fill="#1F5FAD"/>
+<text x="2264.0" y="1475.6" font-size="21" font-weight="bold" fill="#fff" text-anchor="middle">ai_idol_campaigns</text>
+<rect x="2105.2" y="1494.0" width="317" height="29" fill="#E8F0FB"/>
+<text x="2114.0" y="1515.3" font-size="16" font-weight="bold" fill="#1F5FAD">PK</text>
+<text x="2154.0" y="1515.3" font-size="19" fill="#0E2F5C" text-decoration="underline" font-weight="bold">_id</text>
+<text x="2154.0" y="1544.3" font-size="19" fill="#0E2F5C">name</text>
+<text x="2154.0" y="1573.3" font-size="19" fill="#0E2F5C">product_ids</text>
+<text x="2154.0" y="1602.3" font-size="19" fill="#0E2F5C">platforms</text>
+<text x="2154.0" y="1631.3" font-size="19" fill="#0E2F5C">status</text>
+<text x="2154.0" y="1660.3" font-size="19" fill="#0E2F5C">scheduled_at</text>
+<line x1="2148.0" y1="1489.0" x2="2148.0" y2="1669.0" stroke="#B9CDEB" stroke-width="1"/>
+</svg>

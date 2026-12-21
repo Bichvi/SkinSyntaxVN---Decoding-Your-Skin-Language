@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1326" height="1423" viewBox="0 0 1326 1423">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="453.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Quản trị viên tạo voucher</text>
+<text x="16.0" y="466.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">chớp nhoáng]</text>
+<line x1="10.0" y1="494.0" x2="1306.0" y2="494.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="510.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Quản trị viên kết thúc</text>
+<text x="16.0" y="523.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">voucher đang phát]</text>
+<line x1="10.0" y1="566.0" x2="1306.0" y2="566.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="582.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="24.0" y="891.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Thiếu mã voucher]</text>
+<line x1="18.0" y1="932.0" x2="1298.0" y2="932.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="948.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Voucher không tồn tại]</text>
+<line x1="18.0" y1="1004.0" x2="1298.0" y2="1004.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="1020.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="32.0" y="1219.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Không lưu được voucher</text>
+<text x="32.0" y="1232.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">đang phát của phiên]</text>
+<line x1="26.0" y1="1260.0" x2="1290.0" y2="1260.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="32.0" y="1276.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="26.0" y="1188.0" width="1264.0" height="144.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="26.0,1188.0 70.0,1188.0 70.0,1199.0 63.0,1206.0 26.0,1206.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="1201.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="18.0" y="860.0" width="1280.0" height="490.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="18.0,860.0 62.0,860.0 62.0,871.0 55.0,878.0 18.0,878.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="24.0" y="873.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="10.0" y="422.0" width="1296.0" height="946.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,422.0 54.0,422.0 54.0,433.0 47.0,440.0 10.0,440.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="435.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="196.0" y1="135.0" x2="196.0" y2="1398.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="431.0" y1="135.0" x2="431.0" y2="1398.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="666.0" y1="135.0" x2="666.0" y2="1398.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="951.0" y1="135.0" x2="951.0" y2="1398.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1221.0" y1="135.0" x2="1221.0" y2="1398.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="192.0" y="150.0" width="8.0" height="1162.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="427.0" y="162.0" width="8.0" height="79.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="662.0" y="150.0" width="8.0" height="1162.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="947.0" y="150.0" width="8.0" height="1162.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1217.0" y="339.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1217.0" y="1105.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="196.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="196.0" y1="45.0" x2="196.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="179.0" y1="55.0" x2="213.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="196.0" y1="73.0" x2="181.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="196.0" y1="73.0" x2="211.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="196.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Quản trị viên</text>
+<ellipse cx="443.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="393.0" y1="34.0" x2="393.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="393.0" y1="55.0" x2="424.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="431.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_LiveStudio</text>
+<ellipse cx="678.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="628.0" y1="34.0" x2="628.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="628.0" y1="55.0" x2="659.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="666.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_PhatVoucherLivestream</text>
+<ellipse cx="951.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="945.8" y1="30.9" x2="953.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="945.8" y1="30.9" x2="956.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="951.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlLivestream</text>
+<ellipse cx="1221.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="1179.0" y1="76.0" x2="1263.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="1221.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eLivestream</text>
+<line x1="196.0" y1="174.0" x2="431.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="431.0,174.0 423.8,177.5 423.8,170.5" fill="#222222"/>
+<text x="313.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Mở tab “Voucher / Ưu đãi” ở</text>
+<text x="313.5" y="168.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">Live Studio</text>
+<line x1="431.0" y1="229.0" x2="666.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,229.0 658.8,232.5 658.8,225.5" fill="#222222"/>
+<text x="548.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: moGDPhatVoucherLivestream()</text>
+<line x1="666.0" y1="284.0" x2="951.0" y2="284.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="951.0,284.0 943.8,287.5 943.8,280.5" fill="#222222"/>
+<text x="808.5" y="262.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.2: moTabVoucherLive()</text>
+<line x1="951.0" y1="339.0" x2="1221.0" y2="339.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1221.0,339.0 1213.8,342.5 1213.8,335.5" fill="#222222"/>
+<text x="1086.0" y="317.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.1: layDuLieuFormLivestream()</text>
+<line x1="1221.0" y1="394.0" x2="951.0" y2="394.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="951.0,394.0 958.2,390.5 958.2,397.5" fill="#222222"/>
+<text x="1086.0" y="372.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2: traVeDuLieu(duLieu)</text>
+<line x1="951.0" y1="468.0" x2="666.0" y2="468.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,468.0 673.2,464.5 673.2,471.5" fill="#222222"/>
+<text x="808.5" y="446.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2.1: taoVoucherMoi()</text>
+<line x1="951.0" y1="540.0" x2="666.0" y2="540.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,540.0 673.2,536.5 673.2,543.5" fill="#222222"/>
+<text x="808.5" y="518.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2.2: showInfoMessage(&quot;Đã kết thúc phát</text>
+<text x="808.5" y="534.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">voucher trên màn hình.&quot;)</text>
+<line x1="951.0" y1="612.0" x2="666.0" y2="612.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,612.0 673.2,608.5 673.2,615.5" fill="#222222"/>
+<text x="808.5" y="590.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.3: hienThiFormLivestream(duLieu)</text>
+<line x1="196.0" y1="667.0" x2="666.0" y2="667.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,667.0 658.8,670.5 658.8,663.5" fill="#222222"/>
+<text x="431.0" y="645.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3. Chọn voucher trong danh sách “Hoặc chọn Voucher có sẵn”</text>
+<line x1="196.0" y1="722.0" x2="666.0" y2="722.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,722.0 658.8,725.5 658.8,718.5" fill="#222222"/>
+<text x="431.0" y="700.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4. Nhấn “Phát ngay”</text>
+<line x1="666.0" y1="777.0" x2="951.0" y2="777.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="951.0,777.0 943.8,780.5 943.8,773.5" fill="#222222"/>
+<text x="808.5" y="755.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.1: phatVoucherLive(duLieu)</text>
+<line x1="956.0" y1="832.0" x2="999.0" y2="832.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="832.0" x2="999.0" y2="847.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="847.0" x2="956.0" y2="847.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="956.0,847.0 963.2,843.5 963.2,850.5" fill="#222222"/>
+<text x="959.0" y="810.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">5. kiemTraDuLieuLivestream(duLieu)</text>
+<line x1="951.0" y1="906.0" x2="666.0" y2="906.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,906.0 673.2,902.5 673.2,909.5" fill="#222222"/>
+<text x="808.5" y="884.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.1: showErrorMessage(&quot;Thiếu mã</text>
+<text x="808.5" y="900.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">voucher.&quot;)</text>
+<line x1="951.0" y1="978.0" x2="666.0" y2="978.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,978.0 673.2,974.5 673.2,981.5" fill="#222222"/>
+<text x="808.5" y="956.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2: showErrorMessage(&quot;Voucher không tồn</text>
+<text x="808.5" y="972.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">tại trên hệ thống.&quot;)</text>
+<line x1="956.0" y1="1050.0" x2="999.0" y2="1050.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="1050.0" x2="999.0" y2="1065.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="1065.0" x2="956.0" y2="1065.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="956.0,1065.0 963.2,1061.5 963.2,1068.5" fill="#222222"/>
+<text x="959.0" y="1028.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">6. xuLyPhatVoucherLive(duLieu)</text>
+<line x1="951.0" y1="1105.0" x2="1221.0" y2="1105.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1221.0,1105.0 1213.8,1108.5 1213.8,1101.5" fill="#222222"/>
+<text x="1086.0" y="1083.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6.1: phatVoucherLive(duLieu)</text>
+<line x1="1221.0" y1="1160.0" x2="951.0" y2="1160.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="951.0,1160.0 958.2,1156.5 958.2,1163.5" fill="#222222"/>
+<text x="1086.0" y="1138.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6.2: traVeKetQua(ketQua)</text>
+<line x1="951.0" y1="1234.0" x2="666.0" y2="1234.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1234.0 673.2,1230.5 673.2,1237.5" fill="#222222"/>
+<text x="808.5" y="1212.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6.2.1: showErrorMessage(&quot;Không lưu được</text>
+<text x="808.5" y="1228.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">voucher cho phiên này.&quot;)</text>
+<line x1="951.0" y1="1306.0" x2="666.0" y2="1306.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1306.0 673.2,1302.5 673.2,1309.5" fill="#222222"/>
+<text x="808.5" y="1284.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">7. hienThiKetQua(ketQua)</text>
+</svg>

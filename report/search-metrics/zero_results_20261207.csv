@@ -1,0 +1,10 @@
+﻿q_norm,count,brands,categories,ingredients,concerns,residual,suggestion_type,suggestion,alias,target_group,target_key,score,note,approve
+niacinamide,14,,,niacinamide,,,need_review,,,,,,intent hiểu đủ (hãng/danh mục) nhưng tìm theo từ khóa gốc vẫn 0 kết quả: kiểm kho hoặc cần áp synonym phía tìm kiếm PHP,
+ceramide,11,,,ceramide,,,need_review,,,,,,intent hiểu đủ (hãng/danh mục) nhưng tìm theo từ khóa gốc vẫn 0 kết quả: kiểm kho hoặc cần áp synonym phía tìm kiếm PHP,
+rau ma,7,,,centella_asiatica_extract,,,need_review,,,,,,intent hiểu đủ (hãng/danh mục) nhưng tìm theo từ khóa gốc vẫn 0 kết quả: kiểm kho hoặc cần áp synonym phía tìm kiếm PHP,
+vitamin c,7,,,ascorbic_acid,,,need_review,,,,,,intent hiểu đủ (hãng/danh mục) nhưng tìm theo từ khóa gốc vẫn 0 kết quả: kiểm kho hoặc cần áp synonym phía tìm kiếm PHP,
+aha,6,,,aha,,,need_review,,,,,,intent hiểu đủ (hãng/danh mục) nhưng tìm theo từ khóa gốc vẫn 0 kết quả: kiểm kho hoặc cần áp synonym phía tìm kiếm PHP,
+hyaluronic,5,,,hyaluronic_acid,,,need_review,,,,,,intent hiểu đủ (hãng/danh mục) nhưng tìm theo từ khóa gốc vẫn 0 kết quả: kiểm kho hoặc cần áp synonym phía tìm kiếm PHP,
+kem chong nang duoi 500 nghin,3,,kem_chong_nang,,,,need_review,,,,,,intent hiểu đủ (hãng/danh mục) nhưng tìm theo từ khóa gốc vẫn 0 kết quả: kiểm kho hoặc cần áp synonym phía tìm kiếm PHP,
+san pham serum klairs vitamin c cho da nhay cam 35ml,3,klairs,serum,ascorbic_acid,,san pham 35ml,need_review,,,,,,không có alias gần và semantic không đồng thuận - cần người xem,
+xyzabc-khong-ton-tai,2,,,,,xyzabc khong ton tai,need_review,,,,,,không có alias gần và semantic không đồng thuận - cần người xem,

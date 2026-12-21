@@ -1,0 +1,46 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="Hinh_4.122_Giao_dien_UC09_Xem_he_thong_c" name="Hinh_4.122_Giao_dien_UC09_Xem_he_thong_cua_hang">
+    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="5" guides="1" tooltips="1" connect="0" arrows="0" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="730" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c3" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="20" width="960" height="690" />
+        </mxCell>
+        <mxCell id="c4" value="Xem hệ thống cửa hàng" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=22;fontColor=#c62828;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="20" width="960" height="55" />
+        </mxCell>
+        <mxCell id="c5" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="45" y="115" width="900" height="70" />
+        </mxCell>
+        <mxCell id="c6" value="Thông tin cửa hàng" style="text;html=1;whiteSpace=nowrap;align=left;verticalAlign=top;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#222222;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="137" width="187.44" height="22.5" />
+        </mxCell>
+        <mxCell id="c7" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="45" y="205" width="900" height="70" />
+        </mxCell>
+        <mxCell id="c8" value="Kênh phục vụ trực tuyến" style="text;html=1;whiteSpace=nowrap;align=left;verticalAlign=top;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="227" width="237.84" height="22.5" />
+        </mxCell>
+        <mxCell id="c9" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="45" y="295" width="900" height="70" />
+        </mxCell>
+        <mxCell id="c10" value="Hướng dẫn liên hệ" style="text;html=1;whiteSpace=nowrap;align=left;verticalAlign=top;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="317" width="177.36" height="22.5" />
+        </mxCell>
+        <mxCell id="c11" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="45" y="385" width="900" height="70" />
+        </mxCell>
+        <mxCell id="c12" value="Liên kết hỗ trợ" style="text;html=1;whiteSpace=nowrap;align=left;verticalAlign=top;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="407" width="157.2" height="22.5" />
+        </mxCell>
+        <mxCell id="c13" value="Chat hỗ trợ" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="362.5" y="650" width="130" height="32" />
+        </mxCell>
+        <mxCell id="c14" value="Quay lại" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="507.5" y="650" width="130" height="32" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

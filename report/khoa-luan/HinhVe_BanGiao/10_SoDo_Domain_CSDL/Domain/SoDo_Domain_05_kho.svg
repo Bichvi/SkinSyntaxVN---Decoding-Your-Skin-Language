@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="884" height="323" font-family="Arial">
+<rect width="100%" height="100%" fill="white"/>
+<polyline points="312.0,81.0 266.0,81.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="302.0" y="77.0" font-size="13.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">0..*</text>
+<text x="276.0" y="97.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="608.0,138.5 562.0,138.5" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="598.0" y="134.5" font-size="13.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">0..*</text>
+<polygon points="562.0,138.5 569.0,142.7 576.0,138.5 569.0,134.3" fill="#222"/><text x="578.0" y="154.5" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<rect x="16" y="50.0" width="250" height="62" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="83.0" x2="266" y2="83.0" stroke="#222" stroke-width="1.3"/>
+<text x="141.0" y="72.1" font-size="16.0" font-weight="bold" text-anchor="middle">SanPham</text>
+<text x="24" y="101.8" font-size="15.5">-maSanPham: long</text>
+<rect x="312" y="50.0" width="250" height="223" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="312" y1="83.0" x2="562" y2="83.0" stroke="#222" stroke-width="1.3"/>
+<text x="437.0" y="72.1" font-size="16.0" font-weight="bold" text-anchor="middle">LoHang</text>
+<text x="320" y="101.8" font-size="15.5">-maLo: String</text>
+<text x="320" y="124.8" font-size="15.5">-maKho: String</text>
+<text x="320" y="147.8" font-size="15.5">-ngaySanXuat: Date</text>
+<text x="320" y="170.8" font-size="15.5">-hanSuDung: Date</text>
+<text x="320" y="193.8" font-size="15.5">-soLuongNhap: int</text>
+<text x="320" y="216.8" font-size="15.5">-soLuongCon: int</text>
+<text x="320" y="239.8" font-size="15.5">-soLuongBan: int</text>
+<text x="320" y="262.8" font-size="15.5">-trangThai: String</text>
+<rect x="608" y="50.0" width="250" height="177" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="608" y1="83.0" x2="858" y2="83.0" stroke="#222" stroke-width="1.3"/>
+<text x="733.0" y="72.1" font-size="16.0" font-weight="bold" text-anchor="middle">BienDongKho</text>
+<text x="616" y="101.8" font-size="15.5">-loai: String</text>
+<text x="616" y="124.8" font-size="15.5">-soLuong: int</text>
+<text x="616" y="147.8" font-size="15.5">-soLuongTruoc: int</text>
+<text x="616" y="170.8" font-size="15.5">-soLuongSau: int</text>
+<text x="616" y="193.8" font-size="15.5">-nguoiTao: String</text>
+<text x="616" y="216.8" font-size="15.5">-thoiDiem: Date</text>
+</svg>

@@ -1,0 +1,1744 @@
+{
+ "UC17": {
+  "spec": {
+   "code": "UC17",
+   "ten": "Đặt hàng và thanh toán",
+   "mota": "Khách hàng tạo đơn hàng từ các sản phẩm đã chọn trong giỏ với địa chỉ nhận hàng, mã giảm giá, điểm thành viên và phương thức thanh toán COD hoặc chuyển khoản qua mã QR có đối soát SePay.",
+   "actor": "Khách hàng",
+   "actor_phu": "Ngân hàng / cổng đối soát",
+   "tien": "Khách hàng đã đăng nhập và giỏ hàng có sản phẩm còn hàng. Khách hàng đang ở trang Giỏ hàng.",
+   "hau": "Đơn hàng hợp lệ được tạo, tồn kho và giỏ hàng được cập nhật; thanh toán COD ở trạng thái chưa thanh toán, chuyển khoản ở trạng thái chờ đối soát.",
+   "main": [
+    [
+     "1. Từ giỏ hàng, đánh dấu dòng hàng rồi bấm “Thanh toán”.",
+     "2. Mở trang Thanh toán với sản phẩm đã chọn, tạm tính, phí vận chuyển và tổng thanh toán."
+    ],
+    [
+     "3. Chọn địa chỉ mặc định hoặc nhập địa chỉ mới. Có thể áp dụng voucher hoặc điểm thành viên.",
+     "4. Hiển thị thông tin nhận hàng và cập nhật số tiền phải trả theo ưu đãi đã áp dụng."
+    ],
+    [
+     "5. Chọn “Thanh toán khi nhận hàng (COD)” và bấm “ĐẶT HÀNG”.",
+     "6. Kiểm tra phiên, dòng hàng, giá, tồn kho, thông tin nhận, phương thức, voucher và số điểm được sử dụng."
+    ],
+    [
+     "",
+     "7. Tạo đơn, cập nhật tồn kho và ưu đãi đã dùng, rồi mở trang cảm ơn có mã đơn. Hiển thị “Đặt hàng thành công. Cảm ơn bạn đã mua sắm tại SkinSyntax.”"
+    ]
+   ],
+   "alt": [
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra mã giảm giá không áp dụng được.",
+     "xl": [
+      "Hệ thống báo lý do mã không dùng được, như “Mã giảm giá đã hết hạn.” hoặc “Mã giảm giá đã hết lượt sử dụng.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Mã giảm giá đã hết hạn",
+     "_o": "2.1"
+    },
+    {
+     "id": "4.2",
+     "dk": "Hệ thống kiểm tra số điểm thành viên nhập không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng nhập số điểm hợp lệ để áp dụng.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Số điểm: 0",
+     "_o": "2.2"
+    },
+    {
+     "id": "4.3",
+     "dk": "Hệ thống kiểm tra số điểm yêu cầu vượt điểm sẵn có hoặc mức quy đổi của đơn.",
+     "xl": [
+      "Hệ thống chỉ áp dụng mức tối đa dùng được và báo “Đã áp dụng {số điểm} điểm thành viên cho đơn hàng.”",
+      "Khách hàng tiếp tục bước 5."
+     ],
+     "data": "Nhập 5000 điểm trong khi tài khoản có 800 điểm",
+     "_o": "2.3"
+    },
+    {
+     "id": "5.1",
+     "dk": "Khách hàng chọn chuyển khoản qua mã QR.",
+     "xl": [
+      "Hệ thống kiểm tra như bước 6, sau đó tạo đơn ở trạng thái chờ chuyển khoản và hiển thị mã QR.",
+      "Khi SePay báo giao dịch khớp mã đơn và đủ số tiền, hệ thống ghi nhận đơn đã thanh toán.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Chọn phương thức Chuyển khoản qua QR",
+     "_o": "3.1"
+    },
+    {
+     "id": "6.1",
+     "dk": "Hệ thống kiểm tra khách chưa đăng nhập.",
+     "xl": [
+      "Hệ thống báo “Vui lòng đăng nhập để đặt hàng.” và chuyển đến trang Đăng nhập.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Đặt hàng khi đã hết hạn đăng nhập",
+     "_o": "4.1"
+    },
+    {
+     "id": "6.2",
+     "dk": "Hệ thống kiểm tra thông tin nhận hàng bị bỏ trống.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng điền đầy đủ thông tin nhận hàng.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Để trống số điện thoại nhận hàng",
+     "_o": "4.2"
+    },
+    {
+     "id": "6.3",
+     "dk": "Hệ thống kiểm tra mã giảm giá đã áp dụng không còn hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã giảm giá không còn hợp lệ. Vui lòng kiểm tra lại đơn hàng.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Mã giảm giá bị quản trị viên tắt sau khi áp dụng",
+     "_o": "4.3"
+    },
+    {
+     "id": "6.4",
+     "dk": "Hệ thống kiểm tra giá Flash Sale thay đổi hoặc hết hạn.",
+     "xl": [
+      "Hệ thống báo “Một số sản phẩm ưu đãi Flash Sale vừa cập nhật giá hoặc hết hạn. Vui lòng xác nhận lại tổng tiền trước khi đặt hàng.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Flash Sale kết thúc đúng lúc đặt hàng",
+     "_o": "4.4"
+    },
+    {
+     "id": "6.5",
+     "dk": "Hệ thống kiểm tra tồn kho không còn đủ.",
+     "xl": [
+      "Hệ thống chuyển về giỏ hàng và hiển thị lỗi tồn kho ở dòng sản phẩm bị ảnh hưởng.",
+      "Khách hàng chỉnh giỏ rồi quay lại bước 1."
+     ],
+     "data": "Tồn kho 1, đặt số lượng 2",
+     "_o": "4.5"
+    }
+   ],
+   "exc": [
+    {
+     "id": "7.1",
+     "dk": "Hệ thống không hoàn tất được việc tạo đơn.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể đặt hàng lúc này. Vui lòng thử lại.” và nhắc kiểm tra lịch sử đơn hàng trước khi đặt lại để tránh tạo trùng.",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi tạo đơn",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Địa chỉ mặc định, mã giảm giá SALE10, dùng 100 điểm, phương thức COD, giỏ 2 sản phẩm còn hàng"
+  },
+  "tests": [
+   {
+    "code": "TC-UC17-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập và giỏ hàng có sản phẩm còn hàng. Khách hàng đang ở trang Giỏ hàng.",
+    "du_lieu": "Địa chỉ mặc định, mã giảm giá SALE10, dùng 100 điểm, phương thức COD, giỏ 2 sản phẩm còn hàng",
+    "mong_muon": "Kiểm tra phiên, dòng hàng, giá, tồn kho, thông tin nhận, phương thức, voucher và số điểm được sử dụng. Tạo đơn, cập nhật tồn kho và ưu đãi đã dùng, rồi mở trang cảm ơn có mã đơn. Hiển thị “Đặt hàng thành công. Cảm ơn bạn đã mua sắm tại SkinSyntax.”"
+   },
+   {
+    "code": "TC-UC17-02",
+    "tinh_huong": "Mã giảm giá không áp dụng được",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Mã giảm giá đã hết hạn",
+    "mong_muon": "Hệ thống báo lý do mã không dùng được, như “Mã giảm giá đã hết hạn.” hoặc “Mã giảm giá đã hết lượt sử dụng.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC17-03",
+    "tinh_huong": "Số điểm thành viên nhập không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Số điểm: 0",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng nhập số điểm hợp lệ để áp dụng.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC17-04",
+    "tinh_huong": "Số điểm yêu cầu vượt điểm sẵn có hoặc mức quy đổi của đơn",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Nhập 5000 điểm trong khi tài khoản có 800 điểm",
+    "mong_muon": "Hệ thống chỉ áp dụng mức tối đa dùng được và báo “Đã áp dụng {số điểm} điểm thành viên cho đơn hàng.” Khách hàng tiếp tục bước 5."
+   },
+   {
+    "code": "TC-UC17-05",
+    "tinh_huong": "Khách hàng chọn chuyển khoản qua mã QR",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn phương thức Chuyển khoản qua QR",
+    "mong_muon": "Hệ thống kiểm tra như bước 6, sau đó tạo đơn ở trạng thái chờ chuyển khoản và hiển thị mã QR. Khi SePay báo giao dịch khớp mã đơn và đủ số tiền, hệ thống ghi nhận đơn đã thanh toán. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC17-06",
+    "tinh_huong": "Khách chưa đăng nhập",
+    "tien_dieu_kien": "Đã đến bước 6 của luồng chính.",
+    "du_lieu": "Đặt hàng khi đã hết hạn đăng nhập",
+    "mong_muon": "Hệ thống báo “Vui lòng đăng nhập để đặt hàng.” và chuyển đến trang Đăng nhập. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC17-07",
+    "tinh_huong": "Thông tin nhận hàng bị bỏ trống",
+    "tien_dieu_kien": "Đã đến bước 6 của luồng chính.",
+    "du_lieu": "Để trống số điện thoại nhận hàng",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng điền đầy đủ thông tin nhận hàng.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC17-08",
+    "tinh_huong": "Mã giảm giá đã áp dụng không còn hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 6 của luồng chính.",
+    "du_lieu": "Mã giảm giá bị quản trị viên tắt sau khi áp dụng",
+    "mong_muon": "Hệ thống báo lỗi “Mã giảm giá không còn hợp lệ. Vui lòng kiểm tra lại đơn hàng.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC17-09",
+    "tinh_huong": "Giá Flash Sale thay đổi hoặc hết hạn",
+    "tien_dieu_kien": "Đã đến bước 6 của luồng chính.",
+    "du_lieu": "Flash Sale kết thúc đúng lúc đặt hàng",
+    "mong_muon": "Hệ thống báo “Một số sản phẩm ưu đãi Flash Sale vừa cập nhật giá hoặc hết hạn. Vui lòng xác nhận lại tổng tiền trước khi đặt hàng.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC17-10",
+    "tinh_huong": "Tồn kho không còn đủ",
+    "tien_dieu_kien": "Đã đến bước 6 của luồng chính.",
+    "du_lieu": "Tồn kho 1, đặt số lượng 2",
+    "mong_muon": "Hệ thống chuyển về giỏ hàng và hiển thị lỗi tồn kho ở dòng sản phẩm bị ảnh hưởng. Khách hàng chỉnh giỏ rồi quay lại bước 1."
+   },
+   {
+    "code": "TC-UC17-11",
+    "tinh_huong": "Hệ thống không hoàn tất được việc tạo đơn",
+    "tien_dieu_kien": "Đã đến bước 7; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi tạo đơn",
+    "mong_muon": "Hệ thống báo lỗi “Không thể đặt hàng lúc này. Vui lòng thử lại.” và nhắc kiểm tra lịch sử đơn hàng trước khi đặt lại để tránh tạo trùng. Khách hàng quay lại bước 3."
+   }
+  ]
+ },
+ "UC18.1": {
+  "spec": {
+   "code": "UC18.1",
+   "ten": "Theo dõi trạng thái đơn hàng",
+   "mota": "Khách hàng xem danh sách đơn hàng của mình theo nhóm trạng thái hoặc tìm theo mã đơn, tên sản phẩm để biết trạng thái đơn và trạng thái thanh toán.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập và đang ở tab Lịch sử đơn hàng của trang Tài khoản của tôi.",
+   "hau": "Danh sách đơn theo yêu cầu được hiển thị sau khi hệ thống tự hủy các đơn chuyển khoản quá hạn thanh toán.",
+   "main": [
+    [
+     "1. Ở giao diện tab “Lịch sử đơn hàng” của trang Tài khoản của tôi, chọn nhóm trạng thái (Tất cả, Chờ thanh toán, Chờ xác nhận, Chờ lấy hàng, Đang giao, Hoàn thành, Đã hủy) hoặc tìm theo mã đơn hay tên sản phẩm.",
+     "2. Tự hủy các đơn chuyển khoản quá 24 giờ chưa thanh toán (hoàn lại tồn kho), rồi truy vấn các đơn của tài khoản theo nhóm hoặc từ khóa đã chọn."
+    ],
+    [
+     "",
+     "3. Hiển thị từng đơn với mã đơn, sản phẩm, thành tiền, trạng thái đơn, điểm tích lũy và thao tác phù hợp."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra tài khoản chưa có đơn hàng nào.",
+     "xl": [
+      "Hệ thống hiển thị “Bạn chưa có đơn hàng nào.”",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Tài khoản mới chưa đặt đơn",
+     "_o": "3.1"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra không có đơn khớp nhóm hoặc từ khóa đã chọn.",
+     "xl": [
+      "Hệ thống báo không tìm thấy đơn khớp và hiển thị liên kết “Xem tất cả đơn”.",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Tìm từ khóa abcxyz",
+     "_o": "3.2"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.3",
+     "dk": "Hệ thống không tìm được hồ sơ tài khoản để mở lịch sử.",
+     "xl": [
+      "Hệ thống báo “Không tìm thấy thông tin tài khoản.” và chuyển về trang chủ.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Tài khoản bị xóa khi đang đăng nhập",
+     "_o": "3.3"
+    }
+   ],
+   "tc_data": "Nhóm Đang giao, tài khoản có 3 đơn gồm 1 đơn đang giao"
+  },
+  "tests": [
+   {
+    "code": "TC-UC18.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập và đang ở tab Lịch sử đơn hàng của trang Tài khoản của tôi.",
+    "du_lieu": "Nhóm Đang giao, tài khoản có 3 đơn gồm 1 đơn đang giao",
+    "mong_muon": "Tự hủy các đơn chuyển khoản quá 24 giờ chưa thanh toán (hoàn lại tồn kho), rồi truy vấn các đơn của tài khoản theo nhóm hoặc từ khóa đã chọn. Hiển thị từng đơn với mã đơn, sản phẩm, thành tiền, trạng thái đơn, điểm tích lũy và thao tác phù hợp."
+   },
+   {
+    "code": "TC-UC18.1-02",
+    "tinh_huong": "Tài khoản chưa có đơn hàng nào",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Tài khoản mới chưa đặt đơn",
+    "mong_muon": "Hệ thống hiển thị “Bạn chưa có đơn hàng nào.” Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC18.1-03",
+    "tinh_huong": "Không có đơn khớp nhóm hoặc từ khóa đã chọn",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Tìm từ khóa abcxyz",
+    "mong_muon": "Hệ thống báo không tìm thấy đơn khớp và hiển thị liên kết “Xem tất cả đơn”. Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC18.1-04",
+    "tinh_huong": "Hệ thống không tìm được hồ sơ tài khoản để mở lịch sử",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Tài khoản bị xóa khi đang đăng nhập",
+    "mong_muon": "Hệ thống báo “Không tìm thấy thông tin tài khoản.” và chuyển về trang chủ. Khách hàng kết thúc use case."
+   }
+  ]
+ },
+ "UC18.2": {
+  "spec": {
+   "code": "UC18.2",
+   "ten": "Hủy đơn hàng của tôi",
+   "mota": "Khách hàng hủy một đơn của mình khi đơn chưa giao, chọn lý do hủy; hệ thống đổi trạng thái đơn sang đã hủy và hoàn lại tồn kho.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập, đơn thuộc tài khoản hiện tại và chưa đang giao, hoàn thành hay đã hủy; khách hàng đang ở tab Lịch sử đơn hàng của trang Tài khoản của tôi.",
+   "hau": "Đơn được chuyển sang trạng thái đã hủy kèm lý do hủy và tồn kho được hoàn lại.",
+   "main": [
+    [
+     "1. Ở giao diện tab “Lịch sử đơn hàng”, nhấn “Hủy đơn” ở đơn cần hủy.",
+     "2. Mở biểu mẫu hủy gồm danh sách “Chọn lý do hủy đơn” và ô ghi chú thêm."
+    ],
+    [
+     "3. Chọn lý do hủy, nhập ghi chú nếu có, nhấn “Xác nhận hủy” và đồng ý hộp thoại “Bạn chắc chắn muốn hủy đơn hàng này?”.",
+     "4. Kiểm tra đơn thuộc tài khoản, trạng thái cho phép hủy và đã chọn lý do hủy."
+    ],
+    [
+     "",
+     "5. Cập nhật đơn sang trạng thái đã hủy, ghi lý do hủy và hoàn lại tồn kho."
+    ],
+    [
+     "",
+     "6. Hiển thị thông báo “Đã hủy đơn hàng.” và chuyển đến nhóm đơn Đã hủy."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Khách hàng không đồng ý hộp thoại xác nhận hoặc đóng biểu mẫu hủy.",
+     "xl": [
+      "Hệ thống giữ nguyên đơn.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Nhấn Hủy bỏ ở hộp thoại xác nhận"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra đơn đang giao, đã hoàn thành hoặc đã hủy.",
+     "xl": [
+      "Hệ thống báo “Đơn hàng đã ở trạng thái không thể hủy.” và không thay đổi đơn.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Đơn ở trạng thái Đang giao"
+    },
+    {
+     "id": "4.2",
+     "dk": "Hệ thống kiểm tra chưa chọn lý do hủy.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng chọn lý do hủy đơn hàng.” và không thay đổi đơn.",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Không chọn lý do hủy"
+    },
+    {
+     "id": "4.3",
+     "dk": "Hệ thống kiểm tra khách chọn lý do khác nhưng chưa nhập lý do cụ thể.",
+     "xl": [
+      "Hệ thống yêu cầu nhập lý do cụ thể và không thay đổi đơn.",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Chọn Lý do khác, để trống ô ghi chú"
+    },
+    {
+     "id": "4.4",
+     "dk": "Hệ thống kiểm tra đơn không thuộc tài khoản hiện tại hoặc không tồn tại.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể hủy đơn hàng này.”",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Mã đơn của tài khoản khác"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không cập nhật được đơn sang trạng thái đã hủy.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể hủy đơn hàng.” và giữ nguyên đơn.",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Đơn DH0001 ở trạng thái Chờ xác nhận, lý do Đổi ý không muốn mua nữa"
+  },
+  "tests": [
+   {
+    "code": "TC-UC18.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập, đơn thuộc tài khoản hiện tại và chưa đang giao, hoàn thành hay đã hủy; khách hàng đang ở tab Lịch sử đơn hàng của trang Tài khoản của tôi.",
+    "du_lieu": "Đơn DH0001 ở trạng thái Chờ xác nhận, lý do Đổi ý không muốn mua nữa",
+    "mong_muon": "Cập nhật đơn sang trạng thái đã hủy, ghi lý do hủy và hoàn lại tồn kho. Hiển thị thông báo “Đã hủy đơn hàng.” và chuyển đến nhóm đơn Đã hủy."
+   },
+   {
+    "code": "TC-UC18.2-02",
+    "tinh_huong": "Khách hàng không đồng ý hộp thoại xác nhận hoặc đóng biểu mẫu hủy",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhấn Hủy bỏ ở hộp thoại xác nhận",
+    "mong_muon": "Hệ thống giữ nguyên đơn. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC18.2-03",
+    "tinh_huong": "Đơn đang giao, đã hoàn thành hoặc đã hủy",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Đơn ở trạng thái Đang giao",
+    "mong_muon": "Hệ thống báo “Đơn hàng đã ở trạng thái không thể hủy.” và không thay đổi đơn. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC18.2-04",
+    "tinh_huong": "Chưa chọn lý do hủy",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Không chọn lý do hủy",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng chọn lý do hủy đơn hàng.” và không thay đổi đơn. Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC18.2-05",
+    "tinh_huong": "Khách chọn lý do khác nhưng chưa nhập lý do cụ thể",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Chọn Lý do khác, để trống ô ghi chú",
+    "mong_muon": "Hệ thống yêu cầu nhập lý do cụ thể và không thay đổi đơn. Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC18.2-06",
+    "tinh_huong": "Đơn không thuộc tài khoản hiện tại hoặc không tồn tại",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Mã đơn của tài khoản khác",
+    "mong_muon": "Hệ thống báo lỗi “Không thể hủy đơn hàng này.” Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC18.2-07",
+    "tinh_huong": "Hệ thống không cập nhật được đơn sang trạng thái đã hủy",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Không thể hủy đơn hàng.” và giữ nguyên đơn. Khách hàng quay lại bước 1."
+   }
+  ]
+ },
+ "UC18.3": {
+  "spec": {
+   "code": "UC18.3",
+   "ten": "Mua lại đơn hàng",
+   "mota": "Khách hàng thêm lại sản phẩm đã mua trong đơn cũ vào giỏ hàng theo giá hiện tại để đặt lại; hệ thống không tạo đơn mới ngay khi thêm.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập, đơn cũ thuộc tài khoản hiện tại và khách hàng đang ở tab Lịch sử đơn hàng của trang Tài khoản của tôi.",
+   "hau": "Sản phẩm còn khả dụng của đơn cũ được thêm vào giỏ hàng theo giá hiện tại và tồn kho còn lại.",
+   "main": [
+    [
+     "1. Trong Lịch sử đơn hàng, bấm “Thêm vào giỏ” trên sản phẩm của đơn cũ.",
+     "2. Kiểm tra tài khoản và đơn cũ; xác định sản phẩm được chọn từ đơn."
+    ],
+    [
+     "",
+     "3. Kiểm tra từng sản phẩm còn bán và còn tồn kho."
+    ],
+    [
+     "",
+     "4. Với thao tác trên một sản phẩm, thêm 1 đơn vị nếu còn khả dụng và còn chỗ theo tồn kho trong giỏ; giỏ áp dụng giá hiện tại."
+    ],
+    [
+     "",
+     "5. Hiển thị “Đã thêm {số lượng} sản phẩm vào giỏ hàng.”; số lượng là tổng số đơn vị thêm được."
+    ],
+    [
+     "",
+     "6. Mở lại Lịch sử đơn hàng cùng vùng phản hồi thao tác; người dùng có thể mở Giỏ hàng để kiểm tra."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra đơn không thuộc tài khoản hoặc không được tìm thấy.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể thêm sản phẩm từ đơn hàng này.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Mã đơn của tài khoản khác",
+     "_o": "2.1"
+    },
+    {
+     "id": "3.1",
+     "dk": "Hệ thống kiểm tra chỉ một phần số lượng còn khả dụng.",
+     "xl": [
+      "Hệ thống thêm số lượng còn mua được và báo thêm “Một số món không còn đủ số lượng để thêm.”",
+      "Khách hàng tiếp tục bước 5."
+     ],
+     "data": "Đơn cũ mua 3, tồn kho còn 1",
+     "_o": "3.1"
+    },
+    {
+     "id": "3.2",
+     "dk": "Hệ thống kiểm tra không thêm được đơn vị sản phẩm nào.",
+     "xl": [
+      "Hệ thống báo “Không thêm được sản phẩm đã chọn. Sản phẩm có thể đã hết hàng hoặc giỏ đã đạt giới hạn tồn kho.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Sản phẩm đã hết hàng",
+     "_o": "3.2"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra yêu cầu mua lại không còn hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể thêm sản phẩm. Hãy tải lại lịch sử đơn hàng rồi thử lại.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Để trang lịch sử đơn hàng mở quá lâu rồi mới bấm thêm",
+     "_o": "2.2"
+    }
+   ],
+   "tc_data": "Đơn cũ DH0001 có Serum B5 số lượng 1, sản phẩm còn tồn kho 10"
+  },
+  "tests": [
+   {
+    "code": "TC-UC18.3-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập, đơn cũ thuộc tài khoản hiện tại và khách hàng đang ở tab Lịch sử đơn hàng của trang Tài khoản của tôi.",
+    "du_lieu": "Đơn cũ DH0001 có Serum B5 số lượng 1, sản phẩm còn tồn kho 10",
+    "mong_muon": "Hiển thị “Đã thêm {số lượng} sản phẩm vào giỏ hàng.”; số lượng là tổng số đơn vị thêm được. Mở lại Lịch sử đơn hàng cùng vùng phản hồi thao tác; người dùng có thể mở Giỏ hàng để kiểm tra."
+   },
+   {
+    "code": "TC-UC18.3-02",
+    "tinh_huong": "Đơn không thuộc tài khoản hoặc không được tìm thấy",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Mã đơn của tài khoản khác",
+    "mong_muon": "Hệ thống báo lỗi “Không thể thêm sản phẩm từ đơn hàng này.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC18.3-03",
+    "tinh_huong": "Chỉ một phần số lượng còn khả dụng",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Đơn cũ mua 3, tồn kho còn 1",
+    "mong_muon": "Hệ thống thêm số lượng còn mua được và báo thêm “Một số món không còn đủ số lượng để thêm.” Khách hàng tiếp tục bước 5."
+   },
+   {
+    "code": "TC-UC18.3-04",
+    "tinh_huong": "Không thêm được đơn vị sản phẩm nào",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Sản phẩm đã hết hàng",
+    "mong_muon": "Hệ thống báo “Không thêm được sản phẩm đã chọn. Sản phẩm có thể đã hết hàng hoặc giỏ đã đạt giới hạn tồn kho.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC18.3-05",
+    "tinh_huong": "Yêu cầu mua lại không còn hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Để trang lịch sử đơn hàng mở quá lâu rồi mới bấm thêm",
+    "mong_muon": "Hệ thống báo lỗi “Không thể thêm sản phẩm. Hãy tải lại lịch sử đơn hàng rồi thử lại.” Khách hàng quay lại bước 1."
+   }
+  ]
+ },
+ "UC18.4": {
+  "spec": {
+   "code": "UC18.4",
+   "ten": "Thanh toán lại đơn hàng",
+   "mota": "Khách hàng mở lại mã QR chuyển khoản của đơn chưa thanh toán để chuyển tiền; hệ thống đối soát giao dịch qua SePay rồi cập nhật trạng thái thanh toán.",
+   "actor": "Khách hàng",
+   "actor_phu": "Ngân hàng / cổng đối soát",
+   "tien": "Khách hàng đã đăng nhập; đơn thuộc tài khoản hiện tại, thanh toán bằng chuyển khoản qua mã QR, chưa thanh toán và chưa quá hạn 24 giờ; khách hàng đang ở tab Lịch sử đơn hàng của trang Tài khoản của tôi.",
+   "hau": "Đơn được ghi nhận “Đã thanh toán” khi SePay báo giao dịch khớp mã đơn và đủ số tiền.",
+   "main": [
+    [
+     "1. Ở giao diện tab “Lịch sử đơn hàng”, nhấn “Mở QR chuyển khoản” ở đơn chưa thanh toán.",
+     "2. Đọc đơn thuộc tài khoản và trạng thái thanh toán, hiển thị mã QR, số tiền và nội dung chuyển khoản “SKIN HD” kèm mã đơn."
+    ],
+    [
+     "3. Quét mã QR bằng ứng dụng ngân hàng và chuyển khoản đúng số tiền, đúng nội dung.",
+     "4. Theo dõi giao dịch từ SePay (tự kiểm tra định kỳ hoặc khi khách hàng nhấn “Kiểm tra ngay”)."
+    ],
+    [
+     "",
+     "5. Khi giao dịch khớp mã đơn và đủ số tiền, cập nhật trạng thái thanh toán thành “Đã thanh toán”."
+    ],
+    [
+     "",
+     "6. Hiển thị “Đã nhận tiền chuyển khoản thành công!” và cập nhật đơn."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra đơn đã thanh toán, đã hủy hoặc quá hạn 24 giờ.",
+     "xl": [
+      "Hệ thống không hiển thị nút “Mở QR chuyển khoản”; đơn quá hạn được tự hủy và hoàn lại tồn kho.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Đơn chuyển khoản tạo cách đây 30 giờ"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra khách hàng chuyển thiếu hoặc thừa tiền.",
+     "xl": [
+      "Hệ thống giữ đơn ở trạng thái chờ đối soát để quản trị viên xử lý.",
+      "Khách hàng quay lại bước 4."
+     ],
+     "data": "Đơn 500000 đồng, chuyển 300000 đồng"
+    }
+   ],
+   "exc": [
+    {
+     "id": "4.1",
+     "dk": "Hệ thống không kết nối được SePay để tra cứu giao dịch.",
+     "xl": [
+      "Hệ thống báo “Tạm thời chưa kết nối được. Hệ thống sẽ tự động thử lại.” và giữ đơn ở trạng thái chờ xác nhận.",
+      "Khách hàng quay lại bước 4."
+     ],
+     "data": "Giả lập SePay ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Đơn DH0001 chuyển khoản 500000 đồng, tạo cách đây 2 giờ, chuyển đúng số tiền và nội dung"
+  },
+  "tests": [
+   {
+    "code": "TC-UC18.4-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập; đơn thuộc tài khoản hiện tại, thanh toán bằng chuyển khoản qua mã QR, chưa thanh toán và chưa quá hạn 24 giờ; khách hàng đang ở tab Lịch sử đơn hàng của trang Tài khoản của tôi.",
+    "du_lieu": "Đơn DH0001 chuyển khoản 500000 đồng, tạo cách đây 2 giờ, chuyển đúng số tiền và nội dung",
+    "mong_muon": "Khi giao dịch khớp mã đơn và đủ số tiền, cập nhật trạng thái thanh toán thành “Đã thanh toán”. Hiển thị “Đã nhận tiền chuyển khoản thành công!” và cập nhật đơn."
+   },
+   {
+    "code": "TC-UC18.4-02",
+    "tinh_huong": "Đơn đã thanh toán, đã hủy hoặc quá hạn 24 giờ",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Đơn chuyển khoản tạo cách đây 30 giờ",
+    "mong_muon": "Hệ thống không hiển thị nút “Mở QR chuyển khoản”; đơn quá hạn được tự hủy và hoàn lại tồn kho. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC18.4-03",
+    "tinh_huong": "Khách hàng chuyển thiếu hoặc thừa tiền",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Đơn 500000 đồng, chuyển 300000 đồng",
+    "mong_muon": "Hệ thống giữ đơn ở trạng thái chờ đối soát để quản trị viên xử lý. Khách hàng quay lại bước 4."
+   },
+   {
+    "code": "TC-UC18.4-04",
+    "tinh_huong": "Hệ thống không kết nối được SePay để tra cứu giao dịch",
+    "tien_dieu_kien": "Đã đến bước 4; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập SePay ngừng hoạt động",
+    "mong_muon": "Hệ thống báo “Tạm thời chưa kết nối được. Hệ thống sẽ tự động thử lại.” và giữ đơn ở trạng thái chờ xác nhận. Khách hàng quay lại bước 4."
+   }
+  ]
+ },
+ "UC19": {
+  "spec": {
+   "code": "UC19",
+   "ten": "Đánh giá sản phẩm",
+   "mota": "Khách hàng gửi số sao, nhận xét và ảnh cho sản phẩm đã mua trong đơn hoàn thành, có thể ẩn tên khi hiển thị. Đánh giá được hiển thị ngay và khách nhận Xu thưởng nếu đủ điều kiện.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập, đã mua sản phẩm trong đơn Hoàn thành và chưa đánh giá lần mua đó. Khách hàng đang ở Lịch sử đơn hàng hoặc trang chi tiết sản phẩm.",
+   "hau": "Đánh giá được lưu theo dòng mua và hiển thị ở tab “Đánh giá”. Khách hàng nhận Xu thưởng nếu cấu hình thưởng cho phép.",
+   "main": [
+    [
+     "1. Ở “Lịch sử đơn hàng”, chọn đánh giá một dòng mua hoặc mở tab “Đánh giá” của sản phẩm.",
+     "2. Kiểm tra phiên khách hàng và quyền đánh giá theo dòng mua thuộc đơn Hoàn thành. Khi đủ điều kiện, hiển thị tên sản phẩm, mã đơn và biểu mẫu."
+    ],
+    [
+     "3. Chọn số sao ở “Mức độ hài lòng” và nhập “Nhận xét của bạn”. Có thể dùng phần thêm ảnh sản phẩm hoặc đánh dấu “Ẩn tên trên trang sản phẩm”.",
+     ""
+    ],
+    [
+     "4. Bấm “Gửi đánh giá”.",
+     "5. Kiểm tra dòng mua, số sao, nội dung nhận xét và ảnh nếu có."
+    ],
+    [
+     "",
+     "6. Lưu một đánh giá theo dòng mua và đặt trạng thái hiển thị. Nếu khách ẩn tên, tên hiển thị là “Khách hàng ẩn danh”. Hệ thống vẫn lưu liên kết với mã khách hàng."
+    ],
+    [
+     "",
+     "7. Mở lại tab “Đánh giá” và hiện “Đã gửi đánh giá sản phẩm.” Thông báo kèm số Xu nếu lượt gửi phát sinh thưởng theo cấu hình."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra lần mua chưa đủ điều kiện để đánh giá.",
+     "xl": [
+      "Hệ thống báo “Chỉ đơn Hoàn thành mới được đánh giá.” kèm liên kết “Sản phẩm chờ đánh giá”.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Chọn sản phẩm trong đơn đang giao",
+     "_o": "2.1"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra lần mua đã được đánh giá.",
+     "xl": [
+      "Hệ thống báo “Bạn đã đánh giá lần mua này.”",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Chọn lại sản phẩm đã đánh giá trước đó",
+     "_o": "2.2"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra khách hàng chưa chọn số sao hoặc chưa viết nhận xét.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn chưa chọn số sao.” hoặc “Bạn chưa viết nhận xét.” ở đầu biểu mẫu.",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Không chọn số sao, để trống nhận xét",
+     "_o": "4.1"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra số sao hoặc độ dài nhận xét vượt giới hạn cho phép.",
+     "xl": [
+      "Hệ thống báo số sao phải từ 1 đến 5 và nhận xét tối đa 2.000 ký tự.",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Nhận xét dài 2.001 ký tự",
+     "_o": "4.2"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra số lượng ảnh đính kèm vượt giới hạn.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn có thể tải tối đa 5 ảnh.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Đính kèm 6 ảnh JPG",
+     "_o": "4.3"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra ảnh đính kèm sai loại hoặc vượt dung lượng, kích thước.",
+     "xl": [
+      "Hệ thống báo lỗi “Chỉ nhận ảnh JPG, PNG hoặc WebP hợp lệ, tối đa 5 MB và 16 triệu pixel mỗi ảnh.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Đính kèm tệp PDF thay cho ảnh",
+     "_o": "4.4"
+    },
+    {
+     "id": "5.5",
+     "dk": "Hệ thống kiểm tra biểu mẫu đánh giá đã hết hạn hoặc không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Phiên gửi đánh giá đã hết hạn. Hãy mở lại trang đánh giá. Nếu có ảnh, hãy kiểm tra dung lượng ảnh.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Để biểu mẫu mở quá lâu rồi mới gửi",
+     "_o": "4.5"
+    },
+    {
+     "id": "5.6",
+     "dk": "Hệ thống kiểm tra dòng mua không đủ điều kiện hoặc không thuộc về khách hàng.",
+     "xl": [
+      "Hệ thống báo lỗi “Không tìm thấy dòng sản phẩm trong đơn đã hoàn tất của bạn.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Gửi đánh giá cho dòng hàng của đơn người khác",
+     "_o": "4.6"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được đánh giá.",
+     "xl": [
+      "Hệ thống báo lỗi “Hiện chưa thể gửi đánh giá. Vui lòng thử lại sau.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+     "_o": "5.1"
+    },
+    {
+     "id": "6.2",
+     "dk": "Hệ thống mất kết nối khi nhận biểu mẫu đánh giá.",
+     "xl": [
+      "Hệ thống báo lỗi “Mất kết nối khi gửi. Hãy kiểm tra danh sách đánh giá trước khi thử lại.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Ngắt kết nối mạng khi nhấn gửi",
+     "_o": "5.2"
+    }
+   ],
+   "tc_data": "Đơn đã hoàn thành có sản phẩm cần đánh giá; 5 sao; nhận xét: Dùng rất êm da; 1 ảnh JPG 2 MB"
+  },
+  "tests": [
+   {
+    "code": "TC-UC19-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập, đã mua sản phẩm trong đơn Hoàn thành và chưa đánh giá lần mua đó. Khách hàng đang ở Lịch sử đơn hàng hoặc trang chi tiết sản phẩm.",
+    "du_lieu": "Đơn đã hoàn thành có sản phẩm cần đánh giá; 5 sao; nhận xét: Dùng rất êm da; 1 ảnh JPG 2 MB",
+    "mong_muon": "Lưu một đánh giá theo dòng mua và đặt trạng thái hiển thị. Nếu khách ẩn tên, tên hiển thị là “Khách hàng ẩn danh”. Hệ thống vẫn lưu liên kết với mã khách hàng. Mở lại tab “Đánh giá” và hiện “Đã gửi đánh giá sản phẩm.” Thông báo kèm số Xu nếu lượt gửi phát sinh thưởng theo cấu hình."
+   },
+   {
+    "code": "TC-UC19-02",
+    "tinh_huong": "Lần mua chưa đủ điều kiện để đánh giá",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Chọn sản phẩm trong đơn đang giao",
+    "mong_muon": "Hệ thống báo “Chỉ đơn Hoàn thành mới được đánh giá.” kèm liên kết “Sản phẩm chờ đánh giá”. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC19-03",
+    "tinh_huong": "Lần mua đã được đánh giá",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Chọn lại sản phẩm đã đánh giá trước đó",
+    "mong_muon": "Hệ thống báo “Bạn đã đánh giá lần mua này.” Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC19-04",
+    "tinh_huong": "Khách hàng chưa chọn số sao hoặc chưa viết nhận xét",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Không chọn số sao, để trống nhận xét",
+    "mong_muon": "Hệ thống báo lỗi “Bạn chưa chọn số sao.” hoặc “Bạn chưa viết nhận xét.” ở đầu biểu mẫu. Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC19-05",
+    "tinh_huong": "Số sao hoặc độ dài nhận xét vượt giới hạn cho phép",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Nhận xét dài 2.001 ký tự",
+    "mong_muon": "Hệ thống báo số sao phải từ 1 đến 5 và nhận xét tối đa 2.000 ký tự. Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC19-06",
+    "tinh_huong": "Số lượng ảnh đính kèm vượt giới hạn",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Đính kèm 6 ảnh JPG",
+    "mong_muon": "Hệ thống báo lỗi “Bạn có thể tải tối đa 5 ảnh.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC19-07",
+    "tinh_huong": "Ảnh đính kèm sai loại hoặc vượt dung lượng, kích thước",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Đính kèm tệp PDF thay cho ảnh",
+    "mong_muon": "Hệ thống báo lỗi “Chỉ nhận ảnh JPG, PNG hoặc WebP hợp lệ, tối đa 5 MB và 16 triệu pixel mỗi ảnh.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC19-08",
+    "tinh_huong": "Biểu mẫu đánh giá đã hết hạn hoặc không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Để biểu mẫu mở quá lâu rồi mới gửi",
+    "mong_muon": "Hệ thống báo lỗi “Phiên gửi đánh giá đã hết hạn. Hãy mở lại trang đánh giá. Nếu có ảnh, hãy kiểm tra dung lượng ảnh.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC19-09",
+    "tinh_huong": "Dòng mua không đủ điều kiện hoặc không thuộc về khách hàng",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Gửi đánh giá cho dòng hàng của đơn người khác",
+    "mong_muon": "Hệ thống báo lỗi “Không tìm thấy dòng sản phẩm trong đơn đã hoàn tất của bạn.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC19-10",
+    "tinh_huong": "Hệ thống không lưu được đánh giá",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Hiện chưa thể gửi đánh giá. Vui lòng thử lại sau.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC19-11",
+    "tinh_huong": "Hệ thống mất kết nối khi nhận biểu mẫu đánh giá",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Ngắt kết nối mạng khi nhấn gửi",
+    "mong_muon": "Hệ thống báo lỗi “Mất kết nối khi gửi. Hãy kiểm tra danh sách đánh giá trước khi thử lại.” Khách hàng quay lại bước 1."
+   }
+  ]
+ },
+ "UC20": {
+  "spec": {
+   "code": "UC20",
+   "ten": "Đặt câu hỏi về sản phẩm",
+   "mota": "Khách hàng gửi câu hỏi về một sản phẩm cho cửa hàng trong tab “Hỏi đáp”. Nhân viên sẽ xem và trả lời câu hỏi.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập và sản phẩm đang được hiển thị. Khách hàng đang ở trang chi tiết sản phẩm.",
+   "hau": "Câu hỏi được lưu gắn với khách hàng và sản phẩm, cửa hàng nhận thông báo hỏi đáp mới để nhân viên xem và trả lời.",
+   "main": [
+    [
+     "1. Mở tab “Hỏi đáp” của sản phẩm và nhập câu hỏi.",
+     ""
+    ],
+    [
+     "2. Bấm “Gửi”.",
+     "3. Kiểm tra vai trò khách hàng. Bỏ khoảng trắng hai đầu nội dung và kiểm tra mã sản phẩm, mã khách hàng và nội dung khác rỗng."
+    ],
+    [
+     "",
+     "4. Ghi câu hỏi với trạng thái hiển thị, gắn khách hàng và sản phẩm. Tạo thông báo hỏi đáp mới cho cửa hàng."
+    ],
+    [
+     "",
+     "5. Mở lại tab “Hỏi đáp”, hiển thị câu hỏi và “Đã gửi câu hỏi. SkinSyntax sẽ phản hồi sớm.”"
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Hệ thống kiểm tra người xem tab “Hỏi đáp” chưa đăng nhập.",
+     "xl": [
+      "Hệ thống hiển thị “Vui lòng đăng nhập để gửi câu hỏi về sản phẩm.” và danh sách câu hỏi công khai nếu có.",
+      "Khách vãng lai đăng nhập rồi quay lại bước 1."
+     ],
+     "data": "Mở tab Hỏi đáp khi chưa đăng nhập",
+     "_o": "2.1"
+    },
+    {
+     "id": "3.1",
+     "dk": "Hệ thống kiểm tra nội dung câu hỏi bị bỏ trống hoặc chỉ có khoảng trắng.",
+     "xl": [
+      "Hệ thống mở lại tab “Hỏi đáp” và báo lỗi “Vui lòng nhập câu hỏi cho sản phẩm.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Câu hỏi chỉ gồm ba dấu cách",
+     "_o": "4.1"
+    }
+   ],
+   "exc": [
+    {
+     "id": "4.1",
+     "dk": "Hệ thống không lưu được câu hỏi.",
+     "xl": [
+      "Hệ thống mở lại tab “Hỏi đáp” và báo lỗi “Hiện chưa thể gửi câu hỏi. Vui lòng thử lại sau.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Sản phẩm Kem chống nắng đang hiển thị; câu hỏi: Sản phẩm này có dùng được cho da nhạy cảm không?"
+  },
+  "tests": [
+   {
+    "code": "TC-UC20-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập và sản phẩm đang được hiển thị. Khách hàng đang ở trang chi tiết sản phẩm.",
+    "du_lieu": "Sản phẩm Kem chống nắng đang hiển thị; câu hỏi: Sản phẩm này có dùng được cho da nhạy cảm không?",
+    "mong_muon": "Ghi câu hỏi với trạng thái hiển thị, gắn khách hàng và sản phẩm. Tạo thông báo hỏi đáp mới cho cửa hàng. Mở lại tab “Hỏi đáp”, hiển thị câu hỏi và “Đã gửi câu hỏi. SkinSyntax sẽ phản hồi sớm.”"
+   },
+   {
+    "code": "TC-UC20-02",
+    "tinh_huong": "Người xem tab “Hỏi đáp” chưa đăng nhập",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Mở tab Hỏi đáp khi chưa đăng nhập",
+    "mong_muon": "Hệ thống hiển thị “Vui lòng đăng nhập để gửi câu hỏi về sản phẩm.” và danh sách câu hỏi công khai nếu có. Khách vãng lai đăng nhập rồi quay lại bước 1."
+   },
+   {
+    "code": "TC-UC20-03",
+    "tinh_huong": "Nội dung câu hỏi bị bỏ trống hoặc chỉ có khoảng trắng",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Câu hỏi chỉ gồm ba dấu cách",
+    "mong_muon": "Hệ thống mở lại tab “Hỏi đáp” và báo lỗi “Vui lòng nhập câu hỏi cho sản phẩm.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC20-04",
+    "tinh_huong": "Hệ thống không lưu được câu hỏi",
+    "tien_dieu_kien": "Đã đến bước 4; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống mở lại tab “Hỏi đáp” và báo lỗi “Hiện chưa thể gửi câu hỏi. Vui lòng thử lại sau.” Khách hàng quay lại bước 1."
+   }
+  ]
+ },
+ "UC21": {
+  "spec": {
+   "code": "UC21",
+   "ten": "Tương tác và mua hàng trong livestream",
+   "mota": "Khách hàng xem phiên livestream đang phát, bình luận, thả tim, nhận voucher đang phát và thêm sản phẩm ưu đãi trong phiên vào giỏ hàng.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập, phiên đang phát và có sản phẩm được giới thiệu. Khách hàng đang ở phòng livestream đang phát.",
+   "hau": "Tương tác hợp lệ được ghi nhận. Sản phẩm ưu đãi được thêm vào giỏ hàng với giá live hoặc voucher được lưu cho khách hàng.",
+   "main": [
+    [
+     "1. Ở phòng livestream đang phát, chọn sản phẩm đang ghim hoặc sản phẩm trong mục “Ưu đãi đang mở bán” và số lượng muốn mua.",
+     "2. Kiểm tra phiên đang phát, ưu đãi của phiên, hạn mức mua và tồn kho."
+    ],
+    [
+     "3. Nhấn “Thêm vào giỏ”.",
+     "4. Thêm sản phẩm với giá live còn hiệu lực vào giỏ hàng."
+    ],
+    [
+     "",
+     "5. Hiển thị thông báo “Đã thêm sản phẩm ưu đãi Live vào giỏ hàng thành công!” và cập nhật số lượng trong giỏ."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Khách hàng chọn nhận voucher đang phát.",
+     "xl": [
+      "Hệ thống kiểm tra voucher đang phát, trạng thái, hạn dùng, số lượng còn lại và lượt nhận của khách.",
+      "Hệ thống lưu voucher vào ví voucher của khách hàng để dùng khi thanh toán.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Nhấn nhận voucher đang phát trong phiên",
+     "_o": "1.1"
+    },
+    {
+     "id": "1.2",
+     "dk": "Hệ thống kiểm tra voucher không còn nhận được vì đã ngừng, hết hạn hoặc hết lượt nhận.",
+     "xl": [
+      "Hệ thống báo lỗi “Voucher đã tạm ngưng hoặc kết thúc.”, “Voucher đã hết hạn sử dụng.” hoặc “Voucher đã được nhận hết số lượng giới hạn.” theo từng trường hợp.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Nhận voucher đã quá hạn sử dụng",
+     "_o": "1.2"
+    },
+    {
+     "id": "1.3",
+     "dk": "Hệ thống kiểm tra khách hàng đã nhận voucher này.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn đã nhận voucher này rồi.”",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Nhận lại voucher đã nhận",
+     "_o": "1.3"
+    },
+    {
+     "id": "1.4",
+     "dk": "Khách hàng gửi bình luận trong phiên.",
+     "xl": [
+      "Hệ thống kiểm tra nội dung bình luận và quyền chat của khách hàng.",
+      "Hệ thống hiển thị bình luận trong lịch sử phòng.",
+      "Khách hàng tiếp tục bước 1."
+     ],
+     "data": "Bình luận: Sản phẩm này còn hàng không?",
+     "_o": "1.4"
+    },
+    {
+     "id": "1.5",
+     "dk": "Hệ thống kiểm tra quyền chat của khách hàng đang bị tắt.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn đang bị tạm tắt quyền chat trong phòng này.”",
+      "Khách hàng tiếp tục bước 1."
+     ],
+     "data": "Quản trị đã tắt quyền chat của khách hàng",
+     "_o": "1.5"
+    },
+    {
+     "id": "1.6",
+     "dk": "Hệ thống kiểm tra khách hàng gửi bình luận quá nhanh.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn gửi hơi nhanh. Vui lòng chờ vài giây.”",
+      "Khách hàng tiếp tục bước 1."
+     ],
+     "data": "Gửi liên tiếp hai bình luận trong vài giây",
+     "_o": "1.6"
+    },
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra phiên livestream chưa phát hoặc đã kết thúc.",
+     "xl": [
+      "Hệ thống báo lỗi “Phiên livestream hiện chưa phát hoặc đã kết thúc.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Thêm sản phẩm khi phiên đã kết thúc",
+     "_o": "2.1"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra sản phẩm hết hàng hoặc không còn trong phiên.",
+     "xl": [
+      "Hệ thống báo lỗi “Sản phẩm đã hết hàng hoặc không còn trong phiên.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Chọn sản phẩm đã hết hàng",
+     "_o": "2.2"
+    },
+    {
+     "id": "2.3",
+     "dk": "Hệ thống kiểm tra số lượng vượt tồn kho hoặc giới hạn mua của phiên.",
+     "xl": [
+      "Hệ thống báo lỗi “Số lượng vượt tồn kho hoặc giới hạn mua của phiên.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Số lượng: 99",
+     "_o": "2.3"
+    }
+   ],
+   "exc": [
+    {
+     "id": "4.1",
+     "dk": "Hệ thống không thêm được sản phẩm vào giỏ hàng.",
+     "xl": [
+      "Hệ thống báo lỗi và không ghi nhận sản phẩm vào giỏ hàng.",
+      "Khách hàng kiểm tra giỏ hàng rồi quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ giỏ hàng ngừng hoạt động",
+     "_o": "3.1"
+    }
+   ],
+   "tc_data": "Phiên đang phát; sản phẩm ưu đãi Serum vitamin C còn hàng; số lượng: 1"
+  },
+  "tests": [
+   {
+    "code": "TC-UC21-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập, phiên đang phát và có sản phẩm được giới thiệu. Khách hàng đang ở phòng livestream đang phát.",
+    "du_lieu": "Phiên đang phát; sản phẩm ưu đãi Serum vitamin C còn hàng; số lượng: 1",
+    "mong_muon": "Thêm sản phẩm với giá live còn hiệu lực vào giỏ hàng. Hiển thị thông báo “Đã thêm sản phẩm ưu đãi Live vào giỏ hàng thành công!” và cập nhật số lượng trong giỏ."
+   },
+   {
+    "code": "TC-UC21-02",
+    "tinh_huong": "Khách hàng chọn nhận voucher đang phát",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Nhấn nhận voucher đang phát trong phiên",
+    "mong_muon": "Hệ thống kiểm tra voucher đang phát, trạng thái, hạn dùng, số lượng còn lại và lượt nhận của khách. Hệ thống lưu voucher vào ví voucher của khách hàng để dùng khi thanh toán. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC21-03",
+    "tinh_huong": "Voucher không còn nhận được vì đã ngừng, hết hạn hoặc hết lượt nhận",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Nhận voucher đã quá hạn sử dụng",
+    "mong_muon": "Hệ thống báo lỗi “Voucher đã tạm ngưng hoặc kết thúc.”, “Voucher đã hết hạn sử dụng.” hoặc “Voucher đã được nhận hết số lượng giới hạn.” theo từng trường hợp. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC21-04",
+    "tinh_huong": "Khách hàng đã nhận voucher này",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Nhận lại voucher đã nhận",
+    "mong_muon": "Hệ thống báo lỗi “Bạn đã nhận voucher này rồi.” Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC21-05",
+    "tinh_huong": "Khách hàng gửi bình luận trong phiên",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Bình luận: Sản phẩm này còn hàng không?",
+    "mong_muon": "Hệ thống kiểm tra nội dung bình luận và quyền chat của khách hàng. Hệ thống hiển thị bình luận trong lịch sử phòng. Khách hàng tiếp tục bước 1."
+   },
+   {
+    "code": "TC-UC21-06",
+    "tinh_huong": "Quyền chat của khách hàng đang bị tắt",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Quản trị đã tắt quyền chat của khách hàng",
+    "mong_muon": "Hệ thống báo lỗi “Bạn đang bị tạm tắt quyền chat trong phòng này.” Khách hàng tiếp tục bước 1."
+   },
+   {
+    "code": "TC-UC21-07",
+    "tinh_huong": "Khách hàng gửi bình luận quá nhanh",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Gửi liên tiếp hai bình luận trong vài giây",
+    "mong_muon": "Hệ thống báo lỗi “Bạn gửi hơi nhanh. Vui lòng chờ vài giây.” Khách hàng tiếp tục bước 1."
+   },
+   {
+    "code": "TC-UC21-08",
+    "tinh_huong": "Phiên livestream chưa phát hoặc đã kết thúc",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Thêm sản phẩm khi phiên đã kết thúc",
+    "mong_muon": "Hệ thống báo lỗi “Phiên livestream hiện chưa phát hoặc đã kết thúc.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC21-09",
+    "tinh_huong": "Sản phẩm hết hàng hoặc không còn trong phiên",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Chọn sản phẩm đã hết hàng",
+    "mong_muon": "Hệ thống báo lỗi “Sản phẩm đã hết hàng hoặc không còn trong phiên.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC21-10",
+    "tinh_huong": "Số lượng vượt tồn kho hoặc giới hạn mua của phiên",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Số lượng: 99",
+    "mong_muon": "Hệ thống báo lỗi “Số lượng vượt tồn kho hoặc giới hạn mua của phiên.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC21-11",
+    "tinh_huong": "Hệ thống không thêm được sản phẩm vào giỏ hàng",
+    "tien_dieu_kien": "Đã đến bước 4; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ giỏ hàng ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi và không ghi nhận sản phẩm vào giỏ hàng. Khách hàng kiểm tra giỏ hàng rồi quay lại bước 1."
+   }
+  ]
+ },
+ "UC22": {
+  "spec": {
+   "code": "UC22",
+   "ten": "Điểm danh và tích điểm thưởng",
+   "mota": "Khách hàng điểm danh hằng ngày theo chuỗi ngày để nhận Xu sau khi xem đủ video tối thiểu 1 phút, nhận thưởng theo mốc xem và xem “Lịch sử xu” trên trang “Phần thưởng”.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập bằng tài khoản khách hàng, đã xem đủ 1 phút video trong ngày và chưa điểm danh hôm nay. Khách hàng đang ở trang “Phần thưởng”.",
+   "hau": "Mỗi ngày chỉ có một lượt điểm danh. Xu thưởng đủ điều kiện được cộng và xuất hiện trong “Lịch sử xu”.",
+   "main": [
+    [
+     "1. Mở trang “Phần thưởng”. Khi nút được mở, bấm “Điểm danh +{số xu} xu”.",
+     "2. Kiểm tra dữ liệu xem video hôm nay theo giờ Việt Nam và trạng thái điểm danh."
+    ],
+    [
+     "",
+     "3. Ghi một lượt điểm danh cho ngày hiện tại, xác định ngày trong chuỗi và số Xu được cộng trong hạn mức. Ghi sổ Xu khi phát sinh thưởng."
+    ],
+    [
+     "",
+     "4. Tải lại tóm tắt, hiển thị trạng thái “Đã điểm danh hôm nay” và thông báo “Đã điểm danh ngày {số ngày} (+{số xu} xu)”."
+    ],
+    [
+     "5. Xem mục “Lịch sử xu”.",
+     "6. Hiển thị các dòng nhận hoặc sử dụng Xu đã ghi cho tài khoản."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Khách hàng chọn nhận một mốc xem đã đạt trong ngày.",
+     "xl": [
+      "Hệ thống kiểm tra mốc và thời gian xem, cộng Xu và báo “Đã cộng xu mốc xem.”",
+      "Hệ thống cập nhật tóm tắt và lịch sử Xu.",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Nhận mốc xem 60 giây"
+    },
+    {
+     "id": "1.2",
+     "dk": "Hệ thống kiểm tra khách hàng chưa xem đủ thời gian cho mốc đã chọn.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn chưa xem đủ thời gian cho mốc này.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Nhận mốc xem 180 giây khi mới xem 70 giây"
+    },
+    {
+     "id": "1.3",
+     "dk": "Hệ thống kiểm tra mốc xem đã được nhận trong ngày.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn đã nhận mốc này hôm nay rồi.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Nhận lại mốc xem 60 giây"
+    },
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra khách hàng chưa xem đủ thời gian trong ngày.",
+     "xl": [
+      "Hệ thống vô hiệu nút điểm danh, hiển thị thời gian còn thiếu và liên kết “Xem ngay”.",
+      "Khách hàng xem video rồi quay lại bước 1."
+     ],
+     "data": "Mới xem video 30 giây"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra khách hàng đã điểm danh trong ngày.",
+     "xl": [
+      "Hệ thống báo “Hôm nay bạn đã điểm danh rồi.” và không cộng Xu lần nữa.",
+      "Khách hàng tiếp tục bước 5."
+     ],
+     "data": "Điểm danh lần thứ hai trong cùng ngày"
+    },
+    {
+     "id": "2.3",
+     "dk": "Hệ thống kiểm tra số Xu trong ngày đã đạt mức tối đa 300 Xu.",
+     "xl": [
+      "Hệ thống cho phép dùng nút “Điểm danh giữ chuỗi” để ghi ngày vào chuỗi mà không vượt hạn mức Xu trong ngày.",
+      "Khách hàng tiếp tục bước 5."
+     ],
+     "data": "Tài khoản đã nhận đủ 300 Xu trong ngày"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.1",
+     "dk": "Hệ thống không ghi nhận được lượt điểm danh do lỗi tạm thời.",
+     "xl": [
+      "Hệ thống báo lỗi “Có lỗi tạm thời, vui lòng thử lại.”",
+      "Khách hàng tải lại trang rồi quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ dữ liệu ngừng hoạt động"
+    },
+    {
+     "id": "3.2",
+     "dk": "Hệ thống mất kết nối khi nhận yêu cầu điểm danh.",
+     "xl": [
+      "Hệ thống báo lỗi “Có lỗi kết nối, vui lòng thử lại.”",
+      "Khách hàng tải lại trang để kiểm tra rồi quay lại bước 1."
+     ],
+     "data": "Ngắt kết nối mạng khi nhấn điểm danh"
+    }
+   ],
+   "tc_data": "Tài khoản đã xem video 70 giây hôm nay; chưa điểm danh; ngày đầu của chuỗi"
+  },
+  "tests": [
+   {
+    "code": "TC-UC22-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập bằng tài khoản khách hàng, đã xem đủ 1 phút video trong ngày và chưa điểm danh hôm nay. Khách hàng đang ở trang “Phần thưởng”.",
+    "du_lieu": "Tài khoản đã xem video 70 giây hôm nay; chưa điểm danh; ngày đầu của chuỗi",
+    "mong_muon": "Tải lại tóm tắt, hiển thị trạng thái “Đã điểm danh hôm nay” và thông báo “Đã điểm danh ngày {số ngày} (+{số xu} xu)”. Hiển thị các dòng nhận hoặc sử dụng Xu đã ghi cho tài khoản."
+   },
+   {
+    "code": "TC-UC22-02",
+    "tinh_huong": "Khách hàng chọn nhận một mốc xem đã đạt trong ngày",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Nhận mốc xem 60 giây",
+    "mong_muon": "Hệ thống kiểm tra mốc và thời gian xem, cộng Xu và báo “Đã cộng xu mốc xem.” Hệ thống cập nhật tóm tắt và lịch sử Xu. Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC22-03",
+    "tinh_huong": "Khách hàng chưa xem đủ thời gian cho mốc đã chọn",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Nhận mốc xem 180 giây khi mới xem 70 giây",
+    "mong_muon": "Hệ thống báo lỗi “Bạn chưa xem đủ thời gian cho mốc này.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC22-04",
+    "tinh_huong": "Mốc xem đã được nhận trong ngày",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Nhận lại mốc xem 60 giây",
+    "mong_muon": "Hệ thống báo lỗi “Bạn đã nhận mốc này hôm nay rồi.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC22-05",
+    "tinh_huong": "Khách hàng chưa xem đủ thời gian trong ngày",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Mới xem video 30 giây",
+    "mong_muon": "Hệ thống vô hiệu nút điểm danh, hiển thị thời gian còn thiếu và liên kết “Xem ngay”. Khách hàng xem video rồi quay lại bước 1."
+   },
+   {
+    "code": "TC-UC22-06",
+    "tinh_huong": "Khách hàng đã điểm danh trong ngày",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Điểm danh lần thứ hai trong cùng ngày",
+    "mong_muon": "Hệ thống báo “Hôm nay bạn đã điểm danh rồi.” và không cộng Xu lần nữa. Khách hàng tiếp tục bước 5."
+   },
+   {
+    "code": "TC-UC22-07",
+    "tinh_huong": "Số Xu trong ngày đã đạt mức tối đa 300 Xu",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Tài khoản đã nhận đủ 300 Xu trong ngày",
+    "mong_muon": "Hệ thống cho phép dùng nút “Điểm danh giữ chuỗi” để ghi ngày vào chuỗi mà không vượt hạn mức Xu trong ngày. Khách hàng tiếp tục bước 5."
+   },
+   {
+    "code": "TC-UC22-08",
+    "tinh_huong": "Hệ thống không ghi nhận được lượt điểm danh do lỗi tạm thời",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Có lỗi tạm thời, vui lòng thử lại.” Khách hàng tải lại trang rồi quay lại bước 1."
+   },
+   {
+    "code": "TC-UC22-09",
+    "tinh_huong": "Hệ thống mất kết nối khi nhận yêu cầu điểm danh",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Ngắt kết nối mạng khi nhấn điểm danh",
+    "mong_muon": "Hệ thống báo lỗi “Có lỗi kết nối, vui lòng thử lại.” Khách hàng tải lại trang để kiểm tra rồi quay lại bước 1."
+   }
+  ]
+ },
+ "UC23": {
+  "spec": {
+   "code": "UC23",
+   "ten": "Đánh giá tính năng hệ thống",
+   "mota": "Khách hàng trả lời các câu hỏi theo thang mức đồng ý về tính năng vừa sử dụng và có thể nhập góp ý tự do tối đa 1.000 ký tự.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập và vừa sử dụng tính năng có mẫu khảo sát phù hợp. Khách hàng đang ở hộp thoại đánh giá trải nghiệm.",
+   "hau": "Câu trả lời được lưu gắn với lượt trải nghiệm và phiên bản khảo sát.",
+   "main": [
+    [
+     "1. Ở hộp thoại đánh giá trải nghiệm, chọn mức đồng ý cho từng câu. Nếu câu hỏi hiện lựa chọn “Chưa sử dụng / Không áp dụng”, khách có thể chọn mục này.",
+     ""
+    ],
+    [
+     "2. Nhập góp ý nếu có và nhấn “Gửi đánh giá”.",
+     "3. Kiểm tra đã trả lời đủ các câu, độ dài góp ý và lượt trải nghiệm."
+    ],
+    [
+     "",
+     "4. Lưu đánh giá của lượt trải nghiệm."
+    ],
+    [
+     "",
+     "5. Hiển thị “Cảm ơn bạn đã phản hồi” và cho phép đóng khảo sát."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Khách hàng chọn Bỏ qua.",
+     "xl": [
+      "Hệ thống đóng khảo sát và không tạo bản đánh giá.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Nhấn Bỏ qua ở hộp thoại khảo sát"
+    },
+    {
+     "id": "3.1",
+     "dk": "Hệ thống kiểm tra còn câu hỏi chưa được trả lời.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng trả lời tất cả câu hỏi trước khi gửi.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Bỏ trống câu hỏi thứ ba"
+    },
+    {
+     "id": "3.2",
+     "dk": "Hệ thống kiểm tra phần góp ý dài hơn 1.000 ký tự.",
+     "xl": [
+      "Hệ thống báo lỗi “Góp ý không được dài quá 1.000 ký tự.”",
+      "Khách hàng quay lại bước 2."
+     ],
+     "data": "Góp ý dài 1.001 ký tự"
+    },
+    {
+     "id": "3.3",
+     "dk": "Hệ thống kiểm tra lượt khảo sát không hợp lệ hoặc đã hết hạn.",
+     "xl": [
+      "Hệ thống báo lỗi “Lượt khảo sát đã hết hạn. Hãy tải lại trang để tiếp tục.”",
+      "Khách hàng tải lại trang rồi kết thúc use case."
+     ],
+     "data": "Để hộp thoại khảo sát mở quá lâu rồi mới gửi"
+    },
+    {
+     "id": "3.4",
+     "dk": "Hệ thống kiểm tra mức trả lời nằm ngoài thang từ 1 đến 5.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng chọn một mức từ 1 đến 5 cho mỗi câu hỏi.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Gửi mức trả lời bằng 7"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra lượt khảo sát đã được lưu trước đó.",
+     "xl": [
+      "Hệ thống không tạo thêm phản hồi trùng và hiển thị lời cảm ơn.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Gửi lại cùng một lượt khảo sát lần thứ hai"
+    }
+   ],
+   "exc": [
+    {
+     "id": "4.2",
+     "dk": "Hệ thống không lưu được đánh giá.",
+     "xl": [
+      "Hệ thống báo lỗi “Chưa lưu được đánh giá. Dữ liệu của bạn vẫn còn trên biểu mẫu để thử lại.”",
+      "Khách hàng quay lại bước 2."
+     ],
+     "data": "Giả lập dịch vụ dữ liệu ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Năm câu hỏi chọn mức 4; góp ý: Trợ lý trả lời nhanh và dễ hiểu"
+  },
+  "tests": [
+   {
+    "code": "TC-UC23-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập và vừa sử dụng tính năng có mẫu khảo sát phù hợp. Khách hàng đang ở hộp thoại đánh giá trải nghiệm.",
+    "du_lieu": "Năm câu hỏi chọn mức 4; góp ý: Trợ lý trả lời nhanh và dễ hiểu",
+    "mong_muon": "Lưu đánh giá của lượt trải nghiệm. Hiển thị “Cảm ơn bạn đã phản hồi” và cho phép đóng khảo sát."
+   },
+   {
+    "code": "TC-UC23-02",
+    "tinh_huong": "Khách hàng chọn Bỏ qua",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Nhấn Bỏ qua ở hộp thoại khảo sát",
+    "mong_muon": "Hệ thống đóng khảo sát và không tạo bản đánh giá. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC23-03",
+    "tinh_huong": "Còn câu hỏi chưa được trả lời",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Bỏ trống câu hỏi thứ ba",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng trả lời tất cả câu hỏi trước khi gửi.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC23-04",
+    "tinh_huong": "Phần góp ý dài hơn 1.000 ký tự",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Góp ý dài 1.001 ký tự",
+    "mong_muon": "Hệ thống báo lỗi “Góp ý không được dài quá 1.000 ký tự.” Khách hàng quay lại bước 2."
+   },
+   {
+    "code": "TC-UC23-05",
+    "tinh_huong": "Lượt khảo sát không hợp lệ hoặc đã hết hạn",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Để hộp thoại khảo sát mở quá lâu rồi mới gửi",
+    "mong_muon": "Hệ thống báo lỗi “Lượt khảo sát đã hết hạn. Hãy tải lại trang để tiếp tục.” Khách hàng tải lại trang rồi kết thúc use case."
+   },
+   {
+    "code": "TC-UC23-06",
+    "tinh_huong": "Mức trả lời nằm ngoài thang từ 1 đến 5",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Gửi mức trả lời bằng 7",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng chọn một mức từ 1 đến 5 cho mỗi câu hỏi.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC23-07",
+    "tinh_huong": "Lượt khảo sát đã được lưu trước đó",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Gửi lại cùng một lượt khảo sát lần thứ hai",
+    "mong_muon": "Hệ thống không tạo thêm phản hồi trùng và hiển thị lời cảm ơn. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC23-08",
+    "tinh_huong": "Hệ thống không lưu được đánh giá",
+    "tien_dieu_kien": "Đã đến bước 4; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Chưa lưu được đánh giá. Dữ liệu của bạn vẫn còn trên biểu mẫu để thử lại.” Khách hàng quay lại bước 2."
+   }
+  ]
+ },
+ "UC24": {
+  "spec": {
+   "code": "UC24",
+   "ten": "Chat với nhân viên tư vấn",
+   "mota": "Khách hàng trao đổi tin nhắn với nhân viên hỗ trợ trong khung chat hỗ trợ và xem lại lịch sử trao đổi.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập bằng tài khoản khách hàng. Khách hàng đang ở khung chat hỗ trợ.",
+   "hau": "Tin nhắn được lưu vào hội thoại của khách hàng và hiển thị cho nhân viên.",
+   "main": [
+    [
+     "1. Ở khung chat hỗ trợ, nhập nội dung cần hỗ trợ và nhấn “Gửi”.",
+     "2. Kiểm tra nội dung tin nhắn và tài khoản hiện tại."
+    ],
+    [
+     "",
+     "3. Lưu tin nhắn vào đúng hội thoại của khách hàng."
+    ],
+    [
+     "",
+     "4. Hiển thị tin nhắn đã gửi và cập nhật hội thoại phía nhân viên."
+    ],
+    [
+     "5. Xem phản hồi hoặc gửi tiếp tin nhắn.",
+     ""
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra tin nhắn bị bỏ trống hoặc chỉ có khoảng trắng.",
+     "xl": [
+      "Hệ thống báo lỗi “Tin nhắn không được để trống.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Tin nhắn chỉ gồm hai dấu cách"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra chưa có phản hồi mới từ nhân viên.",
+     "xl": [
+      "Hệ thống giữ nguyên các tin nhắn đã có và cập nhật khi nhân viên trả lời.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Nhân viên chưa trả lời tin nhắn"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.2",
+     "dk": "Hệ thống không xác định được hồ sơ khách hàng để gửi tin nhắn.",
+     "xl": [
+      "Hệ thống báo lỗi “Không xác định được khách hàng để gửi tin nhắn.”",
+      "Khách hàng mở lại tài khoản rồi quay lại bước 1."
+     ],
+     "data": "Tài khoản khách hàng không có hồ sơ liên kết"
+    },
+    {
+     "id": "3.1",
+     "dk": "Hệ thống không lưu được tin nhắn.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể gửi tin nhắn lúc này.” và giữ nội dung đã nhập.",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ dữ liệu ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Tin nhắn: Cho mình hỏi đơn hàng khi nào được giao?"
+  },
+  "tests": [
+   {
+    "code": "TC-UC24-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập bằng tài khoản khách hàng. Khách hàng đang ở khung chat hỗ trợ.",
+    "du_lieu": "Tin nhắn: Cho mình hỏi đơn hàng khi nào được giao?",
+    "mong_muon": "Lưu tin nhắn vào đúng hội thoại của khách hàng. Hiển thị tin nhắn đã gửi và cập nhật hội thoại phía nhân viên."
+   },
+   {
+    "code": "TC-UC24-02",
+    "tinh_huong": "Tin nhắn bị bỏ trống hoặc chỉ có khoảng trắng",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Tin nhắn chỉ gồm hai dấu cách",
+    "mong_muon": "Hệ thống báo lỗi “Tin nhắn không được để trống.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC24-03",
+    "tinh_huong": "Chưa có phản hồi mới từ nhân viên",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Nhân viên chưa trả lời tin nhắn",
+    "mong_muon": "Hệ thống giữ nguyên các tin nhắn đã có và cập nhật khi nhân viên trả lời. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC24-04",
+    "tinh_huong": "Hệ thống không xác định được hồ sơ khách hàng để gửi tin nhắn",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Tài khoản khách hàng không có hồ sơ liên kết",
+    "mong_muon": "Hệ thống báo lỗi “Không xác định được khách hàng để gửi tin nhắn.” Khách hàng mở lại tài khoản rồi quay lại bước 1."
+   },
+   {
+    "code": "TC-UC24-05",
+    "tinh_huong": "Hệ thống không lưu được tin nhắn",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Không thể gửi tin nhắn lúc này.” và giữ nội dung đã nhập. Khách hàng quay lại bước 1."
+   }
+  ]
+ },
+ "UC25": {
+  "spec": {
+   "code": "UC25",
+   "ten": "Chat với trợ lý AI Syna",
+   "mota": "Khách hỏi trợ lý Syna về da, sản phẩm và chu trình dưỡng da, câu trả lời được truyền theo từng đoạn. Khách chưa đăng nhập vẫn trò chuyện được, riêng việc xác nhận đặt hàng qua trợ lý yêu cầu đăng nhập.",
+   "actor": "Khách vãng lai (Khách hàng kế thừa)",
+   "actor_phu": "Nhà cung cấp mô hình ngôn ngữ lớn, dịch vụ email",
+   "tien": "Khung chat AI đang được bật. Khách đang ở khung chat Syna, nếu chưa đăng nhập thì lịch sử trò chuyện chỉ lưu tại thiết bị của khách.",
+   "hau": "Câu trả lời được hiển thị và hội thoại được lưu. Đơn hàng chỉ được tạo khi khách đã đăng nhập, xác nhận bản nháp và nhập mã OTP hợp lệ.",
+   "main": [
+    [
+     "1. Ở khung chat Syna, nhập câu hỏi hoặc yêu cầu và nhấn gửi.",
+     "2. Kiểm tra độ dài tin nhắn, giới hạn số lần gửi và phân loại ý định."
+    ],
+    [
+     "",
+     "3. Truy xuất dữ liệu cần thiết và xử lý yêu cầu trong phạm vi được phép."
+    ],
+    [
+     "",
+     "4. Hiển thị câu trả lời theo từng đoạn cùng thẻ sản phẩm nếu có."
+    ],
+    [
+     "5. Chọn thẻ sản phẩm hoặc gửi câu hỏi tiếp theo.",
+     "6. Cập nhật lịch sử hội thoại."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra tin nhắn trống hoặc dài hơn 2000 ký tự.",
+     "xl": [
+      "Hệ thống báo lỗi “Tin nhắn phải có từ 1 đến 2000 ký tự.”",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Tin nhắn dài 2001 ký tự"
+    },
+    {
+     "id": "3.1",
+     "dk": "Khách đã đăng nhập yêu cầu mua sản phẩm qua trợ lý.",
+     "xl": [
+      "Hệ thống kiểm tra giá, tồn kho và xung đột hoạt chất rồi hiển thị thẻ đơn nháp gồm sản phẩm, địa chỉ và tổng tiền.",
+      "Khách hàng lấy mã OTP qua email, nhập mã và bấm xác nhận đơn trên thẻ.",
+      "Hệ thống kiểm tra mã OTP, kiểm tra lại giá và tồn kho rồi tạo đơn hàng.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Đăng nhập rồi gửi: Đặt giúp mình một serum vitamin C"
+    },
+    {
+     "id": "3.2",
+     "dk": "Hệ thống kiểm tra khách chưa đăng nhập nhưng xác nhận đơn nháp.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng đăng nhập để xác nhận đơn hàng.”",
+      "Khách vãng lai kết thúc use case."
+     ],
+     "data": "Xác nhận thẻ đơn nháp khi chưa đăng nhập"
+    },
+    {
+     "id": "3.3",
+     "dk": "Hệ thống kiểm tra mã OTP đặt hàng không đúng hoặc đã hết hạn.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã xác nhận không đúng. Bạn còn {số lần} lần thử.” hoặc “Mã xác nhận đã hết hạn. Vui lòng gửi lại mã.”",
+      "Khách hàng nhập lại hoặc yêu cầu mã mới."
+     ],
+     "data": "Nhập mã OTP 000000 khi xác nhận đơn nháp"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.4",
+     "dk": "Hệ thống không tạo được câu trả lời từ các đường xử lý của trợ lý.",
+     "xl": [
+      "Hệ thống báo lỗi “AI hiện chưa phản hồi được. Vui lòng thử lại sau.”",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ AI ngừng hoạt động"
+    },
+    {
+     "id": "3.5",
+     "dk": "Hệ thống nhận được phản hồi từ dịch vụ AI không đọc được.",
+     "xl": [
+      "Hệ thống báo lỗi “Phản hồi AI không hợp lệ.”",
+      "Khách vãng lai quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ AI trả về dữ liệu sai cấu trúc"
+    }
+   ],
+   "tc_data": "Câu hỏi: Da dầu mụn nên dùng sản phẩm nào?"
+  },
+  "tests": [
+   {
+    "code": "TC-UC25-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khung chat AI đang được bật. Khách đang ở khung chat Syna, nếu chưa đăng nhập thì lịch sử trò chuyện chỉ lưu tại thiết bị của khách.",
+    "du_lieu": "Câu hỏi: Da dầu mụn nên dùng sản phẩm nào?",
+    "mong_muon": "Hiển thị câu trả lời theo từng đoạn cùng thẻ sản phẩm nếu có. Cập nhật lịch sử hội thoại."
+   },
+   {
+    "code": "TC-UC25-02",
+    "tinh_huong": "Tin nhắn trống hoặc dài hơn 2000 ký tự",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Tin nhắn dài 2001 ký tự",
+    "mong_muon": "Hệ thống báo lỗi “Tin nhắn phải có từ 1 đến 2000 ký tự.” Khách vãng lai quay lại bước 1."
+   },
+   {
+    "code": "TC-UC25-03",
+    "tinh_huong": "Khách đã đăng nhập yêu cầu mua sản phẩm qua trợ lý",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Đăng nhập rồi gửi: Đặt giúp mình một serum vitamin C",
+    "mong_muon": "Hệ thống kiểm tra giá, tồn kho và xung đột hoạt chất rồi hiển thị thẻ đơn nháp gồm sản phẩm, địa chỉ và tổng tiền. Khách hàng lấy mã OTP qua email, nhập mã và bấm xác nhận đơn trên thẻ. Hệ thống kiểm tra mã OTP, kiểm tra lại giá và tồn kho rồi tạo đơn hàng. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC25-04",
+    "tinh_huong": "Khách chưa đăng nhập nhưng xác nhận đơn nháp",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Xác nhận thẻ đơn nháp khi chưa đăng nhập",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng đăng nhập để xác nhận đơn hàng.” Khách vãng lai kết thúc use case."
+   },
+   {
+    "code": "TC-UC25-05",
+    "tinh_huong": "Mã OTP đặt hàng không đúng hoặc đã hết hạn",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhập mã OTP 000000 khi xác nhận đơn nháp",
+    "mong_muon": "Hệ thống báo lỗi “Mã xác nhận không đúng. Bạn còn {số lần} lần thử.” hoặc “Mã xác nhận đã hết hạn. Vui lòng gửi lại mã.” Khách hàng nhập lại hoặc yêu cầu mã mới."
+   },
+   {
+    "code": "TC-UC25-06",
+    "tinh_huong": "Hệ thống không tạo được câu trả lời từ các đường xử lý của trợ lý",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ AI ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “AI hiện chưa phản hồi được. Vui lòng thử lại sau.” Khách vãng lai quay lại bước 1."
+   },
+   {
+    "code": "TC-UC25-07",
+    "tinh_huong": "Hệ thống nhận được phản hồi từ dịch vụ AI không đọc được",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ AI trả về dữ liệu sai cấu trúc",
+    "mong_muon": "Hệ thống báo lỗi “Phản hồi AI không hợp lệ.” Khách vãng lai quay lại bước 1."
+   }
+  ]
+ }
+}

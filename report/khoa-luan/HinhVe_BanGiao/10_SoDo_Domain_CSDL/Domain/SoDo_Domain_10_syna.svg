@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="884" height="708" font-family="Arial">
+<rect width="100%" height="100%" fill="white"/>
+<polyline points="266.0,127.0 312.0,127.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="276.0" y="123.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">0..1</text>
+<text x="302.0" y="143.0" font-size="13.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">0..1</text>
+<polyline points="437.0,300.0 437.0,275.0 437.0,275.0 437.0,250.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="441.0" y="294.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1..*</text>
+<polygon points="437.0,250.0 432.8,257.0 437.0,264.0 441.2,257.0" fill="#222"/><text x="441.0" y="270.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="312.0,331.0 266.0,331.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="302.0" y="327.0" font-size="13.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">0..*</text>
+<text x="276.0" y="347.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="608.0,354.0 562.0,354.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="598.0" y="350.0" font-size="13.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">0..1</text>
+<text x="572.0" y="370.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="733.0,504.0 733.0,479.0 771.3,479.0 771.3,454.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="737.0" y="498.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">0..*</text>
+<polygon points="771.3,454.0 767.1,461.0 771.3,468.0 775.5,461.0" fill="#222"/><text x="775.3" y="474.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="437.0,504.0 437.0,479.0 694.7,479.0 694.7,454.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="441.0" y="498.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">0..1</text>
+<text x="698.7" y="468.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="266.0,581.0 312.0,581.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="276.0" y="577.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">0..1</text>
+<text x="302.0" y="597.0" font-size="13.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="141.0,504.0 141.0,479.0 141.0,479.0 141.0,362.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="145.0" y="498.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">0..*</text>
+<text x="145.0" y="376.0" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="608.0,115.5 562.0,115.5" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="598.0" y="111.5" font-size="13.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">0..*</text>
+<text x="572.0" y="131.5" font-size="13.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<rect x="16" y="50.0" width="250" height="154" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="83.0" x2="266" y2="83.0" stroke="#222" stroke-width="1.3"/>
+<text x="141.0" y="72.1" font-size="16.0" font-weight="bold" text-anchor="middle">LuotGiaoViec</text>
+<text x="24" y="101.8" font-size="15.5">-yeuCau: String</text>
+<text x="24" y="124.8" font-size="15.5">-cheDo: String</text>
+<text x="24" y="147.8" font-size="15.5">-trangThai: String</text>
+<text x="24" y="170.8" font-size="15.5">-keHoach: Object</text>
+<text x="24" y="193.8" font-size="15.5">-buocHienTai: String</text>
+<rect x="312" y="50.0" width="250" height="200" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="312" y1="83.0" x2="562" y2="83.0" stroke="#222" stroke-width="1.3"/>
+<text x="437.0" y="72.1" font-size="16.0" font-weight="bold" text-anchor="middle">ChienDichVideo</text>
+<text x="320" y="101.8" font-size="15.5">-tenChienDich: String</text>
+<text x="320" y="124.8" font-size="15.5">-mucDich: String</text>
+<text x="320" y="147.8" font-size="15.5">-danhSachSanPham: List</text>
+<text x="320" y="170.8" font-size="15.5">-nenTang: List</text>
+<text x="320" y="193.8" font-size="15.5">-lichPhat: Date</text>
+<text x="320" y="216.8" font-size="15.5">-cauHinh: Object</text>
+<text x="320" y="239.8" font-size="15.5">-trangThai: String</text>
+<rect x="608" y="50.0" width="250" height="131" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="608" y1="83.0" x2="858" y2="83.0" stroke="#222" stroke-width="1.3"/>
+<text x="733.0" y="72.1" font-size="16.0" font-weight="bold" text-anchor="middle">LichPhatSong</text>
+<text x="616" y="101.8" font-size="15.5">-nenTang: String</text>
+<text x="616" y="124.8" font-size="15.5">-batDau: Date</text>
+<text x="616" y="147.8" font-size="15.5">-ketThuc: Date</text>
+<text x="616" y="170.8" font-size="15.5">-trangThai: String</text>
+<rect x="16" y="300.0" width="250" height="62" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="333.0" x2="266" y2="333.0" stroke="#222" stroke-width="1.3"/>
+<text x="141.0" y="322.1" font-size="16.0" font-weight="bold" text-anchor="middle">SanPham</text>
+<text x="24" y="351.8" font-size="15.5">-maSanPham: long</text>
+<rect x="312" y="300.0" width="250" height="108" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="312" y1="333.0" x2="562" y2="333.0" stroke="#222" stroke-width="1.3"/>
+<text x="437.0" y="322.1" font-size="16.0" font-weight="bold" text-anchor="middle">PhanDoanChienDich</text>
+<text x="320" y="351.8" font-size="15.5">-viTri: int</text>
+<text x="320" y="374.8" font-size="15.5">-trangThai: String</text>
+<text x="320" y="397.8" font-size="15.5">-thongBaoLoi: String</text>
+<rect x="608" y="300.0" width="250" height="154" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="608" y1="333.0" x2="858" y2="333.0" stroke="#222" stroke-width="1.3"/>
+<text x="733.0" y="322.1" font-size="16.0" font-weight="bold" text-anchor="middle">CongViecTaoVideo</text>
+<text x="616" y="351.8" font-size="15.5">-buocHienTai: String</text>
+<text x="616" y="374.8" font-size="15.5">-trangThai: String</text>
+<text x="616" y="397.8" font-size="15.5">-soLanThuLai: int</text>
+<text x="616" y="420.8" font-size="15.5">-duLieuSanPham: Object</text>
+<text x="616" y="443.8" font-size="15.5">-ketQuaTungBuoc: Object</text>
+<rect x="16" y="504.0" width="250" height="154" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="537.0" x2="266" y2="537.0" stroke="#222" stroke-width="1.3"/>
+<text x="141.0" y="526.1" font-size="16.0" font-weight="bold" text-anchor="middle">VideoSanPham</text>
+<text x="24" y="555.8" font-size="15.5">-khoaDang: String</text>
+<text x="24" y="578.8" font-size="15.5">-tieuDe: String</text>
+<text x="24" y="601.8" font-size="15.5">-thuTuHienThi: int</text>
+<text x="24" y="624.8" font-size="15.5">-daDang: boolean</text>
+<text x="24" y="647.8" font-size="15.5">-ngayDang: Date</text>
+<rect x="312" y="504.0" width="250" height="154" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="312" y1="537.0" x2="562" y2="537.0" stroke="#222" stroke-width="1.3"/>
+<text x="437.0" y="526.1" font-size="16.0" font-weight="bold" text-anchor="middle">VideoSyna</text>
+<text x="320" y="555.8" font-size="15.5">-duongDan: String</text>
+<text x="320" y="578.8" font-size="15.5">-thoiLuong: double</text>
+<text x="320" y="601.8" font-size="15.5">-dinhDang: String</text>
+<text x="320" y="624.8" font-size="15.5">-doPhanGiai: String</text>
+<text x="320" y="647.8" font-size="15.5">-ngayTao: Date</text>
+<rect x="608" y="504.0" width="250" height="154" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="608" y1="537.0" x2="858" y2="537.0" stroke="#222" stroke-width="1.3"/>
+<text x="733.0" y="526.1" font-size="16.0" font-weight="bold" text-anchor="middle">KichBan</text>
+<text x="616" y="555.8" font-size="15.5">-phienBan: int</text>
+<text x="616" y="578.8" font-size="15.5">-noiDung: String</text>
+<text x="616" y="601.8" font-size="15.5">-trangThai: String</text>
+<text x="616" y="624.8" font-size="15.5">-nguoiDuyet: String</text>
+<text x="616" y="647.8" font-size="15.5">-ngayDuyet: Date</text>
+</svg>

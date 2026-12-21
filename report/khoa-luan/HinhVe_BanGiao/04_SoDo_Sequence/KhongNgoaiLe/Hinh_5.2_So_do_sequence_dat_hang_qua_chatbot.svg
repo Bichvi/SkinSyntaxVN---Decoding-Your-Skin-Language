@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1475" height="1352" viewBox="0 0 1475 1352">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="1019.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Giá, tồn kho và voucher</text>
+<text x="16.0" y="1032.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">không đổi]</text>
+<line x1="10.0" y1="1170.0" x2="1435.0" y2="1170.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="1186.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="10.0" y="988.0" width="1425.0" height="309.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,988.0 54.0,988.0 54.0,999.0 47.0,1006.0 10.0,1006.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="1001.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="180.0" y1="135.0" x2="180.0" y2="1327.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="375.0" y1="135.0" x2="375.0" y2="1327.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="570.0" y1="135.0" x2="570.0" y2="1327.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="765.0" y1="135.0" x2="765.0" y2="1327.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="960.0" y1="135.0" x2="960.0" y2="1327.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1155.0" y1="135.0" x2="1155.0" y2="1327.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1350.0" y1="135.0" x2="1350.0" y2="1327.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="176.0" y="162.0" width="8.0" height="645.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="371.0" y="162.0" width="8.0" height="1121.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="566.0" y="217.0" width="8.0" height="370.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="761.0" y="327.0" width="8.0" height="956.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1346.0" y="394.0" width="8.0" height="30.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1151.0" y="449.0" width="8.0" height="30.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="956.0" y="740.0" width="8.0" height="30.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1346.0" y="960.0" width="8.0" height="30.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1151.0" y="1034.0" width="8.0" height="30.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1346.0" y="1089.0" width="8.0" height="30.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1151.0" y="1216.0" width="8.0" height="30.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="180.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="180.0" y1="45.0" x2="180.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="163.0" y1="55.0" x2="197.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="180.0" y1="73.0" x2="165.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="180.0" y1="73.0" x2="195.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="180.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Khách hàng</text>
+<ellipse cx="387.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="337.0" y1="34.0" x2="337.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="337.0" y1="55.0" x2="368.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="375.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_ChatSyna</text>
+<ellipse cx="570.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="564.8" y1="30.9" x2="572.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="564.8" y1="30.9" x2="575.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="570.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Agent LangGraph</text>
+<ellipse cx="765.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="759.8" y1="30.9" x2="767.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="759.8" y1="30.9" x2="770.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="765.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">PHP Backend</text>
+<rect x="905.0" y="33.0" width="110.0" height="44.0" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<text x="960.0" y="60.0" font-family="Arial" font-size="12" font-weight="normal" font-style="italic" text-anchor="middle" fill="#222222">«service»</text>
+<text x="960.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Dịch vụ email</text>
+<ellipse cx="1155.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="1113.0" y1="76.0" x2="1197.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="1155.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Đơn nháp</text>
+<ellipse cx="1350.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="1308.0" y1="76.0" x2="1392.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="1350.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Đơn hàng,</text>
+<text x="1350.0" y="138.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">tồn kho</text>
+<line x1="180.0" y1="174.0" x2="375.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="375.0,174.0 367.8,177.5 367.8,170.5" fill="#222222"/>
+<text x="277.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Yêu cầu mua sản phẩm</text>
+<line x1="375.0" y1="229.0" x2="570.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="570.0,229.0 562.8,232.5 562.8,225.5" fill="#222222"/>
+<text x="472.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: guiTinNhan(noiDung)</text>
+<line x1="575.0" y1="284.0" x2="618.0" y2="284.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="618.0" y1="284.0" x2="618.0" y2="299.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="618.0" y1="299.0" x2="575.0" y2="299.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="575.0,299.0 582.2,295.5 582.2,302.5" fill="#222222"/>
+<text x="578.0" y="262.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">2. phanLoaiYDinhBuy(noiDung)</text>
+<line x1="570.0" y1="339.0" x2="765.0" y2="339.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="765.0,339.0 757.8,342.5 757.8,335.5" fill="#222222"/>
+<text x="667.5" y="317.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.1: lapBanNhap(sanPham,</text>
+<text x="667.5" y="333.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">nguoiNhan)</text>
+<line x1="765.0" y1="394.0" x2="1350.0" y2="394.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1350.0,394.0 1342.8,397.5 1342.8,390.5" fill="#222222"/>
+<text x="1057.5" y="372.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2: layGiaVaTonKho(sanPham)</text>
+<line x1="765.0" y1="449.0" x2="1155.0" y2="449.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1155.0,449.0 1147.8,452.5 1147.8,445.5" fill="#222222"/>
+<text x="960.0" y="427.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.3: luuBanNhap(banNhap, han10Phut)</text>
+<line x1="575.0" y1="504.0" x2="618.0" y2="504.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="618.0" y1="504.0" x2="618.0" y2="519.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="618.0" y1="519.0" x2="575.0" y2="519.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="575.0,519.0 582.2,515.5 582.2,522.5" fill="#222222"/>
+<text x="578.0" y="482.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">3. kiemTraXungDotHoatChat(banNhap)</text>
+<line x1="570.0" y1="575.0" x2="375.0" y2="575.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="375.0,575.0 382.2,571.5 382.2,578.5" fill="#222222"/>
+<text x="472.5" y="537.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1:</text>
+<text x="472.5" y="553.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">hienThiTheDonNhap(banNhap,</text>
+<text x="472.5" y="569.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">canhBao)</text>
+<line x1="180.0" y1="630.0" x2="375.0" y2="630.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="375.0,630.0 367.8,633.5 367.8,626.5" fill="#222222"/>
+<text x="277.5" y="608.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4. Bấm lấy mã OTP</text>
+<line x1="375.0" y1="685.0" x2="765.0" y2="685.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="765.0,685.0 757.8,688.5 757.8,681.5" fill="#222222"/>
+<text x="570.0" y="663.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.1: yeuCauOtp(maBanNhap)</text>
+<line x1="765.0" y1="740.0" x2="960.0" y2="740.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="960.0,740.0 952.8,743.5 952.8,736.5" fill="#222222"/>
+<text x="862.5" y="718.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.2: guiMaOtp(email,</text>
+<text x="862.5" y="734.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">han5Phut)</text>
+<line x1="180.0" y1="795.0" x2="375.0" y2="795.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="375.0,795.0 367.8,798.5 367.8,791.5" fill="#222222"/>
+<text x="277.5" y="773.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5. Nhập OTP và bấm xác nhận</text>
+<line x1="375.0" y1="850.0" x2="765.0" y2="850.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="765.0,850.0 757.8,853.5 757.8,846.5" fill="#222222"/>
+<text x="570.0" y="828.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.1: xacNhanBanNhap(maBanNhap, otp)</text>
+<line x1="770.0" y1="905.0" x2="813.0" y2="905.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="813.0" y1="905.0" x2="813.0" y2="920.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="813.0" y1="920.0" x2="770.0" y2="920.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="770.0,920.0 777.2,916.5 777.2,923.5" fill="#222222"/>
+<text x="773.0" y="883.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">6. kiemTraOtpChuVaHanDung(maBanNhap, otp)</text>
+<line x1="765.0" y1="960.0" x2="1350.0" y2="960.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1350.0,960.0 1342.8,963.5 1342.8,956.5" fill="#222222"/>
+<text x="1057.5" y="938.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6.1: doiChieuGiaVaTonKho(banNhap)</text>
+<line x1="765.0" y1="1034.0" x2="1155.0" y2="1034.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1155.0,1034.0 1147.8,1037.5 1147.8,1030.5" fill="#222222"/>
+<text x="960.0" y="1012.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">7. danhDauBanNhapDaDung(maBanNhap)</text>
+<line x1="765.0" y1="1089.0" x2="1350.0" y2="1089.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1350.0,1089.0 1342.8,1092.5 1342.8,1085.5" fill="#222222"/>
+<text x="1057.5" y="1067.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">7.1: taoDonVaTruTonKho(banNhap)</text>
+<line x1="765.0" y1="1144.0" x2="375.0" y2="1144.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="375.0,1144.0 382.2,1140.5 382.2,1147.5" fill="#222222"/>
+<text x="570.0" y="1122.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">7.2: hienThiMaDon(maDon)</text>
+<line x1="765.0" y1="1216.0" x2="1155.0" y2="1216.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1155.0,1216.0 1147.8,1219.5 1147.8,1212.5" fill="#222222"/>
+<text x="960.0" y="1194.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">8. thayBangBanNhapMoi(banNhap)</text>
+<line x1="765.0" y1="1271.0" x2="375.0" y2="1271.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="375.0,1271.0 382.2,1267.5 382.2,1274.5" fill="#222222"/>
+<text x="570.0" y="1249.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">8.1: yeuCauXemLaiVaXacNhan(banNhapMoi)</text>
+</svg>

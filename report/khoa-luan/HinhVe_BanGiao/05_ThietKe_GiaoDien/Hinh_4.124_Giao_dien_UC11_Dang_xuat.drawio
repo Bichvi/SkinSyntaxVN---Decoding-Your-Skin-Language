@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="Hinh_4.124_Giao_dien_UC11_Dang_xuat" name="Hinh_4.124_Giao_dien_UC11_Dang_xuat">
+    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="5" guides="1" tooltips="1" connect="0" arrows="0" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="730" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c3" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="20" width="960" height="690" />
+        </mxCell>
+        <mxCell id="c4" value="Đăng xuất" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=22;fontColor=#c62828;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="20" width="960" height="55" />
+        </mxCell>
+        <mxCell id="c5" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="45" y="115" width="900" height="70" />
+        </mxCell>
+        <mxCell id="c6" value="Menu tài khoản" style="text;html=1;whiteSpace=nowrap;align=left;verticalAlign=top;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#222222;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="137" width="147.12" height="22.5" />
+        </mxCell>
+        <mxCell id="c7" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="45" y="205" width="900" height="70" />
+        </mxCell>
+        <mxCell id="c8" value="Họ tên người dùng" style="text;html=1;whiteSpace=nowrap;align=left;verticalAlign=top;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="227" width="177.36" height="22.5" />
+        </mxCell>
+        <mxCell id="c9" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="45" y="295" width="900" height="70" />
+        </mxCell>
+        <mxCell id="c10" value="Trạng thái phiên" style="text;html=1;whiteSpace=nowrap;align=left;verticalAlign=top;spacing=0;spacingTop=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="317" width="167.28" height="22.5" />
+        </mxCell>
+        <mxCell id="c11" value="Đăng xuất" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.5;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="435" y="650" width="130" height="32" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1326" height="1462" viewBox="0 0 1326 1462">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="618.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Quản trị viên chọn Hủy xuất</text>
+<text x="16.0" y="631.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">bản cho video đã xuất bản]</text>
+<line x1="10.0" y1="659.0" x2="1306.0" y2="659.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="675.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Không hủy được xuất bản]</text>
+<line x1="10.0" y1="731.0" x2="1306.0" y2="731.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="747.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="24.0" y="836.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Chưa chọn sản phẩm liên</text>
+<text x="24.0" y="849.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">kết]</text>
+<line x1="18.0" y1="893.0" x2="1298.0" y2="893.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="909.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Video chưa hoàn tất hoặc</text>
+<text x="24.0" y="922.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">không tồn tại]</text>
+<line x1="18.0" y1="965.0" x2="1298.0" y2="965.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="981.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="32.0" y="1180.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Không lưu được thông tin</text>
+<text x="32.0" y="1193.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">xuất bản]</text>
+<line x1="26.0" y1="1221.0" x2="1290.0" y2="1221.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="32.0" y="1237.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="26.0" y="1149.0" width="1264.0" height="144.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="26.0,1149.0 70.0,1149.0 70.0,1160.0 63.0,1167.0 26.0,1167.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="1162.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="18.0" y="805.0" width="1280.0" height="506.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="18.0,805.0 62.0,805.0 62.0,816.0 55.0,823.0 18.0,823.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="24.0" y="818.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="10.0" y="587.0" width="1296.0" height="742.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,587.0 54.0,587.0 54.0,598.0 47.0,605.0 10.0,605.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="600.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="196.0" y1="135.0" x2="196.0" y2="1359.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="431.0" y1="135.0" x2="431.0" y2="1359.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="666.0" y1="135.0" x2="666.0" y2="1359.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="951.0" y1="135.0" x2="951.0" y2="1359.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1221.0" y1="135.0" x2="1221.0" y2="1359.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="192.0" y="150.0" width="8.0" height="1123.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="427.0" y="162.0" width="8.0" height="79.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="662.0" y="150.0" width="8.0" height="1123.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="947.0" y="150.0" width="8.0" height="1123.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1217.0" y="339.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1217.0" y="1066.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="196.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="196.0" y1="45.0" x2="196.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="179.0" y1="55.0" x2="213.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="196.0" y1="73.0" x2="181.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="196.0" y1="73.0" x2="211.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="196.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Quản trị viên</text>
+<ellipse cx="443.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="393.0" y1="34.0" x2="393.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="393.0" y1="55.0" x2="424.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="431.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_VideoVaVoucher</text>
+<ellipse cx="678.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="628.0" y1="34.0" x2="628.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="628.0" y1="55.0" x2="659.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="666.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_XuatBanVideo</text>
+<ellipse cx="951.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="945.8" y1="30.9" x2="953.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="945.8" y1="30.9" x2="956.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="951.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlChienDichVideo</text>
+<ellipse cx="1221.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="1179.0" y1="76.0" x2="1263.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="1221.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eChienDichVideo</text>
+<line x1="196.0" y1="174.0" x2="431.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="431.0,174.0 423.8,177.5 423.8,170.5" fill="#222222"/>
+<text x="313.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Chọn video cần xử lý (*)</text>
+<line x1="431.0" y1="229.0" x2="666.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,229.0 658.8,232.5 658.8,225.5" fill="#222222"/>
+<text x="548.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: moGDXuatBanVideo()</text>
+<line x1="666.0" y1="284.0" x2="951.0" y2="284.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="951.0,284.0 943.8,287.5 943.8,280.5" fill="#222222"/>
+<text x="808.5" y="262.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.2: chonXuatBanVideoSanPham(ma)</text>
+<line x1="951.0" y1="339.0" x2="1221.0" y2="339.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1221.0,339.0 1213.8,342.5 1213.8,335.5" fill="#222222"/>
+<text x="1086.0" y="317.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.1: layChiTietChienDichVideo(ma)</text>
+<line x1="1221.0" y1="394.0" x2="951.0" y2="394.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="951.0,394.0 958.2,390.5 958.2,397.5" fill="#222222"/>
+<text x="1086.0" y="372.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2: traVeDuLieu(duLieu)</text>
+<line x1="951.0" y1="449.0" x2="666.0" y2="449.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,449.0 673.2,445.5 673.2,452.5" fill="#222222"/>
+<text x="808.5" y="427.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.3: hienThiXacNhan(**)</text>
+<line x1="196.0" y1="504.0" x2="666.0" y2="504.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,504.0 658.8,507.5 658.8,500.5" fill="#222222"/>
+<text x="431.0" y="482.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3. Chọn các sản phẩm liên kết (***)</text>
+<line x1="666.0" y1="559.0" x2="951.0" y2="559.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="951.0,559.0 943.8,562.5 943.8,555.5" fill="#222222"/>
+<text x="808.5" y="537.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1: xuatBanVideoSanPham(ma, luaChon)</text>
+<line x1="951.0" y1="633.0" x2="666.0" y2="633.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,633.0 673.2,629.5 673.2,636.5" fill="#222222"/>
+<text x="808.5" y="611.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1.1: showInfoMessage(&quot;Đã gỡ video khỏi</text>
+<text x="808.5" y="627.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">trang sản phẩm.&quot;)</text>
+<line x1="951.0" y1="705.0" x2="666.0" y2="705.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,705.0 673.2,701.5 673.2,708.5" fill="#222222"/>
+<text x="808.5" y="683.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1.2: showErrorMessage(&quot;Lỗi hủy xuất</text>
+<text x="808.5" y="699.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">bản: {lý do}&quot;)</text>
+<line x1="956.0" y1="777.0" x2="999.0" y2="777.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="777.0" x2="999.0" y2="792.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="792.0" x2="956.0" y2="792.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="956.0,792.0 963.2,788.5 963.2,795.5" fill="#222222"/>
+<text x="959.0" y="755.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">4. kiemTraDieuKien(ma, luaChon)</text>
+<line x1="951.0" y1="867.0" x2="666.0" y2="867.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,867.0 673.2,863.5 673.2,870.5" fill="#222222"/>
+<text x="808.5" y="829.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.1: showErrorMessage(&quot;Vui lòng chọn ít</text>
+<text x="808.5" y="845.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">nhất một sản phẩm liên kết để xuất bản</text>
+<text x="808.5" y="861.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">video.&quot;)</text>
+<line x1="951.0" y1="939.0" x2="666.0" y2="939.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,939.0 673.2,935.5 673.2,942.5" fill="#222222"/>
+<text x="808.5" y="917.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.2: showErrorMessage(&quot;Video chưa hoàn</text>
+<text x="808.5" y="933.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">tất hoặc không tồn tại trong hệ thống.&quot;)</text>
+<line x1="956.0" y1="1011.0" x2="999.0" y2="1011.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="1011.0" x2="999.0" y2="1026.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="1026.0" x2="956.0" y2="1026.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="956.0,1026.0 963.2,1022.5 963.2,1029.5" fill="#222222"/>
+<text x="959.0" y="989.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">5. xuLyXuatBanVideoSanPham(ma)</text>
+<line x1="951.0" y1="1066.0" x2="1221.0" y2="1066.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1221.0,1066.0 1213.8,1069.5 1213.8,1062.5" fill="#222222"/>
+<text x="1086.0" y="1044.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.1: xuatBanVideoSanPham(ma, luaChon)</text>
+<line x1="1221.0" y1="1121.0" x2="951.0" y2="1121.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="951.0,1121.0 958.2,1117.5 958.2,1124.5" fill="#222222"/>
+<text x="1086.0" y="1099.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2: traVeKetQua(ketQua)</text>
+<line x1="951.0" y1="1195.0" x2="666.0" y2="1195.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1195.0 673.2,1191.5 673.2,1198.5" fill="#222222"/>
+<text x="808.5" y="1173.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2.1: showErrorMessage(&quot;Lỗi xuất bản:</text>
+<text x="808.5" y="1189.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">{lý do}&quot;)</text>
+<line x1="951.0" y1="1267.0" x2="666.0" y2="1267.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1267.0 673.2,1263.5 673.2,1270.5" fill="#222222"/>
+<text x="808.5" y="1245.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6. showSuccessMessage(&quot;Đã xuất bản video</text>
+<text x="808.5" y="1261.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">lên trang sản phẩm thành công.&quot;)</text>
+<polygon points="24,1371 1286,1371 1302,1387 1302,1437 24,1437" fill="#CFEAF8" stroke="#2C5F7C" stroke-width="1.2"/>
+<polyline points="1286,1371 1286,1387 1302,1387" fill="none" stroke="#2C5F7C" stroke-width="1.2"/>
+<text x="34.0" y="1391.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(*) Chọn video cần xử lý và mở “Quản lý xuất bản video lên sản phẩm”</text>
+<text x="34.0" y="1407.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(**) Hiển thị video xem trước gồm title, display_priority, associated_product_ids và primary_product_id</text>
+<text x="34.0" y="1423.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(***) Chọn các sản phẩm liên kết và nhấn “Xuất bản lên trang sản phẩm”</text>
+</svg>

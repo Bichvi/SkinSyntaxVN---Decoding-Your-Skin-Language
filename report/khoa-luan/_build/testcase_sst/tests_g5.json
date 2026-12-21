@@ -1,0 +1,1852 @@
+{
+ "UC35.1": {
+  "spec": {
+   "code": "UC35.1",
+   "ten": "Thêm người dùng",
+   "mota": "Quản trị viên tạo tài khoản khách hàng hoặc tài khoản nhân viên (kèm vai trò và trạng thái) bằng biểu mẫu trên trang Khách hàng và nhân viên.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập và đang ở trang Khách hàng & nhân viên.",
+   "hau": "Tài khoản mới được lưu và xuất hiện đúng danh sách khách hàng hoặc nhân viên.",
+   "main": [
+    [
+     "1. Ở giao diện trang Khách hàng & nhân viên, chọn biểu mẫu khách hàng hoặc biểu mẫu nhân viên cần thêm.",
+     "2. Hiển thị biểu mẫu khách hàng (Họ tên, Email, SĐT, Giới tính, Năm sinh, Địa chỉ giao hàng, Mật khẩu) hoặc biểu mẫu nhân viên (Họ tên, Email, SĐT, Mật khẩu, Vai trò, Trạng thái)."
+    ],
+    [
+     "3. Nhập thông tin người dùng.",
+     ""
+    ],
+    [
+     "4. Nhấn “Lưu khách hàng” hoặc “Lưu nhân viên”.",
+     "5. Kiểm tra họ tên, email, mật khẩu, vai trò và email không trùng."
+    ],
+    [
+     "",
+     "6. Lưu tài khoản mới vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã lưu khách hàng.” hoặc “Đã lưu thông tin nhân viên.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên rời khỏi biểu mẫu mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Nhập thông tin rồi chuyển sang trang khác, không nhấn Lưu"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra thông tin bắt buộc bị bỏ trống.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng nhập họ tên khách hàng.” hoặc “Vui lòng nhập đầy đủ họ tên, email và vai trò.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Biểu mẫu nhân viên: Họ tên để trống"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra email khách hàng sai định dạng.",
+     "xl": [
+      "Hệ thống báo lỗi “Email khách hàng không hợp lệ.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Email khách hàng: lan.com"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra mật khẩu không đạt.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng nhập mật khẩu khi tạo nhân viên mới.” hoặc “Mật khẩu phải có ít nhất 8 ký tự.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Mật khẩu khách hàng: 12345"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra email khách hàng đã được sử dụng.",
+     "xl": [
+      "Hệ thống báo lỗi “Email này đã có tài khoản đăng nhập.” hoặc báo email đã thuộc hồ sơ khách khác hay đang dùng cho tài khoản nhân viên.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Email khách hàng đã có tài khoản"
+    },
+    {
+     "id": "5.5",
+     "dk": "Hệ thống kiểm tra email nhân viên đã tồn tại.",
+     "xl": [
+      "Hệ thống báo lỗi “Email nhân viên đã tồn tại. Vui lòng dùng email khác.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Email nhân viên đã có trong danh sách nhân viên"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được tài khoản nhân viên.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể lưu nhân viên lúc này.”",
+      "Quản trị viên quay lại bước 4."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu nhân viên"
+    },
+    {
+     "id": "6.2",
+     "dk": "Hệ thống không lưu được tài khoản khách hàng.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể lưu khách hàng.” hoặc nêu lý do lỗi cụ thể do hệ thống trả về.",
+      "Quản trị viên quay lại bước 4."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu khách hàng"
+    }
+   ],
+   "tc_data": "Khách hàng: Nguyễn Lan; lan.nguyen@example.com; mật khẩu Abcd@1234"
+  },
+  "tests": [
+   {
+    "code": "TC-UC35.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập và đang ở trang Khách hàng & nhân viên.",
+    "du_lieu": "Khách hàng: Nguyễn Lan; lan.nguyen@example.com; mật khẩu Abcd@1234",
+    "mong_muon": "Lưu tài khoản mới vào cơ sở dữ liệu. Hiển thị thông báo “Đã lưu khách hàng.” hoặc “Đã lưu thông tin nhân viên.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC35.1-02",
+    "tinh_huong": "Quản trị viên rời khỏi biểu mẫu mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhập thông tin rồi chuyển sang trang khác, không nhấn Lưu",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC35.1-03",
+    "tinh_huong": "Thông tin bắt buộc bị bỏ trống",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Biểu mẫu nhân viên: Họ tên để trống",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng nhập họ tên khách hàng.” hoặc “Vui lòng nhập đầy đủ họ tên, email và vai trò.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC35.1-04",
+    "tinh_huong": "Email khách hàng sai định dạng",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Email khách hàng: lan.com",
+    "mong_muon": "Hệ thống báo lỗi “Email khách hàng không hợp lệ.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC35.1-05",
+    "tinh_huong": "Mật khẩu không đạt",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Mật khẩu khách hàng: 12345",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng nhập mật khẩu khi tạo nhân viên mới.” hoặc “Mật khẩu phải có ít nhất 8 ký tự.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC35.1-06",
+    "tinh_huong": "Email khách hàng đã được sử dụng",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Email khách hàng đã có tài khoản",
+    "mong_muon": "Hệ thống báo lỗi “Email này đã có tài khoản đăng nhập.” hoặc báo email đã thuộc hồ sơ khách khác hay đang dùng cho tài khoản nhân viên. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC35.1-07",
+    "tinh_huong": "Email nhân viên đã tồn tại",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Email nhân viên đã có trong danh sách nhân viên",
+    "mong_muon": "Hệ thống báo lỗi “Email nhân viên đã tồn tại. Vui lòng dùng email khác.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC35.1-08",
+    "tinh_huong": "Hệ thống không lưu được tài khoản nhân viên",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu nhân viên",
+    "mong_muon": "Hệ thống báo lỗi “Không thể lưu nhân viên lúc này.” Quản trị viên quay lại bước 4."
+   },
+   {
+    "code": "TC-UC35.1-09",
+    "tinh_huong": "Hệ thống không lưu được tài khoản khách hàng",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu khách hàng",
+    "mong_muon": "Hệ thống báo lỗi “Không thể lưu khách hàng.” hoặc nêu lý do lỗi cụ thể do hệ thống trả về. Quản trị viên quay lại bước 4."
+   }
+  ]
+ },
+ "UC35.2": {
+  "spec": {
+   "code": "UC35.2",
+   "ten": "Sửa người dùng",
+   "mota": "Quản trị viên sửa thông tin tài khoản khách hàng hoặc nhân viên, mật khẩu chỉ đổi khi nhập mật khẩu mới.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có tài khoản cần chỉnh sửa và đang ở trang Khách hàng & nhân viên.",
+   "hau": "Thông tin tài khoản được cập nhật, mật khẩu chỉ đổi khi có nhập mật khẩu mới.",
+   "main": [
+    [
+     "1. Ở giao diện trang Khách hàng & nhân viên, nhấn “Sửa” ở người dùng cần chỉnh sửa.",
+     "2. Hiển thị biểu mẫu với thông tin hiện có (Họ tên, Email, SĐT và các trường tương ứng; Mật khẩu để trống nếu giữ cũ; Vai trò, Trạng thái nếu là nhân viên)."
+    ],
+    [
+     "3. Chỉnh sửa thông tin cần thay đổi.",
+     ""
+    ],
+    [
+     "4. Nhấn “Lưu khách hàng” hoặc “Lưu nhân viên”.",
+     "5. Kiểm tra họ tên, email, vai trò và email không trùng tài khoản khác."
+    ],
+    [
+     "",
+     "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã lưu khách hàng.” hoặc “Đã lưu thông tin nhân viên.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên rời khỏi biểu mẫu mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Sửa thông tin rồi chuyển sang trang khác, không nhấn Lưu"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra thông tin bắt buộc bị bỏ trống.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng nhập họ tên khách hàng.” hoặc “Vui lòng nhập đầy đủ họ tên, email và vai trò.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Biểu mẫu khách hàng: Họ tên để trống"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra email khách hàng sai định dạng.",
+     "xl": [
+      "Hệ thống báo lỗi “Email khách hàng không hợp lệ.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Email khách hàng: lan.com"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra mật khẩu mới của khách hàng không đủ 8 ký tự.",
+     "xl": [
+      "Hệ thống báo lỗi “Mật khẩu phải có ít nhất 8 ký tự.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Mật khẩu mới: 12345"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra email khách hàng đã được sử dụng.",
+     "xl": [
+      "Hệ thống báo lỗi “Email này đã có tài khoản đăng nhập.” hoặc báo email đã thuộc hồ sơ khách khác hay đang dùng cho tài khoản nhân viên.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Email trùng với tài khoản khác"
+    },
+    {
+     "id": "5.5",
+     "dk": "Hệ thống kiểm tra email nhân viên đã tồn tại.",
+     "xl": [
+      "Hệ thống báo lỗi “Email nhân viên đã tồn tại. Vui lòng dùng email khác.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Email nhân viên trùng với nhân viên khác"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được tài khoản nhân viên.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể lưu nhân viên lúc này.”",
+      "Quản trị viên quay lại bước 4."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu nhân viên"
+    },
+    {
+     "id": "6.2",
+     "dk": "Hệ thống không lưu được tài khoản khách hàng.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể lưu khách hàng.” hoặc nêu lý do lỗi cụ thể do hệ thống trả về.",
+      "Quản trị viên quay lại bước 4."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu khách hàng"
+    }
+   ],
+   "tc_data": "Khách hàng mã 21: đổi số điện thoại thành 0912345678, để trống mật khẩu"
+  },
+  "tests": [
+   {
+    "code": "TC-UC35.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có tài khoản cần chỉnh sửa và đang ở trang Khách hàng & nhân viên.",
+    "du_lieu": "Khách hàng mã 21: đổi số điện thoại thành 0912345678, để trống mật khẩu",
+    "mong_muon": "Lưu thông tin đã cập nhật vào cơ sở dữ liệu. Hiển thị thông báo “Đã lưu khách hàng.” hoặc “Đã lưu thông tin nhân viên.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC35.2-02",
+    "tinh_huong": "Quản trị viên rời khỏi biểu mẫu mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Sửa thông tin rồi chuyển sang trang khác, không nhấn Lưu",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC35.2-03",
+    "tinh_huong": "Thông tin bắt buộc bị bỏ trống",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Biểu mẫu khách hàng: Họ tên để trống",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng nhập họ tên khách hàng.” hoặc “Vui lòng nhập đầy đủ họ tên, email và vai trò.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC35.2-04",
+    "tinh_huong": "Email khách hàng sai định dạng",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Email khách hàng: lan.com",
+    "mong_muon": "Hệ thống báo lỗi “Email khách hàng không hợp lệ.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC35.2-05",
+    "tinh_huong": "Mật khẩu mới của khách hàng không đủ 8 ký tự",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Mật khẩu mới: 12345",
+    "mong_muon": "Hệ thống báo lỗi “Mật khẩu phải có ít nhất 8 ký tự.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC35.2-06",
+    "tinh_huong": "Email khách hàng đã được sử dụng",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Email trùng với tài khoản khác",
+    "mong_muon": "Hệ thống báo lỗi “Email này đã có tài khoản đăng nhập.” hoặc báo email đã thuộc hồ sơ khách khác hay đang dùng cho tài khoản nhân viên. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC35.2-07",
+    "tinh_huong": "Email nhân viên đã tồn tại",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Email nhân viên trùng với nhân viên khác",
+    "mong_muon": "Hệ thống báo lỗi “Email nhân viên đã tồn tại. Vui lòng dùng email khác.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC35.2-08",
+    "tinh_huong": "Hệ thống không lưu được tài khoản nhân viên",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu nhân viên",
+    "mong_muon": "Hệ thống báo lỗi “Không thể lưu nhân viên lúc này.” Quản trị viên quay lại bước 4."
+   },
+   {
+    "code": "TC-UC35.2-09",
+    "tinh_huong": "Hệ thống không lưu được tài khoản khách hàng",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu khách hàng",
+    "mong_muon": "Hệ thống báo lỗi “Không thể lưu khách hàng.” hoặc nêu lý do lỗi cụ thể do hệ thống trả về. Quản trị viên quay lại bước 4."
+   }
+  ]
+ },
+ "UC35.3": {
+  "spec": {
+   "code": "UC35.3",
+   "ten": "Xóa người dùng",
+   "mota": "Quản trị viên xóa tài khoản khách hàng, khóa hoặc mở khóa nhân viên, hoặc xóa hẳn nhân viên khỏi hệ thống.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có tài khoản cần xử lý và đang ở trang Khách hàng & nhân viên.",
+   "hau": "Tài khoản được chọn được xóa, khóa hoặc mở khóa theo loại tài khoản, tài khoản quản trị đang sử dụng không bị xóa.",
+   "main": [
+    [
+     "1. Ở giao diện trang Khách hàng & nhân viên, nhấn “Xóa” ở khách hàng, hoặc “Khóa” hay “Xóa” ở nhân viên cần xử lý.",
+     "2. Hiển thị hộp thoại xác nhận, ví dụ “Bạn có chắc muốn xóa khách hàng này không?”."
+    ],
+    [
+     "3. Đồng ý trong hộp thoại xác nhận.",
+     "4. Kiểm tra tài khoản tồn tại và không phải tài khoản quản trị đang đăng nhập."
+    ],
+    [
+     "",
+     "5. Xóa khách hàng, khóa hoặc mở khóa nhân viên, hoặc xóa hẳn nhân viên."
+    ],
+    [
+     "",
+     "6. Hiển thị thông báo “Đã xóa khách hàng.”, “Đã cập nhật trạng thái hoạt động của nhân viên.” hoặc “Đã xóa nhân viên khỏi hệ thống.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên không đồng ý hộp thoại xác nhận.",
+     "xl": [
+      "Hệ thống giữ nguyên dữ liệu và quay lại danh sách.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chọn Hủy trong hộp thoại xác nhận"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra tài khoản được chọn là chính tài khoản quản trị đang đăng nhập.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể tự xóa chính tài khoản admin đang đăng nhập.” và không thay đổi dữ liệu.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chọn xóa tài khoản admin đang đăng nhập"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không thực hiện được thao tác trên tài khoản.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể xóa khách hàng.” (với khách hàng) hoặc thông báo lỗi tương ứng và giữ nguyên dữ liệu.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi xóa"
+    }
+   ],
+   "tc_data": "Khách hàng mã 21, chọn Xóa rồi đồng ý"
+  },
+  "tests": [
+   {
+    "code": "TC-UC35.3-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có tài khoản cần xử lý và đang ở trang Khách hàng & nhân viên.",
+    "du_lieu": "Khách hàng mã 21, chọn Xóa rồi đồng ý",
+    "mong_muon": "Xóa khách hàng, khóa hoặc mở khóa nhân viên, hoặc xóa hẳn nhân viên. Hiển thị thông báo “Đã xóa khách hàng.”, “Đã cập nhật trạng thái hoạt động của nhân viên.” hoặc “Đã xóa nhân viên khỏi hệ thống.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC35.3-02",
+    "tinh_huong": "Quản trị viên không đồng ý hộp thoại xác nhận",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chọn Hủy trong hộp thoại xác nhận",
+    "mong_muon": "Hệ thống giữ nguyên dữ liệu và quay lại danh sách. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC35.3-03",
+    "tinh_huong": "Tài khoản được chọn là chính tài khoản quản trị đang đăng nhập",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Chọn xóa tài khoản admin đang đăng nhập",
+    "mong_muon": "Hệ thống báo lỗi “Không thể tự xóa chính tài khoản admin đang đăng nhập.” và không thay đổi dữ liệu. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC35.3-04",
+    "tinh_huong": "Hệ thống không thực hiện được thao tác trên tài khoản",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi xóa",
+    "mong_muon": "Hệ thống báo lỗi “Không thể xóa khách hàng.” (với khách hàng) hoặc thông báo lỗi tương ứng và giữ nguyên dữ liệu. Quản trị viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC36.1": {
+  "spec": {
+   "code": "UC36.1",
+   "ten": "Thêm danh mục",
+   "mota": "Quản trị viên thêm danh mục sản phẩm mới, ở gốc hoặc nằm dưới một danh mục cha, bằng biểu mẫu trên trang Quản lý danh mục sản phẩm.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập và đang ở trang Quản lý danh mục sản phẩm.",
+   "hau": "Danh mục mới được lưu và xuất hiện trong cây danh mục.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý danh mục sản phẩm, xem biểu mẫu danh mục ở đầu trang.",
+     "2. Hiển thị biểu mẫu danh mục trống (Tên danh mục, Danh mục cha, mặc định là gốc cấp 1) và bảng danh mục."
+    ],
+    [
+     "3. Nhập thông tin danh mục.",
+     ""
+    ],
+    [
+     "4. Nhấn “Thêm danh mục”.",
+     "5. Kiểm tra tên danh mục không để trống, không trùng và danh mục cha hợp lệ."
+    ],
+    [
+     "",
+     "6. Lưu danh mục mới vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã lưu danh mục.” và cập nhật bảng danh mục."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên rời khỏi biểu mẫu mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Nhập tên danh mục rồi chuyển sang trang khác, không nhấn Thêm"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra tên danh mục bỏ trống.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng nhập tên danh mục.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Tên danh mục để trống"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra tên danh mục đã tồn tại.",
+     "xl": [
+      "Hệ thống báo lỗi “Tên danh mục đã tồn tại. Vui lòng nhập tên khác.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Tên danh mục trùng với một danh mục có sẵn"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra danh mục cha không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Danh mục cha không hợp lệ.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Danh mục cha có mã không tồn tại"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra danh mục cha đang chứa trực tiếp sản phẩm.",
+     "xl": [
+      "Hệ thống báo lỗi “Danh mục cha #{mã cha} đang chứa trực tiếp {số lượng} sản phẩm (danh mục lá), không thể thêm danh mục con bên dưới.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Chọn danh mục cha đang có 5 sản phẩm"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được danh mục.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể lưu danh mục lúc này.” và cho phép nhấn lại “Thêm danh mục” để thử lại.",
+      "Quản trị viên quay lại bước 4."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu"
+    }
+   ],
+   "tc_data": "Tên danh mục: Serum dưỡng ẩm; danh mục cha: Chăm sóc da mặt"
+  },
+  "tests": [
+   {
+    "code": "TC-UC36.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập và đang ở trang Quản lý danh mục sản phẩm.",
+    "du_lieu": "Tên danh mục: Serum dưỡng ẩm; danh mục cha: Chăm sóc da mặt",
+    "mong_muon": "Lưu danh mục mới vào cơ sở dữ liệu. Hiển thị thông báo “Đã lưu danh mục.” và cập nhật bảng danh mục."
+   },
+   {
+    "code": "TC-UC36.1-02",
+    "tinh_huong": "Quản trị viên rời khỏi biểu mẫu mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhập tên danh mục rồi chuyển sang trang khác, không nhấn Thêm",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC36.1-03",
+    "tinh_huong": "Tên danh mục bỏ trống",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Tên danh mục để trống",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng nhập tên danh mục.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC36.1-04",
+    "tinh_huong": "Tên danh mục đã tồn tại",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Tên danh mục trùng với một danh mục có sẵn",
+    "mong_muon": "Hệ thống báo lỗi “Tên danh mục đã tồn tại. Vui lòng nhập tên khác.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC36.1-05",
+    "tinh_huong": "Danh mục cha không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Danh mục cha có mã không tồn tại",
+    "mong_muon": "Hệ thống báo lỗi “Danh mục cha không hợp lệ.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC36.1-06",
+    "tinh_huong": "Danh mục cha đang chứa trực tiếp sản phẩm",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn danh mục cha đang có 5 sản phẩm",
+    "mong_muon": "Hệ thống báo lỗi “Danh mục cha #{mã cha} đang chứa trực tiếp {số lượng} sản phẩm (danh mục lá), không thể thêm danh mục con bên dưới.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC36.1-07",
+    "tinh_huong": "Hệ thống không lưu được danh mục",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể lưu danh mục lúc này.” và cho phép nhấn lại “Thêm danh mục” để thử lại. Quản trị viên quay lại bước 4."
+   }
+  ]
+ },
+ "UC36.2": {
+  "spec": {
+   "code": "UC36.2",
+   "ten": "Sửa danh mục",
+   "mota": "Quản trị viên đổi tên hoặc danh mục cha của một danh mục, đồng thời tránh tạo vòng lặp trong cây phân cấp.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có danh mục cần chỉnh sửa và đang ở trang Quản lý danh mục sản phẩm.",
+   "hau": "Thông tin danh mục được cập nhật, cây phân cấp không phát sinh vòng lặp.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý danh mục sản phẩm, nhấn “Sửa” ở danh mục cần chỉnh sửa.",
+     "2. Hiển thị biểu mẫu với thông tin hiện có (Tên danh mục, Danh mục cha)."
+    ],
+    [
+     "3. Chỉnh sửa thông tin cần thay đổi.",
+     ""
+    ],
+    [
+     "4. Nhấn “Lưu cập nhật”.",
+     "5. Kiểm tra tên danh mục không để trống, không trùng và danh mục cha không tạo vòng lặp."
+    ],
+    [
+     "",
+     "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã lưu danh mục.” và cập nhật bảng danh mục."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên rời khỏi biểu mẫu mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Sửa tên danh mục rồi chuyển sang trang khác, không nhấn Lưu"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra tên danh mục bỏ trống.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng nhập tên danh mục.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Tên danh mục để trống"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra tên danh mục đã tồn tại.",
+     "xl": [
+      "Hệ thống báo lỗi “Tên danh mục đã tồn tại. Vui lòng nhập tên khác.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Tên danh mục trùng với danh mục khác"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra danh mục được chọn làm cha của chính nó.",
+     "xl": [
+      "Hệ thống báo lỗi “Danh mục không thể chọn chính nó làm danh mục cha.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Chọn danh mục cha là chính danh mục đang sửa"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra danh mục con được chọn làm danh mục cha.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể chọn danh mục con làm danh mục cha (lỗi vòng lặp phân cấp).”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Chọn một danh mục con của nó làm danh mục cha"
+    },
+    {
+     "id": "5.5",
+     "dk": "Hệ thống kiểm tra danh mục cha đang chứa trực tiếp sản phẩm.",
+     "xl": [
+      "Hệ thống báo lỗi “Danh mục cha #{mã cha} đang chứa trực tiếp {số lượng} sản phẩm (danh mục lá), không thể thêm danh mục con bên dưới.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Chọn danh mục cha đang có 5 sản phẩm"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được danh mục.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể lưu danh mục lúc này.” và cho phép nhấn lại “Lưu cập nhật” để thử lại.",
+      "Quản trị viên quay lại bước 4."
+     ],
+     "data": "Giả lập mất kết nối cơ sở dữ liệu khi lưu"
+    }
+   ],
+   "tc_data": "Danh mục Serum dưỡng ẩm: đổi tên thành Serum cấp ẩm, giữ nguyên danh mục cha"
+  },
+  "tests": [
+   {
+    "code": "TC-UC36.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có danh mục cần chỉnh sửa và đang ở trang Quản lý danh mục sản phẩm.",
+    "du_lieu": "Danh mục Serum dưỡng ẩm: đổi tên thành Serum cấp ẩm, giữ nguyên danh mục cha",
+    "mong_muon": "Lưu thông tin đã cập nhật vào cơ sở dữ liệu. Hiển thị thông báo “Đã lưu danh mục.” và cập nhật bảng danh mục."
+   },
+   {
+    "code": "TC-UC36.2-02",
+    "tinh_huong": "Quản trị viên rời khỏi biểu mẫu mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Sửa tên danh mục rồi chuyển sang trang khác, không nhấn Lưu",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC36.2-03",
+    "tinh_huong": "Tên danh mục bỏ trống",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Tên danh mục để trống",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng nhập tên danh mục.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC36.2-04",
+    "tinh_huong": "Tên danh mục đã tồn tại",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Tên danh mục trùng với danh mục khác",
+    "mong_muon": "Hệ thống báo lỗi “Tên danh mục đã tồn tại. Vui lòng nhập tên khác.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC36.2-05",
+    "tinh_huong": "Danh mục được chọn làm cha của chính nó",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn danh mục cha là chính danh mục đang sửa",
+    "mong_muon": "Hệ thống báo lỗi “Danh mục không thể chọn chính nó làm danh mục cha.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC36.2-06",
+    "tinh_huong": "Danh mục con được chọn làm danh mục cha",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn một danh mục con của nó làm danh mục cha",
+    "mong_muon": "Hệ thống báo lỗi “Không thể chọn danh mục con làm danh mục cha (lỗi vòng lặp phân cấp).” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC36.2-07",
+    "tinh_huong": "Danh mục cha đang chứa trực tiếp sản phẩm",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn danh mục cha đang có 5 sản phẩm",
+    "mong_muon": "Hệ thống báo lỗi “Danh mục cha #{mã cha} đang chứa trực tiếp {số lượng} sản phẩm (danh mục lá), không thể thêm danh mục con bên dưới.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC36.2-08",
+    "tinh_huong": "Hệ thống không lưu được danh mục",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối cơ sở dữ liệu khi lưu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể lưu danh mục lúc này.” và cho phép nhấn lại “Lưu cập nhật” để thử lại. Quản trị viên quay lại bước 4."
+   }
+  ]
+ },
+ "UC36.3": {
+  "spec": {
+   "code": "UC36.3",
+   "ten": "Xóa danh mục",
+   "mota": "Quản trị viên xóa một danh mục không còn danh mục con và không còn sản phẩm.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có danh mục cần xóa và đang ở trang Quản lý danh mục sản phẩm.",
+   "hau": "Danh mục không còn ràng buộc được xóa khỏi cây danh mục.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý danh mục sản phẩm, nhấn “Xóa” ở danh mục cần xử lý.",
+     "2. Hiển thị hộp thoại xác nhận “Bạn có chắc muốn xóa danh mục” kèm mã danh mục."
+    ],
+    [
+     "3. Đồng ý trong hộp thoại xác nhận.",
+     "4. Kiểm tra danh mục không còn danh mục con và không còn sản phẩm."
+    ],
+    [
+     "",
+     "5. Xóa danh mục khỏi cây danh mục."
+    ],
+    [
+     "",
+     "6. Hiển thị thông báo “Đã xóa danh mục.” và cập nhật bảng danh mục."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên không đồng ý trong hộp thoại xác nhận.",
+     "xl": [
+      "Hệ thống giữ nguyên dữ liệu.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Nhấn Hủy ở hộp thoại xác nhận"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra danh mục vẫn còn danh mục con.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể xóa danh mục cha khi vẫn còn {số lượng} danh mục con trực thuộc.” và không thay đổi dữ liệu.",
+      "Quản trị viên chuyển hoặc xóa các danh mục con rồi quay lại bước 1."
+     ],
+     "data": "Danh mục cha đang có 2 danh mục con"
+    },
+    {
+     "id": "4.2",
+     "dk": "Hệ thống kiểm tra danh mục lá vẫn còn sản phẩm.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể xóa danh mục lá đang có {số lượng} sản phẩm. Vui lòng chuyển sản phẩm sang danh mục lá khác trước khi xóa.”",
+      "Quản trị viên chuyển sản phẩm sang danh mục khác rồi quay lại bước 1."
+     ],
+     "data": "Danh mục lá đang có 5 sản phẩm"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không xóa được danh mục do lỗi xử lý.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể xóa danh mục lúc này.” và giữ nguyên dữ liệu.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Giả lập lỗi ghi dữ liệu khi xóa"
+    }
+   ],
+   "tc_data": "Danh mục lá Toner không có sản phẩm, không có danh mục con"
+  },
+  "tests": [
+   {
+    "code": "TC-UC36.3-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có danh mục cần xóa và đang ở trang Quản lý danh mục sản phẩm.",
+    "du_lieu": "Danh mục lá Toner không có sản phẩm, không có danh mục con",
+    "mong_muon": "Xóa danh mục khỏi cây danh mục. Hiển thị thông báo “Đã xóa danh mục.” và cập nhật bảng danh mục."
+   },
+   {
+    "code": "TC-UC36.3-02",
+    "tinh_huong": "Quản trị viên không đồng ý trong hộp thoại xác nhận",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhấn Hủy ở hộp thoại xác nhận",
+    "mong_muon": "Hệ thống giữ nguyên dữ liệu. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC36.3-03",
+    "tinh_huong": "Danh mục vẫn còn danh mục con",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Danh mục cha đang có 2 danh mục con",
+    "mong_muon": "Hệ thống báo lỗi “Không thể xóa danh mục cha khi vẫn còn {số lượng} danh mục con trực thuộc.” và không thay đổi dữ liệu. Quản trị viên chuyển hoặc xóa các danh mục con rồi quay lại bước 1."
+   },
+   {
+    "code": "TC-UC36.3-04",
+    "tinh_huong": "Danh mục lá vẫn còn sản phẩm",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Danh mục lá đang có 5 sản phẩm",
+    "mong_muon": "Hệ thống báo lỗi “Không thể xóa danh mục lá đang có {số lượng} sản phẩm. Vui lòng chuyển sản phẩm sang danh mục lá khác trước khi xóa.” Quản trị viên chuyển sản phẩm sang danh mục khác rồi quay lại bước 1."
+   },
+   {
+    "code": "TC-UC36.3-05",
+    "tinh_huong": "Hệ thống không xóa được danh mục do lỗi xử lý",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi dữ liệu khi xóa",
+    "mong_muon": "Hệ thống báo lỗi “Không thể xóa danh mục lúc này.” và giữ nguyên dữ liệu. Quản trị viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC37.1": {
+  "spec": {
+   "code": "UC37.1",
+   "ten": "Thêm voucher",
+   "mota": "Quản trị viên tạo voucher giảm số tiền cố định hoặc theo phần trăm, kèm đơn tối thiểu, giảm tối đa, số lượt dùng, thời gian áp dụng và trạng thái.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập và đang ở trang Quản lý Voucher & Mã giảm giá.",
+   "hau": "Voucher mới được lưu và hiển thị trong danh sách khuyến mãi.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý Voucher & Mã giảm giá, xem biểu mẫu voucher ở đầu trang.",
+     "2. Hiển thị biểu mẫu trống (Mã voucher, Tên voucher, Mô tả chi tiết, Loại giảm, Giá trị giảm, Đơn tối thiểu, Giảm tối đa, Số lượt dùng, Trạng thái, Ngày bắt đầu, Ngày kết thúc)."
+    ],
+    [
+     "3. Nhập thông tin voucher.",
+     ""
+    ],
+    [
+     "4. Nhấn “Thêm voucher”.",
+     "5. Kiểm tra mã, tên, loại giảm, giá trị giảm, thời gian áp dụng và mã không trùng."
+    ],
+    [
+     "",
+     "6. Lưu voucher mới vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã lưu voucher.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên rời khỏi biểu mẫu mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chuyển sang trang khác khi chưa nhấn Thêm voucher"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra mã hoặc tên voucher bị bỏ trống, hoặc mã có ký tự không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã voucher và tên voucher là bắt buộc.” hoặc “Mã voucher chỉ được chứa chữ in hoa, số, dấu gạch ngang hoặc gạch dưới.” tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Mã voucher: sale 10%, để trống tên voucher"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra giá trị giảm không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Giá trị giảm phải lớn hơn 0.” hoặc “Voucher theo phần trăm chỉ được từ 1 đến 100.” tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Loại giảm theo phần trăm, giá trị giảm: 150"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra ngày bắt đầu sau ngày kết thúc.",
+     "xl": [
+      "Hệ thống báo lỗi “Thời gian bắt đầu phải sớm hơn hoặc bằng thời gian kết thúc.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Ngày bắt đầu 30/12/2026, ngày kết thúc 01/12/2026"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra mã voucher đã tồn tại.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã voucher đã tồn tại.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Nhập lại mã voucher đã có trong danh sách"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được voucher do lỗi dữ liệu.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể lưu voucher.”",
+      "Quản trị viên quay lại bước 4."
+     ],
+     "data": "Giả lập lỗi ghi cơ sở dữ liệu"
+    }
+   ],
+   "tc_data": "Mã GIAM10, tên Giảm 10 phần trăm, loại giảm theo phần trăm, giá trị 10, đơn tối thiểu 200000, số lượt 100, hiệu lực 01/12/2026 đến 31/12/2026"
+  },
+  "tests": [
+   {
+    "code": "TC-UC37.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập và đang ở trang Quản lý Voucher & Mã giảm giá.",
+    "du_lieu": "Mã GIAM10, tên Giảm 10 phần trăm, loại giảm theo phần trăm, giá trị 10, đơn tối thiểu 200000, số lượt 100, hiệu lực 01/12/2026 đến 31/12/2026",
+    "mong_muon": "Lưu voucher mới vào cơ sở dữ liệu. Hiển thị thông báo “Đã lưu voucher.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC37.1-02",
+    "tinh_huong": "Quản trị viên rời khỏi biểu mẫu mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chuyển sang trang khác khi chưa nhấn Thêm voucher",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC37.1-03",
+    "tinh_huong": "Mã hoặc tên voucher bị bỏ trống, hoặc mã có ký tự không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Mã voucher: sale 10%, để trống tên voucher",
+    "mong_muon": "Hệ thống báo lỗi “Mã voucher và tên voucher là bắt buộc.” hoặc “Mã voucher chỉ được chứa chữ in hoa, số, dấu gạch ngang hoặc gạch dưới.” tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC37.1-04",
+    "tinh_huong": "Giá trị giảm không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Loại giảm theo phần trăm, giá trị giảm: 150",
+    "mong_muon": "Hệ thống báo lỗi “Giá trị giảm phải lớn hơn 0.” hoặc “Voucher theo phần trăm chỉ được từ 1 đến 100.” tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC37.1-05",
+    "tinh_huong": "Ngày bắt đầu sau ngày kết thúc",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Ngày bắt đầu 30/12/2026, ngày kết thúc 01/12/2026",
+    "mong_muon": "Hệ thống báo lỗi “Thời gian bắt đầu phải sớm hơn hoặc bằng thời gian kết thúc.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC37.1-06",
+    "tinh_huong": "Mã voucher đã tồn tại",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Nhập lại mã voucher đã có trong danh sách",
+    "mong_muon": "Hệ thống báo lỗi “Mã voucher đã tồn tại.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC37.1-07",
+    "tinh_huong": "Hệ thống không lưu được voucher do lỗi dữ liệu",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi cơ sở dữ liệu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể lưu voucher.” Quản trị viên quay lại bước 4."
+   }
+  ]
+ },
+ "UC37.2": {
+  "spec": {
+   "code": "UC37.2",
+   "ten": "Sửa voucher",
+   "mota": "Quản trị viên sửa thông tin của một voucher; số lượng không được nhỏ hơn số lượt đã dùng.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có voucher cần chỉnh sửa và đang ở trang Quản lý Voucher & Mã giảm giá.",
+   "hau": "Thông tin voucher được cập nhật và lưu thành công.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý Voucher & Mã giảm giá, chọn sửa ở voucher cần chỉnh sửa.",
+     "2. Hiển thị biểu mẫu với thông tin hiện có (Mã voucher, Tên voucher, Mô tả chi tiết, Loại giảm, Giá trị giảm, Đơn tối thiểu, Giảm tối đa, Số lượt dùng, Trạng thái, Ngày bắt đầu, Ngày kết thúc)."
+    ],
+    [
+     "3. Chỉnh sửa thông tin cần thay đổi.",
+     ""
+    ],
+    [
+     "4. Nhấn “Lưu cập nhật”.",
+     "5. Kiểm tra mã, tên, loại giảm, giá trị giảm, thời gian áp dụng, mã không trùng và số lượng không nhỏ hơn số lượt đã dùng."
+    ],
+    [
+     "",
+     "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã lưu voucher.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên rời khỏi biểu mẫu mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chuyển sang trang khác khi chưa nhấn Lưu cập nhật"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra mã hoặc tên voucher bị bỏ trống, hoặc mã có ký tự không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã voucher và tên voucher là bắt buộc.” hoặc “Mã voucher chỉ được chứa chữ in hoa, số, dấu gạch ngang hoặc gạch dưới.” tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Xóa trống tên voucher"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra giá trị giảm không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Giá trị giảm phải lớn hơn 0.” hoặc “Voucher theo phần trăm chỉ được từ 1 đến 100.” tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Giá trị giảm: 0"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra ngày bắt đầu sau ngày kết thúc.",
+     "xl": [
+      "Hệ thống báo lỗi “Thời gian bắt đầu phải sớm hơn hoặc bằng thời gian kết thúc.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Ngày bắt đầu 30/12/2026, ngày kết thúc 01/12/2026"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra mã voucher trùng với voucher khác.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã voucher đã tồn tại.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Đổi mã sang mã của một voucher khác"
+    },
+    {
+     "id": "5.5",
+     "dk": "Hệ thống kiểm tra số lượng nhỏ hơn số lượt đã dùng.",
+     "xl": [
+      "Hệ thống báo lỗi “Số lượng không được nhỏ hơn số lượt đã dùng.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Voucher đã dùng 30 lượt, đổi số lượng thành 10"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được thông tin voucher do lỗi dữ liệu.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể lưu voucher.”",
+      "Quản trị viên quay lại bước 4."
+     ],
+     "data": "Giả lập lỗi ghi cơ sở dữ liệu"
+    }
+   ],
+   "tc_data": "Voucher GIAM10, đổi giá trị giảm từ 10 thành 15, số lượng 200"
+  },
+  "tests": [
+   {
+    "code": "TC-UC37.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có voucher cần chỉnh sửa và đang ở trang Quản lý Voucher & Mã giảm giá.",
+    "du_lieu": "Voucher GIAM10, đổi giá trị giảm từ 10 thành 15, số lượng 200",
+    "mong_muon": "Lưu thông tin đã cập nhật vào cơ sở dữ liệu. Hiển thị thông báo “Đã lưu voucher.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC37.2-02",
+    "tinh_huong": "Quản trị viên rời khỏi biểu mẫu mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chuyển sang trang khác khi chưa nhấn Lưu cập nhật",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC37.2-03",
+    "tinh_huong": "Mã hoặc tên voucher bị bỏ trống, hoặc mã có ký tự không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Xóa trống tên voucher",
+    "mong_muon": "Hệ thống báo lỗi “Mã voucher và tên voucher là bắt buộc.” hoặc “Mã voucher chỉ được chứa chữ in hoa, số, dấu gạch ngang hoặc gạch dưới.” tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC37.2-04",
+    "tinh_huong": "Giá trị giảm không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Giá trị giảm: 0",
+    "mong_muon": "Hệ thống báo lỗi “Giá trị giảm phải lớn hơn 0.” hoặc “Voucher theo phần trăm chỉ được từ 1 đến 100.” tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC37.2-05",
+    "tinh_huong": "Ngày bắt đầu sau ngày kết thúc",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Ngày bắt đầu 30/12/2026, ngày kết thúc 01/12/2026",
+    "mong_muon": "Hệ thống báo lỗi “Thời gian bắt đầu phải sớm hơn hoặc bằng thời gian kết thúc.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC37.2-06",
+    "tinh_huong": "Mã voucher trùng với voucher khác",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Đổi mã sang mã của một voucher khác",
+    "mong_muon": "Hệ thống báo lỗi “Mã voucher đã tồn tại.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC37.2-07",
+    "tinh_huong": "Số lượng nhỏ hơn số lượt đã dùng",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Voucher đã dùng 30 lượt, đổi số lượng thành 10",
+    "mong_muon": "Hệ thống báo lỗi “Số lượng không được nhỏ hơn số lượt đã dùng.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC37.2-08",
+    "tinh_huong": "Hệ thống không lưu được thông tin voucher do lỗi dữ liệu",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi cơ sở dữ liệu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể lưu voucher.” Quản trị viên quay lại bước 4."
+   }
+  ]
+ },
+ "UC37.3": {
+  "spec": {
+   "code": "UC37.3",
+   "ten": "Xóa voucher",
+   "mota": "Quản trị viên xóa một voucher khỏi danh sách quản lý.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có voucher cần xóa và đang ở trang Quản lý Voucher & Mã giảm giá.",
+   "hau": "Voucher được chọn được xóa khỏi danh sách quản lý.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý Voucher & Mã giảm giá, nhấn “Xóa” ở voucher cần xử lý.",
+     "2. Hiển thị hộp thoại xác nhận “Bạn có chắc muốn xóa voucher này không?”."
+    ],
+    [
+     "3. Đồng ý trong hộp thoại xác nhận.",
+     "4. Kiểm tra mã voucher hợp lệ và tồn tại."
+    ],
+    [
+     "",
+     "5. Xóa voucher khỏi danh sách quản lý."
+    ],
+    [
+     "",
+     "6. Hiển thị thông báo “Đã xóa voucher.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên không đồng ý trong hộp thoại xác nhận.",
+     "xl": [
+      "Hệ thống giữ nguyên dữ liệu.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Nhấn Hủy ở hộp thoại xác nhận"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra mã voucher không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Voucher không hợp lệ.” và không thay đổi dữ liệu.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Gửi yêu cầu xóa với mã voucher bằng 0"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không xóa được voucher do lỗi xử lý.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể xóa voucher.” và giữ nguyên dữ liệu.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Giả lập lỗi ghi cơ sở dữ liệu khi xóa"
+    }
+   ],
+   "tc_data": "Voucher GIAM10 chưa được áp dụng cho đơn hàng nào"
+  },
+  "tests": [
+   {
+    "code": "TC-UC37.3-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có voucher cần xóa và đang ở trang Quản lý Voucher & Mã giảm giá.",
+    "du_lieu": "Voucher GIAM10 chưa được áp dụng cho đơn hàng nào",
+    "mong_muon": "Xóa voucher khỏi danh sách quản lý. Hiển thị thông báo “Đã xóa voucher.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC37.3-02",
+    "tinh_huong": "Quản trị viên không đồng ý trong hộp thoại xác nhận",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhấn Hủy ở hộp thoại xác nhận",
+    "mong_muon": "Hệ thống giữ nguyên dữ liệu. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC37.3-03",
+    "tinh_huong": "Mã voucher không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Gửi yêu cầu xóa với mã voucher bằng 0",
+    "mong_muon": "Hệ thống báo lỗi “Voucher không hợp lệ.” và không thay đổi dữ liệu. Quản trị viên quay lại bước 1."
+   },
+   {
+    "code": "TC-UC37.3-04",
+    "tinh_huong": "Hệ thống không xóa được voucher do lỗi xử lý",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi cơ sở dữ liệu khi xóa",
+    "mong_muon": "Hệ thống báo lỗi “Không thể xóa voucher.” và giữ nguyên dữ liệu. Quản trị viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC38.1": {
+  "spec": {
+   "code": "UC38.1",
+   "ten": "Tạo Flash Sale",
+   "mota": "Quản trị viên tạo chiến dịch Flash Sale gồm tên, mô tả, khung thời gian, trạng thái kích hoạt và danh sách sản phẩm tham gia kèm giá Flash Sale.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập và đang ở trang Quản lý Flash Sale.",
+   "hau": "Chiến dịch Flash Sale mới cùng các sản phẩm tham gia được lưu.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý Flash Sale, nhấn “Tạo chiến dịch mới”.",
+     "2. Hiển thị biểu mẫu “Tạo chiến dịch Flash Sale mới” (Tên chiến dịch, Mô tả chiến dịch, Thời gian bắt đầu, Thời gian kết thúc, kích hoạt, sản phẩm tham gia và giá Flash Sale)."
+    ],
+    [
+     "3. Nhập thông tin chiến dịch và chọn sản phẩm tham gia.",
+     ""
+    ],
+    [
+     "4. Nhấn “Tạo mới chiến dịch”.",
+     "5. Kiểm tra tên chiến dịch, khung thời gian, danh sách sản phẩm và giá Flash Sale của từng sản phẩm."
+    ],
+    [
+     "",
+     "6. Lưu chiến dịch và các sản phẩm tham gia vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Tạo mới chiến dịch Flash Sale thành công.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên rời khỏi biểu mẫu mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chuyển sang trang khác khi chưa lưu"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra tên chiến dịch bị bỏ trống hoặc không đủ độ dài.",
+     "xl": [
+      "Hệ thống báo lỗi “Tên chiến dịch Flash Sale không được để trống.” hoặc “Tên chiến dịch phải từ 2 đến 150 ký tự.” tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Tên chiến dịch: để trống"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra khung thời gian không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Thời gian kết thúc phải lớn hơn thời gian bắt đầu.” hoặc báo thời gian bắt đầu hoặc kết thúc không hợp lệ tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Bắt đầu 20:00 ngày 12/12/2026, kết thúc 10:00 ngày 12/12/2026"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra chiến dịch chưa có sản phẩm tham gia.",
+     "xl": [
+      "Hệ thống báo lỗi “Chiến dịch Flash Sale phải có ít nhất một sản phẩm tham gia.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Không chọn sản phẩm nào"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra sản phẩm tham gia bị trùng, không tồn tại hoặc đang ngừng hoạt động.",
+     "xl": [
+      "Hệ thống báo lỗi “Sản phẩm #{mã sản phẩm} bị trùng lặp bên trong cùng một chiến dịch.” hoặc “Sản phẩm #{mã sản phẩm} không tồn tại trong danh mục.” hoặc báo sản phẩm đang ngưng hoạt động, không thể tham gia, tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Chọn cùng một sản phẩm hai lần trong chiến dịch"
+    },
+    {
+     "id": "5.5",
+     "dk": "Hệ thống kiểm tra giá Flash Sale không lớn hơn 0 hoặc không thấp hơn giá niêm yết.",
+     "xl": [
+      "Hệ thống báo lỗi “Giá Flash Sale của sản phẩm #{mã sản phẩm} phải lớn hơn 0.” hoặc “Giá Flash Sale ({giá Flash Sale} đ) phải nhỏ hơn giá niêm yết ({giá niêm yết} đ) của sản phẩm #{mã sản phẩm}.” tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Sản phẩm giá niêm yết 350000, giá Flash Sale 400000"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được chiến dịch do lỗi dữ liệu.",
+     "xl": [
+      "Hệ thống báo lỗi “Lỗi lưu chiến dịch Flash Sale.”",
+      "Quản trị viên quay lại bước 4."
+     ],
+     "data": "Giả lập lỗi ghi cơ sở dữ liệu"
+    }
+   ],
+   "tc_data": "Tên Flash Sale 12.12, thời gian 12/12/2026 10:00 đến 12/12/2026 22:00, kích hoạt, sản phẩm Toner giá niêm yết 350000 với giá Flash Sale 280000"
+  },
+  "tests": [
+   {
+    "code": "TC-UC38.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập và đang ở trang Quản lý Flash Sale.",
+    "du_lieu": "Tên Flash Sale 12.12, thời gian 12/12/2026 10:00 đến 12/12/2026 22:00, kích hoạt, sản phẩm Toner giá niêm yết 350000 với giá Flash Sale 280000",
+    "mong_muon": "Lưu chiến dịch và các sản phẩm tham gia vào cơ sở dữ liệu. Hiển thị thông báo “Tạo mới chiến dịch Flash Sale thành công.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC38.1-02",
+    "tinh_huong": "Quản trị viên rời khỏi biểu mẫu mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chuyển sang trang khác khi chưa lưu",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC38.1-03",
+    "tinh_huong": "Tên chiến dịch bị bỏ trống hoặc không đủ độ dài",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Tên chiến dịch: để trống",
+    "mong_muon": "Hệ thống báo lỗi “Tên chiến dịch Flash Sale không được để trống.” hoặc “Tên chiến dịch phải từ 2 đến 150 ký tự.” tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC38.1-04",
+    "tinh_huong": "Khung thời gian không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Bắt đầu 20:00 ngày 12/12/2026, kết thúc 10:00 ngày 12/12/2026",
+    "mong_muon": "Hệ thống báo lỗi “Thời gian kết thúc phải lớn hơn thời gian bắt đầu.” hoặc báo thời gian bắt đầu hoặc kết thúc không hợp lệ tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC38.1-05",
+    "tinh_huong": "Chiến dịch chưa có sản phẩm tham gia",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Không chọn sản phẩm nào",
+    "mong_muon": "Hệ thống báo lỗi “Chiến dịch Flash Sale phải có ít nhất một sản phẩm tham gia.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC38.1-06",
+    "tinh_huong": "Sản phẩm tham gia bị trùng, không tồn tại hoặc đang ngừng hoạt động",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn cùng một sản phẩm hai lần trong chiến dịch",
+    "mong_muon": "Hệ thống báo lỗi “Sản phẩm #{mã sản phẩm} bị trùng lặp bên trong cùng một chiến dịch.” hoặc “Sản phẩm #{mã sản phẩm} không tồn tại trong danh mục.” hoặc báo sản phẩm đang ngưng hoạt động, không thể tham gia, tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC38.1-07",
+    "tinh_huong": "Giá Flash Sale không lớn hơn 0 hoặc không thấp hơn giá niêm yết",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Sản phẩm giá niêm yết 350000, giá Flash Sale 400000",
+    "mong_muon": "Hệ thống báo lỗi “Giá Flash Sale của sản phẩm #{mã sản phẩm} phải lớn hơn 0.” hoặc “Giá Flash Sale ({giá Flash Sale} đ) phải nhỏ hơn giá niêm yết ({giá niêm yết} đ) của sản phẩm #{mã sản phẩm}.” tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC38.1-08",
+    "tinh_huong": "Hệ thống không lưu được chiến dịch do lỗi dữ liệu",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi cơ sở dữ liệu",
+    "mong_muon": "Hệ thống báo lỗi “Lỗi lưu chiến dịch Flash Sale.” Quản trị viên quay lại bước 4."
+   }
+  ]
+ },
+ "UC38.2": {
+  "spec": {
+   "code": "UC38.2",
+   "ten": "Sửa Flash Sale",
+   "mota": "Quản trị viên sửa tên, mô tả, khung thời gian, trạng thái và danh sách sản phẩm kèm giá của một chiến dịch Flash Sale.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có chiến dịch cần chỉnh sửa và đang ở trang Quản lý Flash Sale.",
+   "hau": "Thông tin và giá ưu đãi của chiến dịch được cập nhật.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý Flash Sale, nhấn biểu tượng “Chỉnh sửa” ở chiến dịch cần chỉnh sửa.",
+     "2. Hiển thị biểu mẫu “Chỉnh sửa chiến dịch” với thông tin hiện có (Tên chiến dịch, Mô tả chiến dịch, Thời gian bắt đầu, Thời gian kết thúc, kích hoạt, sản phẩm tham gia và giá Flash Sale)."
+    ],
+    [
+     "3. Chỉnh sửa thông tin cần thay đổi.",
+     ""
+    ],
+    [
+     "4. Nhấn “Lưu cập nhật chiến dịch”.",
+     "5. Kiểm tra tên chiến dịch, khung thời gian, danh sách sản phẩm và giá Flash Sale của từng sản phẩm."
+    ],
+    [
+     "",
+     "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Cập nhật chiến dịch Flash Sale thành công.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên rời khỏi biểu mẫu mà không lưu.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chuyển sang trang khác khi chưa lưu"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra tên chiến dịch bị bỏ trống hoặc không đủ độ dài.",
+     "xl": [
+      "Hệ thống báo lỗi “Tên chiến dịch Flash Sale không được để trống.” hoặc “Tên chiến dịch phải từ 2 đến 150 ký tự.” tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Tên chiến dịch: để trống"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra khung thời gian không hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Thời gian kết thúc phải lớn hơn thời gian bắt đầu.” hoặc báo thời gian bắt đầu hoặc kết thúc không hợp lệ tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Bắt đầu 20:00 ngày 12/12/2026, kết thúc 10:00 ngày 12/12/2026"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra chiến dịch chưa có sản phẩm tham gia.",
+     "xl": [
+      "Hệ thống báo lỗi “Chiến dịch Flash Sale phải có ít nhất một sản phẩm tham gia.”",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Không chọn sản phẩm nào"
+    },
+    {
+     "id": "5.4",
+     "dk": "Hệ thống kiểm tra sản phẩm tham gia bị trùng, không tồn tại hoặc đang ngừng hoạt động.",
+     "xl": [
+      "Hệ thống báo lỗi “Sản phẩm #{mã sản phẩm} bị trùng lặp bên trong cùng một chiến dịch.” hoặc “Sản phẩm #{mã sản phẩm} không tồn tại trong danh mục.” hoặc báo sản phẩm đang ngưng hoạt động, không thể tham gia, tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Chọn cùng một sản phẩm hai lần trong chiến dịch"
+    },
+    {
+     "id": "5.5",
+     "dk": "Hệ thống kiểm tra giá Flash Sale không lớn hơn 0 hoặc không thấp hơn giá niêm yết.",
+     "xl": [
+      "Hệ thống báo lỗi “Giá Flash Sale của sản phẩm #{mã sản phẩm} phải lớn hơn 0.” hoặc “Giá Flash Sale ({giá Flash Sale} đ) phải nhỏ hơn giá niêm yết ({giá niêm yết} đ) của sản phẩm #{mã sản phẩm}.” tùy trường hợp.",
+      "Quản trị viên quay lại bước 3."
+     ],
+     "data": "Sản phẩm giá niêm yết 350000, giá Flash Sale 400000"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được thông tin chiến dịch do lỗi dữ liệu.",
+     "xl": [
+      "Hệ thống báo lỗi “Lỗi lưu chiến dịch Flash Sale.”",
+      "Quản trị viên quay lại bước 4."
+     ],
+     "data": "Giả lập lỗi ghi cơ sở dữ liệu"
+    }
+   ],
+   "tc_data": "Chiến dịch Flash Sale 12.12, đổi giá Flash Sale của Toner từ 280000 thành 270000"
+  },
+  "tests": [
+   {
+    "code": "TC-UC38.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có chiến dịch cần chỉnh sửa và đang ở trang Quản lý Flash Sale.",
+    "du_lieu": "Chiến dịch Flash Sale 12.12, đổi giá Flash Sale của Toner từ 280000 thành 270000",
+    "mong_muon": "Lưu thông tin đã cập nhật vào cơ sở dữ liệu. Hiển thị thông báo “Cập nhật chiến dịch Flash Sale thành công.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC38.2-02",
+    "tinh_huong": "Quản trị viên rời khỏi biểu mẫu mà không lưu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chuyển sang trang khác khi chưa lưu",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC38.2-03",
+    "tinh_huong": "Tên chiến dịch bị bỏ trống hoặc không đủ độ dài",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Tên chiến dịch: để trống",
+    "mong_muon": "Hệ thống báo lỗi “Tên chiến dịch Flash Sale không được để trống.” hoặc “Tên chiến dịch phải từ 2 đến 150 ký tự.” tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC38.2-04",
+    "tinh_huong": "Khung thời gian không hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Bắt đầu 20:00 ngày 12/12/2026, kết thúc 10:00 ngày 12/12/2026",
+    "mong_muon": "Hệ thống báo lỗi “Thời gian kết thúc phải lớn hơn thời gian bắt đầu.” hoặc báo thời gian bắt đầu hoặc kết thúc không hợp lệ tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC38.2-05",
+    "tinh_huong": "Chiến dịch chưa có sản phẩm tham gia",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Không chọn sản phẩm nào",
+    "mong_muon": "Hệ thống báo lỗi “Chiến dịch Flash Sale phải có ít nhất một sản phẩm tham gia.” Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC38.2-06",
+    "tinh_huong": "Sản phẩm tham gia bị trùng, không tồn tại hoặc đang ngừng hoạt động",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Chọn cùng một sản phẩm hai lần trong chiến dịch",
+    "mong_muon": "Hệ thống báo lỗi “Sản phẩm #{mã sản phẩm} bị trùng lặp bên trong cùng một chiến dịch.” hoặc “Sản phẩm #{mã sản phẩm} không tồn tại trong danh mục.” hoặc báo sản phẩm đang ngưng hoạt động, không thể tham gia, tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC38.2-07",
+    "tinh_huong": "Giá Flash Sale không lớn hơn 0 hoặc không thấp hơn giá niêm yết",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Sản phẩm giá niêm yết 350000, giá Flash Sale 400000",
+    "mong_muon": "Hệ thống báo lỗi “Giá Flash Sale của sản phẩm #{mã sản phẩm} phải lớn hơn 0.” hoặc “Giá Flash Sale ({giá Flash Sale} đ) phải nhỏ hơn giá niêm yết ({giá niêm yết} đ) của sản phẩm #{mã sản phẩm}.” tùy trường hợp. Quản trị viên quay lại bước 3."
+   },
+   {
+    "code": "TC-UC38.2-08",
+    "tinh_huong": "Hệ thống không lưu được thông tin chiến dịch do lỗi dữ liệu",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi cơ sở dữ liệu",
+    "mong_muon": "Hệ thống báo lỗi “Lỗi lưu chiến dịch Flash Sale.” Quản trị viên quay lại bước 4."
+   }
+  ]
+ },
+ "UC38.3": {
+  "spec": {
+   "code": "UC38.3",
+   "ten": "Bật hoặc tắt Flash Sale",
+   "mota": "Quản trị viên bật hoặc tắt trạng thái kích hoạt của một chiến dịch Flash Sale bằng nút trên danh sách chiến dịch.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có chiến dịch cần đổi trạng thái và đang ở trang Quản lý Flash Sale.",
+   "hau": "Trạng thái kích hoạt của chiến dịch được cập nhật.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý Flash Sale, nhấn biểu tượng “Tắt chiến dịch” (hoặc “Bật chiến dịch”) ở chiến dịch cần xử lý.",
+     "2. Hiển thị hộp thoại xác nhận bật hoặc tắt chiến dịch."
+    ],
+    [
+     "3. Đồng ý trong hộp thoại xác nhận.",
+     "4. Kiểm tra mã chiến dịch hợp lệ và chiến dịch tồn tại."
+    ],
+    [
+     "",
+     "5. Đảo trạng thái kích hoạt của chiến dịch."
+    ],
+    [
+     "",
+     "6. Hiển thị thông báo “Đã bật kích hoạt chiến dịch Flash Sale.” hoặc “Đã tắt chiến dịch Flash Sale thành công.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên không đồng ý trong hộp thoại xác nhận.",
+     "xl": [
+      "Hệ thống giữ nguyên trạng thái.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Nhấn Hủy ở hộp thoại xác nhận"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra mã chiến dịch không hợp lệ hoặc không tìm thấy chiến dịch.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã chiến dịch không hợp lệ.” hoặc “Không tìm thấy chiến dịch để thay đổi trạng thái.” tùy trường hợp và không đổi trạng thái.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chiến dịch vừa bị xóa bởi người khác trước khi xác nhận"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không đổi được trạng thái chiến dịch do lỗi xử lý.",
+     "xl": [
+      "Hệ thống báo không đổi được trạng thái và giữ nguyên trạng thái hiện tại.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Giả lập lỗi ghi cơ sở dữ liệu khi đổi trạng thái"
+    }
+   ],
+   "tc_data": "Chiến dịch Flash Sale 12.12 đang tắt, chọn bật"
+  },
+  "tests": [
+   {
+    "code": "TC-UC38.3-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có chiến dịch cần đổi trạng thái và đang ở trang Quản lý Flash Sale.",
+    "du_lieu": "Chiến dịch Flash Sale 12.12 đang tắt, chọn bật",
+    "mong_muon": "Đảo trạng thái kích hoạt của chiến dịch. Hiển thị thông báo “Đã bật kích hoạt chiến dịch Flash Sale.” hoặc “Đã tắt chiến dịch Flash Sale thành công.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC38.3-02",
+    "tinh_huong": "Quản trị viên không đồng ý trong hộp thoại xác nhận",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhấn Hủy ở hộp thoại xác nhận",
+    "mong_muon": "Hệ thống giữ nguyên trạng thái. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC38.3-03",
+    "tinh_huong": "Mã chiến dịch không hợp lệ hoặc không tìm thấy chiến dịch",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Chiến dịch vừa bị xóa bởi người khác trước khi xác nhận",
+    "mong_muon": "Hệ thống báo lỗi “Mã chiến dịch không hợp lệ.” hoặc “Không tìm thấy chiến dịch để thay đổi trạng thái.” tùy trường hợp và không đổi trạng thái. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC38.3-04",
+    "tinh_huong": "Hệ thống không đổi được trạng thái chiến dịch do lỗi xử lý",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi cơ sở dữ liệu khi đổi trạng thái",
+    "mong_muon": "Hệ thống báo không đổi được trạng thái và giữ nguyên trạng thái hiện tại. Quản trị viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC38.4": {
+  "spec": {
+   "code": "UC38.4",
+   "ten": "Xóa Flash Sale",
+   "mota": "Quản trị viên xóa một chiến dịch Flash Sale đã tắt khỏi danh sách.",
+   "actor": "Quản trị viên",
+   "actor_phu": "Không",
+   "tien": "Quản trị viên đã đăng nhập, có chiến dịch cần xóa và đang ở trang Quản lý Flash Sale.",
+   "hau": "Chiến dịch đủ điều kiện được xóa khỏi danh sách Flash Sale.",
+   "main": [
+    [
+     "1. Ở giao diện trang Quản lý Flash Sale, nhấn biểu tượng “Xóa” ở chiến dịch cần xử lý.",
+     "2. Hiển thị hộp thoại xác nhận “Bạn có chắc chắn muốn xóa chiến dịch này? Hành động này không thể hoàn tác.”"
+    ],
+    [
+     "3. Đồng ý trong hộp thoại xác nhận.",
+     "4. Kiểm tra mã chiến dịch tồn tại và chiến dịch không đang diễn ra."
+    ],
+    [
+     "",
+     "5. Xóa chiến dịch khỏi danh sách Flash Sale."
+    ],
+    [
+     "",
+     "6. Hiển thị thông báo “Đã xóa chiến dịch Flash Sale” kèm mã chiến dịch và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Quản trị viên không đồng ý trong hộp thoại xác nhận.",
+     "xl": [
+      "Hệ thống giữ nguyên dữ liệu.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Nhấn Hủy ở hộp thoại xác nhận"
+    },
+    {
+     "id": "4.1",
+     "dk": "Hệ thống kiểm tra chiến dịch đang diễn ra.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể xóa chiến dịch đang diễn ra. Vui lòng tắt chiến dịch trước khi xóa.” và không thay đổi dữ liệu.",
+      "Quản trị viên kết thúc use case."
+     ],
+     "data": "Chiến dịch đang bật và nằm trong khung thời gian diễn ra"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống không xóa được chiến dịch do lỗi xử lý.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể xóa chiến dịch” kèm lý do và giữ nguyên dữ liệu.",
+      "Quản trị viên quay lại bước 1."
+     ],
+     "data": "Giả lập lỗi ghi cơ sở dữ liệu khi xóa"
+    }
+   ],
+   "tc_data": "Chiến dịch Flash Sale 11.11 đã tắt và đã kết thúc"
+  },
+  "tests": [
+   {
+    "code": "TC-UC38.4-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Quản trị viên đã đăng nhập, có chiến dịch cần xóa và đang ở trang Quản lý Flash Sale.",
+    "du_lieu": "Chiến dịch Flash Sale 11.11 đã tắt và đã kết thúc",
+    "mong_muon": "Xóa chiến dịch khỏi danh sách Flash Sale. Hiển thị thông báo “Đã xóa chiến dịch Flash Sale” kèm mã chiến dịch và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC38.4-02",
+    "tinh_huong": "Quản trị viên không đồng ý trong hộp thoại xác nhận",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhấn Hủy ở hộp thoại xác nhận",
+    "mong_muon": "Hệ thống giữ nguyên dữ liệu. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC38.4-03",
+    "tinh_huong": "Chiến dịch đang diễn ra",
+    "tien_dieu_kien": "Đã đến bước 4 của luồng chính.",
+    "du_lieu": "Chiến dịch đang bật và nằm trong khung thời gian diễn ra",
+    "mong_muon": "Hệ thống báo lỗi “Không thể xóa chiến dịch đang diễn ra. Vui lòng tắt chiến dịch trước khi xóa.” và không thay đổi dữ liệu. Quản trị viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC38.4-04",
+    "tinh_huong": "Hệ thống không xóa được chiến dịch do lỗi xử lý",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi ghi cơ sở dữ liệu khi xóa",
+    "mong_muon": "Hệ thống báo lỗi “Không thể xóa chiến dịch” kèm lý do và giữ nguyên dữ liệu. Quản trị viên quay lại bước 1."
+   }
+  ]
+ },
+ "UC39": {
+  "spec": {
+   "code": "UC39",
+   "ten": "In hóa đơn / phiếu giao hàng",
+   "mota": "Nhân viên mở bản in hóa đơn hoặc phiếu giao hàng từ chi tiết đơn hàng rồi in hoặc lưu thành tệp PDF; Quản trị viên cũng thực hiện được vì kế thừa Nhân viên.",
+   "actor": "Nhân viên",
+   "actor_phu": "Không",
+   "tien": "Nhân viên đã đăng nhập, đơn ở trạng thái Đã xác nhận, Đang giao hoặc Hoàn thành và Nhân viên đang ở chi tiết đơn hàng trong trang Xử lý đơn hàng.",
+   "hau": "Bản in hiển thị đúng đơn, các mặt hàng, tổng tiền và tổng tiền cần thu.",
+   "main": [
+    [
+     "1. Ở chi tiết đơn hàng trong trang Xử lý đơn hàng, nhấn “In hóa đơn” hoặc “In phiếu giao hàng”.",
+     "2. Kiểm tra đơn tồn tại và trạng thái cho phép in."
+    ],
+    [
+     "",
+     "3. Lấy thông tin đơn, người nhận và các dòng sản phẩm."
+    ],
+    [
+     "",
+     "4. Mở bản in trong tab mới, phù hợp loại chứng từ đã chọn."
+    ],
+    [
+     "5. Nhấn “In” và chọn máy in hoặc lưu PDF.",
+     "6. Gửi bản in theo lựa chọn."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra không tìm thấy đơn hàng cần in.",
+     "xl": [
+      "Hệ thống báo lỗi “Không tìm thấy đơn hàng cần in.”",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Mở bản in với mã đơn hàng không tồn tại"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra đơn chưa xác nhận hoặc đã bị hủy.",
+     "xl": [
+      "Hệ thống từ chối xuất chứng từ và báo lỗi “Không thể xuất hóa đơn cho đơn hàng chưa xác nhận hoặc đã bị hủy.”",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Đơn hàng ở trạng thái Đã hủy"
+    },
+    {
+     "id": "5.1",
+     "dk": "Nhân viên hủy hộp thoại in.",
+     "xl": [
+      "Hệ thống đóng hộp thoại và không thay đổi đơn hàng.",
+      "Nhân viên kết thúc use case."
+     ],
+     "data": "Nhấn Hủy ở hộp thoại in"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.1",
+     "dk": "Hệ thống không tải được dữ liệu bản in do lỗi xử lý.",
+     "xl": [
+      "Hệ thống báo lỗi và cho phép quay lại chi tiết đơn hàng.",
+      "Nhân viên quay lại bước 1."
+     ],
+     "data": "Giả lập lỗi đọc dữ liệu đơn hàng"
+    }
+   ],
+   "tc_data": "Đơn hàng Đã xác nhận có 2 sản phẩm, chọn In hóa đơn rồi lưu thành tệp PDF"
+  },
+  "tests": [
+   {
+    "code": "TC-UC39-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Nhân viên đã đăng nhập, đơn ở trạng thái Đã xác nhận, Đang giao hoặc Hoàn thành và Nhân viên đang ở chi tiết đơn hàng trong trang Xử lý đơn hàng.",
+    "du_lieu": "Đơn hàng Đã xác nhận có 2 sản phẩm, chọn In hóa đơn rồi lưu thành tệp PDF",
+    "mong_muon": "Mở bản in trong tab mới, phù hợp loại chứng từ đã chọn. Gửi bản in theo lựa chọn."
+   },
+   {
+    "code": "TC-UC39-02",
+    "tinh_huong": "Không tìm thấy đơn hàng cần in",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Mở bản in với mã đơn hàng không tồn tại",
+    "mong_muon": "Hệ thống báo lỗi “Không tìm thấy đơn hàng cần in.” Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC39-03",
+    "tinh_huong": "Đơn chưa xác nhận hoặc đã bị hủy",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Đơn hàng ở trạng thái Đã hủy",
+    "mong_muon": "Hệ thống từ chối xuất chứng từ và báo lỗi “Không thể xuất hóa đơn cho đơn hàng chưa xác nhận hoặc đã bị hủy.” Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC39-04",
+    "tinh_huong": "Nhân viên hủy hộp thoại in",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Nhấn Hủy ở hộp thoại in",
+    "mong_muon": "Hệ thống đóng hộp thoại và không thay đổi đơn hàng. Nhân viên kết thúc use case."
+   },
+   {
+    "code": "TC-UC39-05",
+    "tinh_huong": "Hệ thống không tải được dữ liệu bản in do lỗi xử lý",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi đọc dữ liệu đơn hàng",
+    "mong_muon": "Hệ thống báo lỗi và cho phép quay lại chi tiết đơn hàng. Nhân viên quay lại bước 1."
+   }
+  ]
+ }
+}

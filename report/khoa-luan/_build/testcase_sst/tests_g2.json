@@ -1,0 +1,1597 @@
+{
+ "UC12.1": {
+  "spec": {
+   "code": "UC12.1",
+   "ten": "Cập nhật thông tin cá nhân",
+   "mota": "Khách hàng cập nhật họ tên, giới tính, năm sinh và địa chỉ; số điện thoại được xác minh qua mã OTP gửi bằng SMS ở thao tác riêng trên trang tài khoản.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập và đang ở trang Tài khoản của tôi.",
+   "hau": "Thông tin cá nhân được cập nhật cho đúng tài khoản và hiển thị lại trong trang Tài khoản của tôi.",
+   "main": [
+    [
+     "1. Ở giao diện trang Tài khoản của tôi, chọn tab “Thông tin tài khoản”.",
+     "2. Hiển thị biểu mẫu Cập nhật thông tin tài khoản gồm Họ tên, Giới tính, Năm sinh và Địa chỉ. Số điện thoại nằm ở phần Liên hệ & liên kết đăng nhập, có thao tác Thêm số hoặc Cập nhật."
+    ],
+    [
+     "3. Chỉnh họ tên, giới tính, năm sinh hoặc địa chỉ. Để đổi số điện thoại, dùng thao tác xác minh điện thoại riêng.",
+     ""
+    ],
+    [
+     "4. Nhấn “Lưu thông tin”.",
+     "5. Kiểm tra họ tên không để trống và năm sinh hợp lệ."
+    ],
+    [
+     "",
+     "6. Lưu thông tin đã cập nhật vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã cập nhật thông tin tài khoản.” và cập nhật thông tin trên giao diện không cần tải lại trang."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Khách hàng chọn thêm hoặc cập nhật số điện thoại.",
+     "xl": [
+      "Hệ thống mở hộp “Xác minh số điện thoại”, gửi mã OTP qua SMS đến số mới và báo “Mã OTP đã được gửi qua SMS.”",
+      "Khách hàng nhập mã OTP; khi mã đúng, hệ thống báo “Đã xác minh và cập nhật số điện thoại.”",
+      "Khách hàng tiếp tục bước 4."
+     ],
+     "data": "Số điện thoại mới: 0912345678; mã OTP nhận qua SMS"
+    },
+    {
+     "id": "3.2",
+     "dk": "Hệ thống kiểm tra số điện thoại không phải số di động Việt Nam hoặc đã thuộc tài khoản khác.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng nhập số di động Việt Nam hợp lệ.” hoặc “Số điện thoại này đã được dùng cho tài khoản khác.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Số điện thoại: 12345"
+    },
+    {
+     "id": "3.3",
+     "dk": "Hệ thống kiểm tra khách yêu cầu gửi lại mã SMS quá sớm.",
+     "xl": [
+      "Hệ thống báo “Vui lòng chờ trước khi yêu cầu mã mới.”",
+      "Khách hàng chờ hết thời gian và quay lại bước 3."
+     ],
+     "data": "Bấm Gửi lại mã ngay sau khi vừa gửi"
+    },
+    {
+     "id": "3.4",
+     "dk": "Hệ thống kiểm tra mã OTP điện thoại không đúng.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã OTP chưa đúng. Vui lòng kiểm tra và thử lại.” và chưa đổi số điện thoại.",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Mã OTP: 000000"
+    },
+    {
+     "id": "3.5",
+     "dk": "Hệ thống kiểm tra mã OTP điện thoại đã hết hạn hoặc bị khóa do nhập sai nhiều lần.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.” hoặc “Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.”",
+      "Khách hàng quay lại bước 3 để yêu cầu mã mới."
+     ],
+     "data": "Nhập mã OTP sau khi hết hạn hoặc nhập sai 5 lần liên tiếp"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra họ tên bị bỏ trống.",
+     "xl": [
+      "Hệ thống báo lỗi “Họ tên không được để trống.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Họ tên: để trống"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra năm sinh không phải số hoặc ngoài khoảng cho phép.",
+     "xl": [
+      "Hệ thống báo lỗi “Năm sinh không hợp lệ.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Năm sinh: 1800"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.6",
+     "dk": "Hệ thống không gửi được tin nhắn SMS chứa mã OTP.",
+     "xl": [
+      "Hệ thống báo lỗi “Chưa thể gửi SMS đến số này. Vui lòng kiểm tra số điện thoại hoặc thử lại sau.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Giả lập dịch vụ SMS ngừng hoạt động"
+    },
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được thông tin do lỗi hệ thống.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể cập nhật thông tin tài khoản.”",
+      "Khách hàng quay lại bước 4."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu"
+    }
+   ],
+   "tc_data": "Họ tên: Nguyễn An; giới tính: Nữ; năm sinh: 2001; địa chỉ: 12 Nguyễn Trãi, Quận 1, TP. Hồ Chí Minh"
+  },
+  "tests": [
+   {
+    "code": "TC-UC12.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập và đang ở trang Tài khoản của tôi.",
+    "du_lieu": "Họ tên: Nguyễn An; giới tính: Nữ; năm sinh: 2001; địa chỉ: 12 Nguyễn Trãi, Quận 1, TP. Hồ Chí Minh",
+    "mong_muon": "Lưu thông tin đã cập nhật vào cơ sở dữ liệu. Hiển thị thông báo “Đã cập nhật thông tin tài khoản.” và cập nhật thông tin trên giao diện không cần tải lại trang."
+   },
+   {
+    "code": "TC-UC12.1-02",
+    "tinh_huong": "Khách hàng chọn thêm hoặc cập nhật số điện thoại",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Số điện thoại mới: 0912345678; mã OTP nhận qua SMS",
+    "mong_muon": "Hệ thống mở hộp “Xác minh số điện thoại”, gửi mã OTP qua SMS đến số mới và báo “Mã OTP đã được gửi qua SMS.” Khách hàng nhập mã OTP; khi mã đúng, hệ thống báo “Đã xác minh và cập nhật số điện thoại.” Khách hàng tiếp tục bước 4."
+   },
+   {
+    "code": "TC-UC12.1-03",
+    "tinh_huong": "Số điện thoại không phải số di động Việt Nam hoặc đã thuộc tài khoản khác",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Số điện thoại: 12345",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng nhập số di động Việt Nam hợp lệ.” hoặc “Số điện thoại này đã được dùng cho tài khoản khác.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC12.1-04",
+    "tinh_huong": "Khách yêu cầu gửi lại mã SMS quá sớm",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Bấm Gửi lại mã ngay sau khi vừa gửi",
+    "mong_muon": "Hệ thống báo “Vui lòng chờ trước khi yêu cầu mã mới.” Khách hàng chờ hết thời gian và quay lại bước 3."
+   },
+   {
+    "code": "TC-UC12.1-05",
+    "tinh_huong": "Mã OTP điện thoại không đúng",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Mã OTP: 000000",
+    "mong_muon": "Hệ thống báo lỗi “Mã OTP chưa đúng. Vui lòng kiểm tra và thử lại.” và chưa đổi số điện thoại. Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC12.1-06",
+    "tinh_huong": "Mã OTP điện thoại đã hết hạn hoặc bị khóa do nhập sai nhiều lần",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhập mã OTP sau khi hết hạn hoặc nhập sai 5 lần liên tiếp",
+    "mong_muon": "Hệ thống báo lỗi “Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.” hoặc “Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.” Khách hàng quay lại bước 3 để yêu cầu mã mới."
+   },
+   {
+    "code": "TC-UC12.1-07",
+    "tinh_huong": "Họ tên bị bỏ trống",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Họ tên: để trống",
+    "mong_muon": "Hệ thống báo lỗi “Họ tên không được để trống.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC12.1-08",
+    "tinh_huong": "Năm sinh không phải số hoặc ngoài khoảng cho phép",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Năm sinh: 1800",
+    "mong_muon": "Hệ thống báo lỗi “Năm sinh không hợp lệ.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC12.1-09",
+    "tinh_huong": "Hệ thống không gửi được tin nhắn SMS chứa mã OTP",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ SMS ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Chưa thể gửi SMS đến số này. Vui lòng kiểm tra số điện thoại hoặc thử lại sau.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC12.1-10",
+    "tinh_huong": "Hệ thống không lưu được thông tin do lỗi hệ thống",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu",
+    "mong_muon": "Hệ thống báo lỗi “Không thể cập nhật thông tin tài khoản.” Khách hàng quay lại bước 4."
+   }
+  ]
+ },
+ "UC12.2": {
+  "spec": {
+   "code": "UC12.2",
+   "ten": "Tải ảnh đại diện",
+   "mota": "Khách hàng chọn và lưu ảnh đại diện JPG, PNG hoặc WebP tối đa 512 KB cho tài khoản; ảnh hiển thị cùng bình luận live của khách hàng.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập và đang ở tab Thông tin tài khoản của trang Tài khoản của tôi.",
+   "hau": "Ảnh đại diện hợp lệ được lưu và hiển thị ở tài khoản hiện tại.",
+   "main": [
+    [
+     "1. Ở giao diện trang Tài khoản của tôi, chọn tab “Thông tin tài khoản”.",
+     "2. Hiển thị mục “Ảnh đại diện” gồm ảnh hiện tại và ô chọn tệp (JPG, PNG hoặc WebP)."
+    ],
+    [
+     "3. Chọn ảnh đại diện từ thiết bị.",
+     ""
+    ],
+    [
+     "4. Nhấn “Lưu ảnh”.",
+     "5. Kiểm tra phiên làm việc, định dạng, dung lượng tối đa 512 KB và kích thước ảnh tối đa 2048 × 2048."
+    ],
+    [
+     "",
+     "6. Lưu ảnh đại diện vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã lưu ảnh đại diện.” và cập nhật ảnh trên giao diện."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Khách hàng rời khỏi tab mà không nhấn “Lưu ảnh”.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Chuyển sang tab khác sau khi chọn ảnh",
+     "_o": "3.1"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra chưa chọn tệp hoặc ảnh vượt 512 KB.",
+     "xl": [
+      "Hệ thống báo lỗi “Chọn ảnh JPG, PNG hoặc WebP tối đa 512 KB.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Ảnh anh_lon.png dung lượng 2 MB",
+     "_o": "4.1"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra ảnh sai định dạng hoặc vượt kích thước cho phép.",
+     "xl": [
+      "Hệ thống báo lỗi “Ảnh phải là JPG, PNG hoặc WebP và không quá 2048 × 2048.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Ảnh JPG kích thước 4000 × 3000",
+     "_o": "4.2"
+    }
+   ],
+   "exc": [
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra biểu mẫu tải ảnh không còn hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Hãy mở lại trang tài khoản rồi thử lại.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Để trang tài khoản mở quá lâu rồi mới gửi ảnh",
+     "_o": "4.3"
+    },
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được ảnh đại diện.",
+     "xl": [
+      "Hệ thống báo lỗi “Chưa lưu được ảnh đại diện.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Ảnh avatar.png dung lượng 200 KB, kích thước 800 × 800"
+  },
+  "tests": [
+   {
+    "code": "TC-UC12.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập và đang ở tab Thông tin tài khoản của trang Tài khoản của tôi.",
+    "du_lieu": "Ảnh avatar.png dung lượng 200 KB, kích thước 800 × 800",
+    "mong_muon": "Lưu ảnh đại diện vào cơ sở dữ liệu. Hiển thị thông báo “Đã lưu ảnh đại diện.” và cập nhật ảnh trên giao diện."
+   },
+   {
+    "code": "TC-UC12.2-02",
+    "tinh_huong": "Khách hàng rời khỏi tab mà không nhấn “Lưu ảnh”",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chuyển sang tab khác sau khi chọn ảnh",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC12.2-03",
+    "tinh_huong": "Chưa chọn tệp hoặc ảnh vượt 512 KB",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Ảnh anh_lon.png dung lượng 2 MB",
+    "mong_muon": "Hệ thống báo lỗi “Chọn ảnh JPG, PNG hoặc WebP tối đa 512 KB.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC12.2-04",
+    "tinh_huong": "Ảnh sai định dạng hoặc vượt kích thước cho phép",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Ảnh JPG kích thước 4000 × 3000",
+    "mong_muon": "Hệ thống báo lỗi “Ảnh phải là JPG, PNG hoặc WebP và không quá 2048 × 2048.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC12.2-05",
+    "tinh_huong": "Biểu mẫu tải ảnh không còn hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 5; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Để trang tài khoản mở quá lâu rồi mới gửi ảnh",
+    "mong_muon": "Hệ thống báo lỗi “Hãy mở lại trang tài khoản rồi thử lại.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC12.2-06",
+    "tinh_huong": "Hệ thống không lưu được ảnh đại diện",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Chưa lưu được ảnh đại diện.” Khách hàng quay lại bước 3."
+   }
+  ]
+ },
+ "UC12.3": {
+  "spec": {
+   "code": "UC12.3",
+   "ten": "Cập nhật hồ sơ da",
+   "mota": "Khách hàng đổi loại da trong hồ sơ da đang dùng của tài khoản, hoặc chuyển sang khảo sát nhanh để cập nhật tình trạng da, để các gợi ý sau này sát với da hiện tại.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập, đã có hồ sơ da và đang ở tab Hồ sơ Làn da của trang Tài khoản của tôi.",
+   "hau": "Loại da của hồ sơ đang dùng được cập nhật và được dùng cho các lần gợi ý tiếp theo.",
+   "main": [
+    [
+     "1. Ở giao diện tab “Hồ sơ Làn da” của trang Tài khoản của tôi, nhấn “Cập nhật loại da”.",
+     "2. Hiển thị hộp thoại “Cập nhật loại da” với loại da hiện tại (Da dầu / Hỗn hợp thiên dầu, Da khô / Hỗn hợp thiên khô, Da hỗn hợp, Da thường / Không có vấn đề đặc biệt)."
+    ],
+    [
+     "3. Chọn loại da mới.",
+     ""
+    ],
+    [
+     "4. Nhấn “Lưu thay đổi”.",
+     "5. Kiểm tra đã chọn loại da."
+    ],
+    [
+     "",
+     "6. Lưu loại da mới vào hồ sơ da đang dùng."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã cập nhật loại da thành công.” và cập nhật thông tin trên giao diện."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Khách hàng nhấn “Cập nhật nhanh”.",
+     "xl": [
+      "Hệ thống mở khảo sát nhanh “Cập nhật da nhanh hôm nay” gồm 4 câu hỏi; thay đổi chỉ được lưu lâu dài vào hồ sơ khi khách hàng xác nhận.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Nhấn “Cập nhật nhanh” thay cho “Cập nhật loại da”",
+     "_o": "1.1"
+    },
+    {
+     "id": "1.2",
+     "dk": "Hệ thống kiểm tra khảo sát nhanh chưa trả lời đủ 4 câu hỏi.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng trả lời đủ 4 câu hỏi của khảo sát nhanh.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Chỉ trả lời 2 trên 4 câu",
+     "_o": "1.2"
+    },
+    {
+     "id": "1.3",
+     "dk": "Hệ thống kiểm tra tài khoản chưa có hồ sơ nền cho khảo sát nhanh.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn cần tạo hồ sơ nền bằng Khảo sát đầy đủ trước khi cập nhật nhanh.”",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Tài khoản chưa làm Khảo sát đầy đủ",
+     "_o": "1.3"
+    },
+    {
+     "id": "1.4",
+     "dk": "Hệ thống kiểm tra khách hàng chọn lưu lâu dài nhưng chưa xác nhận.",
+     "xl": [
+      "Hệ thống báo lỗi “Bạn cần xác nhận rõ nếu muốn lưu thay đổi vào hồ sơ da lâu dài.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Chọn lưu lâu dài nhưng không tích xác nhận",
+     "_o": "1.4"
+    },
+    {
+     "id": "3.1",
+     "dk": "Khách hàng nhấn “Hủy” trong hộp thoại.",
+     "xl": [
+      "Hệ thống đóng hộp thoại và không ghi nhận thay đổi.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Nhấn “Hủy” sau khi chọn Da khô",
+     "_o": "3.1"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra chưa chọn loại da.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng chọn loại da.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Không chọn loại da nào rồi nhấn “Lưu thay đổi”",
+     "_o": "4.1"
+    }
+   ],
+   "exc": [
+    {
+     "id": "1.5",
+     "dk": "Hệ thống không lưu được kết quả khảo sát nhanh vào hồ sơ lâu dài.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể lưu cập nhật tình trạng da. Vui lòng thử lại.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu khảo sát nhanh",
+     "_o": "1.5"
+    },
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được loại da mới.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể cập nhật loại da.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Loại da hiện tại Da hỗn hợp, chọn mới Da dầu / Hỗn hợp thiên dầu"
+  },
+  "tests": [
+   {
+    "code": "TC-UC12.3-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập, đã có hồ sơ da và đang ở tab Hồ sơ Làn da của trang Tài khoản của tôi.",
+    "du_lieu": "Loại da hiện tại Da hỗn hợp, chọn mới Da dầu / Hỗn hợp thiên dầu",
+    "mong_muon": "Lưu loại da mới vào hồ sơ da đang dùng. Hiển thị thông báo “Đã cập nhật loại da thành công.” và cập nhật thông tin trên giao diện."
+   },
+   {
+    "code": "TC-UC12.3-02",
+    "tinh_huong": "Khách hàng nhấn “Cập nhật nhanh”",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Nhấn “Cập nhật nhanh” thay cho “Cập nhật loại da”",
+    "mong_muon": "Hệ thống mở khảo sát nhanh “Cập nhật da nhanh hôm nay” gồm 4 câu hỏi; thay đổi chỉ được lưu lâu dài vào hồ sơ khi khách hàng xác nhận. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC12.3-03",
+    "tinh_huong": "Khảo sát nhanh chưa trả lời đủ 4 câu hỏi",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Chỉ trả lời 2 trên 4 câu",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng trả lời đủ 4 câu hỏi của khảo sát nhanh.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC12.3-04",
+    "tinh_huong": "Tài khoản chưa có hồ sơ nền cho khảo sát nhanh",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Tài khoản chưa làm Khảo sát đầy đủ",
+    "mong_muon": "Hệ thống báo lỗi “Bạn cần tạo hồ sơ nền bằng Khảo sát đầy đủ trước khi cập nhật nhanh.” Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC12.3-05",
+    "tinh_huong": "Khách hàng chọn lưu lâu dài nhưng chưa xác nhận",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Chọn lưu lâu dài nhưng không tích xác nhận",
+    "mong_muon": "Hệ thống báo lỗi “Bạn cần xác nhận rõ nếu muốn lưu thay đổi vào hồ sơ da lâu dài.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC12.3-06",
+    "tinh_huong": "Khách hàng nhấn “Hủy” trong hộp thoại",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhấn “Hủy” sau khi chọn Da khô",
+    "mong_muon": "Hệ thống đóng hộp thoại và không ghi nhận thay đổi. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC12.3-07",
+    "tinh_huong": "Chưa chọn loại da",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Không chọn loại da nào rồi nhấn “Lưu thay đổi”",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng chọn loại da.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC12.3-08",
+    "tinh_huong": "Hệ thống không lưu được kết quả khảo sát nhanh vào hồ sơ lâu dài",
+    "tien_dieu_kien": "Đã đến bước 1; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi lưu khảo sát nhanh",
+    "mong_muon": "Hệ thống báo lỗi “Không thể lưu cập nhật tình trạng da. Vui lòng thử lại.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC12.3-09",
+    "tinh_huong": "Hệ thống không lưu được loại da mới",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Không thể cập nhật loại da.” Khách hàng quay lại bước 3."
+   }
+  ]
+ },
+ "UC12.4": {
+  "spec": {
+   "code": "UC12.4",
+   "ten": "Đổi mật khẩu",
+   "mota": "Khách hàng đặt mật khẩu mới cho tài khoản đang đăng nhập trong tab Thông tin tài khoản.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập và đang ở tab Thông tin tài khoản của trang Tài khoản của tôi.",
+   "hau": "Mật khẩu mới được băm và lưu cho tài khoản hiện tại.",
+   "main": [
+    [
+     "1. Ở giao diện trang Tài khoản của tôi, chọn tab “Thông tin tài khoản”.",
+     "2. Hiển thị biểu mẫu đổi mật khẩu (Mật khẩu hiện tại, Mật khẩu mới, Xác nhận mật khẩu)."
+    ],
+    [
+     "3. Nhập Mật khẩu mới và Xác nhận mật khẩu. Ô Mật khẩu hiện tại có hướng dẫn “Có thể bỏ trống khi đã đăng nhập”.",
+     ""
+    ],
+    [
+     "4. Nhấn “Đổi mật khẩu”.",
+     "5. Kiểm tra đã nhập đủ thông tin, mật khẩu mới từ 6 ký tự trở lên và hai mật khẩu khớp nhau."
+    ],
+    [
+     "",
+     "6. Băm mật khẩu mới và lưu vào cơ sở dữ liệu."
+    ],
+    [
+     "",
+     "7. Hiển thị “Đổi mật khẩu thành công.” và xóa nội dung các ô của biểu mẫu."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "3.1",
+     "dk": "Khách hàng rời khỏi tab mà không nhấn “Đổi mật khẩu”.",
+     "xl": [
+      "Hệ thống không ghi nhận thay đổi.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Chuyển sang tab Hồ sơ Làn da khi đang nhập",
+     "_o": "3.1"
+    },
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra chưa nhập đủ mật khẩu mới và xác nhận mật khẩu.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng nhập mật khẩu mới và xác nhận mật khẩu.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Mật khẩu mới: Abcd@1234, để trống ô xác nhận",
+     "_o": "4.1"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra mật khẩu mới dưới 6 ký tự.",
+     "xl": [
+      "Hệ thống báo lỗi “Mật khẩu mới phải có ít nhất 6 ký tự.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Mật khẩu mới: 12345",
+     "_o": "4.2"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra hai mật khẩu không khớp nhau.",
+     "xl": [
+      "Hệ thống báo lỗi “Xác nhận mật khẩu không khớp.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Mật khẩu mới: Abcd@1234, xác nhận: Abcd@4321",
+     "_o": "4.3"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được mật khẩu mới.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể đổi mật khẩu.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Mật khẩu mới: Abcd@1234; xác nhận: Abcd@1234"
+  },
+  "tests": [
+   {
+    "code": "TC-UC12.4-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập và đang ở tab Thông tin tài khoản của trang Tài khoản của tôi.",
+    "du_lieu": "Mật khẩu mới: Abcd@1234; xác nhận: Abcd@1234",
+    "mong_muon": "Băm mật khẩu mới và lưu vào cơ sở dữ liệu. Hiển thị “Đổi mật khẩu thành công.” và xóa nội dung các ô của biểu mẫu."
+   },
+   {
+    "code": "TC-UC12.4-02",
+    "tinh_huong": "Khách hàng rời khỏi tab mà không nhấn “Đổi mật khẩu”",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Chuyển sang tab Hồ sơ Làn da khi đang nhập",
+    "mong_muon": "Hệ thống không ghi nhận thay đổi. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC12.4-03",
+    "tinh_huong": "Chưa nhập đủ mật khẩu mới và xác nhận mật khẩu",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Mật khẩu mới: Abcd@1234, để trống ô xác nhận",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng nhập mật khẩu mới và xác nhận mật khẩu.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC12.4-04",
+    "tinh_huong": "Mật khẩu mới dưới 6 ký tự",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Mật khẩu mới: 12345",
+    "mong_muon": "Hệ thống báo lỗi “Mật khẩu mới phải có ít nhất 6 ký tự.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC12.4-05",
+    "tinh_huong": "Hai mật khẩu không khớp nhau",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Mật khẩu mới: Abcd@1234, xác nhận: Abcd@4321",
+    "mong_muon": "Hệ thống báo lỗi “Xác nhận mật khẩu không khớp.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC12.4-06",
+    "tinh_huong": "Hệ thống không lưu được mật khẩu mới",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Không thể đổi mật khẩu.” Khách hàng quay lại bước 3."
+   }
+  ]
+ },
+ "UC13": {
+  "spec": {
+   "code": "UC13",
+   "ten": "Xem gợi ý routine cá nhân hóa",
+   "mota": "Khách hàng xem gợi ý routine cá nhân hóa theo hồ sơ da, chuyển buổi chăm sóc, đọc lý do chọn từng sản phẩm và xem mối liên hệ giữa các hoạt chất.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập, có hồ sơ da hợp lệ và đang ở trang chứa liên kết “Gợi ý routine”.",
+   "hau": "Các bước routine và lý do chọn từng sản phẩm được hiển thị theo hồ sơ da của khách hàng.",
+   "main": [
+    [
+     "1. Chọn “Gợi ý routine” ở đầu trang để mở trang gợi ý cá nhân hóa.",
+     "2. Nạp kết quả theo hồ sơ da của tài khoản và phiên tư vấn tạm thời nếu đang có. Hiển thị tiêu đề routine theo nhu cầu, loại da, số sản phẩm, số lựa chọn khác và ngân sách mỗi sản phẩm khi có dữ liệu."
+    ],
+    [
+     "3. Xem tab “Routine theo bước” và khối “HỒ SƠ DA”.",
+     "4. Mặc định chọn “Buổi sáng”. Hiển thị các bước và thẻ sản phẩm tương ứng. Khối hồ sơ hiển thị loại da, mức nhạy cảm, vấn đề da, thành phần đang loại trừ và ngân sách khi có dữ liệu."
+    ],
+    [
+     "5. Chạm một vấn đề trong mục vấn đề da.",
+     "6. Đánh dấu vấn đề được chọn và lọc các bước của buổi hiện tại. Chạm lại vấn đề đang chọn để bỏ lọc."
+    ],
+    [
+     "7. Chọn “Buổi tối”, hoặc chọn lại “Buổi sáng”.",
+     "8. Đổi tiêu đề sang “Routine buổi tối” hoặc “Routine buổi sáng”, hiển thị thứ tự bước và các thẻ của buổi được chọn."
+    ],
+    [
+     "9. Đọc thẻ sản phẩm tại bước cần xem.",
+     "10. Hiển thị tên, thương hiệu, ảnh, giá, độ phù hợp và hoạt chất khi có dữ liệu. Khối “Vì sao Syna chọn cho bạn” được hiển thị sẵn, gồm Tình trạng, Vấn đề, Giải pháp và nội dung mục tiêu, cảnh báo, cách dùng khi có dữ liệu."
+    ],
+    [
+     "11. Chọn tab “Mối liên hệ hoạt chất” khi tab này xuất hiện.",
+     "12. Hiển thị “Những mối liên hệ cần biết”, các sản phẩm và đường nối hoạt chất, cùng chú giải “Hoạt chất chung”, “Cặp cần lưu ý”. Khách chọn “Routine theo bước” để trở về các thẻ."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra khách hàng chưa có hồ sơ da hợp lệ.",
+     "xl": [
+      "Hệ thống hiển thị phần khám phá sản phẩm chung và nhắc “Hoàn thành khảo sát da để SkinSyntax hiểu làn da của bạn.”",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Tài khoản chưa làm khảo sát da",
+     "_o": "2.1"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra có phiên tư vấn tạm thời.",
+     "xl": [
+      "Hệ thống hiển thị “Đây là phiên tư vấn tạm thời” và chỉ dùng nội dung check-in để tạo routine.",
+      "Khách hàng tiếp tục bước 3."
+     ],
+     "data": "Tài khoản có check-in nhanh hôm nay",
+     "_o": "2.2"
+    },
+    {
+     "id": "2.3",
+     "dk": "Hệ thống kiểm tra kết quả chưa có đủ sản phẩm để tạo routine.",
+     "xl": [
+      "Hệ thống báo “Chưa đủ sản phẩm phù hợp để tạo routine.” và gợi ý cập nhật khảo sát da.",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Hồ sơ da có ngân sách rất thấp, không có sản phẩm phù hợp",
+     "_o": "2.3"
+    },
+    {
+     "id": "8.1",
+     "dk": "Hệ thống kiểm tra buổi được chọn chưa có gợi ý.",
+     "xl": [
+      "Hệ thống hiển thị “Chưa có gợi ý cho buổi tối.”",
+      "Khách hàng tiếp tục bước 7."
+     ],
+     "data": "Dữ liệu gợi ý không có sản phẩm cho buổi tối",
+     "_o": "4.1"
+    },
+    {
+     "id": "10.1",
+     "dk": "Hệ thống kiểm tra thẻ sản phẩm chưa có dữ liệu hoạt chất.",
+     "xl": [
+      "Hệ thống hiển thị “Chưa có dữ liệu hoạt chất.” tại phần hoạt chất của thẻ.",
+      "Khách hàng tiếp tục bước 9."
+     ],
+     "data": "Sản phẩm chưa khai báo hoạt chất",
+     "_o": "6.1"
+    },
+    {
+     "id": "10.2",
+     "dk": "Hệ thống kiểm tra kết quả không có dữ liệu sơ đồ hoạt chất.",
+     "xl": [
+      "Hệ thống không hiển thị tab “Mối liên hệ hoạt chất”.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Routine chỉ gồm sản phẩm không có hoạt chất chung",
+     "_o": "6.2"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.4",
+     "dk": "Hệ thống không nạp được kết quả routine cá nhân hóa.",
+     "xl": [
+      "Hệ thống báo lỗi “Chưa thể tải routine cá nhân hóa.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ gợi ý ngừng hoạt động",
+     "_o": "2.4"
+    }
+   ],
+   "tc_data": "Tài khoản có hồ sơ da: Da dầu, nhạy cảm vừa, vấn đề mụn; chọn buổi tối"
+  },
+  "tests": [
+   {
+    "code": "TC-UC13-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập, có hồ sơ da hợp lệ và đang ở trang chứa liên kết “Gợi ý routine”.",
+    "du_lieu": "Tài khoản có hồ sơ da: Da dầu, nhạy cảm vừa, vấn đề mụn; chọn buổi tối",
+    "mong_muon": "Hiển thị tên, thương hiệu, ảnh, giá, độ phù hợp và hoạt chất khi có dữ liệu. Khối “Vì sao Syna chọn cho bạn” được hiển thị sẵn, gồm Tình trạng, Vấn đề, Giải pháp và nội dung mục tiêu, cảnh báo, cách dùng khi có dữ liệu. Hiển thị “Những mối liên hệ cần biết”, các sản phẩm và đường nối hoạt chất, cùng chú giải “Hoạt chất chung”, “Cặp cần lưu ý”. Khách chọn “Routine theo bước” để trở về các thẻ."
+   },
+   {
+    "code": "TC-UC13-02",
+    "tinh_huong": "Khách hàng chưa có hồ sơ da hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Tài khoản chưa làm khảo sát da",
+    "mong_muon": "Hệ thống hiển thị phần khám phá sản phẩm chung và nhắc “Hoàn thành khảo sát da để SkinSyntax hiểu làn da của bạn.” Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC13-03",
+    "tinh_huong": "Có phiên tư vấn tạm thời",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Tài khoản có check-in nhanh hôm nay",
+    "mong_muon": "Hệ thống hiển thị “Đây là phiên tư vấn tạm thời” và chỉ dùng nội dung check-in để tạo routine. Khách hàng tiếp tục bước 3."
+   },
+   {
+    "code": "TC-UC13-04",
+    "tinh_huong": "Kết quả chưa có đủ sản phẩm để tạo routine",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Hồ sơ da có ngân sách rất thấp, không có sản phẩm phù hợp",
+    "mong_muon": "Hệ thống báo “Chưa đủ sản phẩm phù hợp để tạo routine.” và gợi ý cập nhật khảo sát da. Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC13-05",
+    "tinh_huong": "Buổi được chọn chưa có gợi ý",
+    "tien_dieu_kien": "Đã đến bước 8 của luồng chính.",
+    "du_lieu": "Dữ liệu gợi ý không có sản phẩm cho buổi tối",
+    "mong_muon": "Hệ thống hiển thị “Chưa có gợi ý cho buổi tối.” Khách hàng tiếp tục bước 7."
+   },
+   {
+    "code": "TC-UC13-06",
+    "tinh_huong": "Thẻ sản phẩm chưa có dữ liệu hoạt chất",
+    "tien_dieu_kien": "Đã đến bước 10 của luồng chính.",
+    "du_lieu": "Sản phẩm chưa khai báo hoạt chất",
+    "mong_muon": "Hệ thống hiển thị “Chưa có dữ liệu hoạt chất.” tại phần hoạt chất của thẻ. Khách hàng tiếp tục bước 9."
+   },
+   {
+    "code": "TC-UC13-07",
+    "tinh_huong": "Kết quả không có dữ liệu sơ đồ hoạt chất",
+    "tien_dieu_kien": "Đã đến bước 10 của luồng chính.",
+    "du_lieu": "Routine chỉ gồm sản phẩm không có hoạt chất chung",
+    "mong_muon": "Hệ thống không hiển thị tab “Mối liên hệ hoạt chất”. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC13-08",
+    "tinh_huong": "Hệ thống không nạp được kết quả routine cá nhân hóa",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ gợi ý ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Chưa thể tải routine cá nhân hóa.” Khách hàng quay lại bước 1."
+   }
+  ]
+ },
+ "UC14": {
+  "spec": {
+   "code": "UC14",
+   "ten": "Xây dựng chu trình dưỡng da",
+   "mota": "Khách hàng đổi sản phẩm theo từng bước của routine sáng hoặc tối và thêm cả chu trình vào giỏ hàng.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập và đang ở tab “Routine theo bước” của trang Gợi ý routine đã có chu trình cá nhân hóa.",
+   "hau": "Lựa chọn và tổng giá được cập nhật; các sản phẩm hợp lệ được thêm vào giỏ hàng.",
+   "main": [
+    [
+     "1. Trong trang “Gợi ý routine”, mở “Routine theo bước” và chọn “Buổi sáng” hoặc “Buổi tối”.",
+     "2. Hiển thị các bước, sản phẩm chính và các lựa chọn khác của từng bước nếu có. Thanh cuối trang tổng hợp các sản phẩm đang chọn của chu trình."
+    ],
+    [
+     "3. Tại một bước, chạm thẻ trong nhóm “lựa chọn khác cho bước này”.",
+     "4. Đưa sản phẩm vừa chọn lên thẻ chính của bước đó. Cập nhật tên, ảnh, giá, độ phù hợp, hoạt chất, giải thích và liên kết theo sản phẩm được chọn, khi dữ liệu tương ứng có sẵn. Đưa lựa chọn trước vào danh sách thay thế."
+    ],
+    [
+     "5. Kiểm tra lại các lựa chọn và thanh “Thêm toàn bộ chu trình vào giỏ”.",
+     "6. Cập nhật số sản phẩm và tổng giá chu trình. Giá gốc và mức giảm được hiển thị khi có. Những lựa chọn trùng mã sản phẩm được tổng hợp khi xác định danh sách thêm."
+    ],
+    [
+     "7. Bấm “Thêm vào giỏ” trên thanh “Thêm toàn bộ chu trình vào giỏ”.",
+     "8. Hiển thị tiến trình “Đang thêm {số sản phẩm} sản phẩm vào giỏ”, thêm lần lượt mỗi sản phẩm hợp lệ với số lượng 1 và cập nhật số sản phẩm trên biểu tượng giỏ."
+    ],
+    [
+     "",
+     "9. Khi hoàn tất, hiển thị “Đã thêm {số sản phẩm} sản phẩm vào giỏ hàng.”"
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra bước đang xem không có lựa chọn thay thế.",
+     "xl": [
+      "Hệ thống không hiển thị nhóm lựa chọn khác cho bước đó.",
+      "Khách hàng tiếp tục bước 5."
+     ],
+     "data": "Bước Kem chống nắng chỉ có một sản phẩm",
+     "_o": "2.1"
+    },
+    {
+     "id": "3.1",
+     "dk": "Khách hàng nhấn “Tôi đã có sản phẩm này”.",
+     "xl": [
+      "Hệ thống ghi nhận và báo “Đã ghi nhận sản phẩm bạn đang có; SkinSyntax sẽ không bắt mua lại.”, đồng thời loại sản phẩm khỏi danh sách thêm cả chu trình.",
+      "Khách hàng tiếp tục bước 3."
+     ],
+     "data": "Nhấn “Tôi đã có sản phẩm này” ở bước Sữa rửa mặt",
+     "_o": "3.1"
+    },
+    {
+     "id": "3.2",
+     "dk": "Khách hàng chỉ muốn thêm một sản phẩm.",
+     "xl": [
+      "Hệ thống thêm sản phẩm đang chọn của thẻ vào giỏ với số lượng 1.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Nhấn “Thêm vào giỏ” ngay trên thẻ Serum",
+     "_o": "3.2"
+    },
+    {
+     "id": "8.1",
+     "dk": "Hệ thống kiểm tra danh sách không có sản phẩm hợp lệ để thêm.",
+     "xl": [
+      "Hệ thống báo “Chưa có sản phẩm hợp lệ để thêm vào giỏ.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Mọi sản phẩm của chu trình đều hết hàng",
+     "_o": "6.1"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.3",
+     "dk": "Hệ thống không lưu được lựa chọn “Tôi đã có sản phẩm này”.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể lưu lựa chọn.”",
+      "Khách hàng quay lại bước 3."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động khi ghi nhận",
+     "_o": "3.3"
+    },
+    {
+     "id": "8.2",
+     "dk": "Hệ thống không thêm được một sản phẩm giữa chu trình.",
+     "xl": [
+      "Hệ thống dừng các yêu cầu còn lại và báo “Đã thêm {số đã thêm}/{tổng số} sản phẩm.” kèm chi tiết lỗi.",
+      "Khách hàng kiểm tra giỏ hàng rồi quay lại bước 7."
+     ],
+     "data": "Sản phẩm thứ 3 của chu trình hết hàng giữa lúc thêm",
+     "_o": "6.2"
+    }
+   ],
+   "tc_data": "Chọn Buổi sáng, đổi sản phẩm bước Serum, chu trình 4 sản phẩm còn hàng"
+  },
+  "tests": [
+   {
+    "code": "TC-UC14-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập và đang ở tab “Routine theo bước” của trang Gợi ý routine đã có chu trình cá nhân hóa.",
+    "du_lieu": "Chọn Buổi sáng, đổi sản phẩm bước Serum, chu trình 4 sản phẩm còn hàng",
+    "mong_muon": "Hiển thị tiến trình “Đang thêm {số sản phẩm} sản phẩm vào giỏ”, thêm lần lượt mỗi sản phẩm hợp lệ với số lượng 1 và cập nhật số sản phẩm trên biểu tượng giỏ. Khi hoàn tất, hiển thị “Đã thêm {số sản phẩm} sản phẩm vào giỏ hàng.”"
+   },
+   {
+    "code": "TC-UC14-02",
+    "tinh_huong": "Bước đang xem không có lựa chọn thay thế",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Bước Kem chống nắng chỉ có một sản phẩm",
+    "mong_muon": "Hệ thống không hiển thị nhóm lựa chọn khác cho bước đó. Khách hàng tiếp tục bước 5."
+   },
+   {
+    "code": "TC-UC14-03",
+    "tinh_huong": "Khách hàng nhấn “Tôi đã có sản phẩm này”",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhấn “Tôi đã có sản phẩm này” ở bước Sữa rửa mặt",
+    "mong_muon": "Hệ thống ghi nhận và báo “Đã ghi nhận sản phẩm bạn đang có; SkinSyntax sẽ không bắt mua lại.”, đồng thời loại sản phẩm khỏi danh sách thêm cả chu trình. Khách hàng tiếp tục bước 3."
+   },
+   {
+    "code": "TC-UC14-04",
+    "tinh_huong": "Khách hàng chỉ muốn thêm một sản phẩm",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Nhấn “Thêm vào giỏ” ngay trên thẻ Serum",
+    "mong_muon": "Hệ thống thêm sản phẩm đang chọn của thẻ vào giỏ với số lượng 1. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC14-05",
+    "tinh_huong": "Danh sách không có sản phẩm hợp lệ để thêm",
+    "tien_dieu_kien": "Đã đến bước 8 của luồng chính.",
+    "du_lieu": "Mọi sản phẩm của chu trình đều hết hàng",
+    "mong_muon": "Hệ thống báo “Chưa có sản phẩm hợp lệ để thêm vào giỏ.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC14-06",
+    "tinh_huong": "Hệ thống không lưu được lựa chọn “Tôi đã có sản phẩm này”",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động khi ghi nhận",
+    "mong_muon": "Hệ thống báo lỗi “Không thể lưu lựa chọn.” Khách hàng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC14-07",
+    "tinh_huong": "Hệ thống không thêm được một sản phẩm giữa chu trình",
+    "tien_dieu_kien": "Đã đến bước 8; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Sản phẩm thứ 3 của chu trình hết hàng giữa lúc thêm",
+    "mong_muon": "Hệ thống dừng các yêu cầu còn lại và báo “Đã thêm {số đã thêm}/{tổng số} sản phẩm.” kèm chi tiết lỗi. Khách hàng kiểm tra giỏ hàng rồi quay lại bước 7."
+   }
+  ]
+ },
+ "UC15.1": {
+  "spec": {
+   "code": "UC15.1",
+   "ten": "Thêm sản phẩm yêu thích",
+   "mota": "Khách hàng lưu một sản phẩm vào danh sách yêu thích bằng biểu tượng trái tim trên thẻ sản phẩm.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập, sản phẩm đang được hiển thị và khách hàng đang ở trang chủ, Cửa hàng hoặc trang chi tiết sản phẩm.",
+   "hau": "Sản phẩm được thêm vào danh sách yêu thích của tài khoản và xuất hiện ở trang Sản phẩm yêu thích.",
+   "main": [
+    [
+     "1. Ở giao diện trang có thẻ sản phẩm, nhấn biểu tượng trái tim ở sản phẩm chưa được lưu.",
+     "2. Kiểm tra đăng nhập, mã sản phẩm và sản phẩm còn hiển thị."
+    ],
+    [
+     "",
+     "3. Thêm sản phẩm vào danh sách yêu thích của tài khoản."
+    ],
+    [
+     "",
+     "4. Hiển thị thông báo “Đã lưu vào yêu thích.” và đổi trạng thái biểu tượng."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra khách chưa đăng nhập.",
+     "xl": [
+      "Hệ thống báo “Đăng nhập để lưu sản phẩm yêu thích.” và không thay đổi danh sách.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Thao tác khi đã hết hạn đăng nhập"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra mã sản phẩm bị thiếu hoặc quá dài.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã sản phẩm không hợp lệ.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Mã sản phẩm để trống"
+    },
+    {
+     "id": "2.3",
+     "dk": "Hệ thống kiểm tra sản phẩm không còn hiển thị.",
+     "xl": [
+      "Hệ thống báo “Sản phẩm không còn hiển thị.” và không thay đổi danh sách.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Sản phẩm đã bị quản trị viên ẩn"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.1",
+     "dk": "Hệ thống không lưu được thay đổi.",
+     "xl": [
+      "Hệ thống báo lỗi “Chưa thể cập nhật yêu thích. Vui lòng thử lại.” và giữ trạng thái trước thao tác.",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Sản phẩm Serum B5 đang hiển thị, chưa nằm trong yêu thích"
+  },
+  "tests": [
+   {
+    "code": "TC-UC15.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập, sản phẩm đang được hiển thị và khách hàng đang ở trang chủ, Cửa hàng hoặc trang chi tiết sản phẩm.",
+    "du_lieu": "Sản phẩm Serum B5 đang hiển thị, chưa nằm trong yêu thích",
+    "mong_muon": "Thêm sản phẩm vào danh sách yêu thích của tài khoản. Hiển thị thông báo “Đã lưu vào yêu thích.” và đổi trạng thái biểu tượng."
+   },
+   {
+    "code": "TC-UC15.1-02",
+    "tinh_huong": "Khách chưa đăng nhập",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Thao tác khi đã hết hạn đăng nhập",
+    "mong_muon": "Hệ thống báo “Đăng nhập để lưu sản phẩm yêu thích.” và không thay đổi danh sách. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC15.1-03",
+    "tinh_huong": "Mã sản phẩm bị thiếu hoặc quá dài",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Mã sản phẩm để trống",
+    "mong_muon": "Hệ thống báo lỗi “Mã sản phẩm không hợp lệ.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC15.1-04",
+    "tinh_huong": "Sản phẩm không còn hiển thị",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Sản phẩm đã bị quản trị viên ẩn",
+    "mong_muon": "Hệ thống báo “Sản phẩm không còn hiển thị.” và không thay đổi danh sách. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC15.1-05",
+    "tinh_huong": "Hệ thống không lưu được thay đổi",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Chưa thể cập nhật yêu thích. Vui lòng thử lại.” và giữ trạng thái trước thao tác. Khách hàng quay lại bước 1."
+   }
+  ]
+ },
+ "UC15.2": {
+  "spec": {
+   "code": "UC15.2",
+   "ten": "Bỏ sản phẩm yêu thích",
+   "mota": "Khách hàng bỏ một sản phẩm khỏi danh sách yêu thích.",
+   "actor": "Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Khách hàng đã đăng nhập, sản phẩm đang nằm trong danh sách yêu thích và khách hàng đang ở trang Sản phẩm yêu thích.",
+   "hau": "Sản phẩm không còn nằm trong danh sách yêu thích của tài khoản.",
+   "main": [
+    [
+     "1. Ở giao diện trang Sản phẩm yêu thích, nhấn biểu tượng trái tim ở sản phẩm cần bỏ lưu.",
+     "2. Kiểm tra đăng nhập và mã sản phẩm."
+    ],
+    [
+     "",
+     "3. Xóa sản phẩm khỏi danh sách yêu thích của tài khoản."
+    ],
+    [
+     "",
+     "4. Hiển thị thông báo “Đã bỏ khỏi yêu thích.” và cập nhật danh sách."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Khách hàng chỉ xem sản phẩm và không nhấn biểu tượng trái tim.",
+     "xl": [
+      "Hệ thống giữ nguyên danh sách yêu thích.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Chỉ cuộn xem danh sách"
+    },
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra mã sản phẩm bị thiếu hoặc quá dài.",
+     "xl": [
+      "Hệ thống báo lỗi “Mã sản phẩm không hợp lệ.”",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Mã sản phẩm để trống"
+    },
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra sản phẩm không còn hiển thị.",
+     "xl": [
+      "Hệ thống báo “Sản phẩm không còn hiển thị.” và thao tác bỏ lưu chưa thành công.",
+      "Khách hàng kết thúc use case."
+     ],
+     "data": "Sản phẩm đã bị quản trị viên ẩn"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.1",
+     "dk": "Hệ thống không lưu được thay đổi.",
+     "xl": [
+      "Hệ thống báo lỗi “Chưa thể cập nhật yêu thích. Vui lòng thử lại.” và giữ trạng thái trước thao tác.",
+      "Khách hàng quay lại bước 1."
+     ],
+     "data": "Giả lập cơ sở dữ liệu ngừng hoạt động"
+    }
+   ],
+   "tc_data": "Sản phẩm Serum B5 đang nằm trong danh sách yêu thích"
+  },
+  "tests": [
+   {
+    "code": "TC-UC15.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Khách hàng đã đăng nhập, sản phẩm đang nằm trong danh sách yêu thích và khách hàng đang ở trang Sản phẩm yêu thích.",
+    "du_lieu": "Sản phẩm Serum B5 đang nằm trong danh sách yêu thích",
+    "mong_muon": "Xóa sản phẩm khỏi danh sách yêu thích của tài khoản. Hiển thị thông báo “Đã bỏ khỏi yêu thích.” và cập nhật danh sách."
+   },
+   {
+    "code": "TC-UC15.2-02",
+    "tinh_huong": "Khách hàng chỉ xem sản phẩm và không nhấn biểu tượng trái tim",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Chỉ cuộn xem danh sách",
+    "mong_muon": "Hệ thống giữ nguyên danh sách yêu thích. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC15.2-03",
+    "tinh_huong": "Mã sản phẩm bị thiếu hoặc quá dài",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Mã sản phẩm để trống",
+    "mong_muon": "Hệ thống báo lỗi “Mã sản phẩm không hợp lệ.” Khách hàng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC15.2-04",
+    "tinh_huong": "Sản phẩm không còn hiển thị",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Sản phẩm đã bị quản trị viên ẩn",
+    "mong_muon": "Hệ thống báo “Sản phẩm không còn hiển thị.” và thao tác bỏ lưu chưa thành công. Khách hàng kết thúc use case."
+   },
+   {
+    "code": "TC-UC15.2-05",
+    "tinh_huong": "Hệ thống không lưu được thay đổi",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập cơ sở dữ liệu ngừng hoạt động",
+    "mong_muon": "Hệ thống báo lỗi “Chưa thể cập nhật yêu thích. Vui lòng thử lại.” và giữ trạng thái trước thao tác. Khách hàng quay lại bước 1."
+   }
+  ]
+ },
+ "UC16.1": {
+  "spec": {
+   "code": "UC16.1",
+   "ten": "Thêm sản phẩm vào giỏ",
+   "mota": "Khách vãng lai hoặc khách hàng thêm một sản phẩm với số lượng chọn vào giỏ hàng; việc đăng nhập chỉ bắt buộc khi thanh toán.",
+   "actor": "Khách vãng lai, Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Sản phẩm đang được hiển thị và còn hàng; người dùng đang ở trang chi tiết hoặc danh sách sản phẩm.",
+   "hau": "Sản phẩm được thêm vào giỏ hàng và số lượng trong giỏ được cập nhật.",
+   "main": [
+    [
+     "1. Ở giao diện chi tiết sản phẩm, chọn sản phẩm cần mua.",
+     "2. Hiển thị giá, tình trạng tồn kho và số lượng mặc định."
+    ],
+    [
+     "3. Chọn số lượng cần mua.",
+     ""
+    ],
+    [
+     "4. Nhấn “Thêm vào giỏ hàng”.",
+     "5. Kiểm tra sản phẩm tồn tại, đang hiển thị và số lượng so với tồn kho (cộng cả số lượng đã có trong giỏ)."
+    ],
+    [
+     "",
+     "6. Cộng số lượng vào giỏ hàng của phiên và ghi nhận sự kiện thêm giỏ."
+    ],
+    [
+     "",
+     "7. Hiển thị thông báo “Đã thêm sản phẩm vào giỏ hàng” và cập nhật số lượng trên biểu tượng giỏ."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra không tìm thấy sản phẩm.",
+     "xl": [
+      "Hệ thống báo lỗi “Không tìm thấy sản phẩm.”",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Mã sản phẩm không tồn tại",
+     "_o": "4.1"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra sản phẩm đã hết hàng.",
+     "xl": [
+      "Hệ thống báo lỗi “Sản phẩm hiện đã tạm hết hàng.”",
+      "Người dùng quay lại bước 3."
+     ],
+     "data": "Sản phẩm có tồn kho 0",
+     "_o": "4.2"
+    },
+    {
+     "id": "5.3",
+     "dk": "Hệ thống kiểm tra số lượng cộng với giỏ vượt tồn kho.",
+     "xl": [
+      "Hệ thống báo lỗi “Số lượng vượt quá tồn kho hiện có.”",
+      "Người dùng quay lại bước 3."
+     ],
+     "data": "Tồn kho 5, giỏ đã có 3, chọn thêm 4",
+     "_o": "4.3"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không thêm được sản phẩm vào giỏ.",
+     "xl": [
+      "Hệ thống báo không thể thêm sản phẩm kèm lý do lỗi.",
+      "Người dùng quay lại bước 3."
+     ],
+     "data": "Giả lập lỗi lưu giỏ hàng",
+     "_o": "5.1"
+    }
+   ],
+   "tc_data": "Sản phẩm Serum B5, tồn kho 20, chọn số lượng 2"
+  },
+  "tests": [
+   {
+    "code": "TC-UC16.1-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Sản phẩm đang được hiển thị và còn hàng; người dùng đang ở trang chi tiết hoặc danh sách sản phẩm.",
+    "du_lieu": "Sản phẩm Serum B5, tồn kho 20, chọn số lượng 2",
+    "mong_muon": "Cộng số lượng vào giỏ hàng của phiên và ghi nhận sự kiện thêm giỏ. Hiển thị thông báo “Đã thêm sản phẩm vào giỏ hàng” và cập nhật số lượng trên biểu tượng giỏ."
+   },
+   {
+    "code": "TC-UC16.1-02",
+    "tinh_huong": "Không tìm thấy sản phẩm",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Mã sản phẩm không tồn tại",
+    "mong_muon": "Hệ thống báo lỗi “Không tìm thấy sản phẩm.” Người dùng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC16.1-03",
+    "tinh_huong": "Sản phẩm đã hết hàng",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Sản phẩm có tồn kho 0",
+    "mong_muon": "Hệ thống báo lỗi “Sản phẩm hiện đã tạm hết hàng.” Người dùng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC16.1-04",
+    "tinh_huong": "Số lượng cộng với giỏ vượt tồn kho",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Tồn kho 5, giỏ đã có 3, chọn thêm 4",
+    "mong_muon": "Hệ thống báo lỗi “Số lượng vượt quá tồn kho hiện có.” Người dùng quay lại bước 3."
+   },
+   {
+    "code": "TC-UC16.1-05",
+    "tinh_huong": "Hệ thống không thêm được sản phẩm vào giỏ",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập lỗi lưu giỏ hàng",
+    "mong_muon": "Hệ thống báo không thể thêm sản phẩm kèm lý do lỗi. Người dùng quay lại bước 3."
+   }
+  ]
+ },
+ "UC16.2": {
+  "spec": {
+   "code": "UC16.2",
+   "ten": "Cập nhật số lượng trong giỏ",
+   "mota": "Người dùng tăng, giảm hoặc nhập số lượng của một sản phẩm đang có trong giỏ; thành tiền và tổng tiền được tính lại.",
+   "actor": "Khách vãng lai, Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Giỏ hàng có sản phẩm cần cập nhật và người dùng đang ở trang Giỏ hàng.",
+   "hau": "Số lượng và tổng tiền của giỏ hàng được cập nhật.",
+   "main": [
+    [
+     "1. Ở giao diện trang Giỏ hàng, nhấn nút tăng hoặc giảm ở ô số lượng của sản phẩm cần thay đổi.",
+     "2. Hiển thị số lượng hiện tại của sản phẩm trong giỏ."
+    ],
+    [
+     "3. Chọn hoặc nhập số lượng mới.",
+     ""
+    ],
+    [
+     "4. Xác nhận số lượng mới (nhấn nút tăng giảm hoặc nhập xong số lượng).",
+     "5. Kiểm tra số lượng tối thiểu là 1 và không vượt tồn kho."
+    ],
+    [
+     "",
+     "6. Lưu số lượng mới vào giỏ hàng của phiên và tính lại giá, kể cả giá ưu đãi live nếu có."
+    ],
+    [
+     "",
+     "7. Cập nhật thành tiền và tổng tiền ngay trên giỏ hàng."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "5.1",
+     "dk": "Hệ thống kiểm tra số lượng nhập nhỏ hơn 1.",
+     "xl": [
+      "Hệ thống giữ số lượng tối thiểu là 1.",
+      "Người dùng tiếp tục bước 6."
+     ],
+     "data": "Số lượng nhập: 0",
+     "_o": "2.1"
+    },
+    {
+     "id": "5.2",
+     "dk": "Hệ thống kiểm tra số lượng vượt tồn kho hoặc sản phẩm không còn bán.",
+     "xl": [
+      "Hệ thống đưa số lượng về mức tồn kho còn lại hoặc loại sản phẩm không còn bán khỏi giỏ.",
+      "Người dùng tiếp tục bước 6."
+     ],
+     "data": "Tồn kho 5, nhập số lượng 9",
+     "_o": "2.2"
+    }
+   ],
+   "exc": [
+    {
+     "id": "6.1",
+     "dk": "Hệ thống không lưu được số lượng mới.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể cập nhật số lượng lúc này. Vui lòng thử lại.”",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Giả lập mất kết nối khi lưu giỏ",
+     "_o": "3.1"
+    }
+   ],
+   "tc_data": "Sản phẩm Serum B5 trong giỏ, đổi số lượng từ 1 lên 3, tồn kho 20"
+  },
+  "tests": [
+   {
+    "code": "TC-UC16.2-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Giỏ hàng có sản phẩm cần cập nhật và người dùng đang ở trang Giỏ hàng.",
+    "du_lieu": "Sản phẩm Serum B5 trong giỏ, đổi số lượng từ 1 lên 3, tồn kho 20",
+    "mong_muon": "Lưu số lượng mới vào giỏ hàng của phiên và tính lại giá, kể cả giá ưu đãi live nếu có. Cập nhật thành tiền và tổng tiền ngay trên giỏ hàng."
+   },
+   {
+    "code": "TC-UC16.2-02",
+    "tinh_huong": "Số lượng nhập nhỏ hơn 1",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Số lượng nhập: 0",
+    "mong_muon": "Hệ thống giữ số lượng tối thiểu là 1. Người dùng tiếp tục bước 6."
+   },
+   {
+    "code": "TC-UC16.2-03",
+    "tinh_huong": "Số lượng vượt tồn kho hoặc sản phẩm không còn bán",
+    "tien_dieu_kien": "Đã đến bước 5 của luồng chính.",
+    "du_lieu": "Tồn kho 5, nhập số lượng 9",
+    "mong_muon": "Hệ thống đưa số lượng về mức tồn kho còn lại hoặc loại sản phẩm không còn bán khỏi giỏ. Người dùng tiếp tục bước 6."
+   },
+   {
+    "code": "TC-UC16.2-04",
+    "tinh_huong": "Hệ thống không lưu được số lượng mới",
+    "tien_dieu_kien": "Đã đến bước 6; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối khi lưu giỏ",
+    "mong_muon": "Hệ thống báo lỗi “Không thể cập nhật số lượng lúc này. Vui lòng thử lại.” Người dùng quay lại bước 1."
+   }
+  ]
+ },
+ "UC16.3": {
+  "spec": {
+   "code": "UC16.3",
+   "ten": "Xóa sản phẩm khỏi giỏ",
+   "mota": "Người dùng bỏ một sản phẩm khỏi giỏ hàng bằng nút xóa trên dòng sản phẩm, hoặc xóa toàn bộ giỏ bằng “Xóa tất cả”.",
+   "actor": "Khách vãng lai, Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Giỏ hàng có sản phẩm cần xóa và người dùng đang ở trang Giỏ hàng.",
+   "hau": "Sản phẩm được bỏ khỏi giỏ hàng và tổng tiền được tính lại.",
+   "main": [
+    [
+     "1. Ở giao diện trang Giỏ hàng, nhấn nút “Xóa sản phẩm” ở dòng sản phẩm cần bỏ.",
+     "2. Xác định dòng sản phẩm được chọn trong giỏ hàng của phiên."
+    ],
+    [
+     "",
+     "3. Xóa sản phẩm khỏi giỏ hàng và bỏ ưu đãi live gắn với sản phẩm nếu có."
+    ],
+    [
+     "",
+     "4. Ghi nhận sự kiện bỏ sản phẩm khỏi giỏ."
+    ],
+    [
+     "",
+     "5. Tính lại tổng tiền của giỏ hàng."
+    ],
+    [
+     "",
+     "6. Cập nhật giao diện giỏ hàng và hiển thị “Giỏ hàng đang trống” nếu không còn sản phẩm nào."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "1.1",
+     "dk": "Người dùng nhấn “Xóa tất cả”.",
+     "xl": [
+      "Hệ thống mở khung xác nhận; sau khi người dùng nhấn “Xác nhận xóa tất cả”, toàn bộ sản phẩm và ưu đãi live trong giỏ bị xóa.",
+      "Người dùng kết thúc use case."
+     ],
+     "data": "Nhấn “Xóa tất cả” rồi “Xác nhận xóa tất cả”",
+     "_o": "1.1"
+    },
+    {
+     "id": "1.2",
+     "dk": "Người dùng hủy xác nhận xóa tất cả.",
+     "xl": [
+      "Hệ thống đóng khung xác nhận và giữ nguyên giỏ hàng.",
+      "Người dùng kết thúc use case."
+     ],
+     "data": "Nhấn “Xóa tất cả” rồi đóng khung xác nhận",
+     "_o": "1.2"
+    }
+   ],
+   "exc": [
+    {
+     "id": "3.1",
+     "dk": "Hệ thống không xóa được dòng sản phẩm.",
+     "xl": [
+      "Hệ thống báo lỗi “Không thể xóa sản phẩm lúc này. Vui lòng thử lại.” và giữ nguyên giỏ hàng.",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Giả lập mất kết nối khi xóa",
+     "_o": "3.1"
+    },
+    {
+     "id": "3.2",
+     "dk": "Hệ thống từ chối yêu cầu xóa tất cả do biểu mẫu không còn hợp lệ.",
+     "xl": [
+      "Hệ thống báo lỗi “Vui lòng tải lại trang giỏ hàng rồi thử lại.”",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Để trang giỏ hàng mở quá lâu rồi mới xác nhận xóa tất cả",
+     "_o": "3.2"
+    }
+   ],
+   "tc_data": "Giỏ có 2 sản phẩm, xóa dòng Serum B5"
+  },
+  "tests": [
+   {
+    "code": "TC-UC16.3-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Giỏ hàng có sản phẩm cần xóa và người dùng đang ở trang Giỏ hàng.",
+    "du_lieu": "Giỏ có 2 sản phẩm, xóa dòng Serum B5",
+    "mong_muon": "Tính lại tổng tiền của giỏ hàng. Cập nhật giao diện giỏ hàng và hiển thị “Giỏ hàng đang trống” nếu không còn sản phẩm nào."
+   },
+   {
+    "code": "TC-UC16.3-02",
+    "tinh_huong": "Người dùng nhấn “Xóa tất cả”",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Nhấn “Xóa tất cả” rồi “Xác nhận xóa tất cả”",
+    "mong_muon": "Hệ thống mở khung xác nhận; sau khi người dùng nhấn “Xác nhận xóa tất cả”, toàn bộ sản phẩm và ưu đãi live trong giỏ bị xóa. Người dùng kết thúc use case."
+   },
+   {
+    "code": "TC-UC16.3-03",
+    "tinh_huong": "Người dùng hủy xác nhận xóa tất cả",
+    "tien_dieu_kien": "Đã đến bước 1 của luồng chính.",
+    "du_lieu": "Nhấn “Xóa tất cả” rồi đóng khung xác nhận",
+    "mong_muon": "Hệ thống đóng khung xác nhận và giữ nguyên giỏ hàng. Người dùng kết thúc use case."
+   },
+   {
+    "code": "TC-UC16.3-04",
+    "tinh_huong": "Hệ thống không xóa được dòng sản phẩm",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập mất kết nối khi xóa",
+    "mong_muon": "Hệ thống báo lỗi “Không thể xóa sản phẩm lúc này. Vui lòng thử lại.” và giữ nguyên giỏ hàng. Người dùng quay lại bước 1."
+   },
+   {
+    "code": "TC-UC16.3-05",
+    "tinh_huong": "Hệ thống từ chối yêu cầu xóa tất cả do biểu mẫu không còn hợp lệ",
+    "tien_dieu_kien": "Đã đến bước 3; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Để trang giỏ hàng mở quá lâu rồi mới xác nhận xóa tất cả",
+    "mong_muon": "Hệ thống báo lỗi “Vui lòng tải lại trang giỏ hàng rồi thử lại.” Người dùng quay lại bước 1."
+   }
+  ]
+ },
+ "UC16.4": {
+  "spec": {
+   "code": "UC16.4",
+   "ten": "Kiểm tra xung đột thành phần",
+   "mota": "Mỗi khi giỏ hàng được mở hoặc thay đổi, hệ thống tự phân tích các sản phẩm trong giỏ để tìm cặp hoạt chất cần lưu ý khi dùng chung và hiển thị cảnh báo kèm hướng dẫn tách buổi dùng.",
+   "actor": "Khách vãng lai, Khách hàng",
+   "actor_phu": "Không",
+   "tien": "Giỏ hàng có ít nhất một sản phẩm, dịch vụ phân tích giỏ hàng đang được bật và người dùng đang ở trang Giỏ hàng.",
+   "hau": "Khối cảnh báo hoạt chất được hiển thị khi phát hiện cặp cần lưu ý; không chặn thanh toán và không làm thay đổi giỏ hàng.",
+   "main": [
+    [
+     "1. Mở trang Giỏ hàng hoặc thay đổi giỏ (thêm sản phẩm, đổi số lượng, xóa sản phẩm).",
+     "2. Tự gửi danh sách sản phẩm trong giỏ, kèm hồ sơ da nếu có, đến dịch vụ phân tích giỏ hàng."
+    ],
+    [
+     "",
+     "3. Đối chiếu hoạt chất và hiển thị khối “Lưu ý khi dùng chung hoạt chất” (cặp sản phẩm, mức cảnh báo, lời khuyên, cách tách buổi dùng) cùng khối “Hoàn thiện routine của bạn”."
+    ]
+   ],
+   "alt": [
+    {
+     "id": "2.1",
+     "dk": "Hệ thống kiểm tra giỏ hàng trống.",
+     "xl": [
+      "Hệ thống không gọi dịch vụ phân tích và không hiển thị khối nào.",
+      "Người dùng kết thúc use case."
+     ],
+     "data": "Giỏ hàng không có sản phẩm",
+     "_o": "2.1"
+    },
+    {
+     "id": "3.1",
+     "dk": "Hệ thống kiểm tra không có cặp hoạt chất cần lưu ý và routine không còn bước thiếu.",
+     "xl": [
+      "Hệ thống không hiển thị khối cảnh báo.",
+      "Người dùng kết thúc use case."
+     ],
+     "data": "Giỏ chỉ có một sản phẩm sữa rửa mặt",
+     "_o": "4.1"
+    },
+    {
+     "id": "3.2",
+     "dk": "Người dùng mở sản phẩm trong cặp cảnh báo hoặc thêm sản phẩm gợi ý còn thiếu vào giỏ.",
+     "xl": [
+      "Hệ thống mở trang chi tiết hoặc cập nhật giỏ rồi phân tích lại.",
+      "Người dùng quay lại bước 2."
+     ],
+     "data": "Thêm sản phẩm kem chống nắng gợi ý vào giỏ",
+     "_o": "4.2"
+    }
+   ],
+   "exc": [
+    {
+     "id": "2.2",
+     "dk": "Hệ thống kiểm tra dịch vụ phân tích không phản hồi, quá tải hoặc bị tắt.",
+     "xl": [
+      "Hệ thống ẩn khối phân tích; giỏ hàng và thanh toán vẫn dùng bình thường.",
+      "Người dùng quay lại bước 1."
+     ],
+     "data": "Giả lập dịch vụ phân tích giỏ hàng ngừng hoạt động",
+     "_o": "2.2"
+    }
+   ],
+   "tc_data": "Giỏ có serum Retinol và serum AHA, tài khoản có hồ sơ da nhạy cảm"
+  },
+  "tests": [
+   {
+    "code": "TC-UC16.4-01",
+    "tinh_huong": "Thực hiện luồng chính",
+    "tien_dieu_kien": "Giỏ hàng có ít nhất một sản phẩm, dịch vụ phân tích giỏ hàng đang được bật và người dùng đang ở trang Giỏ hàng.",
+    "du_lieu": "Giỏ có serum Retinol và serum AHA, tài khoản có hồ sơ da nhạy cảm",
+    "mong_muon": "Tự gửi danh sách sản phẩm trong giỏ, kèm hồ sơ da nếu có, đến dịch vụ phân tích giỏ hàng. Đối chiếu hoạt chất và hiển thị khối “Lưu ý khi dùng chung hoạt chất” (cặp sản phẩm, mức cảnh báo, lời khuyên, cách tách buổi dùng) cùng khối “Hoàn thiện routine của bạn”."
+   },
+   {
+    "code": "TC-UC16.4-02",
+    "tinh_huong": "Giỏ hàng trống",
+    "tien_dieu_kien": "Đã đến bước 2 của luồng chính.",
+    "du_lieu": "Giỏ hàng không có sản phẩm",
+    "mong_muon": "Hệ thống không gọi dịch vụ phân tích và không hiển thị khối nào. Người dùng kết thúc use case."
+   },
+   {
+    "code": "TC-UC16.4-03",
+    "tinh_huong": "Không có cặp hoạt chất cần lưu ý và routine không còn bước thiếu",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Giỏ chỉ có một sản phẩm sữa rửa mặt",
+    "mong_muon": "Hệ thống không hiển thị khối cảnh báo. Người dùng kết thúc use case."
+   },
+   {
+    "code": "TC-UC16.4-04",
+    "tinh_huong": "Người dùng mở sản phẩm trong cặp cảnh báo hoặc thêm sản phẩm gợi ý còn thiếu vào giỏ",
+    "tien_dieu_kien": "Đã đến bước 3 của luồng chính.",
+    "du_lieu": "Thêm sản phẩm kem chống nắng gợi ý vào giỏ",
+    "mong_muon": "Hệ thống mở trang chi tiết hoặc cập nhật giỏ rồi phân tích lại. Người dùng quay lại bước 2."
+   },
+   {
+    "code": "TC-UC16.4-05",
+    "tinh_huong": "Dịch vụ phân tích không phản hồi, quá tải hoặc bị tắt",
+    "tien_dieu_kien": "Đã đến bước 2; mô phỏng lỗi trong môi trường kiểm thử.",
+    "du_lieu": "Giả lập dịch vụ phân tích giỏ hàng ngừng hoạt động",
+    "mong_muon": "Hệ thống ẩn khối phân tích; giỏ hàng và thanh toán vẫn dùng bình thường. Người dùng quay lại bước 1."
+   }
+  ]
+ }
+}

@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="1008" font-family="Arial">
+<rect width="100%" height="100%" fill="white"/>
+<polyline points="352.0,79.0 306.0,79.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="342.0" y="75.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<text x="316.0" y="94.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="497.0,636.0 497.0,601.0 329.0,601.0 329.0,131.0 416.0,131.0 416.0,108.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="501.0" y="630.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="420.0" y="122.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="688.0,665.0 642.0,665.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="678.0" y="661.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="652.0" y="680.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="878.0,636.0 878.0,601.0 665.0,601.0 665.0,167.0 833.0,167.0 833.0,108.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="882.0" y="630.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="837.0" y="122.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="452.0,190.0 452.0,131.0 470.0,131.0 470.0,108.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="456.0" y="184.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="474.0" y="122.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="542.0,190.0 542.0,143.0 765.5,143.0 765.5,108.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="546.0" y="184.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="769.5" y="122.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="497.0,578.0 497.0,613.0 788.0,613.0 788.0,636.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="501.0" y="592.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<text x="792.0" y="630.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="788.0,190.0 788.0,131.0 524.0,131.0 524.0,108.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="792.0" y="184.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="528.0" y="122.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="878.0,190.0 878.0,131.0 900.5,131.0 900.5,108.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="882.0" y="184.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="904.5" y="122.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="1124.0,190.0 1124.0,155.0 578.0,155.0 578.0,108.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="1128.0" y="184.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="582.0" y="122.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="1214.0,190.0 1214.0,131.0 1169.0,131.0 1169.0,108.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="1218.0" y="184.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="1173.0" y="122.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="306.0,665.0 352.0,665.0" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="316.0" y="661.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="342.0" y="680.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="161.0,190.0 161.0,131.0 161.0,131.0 161.0,108.0" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="165.0" y="184.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="165.0" y="122.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<rect x="16" y="50.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="80.0" x2="306" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">nguoidung</text>
+<text x="23" y="97.9" font-size="14.5">id (PK)</text><text x="299" y="97.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<rect x="352" y="50.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="80.0" x2="642" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">khach_hang</text>
+<text x="359" y="97.9" font-size="14.5">ma_kh (PK)</text><text x="635" y="97.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<rect x="688" y="50.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="688" y1="80.0" x2="978" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="833.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">san_pham</text>
+<text x="695" y="97.9" font-size="14.5">ma_san_pham (PK)</text><text x="971" y="97.9" font-size="13.0" fill="#555" text-anchor="end">Int64</text>
+<rect x="1024" y="50.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="1024" y1="80.0" x2="1314" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="1169.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">nhan_vien</text>
+<text x="1031" y="97.9" font-size="14.5">ma_nv (PK)</text><text x="1307" y="97.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<rect x="16" y="190.0" width="290" height="256" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="220.0" x2="306" y2="220.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="210.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">feature_feedback</text>
+<text x="23" y="237.9" font-size="14.5">_id (PK)</text><text x="299" y="237.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="259.9" font-size="14.5">participant (FK)</text><text x="299" y="259.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="281.9" font-size="14.5">template_id</text><text x="299" y="281.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="303.9" font-size="14.5">feature</text><text x="299" y="303.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="325.9" font-size="14.5">role</text><text x="299" y="325.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="347.9" font-size="14.5">interaction_id</text><text x="299" y="347.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="369.9" font-size="14.5">answers</text><text x="299" y="369.9" font-size="13.0" fill="#555" text-anchor="end">Array</text>
+<text x="23" y="391.9" font-size="14.5">comment</text><text x="299" y="391.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="413.9" font-size="14.5">submitted_at</text><text x="299" y="413.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="435.9" font-size="14.5">rating</text><text x="299" y="435.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<rect x="352" y="190.0" width="290" height="388" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="220.0" x2="642" y2="220.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="210.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">danh_gia_san_pham</text>
+<text x="359" y="237.9" font-size="14.5">ma_danh_gia (PK)</text><text x="635" y="237.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="259.9" font-size="14.5">ma_san_pham (FK)</text><text x="635" y="259.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="281.9" font-size="14.5">ma_khach_hang (FK)</text><text x="635" y="281.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="303.9" font-size="14.5">ma_chi_tiet_hoa_don (FK)</text><text x="635" y="303.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="325.9" font-size="14.5">ten_khach_hang</text><text x="635" y="325.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="347.9" font-size="14.5">ma_hoa_don</text><text x="635" y="347.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="369.9" font-size="14.5">so_sao</text><text x="635" y="369.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="391.9" font-size="14.5">noi_dung</text><text x="635" y="391.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="413.9" font-size="14.5">hinh_anh</text><text x="635" y="413.9" font-size="13.0" fill="#555" text-anchor="end">Array</text>
+<text x="359" y="435.9" font-size="14.5">ngay_danh_gia</text><text x="635" y="435.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="457.9" font-size="14.5">da_mua_hang</text><text x="635" y="457.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="479.9" font-size="14.5">phan_hoi_shop</text><text x="635" y="479.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="359" y="501.9" font-size="14.5">trang_thai</text><text x="635" y="501.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="523.9" font-size="14.5">review_source</text><text x="635" y="523.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="545.9" font-size="14.5">tieu_de</text><text x="635" y="545.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="567.9" font-size="14.5">xu_reward_status</text><text x="635" y="567.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<rect x="688" y="190.0" width="290" height="256" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="688" y1="220.0" x2="978" y2="220.0" stroke="#222" stroke-width="1.3"/>
+<text x="833.0" y="210.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">hoi_dap_san_pham</text>
+<text x="695" y="237.9" font-size="14.5">ma_hoi_dap (PK)</text><text x="971" y="237.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="695" y="259.9" font-size="14.5">ma_san_pham (FK)</text><text x="971" y="259.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="281.9" font-size="14.5">ma_khach_hang (FK)</text><text x="971" y="281.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="695" y="303.9" font-size="14.5">ten_khach_hang</text><text x="971" y="303.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="325.9" font-size="14.5">cau_hoi</text><text x="971" y="325.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="347.9" font-size="14.5">ngay_hoi</text><text x="971" y="347.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="695" y="369.9" font-size="14.5">tra_loi</text><text x="971" y="369.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="695" y="391.9" font-size="14.5">so_luot_thich</text><text x="971" y="391.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="695" y="413.9" font-size="14.5">trang_thai</text><text x="971" y="413.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="435.9" font-size="14.5">updated_at</text><text x="971" y="435.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="1024" y="190.0" width="290" height="146" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="1024" y1="220.0" x2="1314" y2="220.0" stroke="#222" stroke-width="1.3"/>
+<text x="1169.0" y="210.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">lich_su_chat</text>
+<text x="1031" y="237.9" font-size="14.5">ma_chat (PK)</text><text x="1307" y="237.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="1031" y="259.9" font-size="14.5">ma_kh (FK)</text><text x="1307" y="259.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="1031" y="281.9" font-size="14.5">ma_nv (FK)</text><text x="1307" y="281.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="1031" y="303.9" font-size="14.5">noi_dung</text><text x="1307" y="303.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="1031" y="325.9" font-size="14.5">thoi_gian</text><text x="1307" y="325.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="16" y="636.0" width="290" height="322" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="666.0" x2="306" y2="666.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="656.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">thong_bao</text>
+<text x="23" y="683.9" font-size="14.5">ma_thong_bao (PK)</text><text x="299" y="683.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="23" y="705.9" font-size="14.5">ma_hoa_don (FK)</text><text x="299" y="705.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="23" y="727.9" font-size="14.5">loai</text><text x="299" y="727.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="749.9" font-size="14.5">tieu_de</text><text x="299" y="749.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="771.9" font-size="14.5">noi_dung</text><text x="299" y="771.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="793.9" font-size="14.5">tong_tien</text><text x="299" y="793.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="23" y="815.9" font-size="14.5">trang_thai</text><text x="299" y="815.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="837.9" font-size="14.5">hinh_thuc_thanh_toan</text><text x="299" y="837.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="859.9" font-size="14.5">da_doc</text><text x="299" y="859.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="23" y="881.9" font-size="14.5">created_at</text><text x="299" y="881.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="903.9" font-size="14.5">updated_at</text><text x="299" y="903.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="925.9" font-size="14.5">ma_san_pham</text><text x="299" y="925.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="947.9" font-size="14.5">ma_danh_gia</text><text x="299" y="947.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<rect x="352" y="636.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="666.0" x2="642" y2="666.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="656.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">hoa_don</text>
+<text x="359" y="683.9" font-size="14.5">ma_hoa_don (PK)</text><text x="635" y="683.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<rect x="688" y="636.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="688" y1="666.0" x2="978" y2="666.0" stroke="#222" stroke-width="1.3"/>
+<text x="833.0" y="656.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">chi_tiet_hoa_don</text>
+<text x="695" y="683.9" font-size="14.5">id (PK)</text><text x="971" y="683.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+</svg>

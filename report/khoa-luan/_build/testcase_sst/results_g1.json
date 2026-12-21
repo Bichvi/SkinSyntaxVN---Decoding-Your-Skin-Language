@@ -1,0 +1,434 @@
+{
+ "TC-UC01-01": {
+  "status": "Đạt",
+  "actual": "Hộp thoại có nhóm: Thông tin tài khoản | Thông tin cá nhân | Giới tính | Ngày sinh (không bắt buộc) | Xác thực email | Điều khoản và bảo mật. Sau Gửi mã OTP: \"OTP đã được gửi tới email của bạn. Mã có hiệu lực trong 10 phút.\", nút \"Gửi lại mã OTP (58s)\". Sau Đăng ký: URL http://localhost:8090/index.php?r=khaosat, thông báo \"Đăng ký thành công. Bạn có thể làm khảo sát để nhận gợi ý chính xác hơn.\" hiển thị=true; CSDL nguoidung: vai_tro=undefined, mat_khau băm=true ($2y$10$...), terms_agree=true",
+  "evidence": "evidence/g1_UC01-01_after.png",
+  "at": "2026-12-01T04:45:30.474Z"
+ },
+ "TC-UC01-02": {
+  "status": "Đạt",
+  "actual": "Lỗi dưới trường: [[\"email\",\"Nhập địa chỉ email hợp lệ.\"],[\"ho_ten\",\"Nhập họ tên của bạn.\"]]; không gửi OTP (mail tới nguyenan.com=0); hộp thoại vẫn mở ở form đăng ký",
+  "evidence": "evidence/g1_UC01-02.png",
+  "at": "2026-12-01T04:46:00.808Z"
+ },
+ "TC-UC01-03": {
+  "status": "Đạt",
+  "actual": "Mật khẩu 12345678: [[\"mat_khau\",\"Mật khẩu chưa đáp ứng yêu cầu.\"]]; xác nhận lệch: [[\"mat_khau2\",\"Mật khẩu xác nhận không khớp.\"]]",
+  "evidence": "evidence/g1_UC01-03.png",
+  "at": "2026-12-01T04:46:10.595Z"
+ },
+ "TC-UC01-04": {
+  "status": "Đạt",
+  "actual": "Captcha hiển thị ban đầu \"443e\", nhập \"zzzz\": [[\"captcha\",\"Captcha chưa đúng. Nhập mã mới đang hiển thị rồi gửi lại.\"]]; captcha mới \"429f\" (đã đổi=true); số mail OTP gửi=0",
+  "evidence": "evidence/g1_UC01-04.png",
+  "at": "2026-12-01T04:46:25.456Z"
+ },
+ "TC-UC01-05": {
+  "status": "Đạt",
+  "actual": "Dưới trường email: [[\"email\",\"Email này đã tồn tại trong hệ thống.\"]]; hint=\"\"; số mail=0",
+  "evidence": "evidence/g1_UC01-05.png",
+  "at": "2026-12-01T04:46:41.734Z"
+ },
+ "TC-UC01-06": {
+  "status": "Đạt",
+  "actual": "UI lần 1: nút disabled=true \"Gửi lại mã OTP (59s)\". Ép bấm lần 2 trên UI: hint=\"Bạn vừa yêu cầu OTP. Vui lòng chờ 58 giây rồi thử lại.\". Tải lại trang rồi bấm Gửi mã OTP lần nữa (cùng phiên): hint=\"Bạn vừa yêu cầu OTP. Vui lòng chờ 51 giây rồi thử lại.\". API gọi lần 2 trong phiên: 429 \"Bạn vừa yêu cầu OTP. Vui lòng chờ 38 giây rồi thử lại.\". Gửi từ nhiều phiên cùng email: 429 \"Bạn thao tác quá nhiều lần. Vui lòng thử lại sau 10 phút.\"",
+  "evidence": "evidence/g1_UC01-06.png",
+  "at": "2026-12-01T07:46:14.645Z"
+ },
+ "TC-UC01-07": {
+  "status": "Đạt",
+  "actual": "OTP 000000: [[\"otp\",\"OTP không đúng. Vui lòng kiểm tra lại email của bạn.\"]]; URL=http://localhost:8090/index.php; tài khoản được tạo=0",
+  "evidence": "evidence/g1_UC01-07.png",
+  "at": "2026-12-01T07:42:58.422Z"
+ },
+ "TC-UC01-08": {
+  "status": "Đạt",
+  "actual": "Giả lập hết hạn bằng cách đặt expires_at của OTP trong phiên về quá khứ (1 thay đổi), nhập OTP đúng: [[\"otp\",\"OTP đã hết hạn. Vui lòng lấy mã mới.\"]]; tài khoản được tạo=0",
+  "evidence": "evidence/g1_UC01-08.png",
+  "at": "2026-12-01T04:48:13.140Z"
+ },
+ "TC-UC01-09": {
+  "status": "Đạt",
+  "actual": "Lần 1-5 sai: [\"OTP không đúng. Vui lòng kiểm tra lại email của bạn.\",\"OTP không đúng. Vui lòng kiểm tra lại email của bạn.\",\"OTP không đúng. Vui lòng kiểm tra lại email của bạn.\",\"OTP không đúng. Vui lòng kiểm tra lại email của bạn.\",\"Bạn đã nhập sai OTP quá nhiều lần. Vui lòng lấy mã OTP mới.\"]; lần 6 nhập OTP đúng: [[\"otp\",\"Vui lòng nhập mã OTP đã được gửi về email.\"]]; tài khoản được tạo=0",
+  "evidence": "evidence/g1_UC01-09.png",
+  "at": "2026-12-01T07:43:22.272Z"
+ },
+ "TC-UC01-10": {
+  "status": "Đạt",
+  "actual": "Bỏ tick điều khoản: [[\"terms_agree\",\"Xác nhận bạn đồng ý với điều khoản và chính sách bảo mật.\"]]; chỉ bỏ tick chính sách dữ liệu: [[\"privacy_consent\",\"Xác nhận bạn đồng ý với chính sách xử lý dữ liệu cá nhân.\"]]; tài khoản được tạo=0",
+  "evidence": "evidence/g1_UC01-10.png",
+  "at": "2026-12-01T04:50:01.079Z"
+ },
+ "TC-UC01-11": {
+  "status": "Đạt",
+  "actual": "Khi thư mục thư không ghi được: hint=\"Không gửi được email OTP. Hãy kiểm tra cấu hình mail của PHP/XAMPP rồi thử lại.\", lỗi=[], nút=\"Gửi mã OTP\" disabled=false. Sau khi khôi phục bấm lại: \"OTP đã được gửi tới email của bạn. Mã có hiệu lực trong 10 phút.\"",
+  "evidence": "evidence/g1_UC01-11.png",
+  "at": "2026-12-01T07:44:11.502Z"
+ },
+ "TC-UC01-12": {
+  "status": "Đạt",
+  "actual": "Validator tạm trên nguoidung chặn email g1dbfail (đã gỡ sau test). Thông báo: [\"Không thể tạo tài khoản lúc này. Vui lòng thử lại sau.\"]; URL=http://localhost:8090/index.php; tài khoản được tạo=0",
+  "evidence": "evidence/g1_UC01-12.png",
+  "at": "2026-12-01T04:51:13.838Z"
+ },
+ "TC-UC02-01": {
+  "status": "Đạt",
+  "actual": "Đã đăng nhập: URL http://localhost:8090/index.php?r=goiy, hiện thông báo thành công=true, hồ sơ CSDL={\"updated_at\":{\"$date\":\"2026-12-01T08:05:52.044Z\"},\"gioi_tinh\":\"Nữ\",\"kinh_nghiem_skincare\":null,\"muc_do_nhay_cam\":\"Rất dễ\",\"nam_sinh\":2001,\"ngan_sach\":500000,\"skin_base_profile\":{\"gioi_tinh\":\"Nữ\",\"nam_sinh\":2001,\"loai_da\":\"Da dầu/Hỗn hợp dầu\",\"tieu_chi_uu_tien\":null,\"thanh_phan_tranh\":\"Fragrance/Parfum\",\"kinh_nghiem_skincare\":null,\"so_buoc_skincare\":null,\"tinh_trang_dac_biet\":\"loaida:1 | Khảo sát đăng nhập\",\"updated_at\":{\"$date\":\"2026-12-01T08:05:52.044Z\"}},\"skin_current_state\":{\"muc_do_nhay_cam\":\"Rất dễ\",\"van_de_da\":\"Mụn ẩn, mụn đầu đen\",\"muc_tieu_cham_soc\":null,\"ngan_sach\":500000,\"updated_at\":{\"$date\":\"2026-12-01T08:05:52.044Z\"}},\"skin_profile_updated_at\":{\"$date\":\"2026-12-01T08:05:52.044Z\"},\"so_buoc_skincare\":null,\"thanh_phan_tranh\":\"Fragrance/Parfum\",\"tinh_trang_dac_biet\":\"loaida:1 | Khảo sát đăng nhập\",\"van_de_da\":\"Mụn ẩn, mụn đầu đen\"}. Vừa đăng ký (g1.sv1.mx4etn8t@example.com): trước khi lưu ở http://localhost:8090/index.php?r=khaosat, sau lưu URL http://localhost:8090/index.php?auth=login, hiện thông báo thành công trên trang=false, hồ sơ CSDL={\"updated_at\":{\"$date\":\"2026-12-01T08:06:30.065Z\"},\"recommendation_consent\":true,\"gioi_tinh\":\"Nữ\",\"kinh_nghiem_skincare\":null,\"muc_do_nhay_cam\":\"Rất dễ\",\"nam_sinh\":2001,\"ngan_sach\":500000,\"skin_base_profile\":{\"gioi_tinh\":\"Nữ\",\"nam_sinh\":2001,\"loai_da\":\"Da dầu/Hỗn hợp dầu\",\"tieu_chi_uu_tien\":null,\"thanh_phan_tranh\":\"Fragrance/Parfum\",\"kinh_nghiem_skincare\":null,\"so_buoc_skincare\":null,\"tinh_trang_dac_biet\":\"loaida:1 | Khảo sát đăng nhập\",\"updated_at\":{\"$date\":\"2026-12-01T08:06:30.065Z\"}},\"skin_current_state\":{\"muc_do_nhay_cam\":\"Rất dễ\",\"van_de_da\":\"Mụn ẩn, mụn đầu đen\",\"muc_tieu_cham_soc\":null,\"ngan_sach\":500000,\"updated_at\":{\"$date\":\"2026-12-01T08:06:30.065Z\"}},\"skin_profile_updated_at\":{\"$date\":\"2026-12-01T08:06:30.065Z\"},\"so_buoc_skincare\":null,\"thanh_phan_tranh\":\"Fragrance/Parfum\",\"tinh_trang_dac_biet\":\"loaida:1 | Khảo sát đăng nhập\",\"van_de_da\":\"Mụn ẩn, mụn đầu đen\"}",
+  "evidence": "evidence/g1_UC02-01_A.png",
+  "at": "2026-12-01T08:03:49.281Z"
+ },
+ "TC-UC02-02": {
+  "status": "Đạt",
+  "actual": "Bấm Bỏ qua ở Phần 1 của g1.skip.mx4eaa4w@example.com: URL http://localhost:8090/index.php?auth=login, thông báo \"Bạn đã bỏ qua khảo sát. Có thể cập nhật lại sau bất kỳ lúc nào.\" hiển thị trên trang=true; hồ sơ da trước={\"loai_da\":null,\"nam_sinh\":null,\"gioi_tinh\":null,\"ngan_sach\":null,\"van_de_da\":null,\"thanh_phan_tranh\":null,\"muc_do_nhay_cam\":null} sau={\"loai_da\":null,\"nam_sinh\":null,\"gioi_tinh\":null,\"ngan_sach\":null,\"van_de_da\":null,\"thanh_phan_tranh\":null,\"muc_do_nhay_cam\":null}",
+  "evidence": "evidence/g1_UC02-02.png",
+  "at": "2026-12-01T07:48:32.768Z"
+ },
+ "TC-UC02-03": {
+  "status": "Đạt",
+  "actual": "Phần 1 thiếu năm sinh, bấm Kế tiếp: [\"Vui lòng chọn giới tính và năm sinh trước khi tiếp tục.\"]; thiếu giới tính (sau tải lại, chỉ chọn năm sinh): [\"Vui lòng chọn giới tính và năm sinh trước khi tiếp tục.\"]; vẫn ở \"Bước 1 / 4\".",
+  "evidence": "evidence/g1_UC02-03.png",
+  "at": "2026-12-01T14:02:00.808Z"
+ },
+ "TC-UC02-04": {
+  "status": "Đạt",
+  "actual": "UI: không tick xác nhận, form checkValidity=false, bấm Lưu hồ sơ AI: trình duyệt chặn (URL vẫn http://localhost:8090/index.php?r=khaosat). Gửi thẳng POST không có confirm_profile_save: chuyển tới http://localhost:8090/index.php?r=khaosat, thông báo \"Vui lòng trả lời đầy đủ, xác nhận lại dữ liệu và bấm Bỏ qua nếu chưa muốn lưu hồ sơ.\" hiển thị=true",
+  "evidence": "evidence/g1_UC02-04.png",
+  "at": "2026-12-01T07:49:42.296Z"
+ },
+ "TC-UC02-05": {
+  "status": "Đạt",
+  "actual": "Danh sách năm sinh trên UI chỉ có 2026 đến 1970 (57 mục) nên không chọn được 1850; POST năm 1850: chuyển tới http://localhost:8090/index.php?r=khaosat, thông báo \"Năm sinh không hợp lệ. Vui lòng chọn lại.\" hiển thị=true; hồ sơ lưu={\"loai_da\":null,\"nam_sinh\":null,\"gioi_tinh\":null,\"ngan_sach\":null,\"van_de_da\":null,\"thanh_phan_tranh\":null,\"muc_do_nhay_cam\":null}",
+  "evidence": "",
+  "at": "2026-12-01T07:50:04.555Z"
+ },
+ "TC-UC02-06": {
+  "status": "Đạt",
+  "actual": "Validator tạm trên khach_hang chặn khách g1dbfail (đã gỡ). Sau Lưu hồ sơ AI: URL http://localhost:8090/index.php?r=khaosat, thông báo \"Không thể lưu khảo sát. Vui lòng thử lại.\" hiển thị=true, vẫn ở trang khảo sát=true; hồ sơ lưu={}; nội dung trang: Hỗ trợ:\n0398606281\n·\nTra cứu\n·\nSản phẩm\n·\nThương hiệu\n·\nƯu đãi\n·\nHệ thống cửa hàng\n·\nBảo hành\n·\nHỗ trợ\n|\nXin chào, G1 Db Fail\nPhần thưởng\nĐiểm danh\nĐăng xuất\nSkinSyntax\nTìm kiếm  ản phẩm\nTìm kiếm\nLIVE Tư vấn\nTư vấn trực tiếp\nGợi ý routine\nNhận gợi ý ngay\nChào, G1 Db Fail\nTài khoản\nGiỏ hàng\nDanh mục ",
+  "evidence": "evidence/g1_UC02-06.png",
+  "at": "2026-12-01T18:14:27.559Z"
+ },
+ "TC-UC03-01": {
+  "status": "Đạt",
+  "actual": "URL http://localhost:8090/index.php?r=tatca&q=kem+ch%E1%BB%91ng+n%E1%BA%AFng&sort=price_asc&loai_da%5B%5D=dau&gia_tu=&gia_den=; tóm tắt \"122 sản phẩm phù hợp\"; 24 thẻ trên trang, giá 79000,80000,88000,88000,97000,98000,99000,104000 tăng dần=true; nút phân trang=7; lịch sử tìm kiếm phiên (api_smart_search q rỗng).history=[\"kem chống nắng\"] chứa từ khóa=true",
+  "evidence": "evidence/g1_UC03-01.png",
+  "at": "2026-12-01T08:15:39.775Z"
+ },
+ "TC-UC03-02": {
+  "status": "Đạt",
+  "actual": "Tóm tắt \"0 sản phẩm phù hợp\"; vùng kết quả: \"Không tìm thấy sản phẩm phù hợp Chưa có sản phẩm khớp chính xác với «xyzabc». Đây là những lựa chọn gần nhất SkinSyntax gợi ý cho bạn. Bán chạy Có thể bạn đang tìm 8 sản phẩm Gần với từ khóa CLINICOS Kem Chống Nắng Clinicos Dành Cho Da Nhạy Cảm 50ml 489.000 đ Thêm vào giỏ Mua ngay Gần với từ khóa OH!OH! Serum oh!oh! Tế Bào Gốc, Tái Tạo Da 25ml 654.000 đ 1.100.000 đ Thêm vào giỏ Mua ngay Gần với từ\"",
+  "evidence": "evidence/g1_UC03-02.png",
+  "at": "2026-12-01T14:01:11.546Z"
+ },
+ "TC-UC03-03": {
+  "status": "Đạt",
+  "actual": "Nhập từ 500000 đến 100000: URL http://localhost:8090/index.php?r=tatca&q=kem&sort=default&gia_tu=500000&gia_den=100000; ô giá sau lọc=[\"500000\",\"100000\",\"Đang lọc: 100.000đ – 500.000đ\"]; 24 thẻ, giá nhỏ nhất 149000, lớn nhất 441000; tóm tắt \"402 sản phẩm phù hợp\"",
+  "evidence": "evidence/g1_UC03-03.png",
+  "at": "2026-12-01T08:18:56.572Z"
+ },
+ "TC-UC03-04": {
+  "status": "Đạt",
+  "actual": "Dữ liệu: từ khóa ceravee (gõ sai hãng CeraVe); liên kết tìm chính xác từ khóa gốc=true. Tóm tắt \"37 sản phẩm phù hợp\"; khối sửa từ khóa: [\"auto\",\"Có phải bạn muốn tìm «CeraVe»? Đang hiển thị kết quả cho từ khóa đã sửa. Tìm chính xác «ceravee»\",[\"/index.php?r=tatca&q=ceravee&exact=1\"]]",
+  "evidence": "evidence/g1_UC03-04.png",
+  "at": "2026-12-01T14:01:17.495Z"
+ },
+ "TC-UC03-05": {
+  "status": "Đạt",
+  "actual": "Chặn lời gọi api_smart_search bằng page.route; hộp gợi ý hidden=false nội dung=\"Không thể tải dữ liệu tìm kiếm.\"",
+  "evidence": "evidence/g1_UC03-05.png",
+  "at": "2026-12-01T08:19:46.204Z"
+ },
+ "TC-UC03-06": {
+  "status": "Đạt",
+  "actual": "Chặn tải khối \"Gợi ý thêm\" (search_more trả 500): tóm tắt \"156 sản phẩm phù hợp\", 24 thẻ kết quả chính vẫn hiển thị; khối gợi ý thêm=[\"true\",\"\",0]; lỗi JS trang=[]",
+  "evidence": "evidence/g1_UC03-06.png",
+  "at": "2026-12-01T08:22:57.467Z"
+ },
+ "TC-UC04-01": {
+  "status": "Đạt",
+  "actual": "Danh mục: có 29 liên kết (cha: [\"Bộ Chăm Sóc Da Mặt 211 sản phẩm\",\"/index.php?r=tatca&loai[]=3\"]; con: [\"Sữa Rửa Mặt 285\",\"/index.php?r=tatca&loai[]=1\"]); mở http://localhost:8090/index.php?r=tatca&q=&sort=price_asc&loai%5B%5D=1&gia_tu=&gia_den=; tiêu đề \"Tất cả sản phẩm\", tóm tắt \"285 sản phẩm phù hợp\", 24 thẻ giá 23000,34000,35000,37000,38000,39000 tăng dần=true, nút phân trang=11",
+  "evidence": "evidence/g1_UC04-01.png",
+  "at": "2026-12-01T08:23:31.189Z"
+ },
+ "TC-UC04-02": {
+  "status": "Đạt",
+  "actual": "Dữ liệu: nhóm sản phẩm thật \"Bán chạy\" (route product_collection&type=best_seller, thay cho tên giả \"Chăm sóc da mùa hè\"). Tiêu đề [\"Thương hiệu nổi bật\",\"Mặt Nạ 622\",\"Làm Sạch Da 614\"], 60 thẻ sản phẩm, ví dụ []; trang có chữ \"Bán chạy\"=true",
+  "evidence": "evidence/g1_UC04-02.png",
+  "at": "2026-12-01T14:01:22.529Z"
+ },
+ "TC-UC04-03": {
+  "status": "Đạt",
+  "actual": "CSDL riêng g4x, toàn bộ san_pham trang_thai=inactive; trang danh mục HTTP 200: hiển thị \"Chưa có danh mục nào đang có sản phẩm.\"=true; liên kết gợi ý \"Xem toàn bộ sản phẩm\"=true",
+  "evidence": "",
+  "at": "2026-12-01T18:41:43.875Z"
+ },
+ "TC-UC04-04": {
+  "status": "Đạt",
+  "actual": "Danh mục \"Serum / Tinh Chất\" (212 sản phẩm) + thương hiệu \"Maybelline\" (42 sản phẩm ở danh mục khác, 0 ở danh mục này): tóm tắt \"0 sản phẩm phù hợp\"; vùng kết quả \"Không tìm thấy sản phẩm phù hợp Thử tìm kiếm với từ khóa khác hoặc bấm Xóa bộ lọc để quay lại danh mục đầy đủ. Xem tất cả sản phẩm\"",
+  "evidence": "evidence/g1_UC04-04.png",
+  "at": "2026-12-01T08:24:31.795Z"
+ },
+ "TC-UC04-05": {
+  "status": "Đạt",
+  "actual": "CSDL riêng g4x, san_pham là view lỗi chia cho 0 (đã gỡ): trang danh mục HTTP 200, cảnh báo=[\"Hiện chưa thể tải danh mục sản phẩm. Vui lòng thử lại sau.\"], không Fatal error=true",
+  "evidence": "",
+  "at": "2026-12-01T18:41:52.932Z"
+ },
+ "TC-UC05-01": {
+  "status": "Đạt",
+  "actual": "Trang flash_sale: có tên chương trình \"Siêu sao\"=true, \"KẾT THÚC SAU\"=true; bấm nút sắp xếp \"Giá thấp → cao\" -> http://localhost:8090/index.php?r=flash_sale&sort=price_asc; giá các thẻ 100000,116000,119000,222000,268000,281000,286000,287000,330000 tăng dần=true; mở chi tiết /index.php?r=chitiet&id=35: giá hiển thị [\"100.000 đ\",\"125.000 đ\",\"300.000đ\",\"207.000 đ\"]",
+  "evidence": "evidence/g1_UC05-01.png",
+  "at": "2026-12-01T08:30:15.133Z"
+ },
+ "TC-UC05-02": {
+  "status": "Đạt",
+  "actual": "Tắt tạm cờ is_active của chương trình duy nhất; trang hiện \"Hiện chưa có chương trình Flash Sale đang diễn ra\"=true, còn đồng hồ KẾT THÚC SAU=false, có khối \"CHƯƠNG TRÌNH TIẾP THEO SẮP DIỄN RA\"=false; đã khôi phục chương trình: [[\"Siêu sao\",true]]",
+  "evidence": "evidence/g1_UC05-02.png",
+  "at": "2026-12-01T08:28:28.964Z"
+ },
+ "TC-UC05-03": {
+  "status": "Đạt",
+  "actual": "Đặt tạm thời gian kết thúc là hôm qua; trang hiện \"Hiện chưa có chương trình Flash Sale đang diễn ra\"=true, còn đồng hồ KẾT THÚC SAU=false, có khối \"CHƯƠNG TRÌNH TIẾP THEO SẮP DIỄN RA\"=false; đã khôi phục chương trình: [[\"Siêu sao\",true]]",
+  "evidence": "evidence/g1_UC05-03.png",
+  "at": "2026-12-01T08:29:10.842Z"
+ },
+ "TC-UC05-04": {
+  "status": "Đạt",
+  "actual": "CSDL riêng g4x, flash_sale_campaigns là view lỗi (đã gỡ): trang Flash Sale HTTP 200, hiển thị \"Hiện chưa có chương trình Flash Sale đang diễn ra\"=true (như chưa có chương trình), không Fatal error=true",
+  "evidence": "",
+  "at": "2026-12-01T18:42:05.206Z"
+ },
+ "TC-UC06-01": {
+  "status": "Đạt",
+  "actual": "Sản phẩm 6376 (có video): tên \"Combo L'Oreal Nước Tẩy Trang Dưỡng Ẩm 400ml + 2 Nước Tẩy Trang Sạch Sâu Cho Da D\", khung video=true, khối sản phẩm tương tự (aria-busy, số thẻ)=[\"false\",5], có nút giỏ hàng=true; bấm tab Thành phần hiện=true nội dung \"Ingredients Thành phần & nền công thức THÀNH PHẦN CHÍNH Nhóm hoạt chất nổi bật Có hai lớp chất lỏng \"",
+  "evidence": "evidence/g1_UC06-01.png",
+  "at": "2026-12-01T13:17:37.649Z"
+ },
+ "TC-UC06-02": {
+  "status": "Đạt",
+  "actual": "id=99999999: có tab chi tiết=false; văn bản trang (sau menu): \"Xem chính sách Chat với SYNA Hỏi về skincare Gợi ý routine Theo nhu cầu da Không tìm thấy sản phẩm. Mua mỹ phẩm có định hướng hơn: tìm nhanh, hiểu da rõ và giữ mọi dữ liệu chăm da trong cùng một tài k\"",
+  "evidence": "evidence/g1_UC06-02.png",
+  "at": "2026-12-01T13:14:00.922Z"
+ },
+ "TC-UC06-03": {
+  "status": "Đạt",
+  "actual": "Sản phẩm thử 990601 (mô tả, thành phần, HDSD rỗng): {\"mo-ta\":\"Chưa có mô tả chi tiết cho sản phẩm này.\",\"thanh-phan\":\"Ingredients Thành phần & nền công thức Chưa có thông tin thành phần cho sản phẩm này.\",\"hdsd\":\"How To Use Hướng dẫn sử dụng Chưa có hướng dẫn sử dụng chi tiết cho sản phẩm này.\"}",
+  "evidence": "evidence/g1_UC06-03.png",
+  "at": "2026-12-01T13:19:22.574Z"
+ },
+ "TC-UC06-04": {
+  "status": "Đạt",
+  "actual": "Sản phẩm thử không video: khung video=false; khối tương tự (cao, số thẻ, busy)=[0,0,\"false\"]; vẫn hiện giá=true, số tab=6",
+  "evidence": "evidence/g1_UC06-04.png",
+  "at": "2026-12-01T13:19:56.418Z"
+ },
+ "TC-UC06-05": {
+  "status": "Đạt",
+  "actual": "CSDL riêng g4x, san_pham là view lỗi (đã gỡ): chitiet&id=6343 HTTP 200, hiển thị \"Hiện chưa thể tải chi tiết sản phẩm. Vui lòng thử lại sau.\"=true, không Fatal error=true",
+  "evidence": "",
+  "at": "2026-12-01T18:41:54.342Z"
+ },
+ "TC-UC06-06": {
+  "status": "Đạt",
+  "actual": "Chặn tải tệp video (page.route): khung lỗi display=flex class=\"syna-video-error-state is-active\" nội dung=\"Không thể phát video tại thời điểm này.\"",
+  "evidence": "evidence/g1_UC06-06.png",
+  "at": "2026-12-01T13:15:03.265Z"
+ },
+ "TC-UC07-01": {
+  "status": "Đạt",
+  "actual": "Ảnh PNG nhãn tự tạo (khách vãng lai, giỏ trống). Thẻ kết quả ban đầu: \"KEM DUONG AM G1 Đã đọc 14 thành phần Vitamin B3 Sodium Hyaluronate Vitamin B5 Allantoin Vitamin E Xem đầy đủ thành phần ✏️ Sửa nếu đọc sai Giỏ hàng đang trống nên Syna chưa kiểm tra xung đột. ⚪ Chưa đủ thông tin Bạn chọn loại da để Syna đánh giá chính xác hơn: Da dầu Da khô Hỗn hợp Thường Nhạy cảm KEM DUONG AM G1 có hợp với da mình không? Xếp routine sáng/tối có KEM DUONG AM G1 cho tôi Kết quả tham khảo, không thay t\". Nút chọn da/nhạy cảm: [\"Da dầu\",\"Da khô\",\"Hỗn hợp\",\"Thường\",\"Nhạy cảm\"]. Sau chọn loại da (nút đầu): \"KEM DUONG AM G1 Đã đọc 14 thành phần Vitamin B3 Sodium Hyaluronate Vitamin B5 Allantoin Vitamin E Xem đầy đủ thành phần ✏️ Sửa nếu đọc sai Giỏ hàng đang trống nên Syna chưa kiểm tra xung đột. ⚪ Chưa đủ thông tin Bạn chọn loại da để Syna đánh giá chính xác hơn: Da dầu Da khô Hỗn hợp Thường Nhạy cảm KEM DUONG AM G1 có hợp với da mình không? Xếp routine sáng/tối có KEM DUONG AM G1 cho tôi Kết quả tham khảo, không thay t\"",
+  "evidence": "evidence/g1_UC07-01.png",
+  "at": "2026-12-01T13:33:31.124Z"
+ },
+ "TC-UC07-02": {
+  "status": "Đạt",
+  "actual": "Gửi danh sách chữ 112 ký tự (không ảnh) tới chat_label_scan: HTTP 200, ok=true, status=ok, tóm tắt \"Bạn hãy cho mình biết loại da để mình đánh giá này có hợp hay không nhé.\", mã lỗi=",
+  "evidence": "",
+  "at": "2026-12-01T13:34:08.041Z"
+ },
+ "TC-UC07-03": {
+  "status": "Đạt",
+  "actual": "Chọn tệp GIF trong khung chat: khung chat hiện \"Chỉ nhận ảnh JPG, PNG hoặc WebP.\"; gửi thẳng GIF lên máy chủ: HTTP 415 code=bad_type message_vi=\"Chỉ nhận ảnh JPG, PNG hoặc WebP.\"",
+  "evidence": "evidence/g1_UC07-03.png",
+  "at": "2026-12-01T13:39:49.816Z"
+ },
+ "TC-UC07-04": {
+  "status": "Đạt",
+  "actual": "Tệp 8 MB trong khung chat hiện: \"Ảnh quá lớn (tối đa 4 MB). Bạn chụp lại hoặc chọn ảnh nhỏ hơn nhé.\". Gửi thẳng 8 MB lên máy chủ: HTTP 413 {\"ok\":false,\"code\":\"too_large\",\"message_vi\":\"Ảnh quá lớn (tối đa 4 MB). Bạn chụp lại hoặc chọn ảnh nhỏ hơn nhé.\"}",
+  "evidence": "evidence/g1_UC07-04.png",
+  "at": "2026-12-01T18:14:04.743Z"
+ },
+ "TC-UC07-05": {
+  "status": "Đạt",
+  "actual": "10 ký tự: HTTP 400 \"Danh sách thành phần cần từ 20 đến 6000 ký tự.\"; không gửi gì: HTTP 400 \"Mình cần một ảnh bảng thành phần hoặc danh sách thành phần dạng chữ.\"; 6100 ký tự: HTTP 400 \"Danh sách thành phần cần từ 20 đến 6000 ký tự.\"",
+  "evidence": "",
+  "at": "2026-12-01T13:35:48.755Z"
+ },
+ "TC-UC07-06": {
+  "status": "Đạt",
+  "actual": "Gửi liên tiếp cùng một phiên: [[1,200],[2,200],[3,200],[4,200],[5,200],[6,200],[7,429]]; lần bị chặn trả \"Bạn gửi hơi nhanh. Vui lòng đợi vài phút rồi thử lại nhé.\"",
+  "evidence": "",
+  "at": "2026-12-01T13:36:09.491Z"
+ },
+ "TC-UC07-07": {
+  "status": "Đạt",
+  "actual": "Văn bản trong ô sửa ban đầu: \"Aqua, Glycerin, Niacinamide, Butylene Glycol, Cetearyl Alcohol, Dimethicone, Parfum, Phenoxyethanol,\". Sau đổi Niacinamide thành Retinol và thêm Salicylic Acid rồi Phân tích lại: thẻ trước \"KEM DUONG AM G1 Đã đọc 14 thành phần Vitamin B3 Sodium Hyaluronate Vitamin B5 Allantoin Vitamin E Xem đầy đủ thành phần ✏️ Sửa nếu đọc sai Giỏ hàng đa\" -> thẻ sau \"KEM DUONG AM G1 Đã đọc 15 thành phần Vitamin A Sodium Hyaluronate Vitamin B5 Allantoin Vitamin E BHA Xem đầy đủ thành phần ✏️ Sửa nếu đọc sai ☀️ Dùng hoạt chất này thì ban ngày nhớ thoa kem chống nắng\" (số thẻ=2). Thử rút còn 10 ký tự: cuối khung chat \"tư vấn da liễu. Ảnh chỉ dùng để đọc chữ, không lưu lại. SYNA | AI Skincare Advisor Danh sách thành phần cần từ 20 đến 6000 ký tự. Gửi 📎 Gửi ảnh bảng thành phần\"",
+  "evidence": "evidence/g1_UC07-07.png",
+  "at": "2026-12-01T13:37:27.239Z"
+ },
+ "TC-UC07-08": {
+  "status": "Đạt",
+  "actual": "Chặn lời gọi chat_label_scan bằng page.route (giả lập dịch vụ đọc ảnh ngừng): khung chat hiện thông báo=true, có ô dán danh sách=true; cuối khung: \"Syna tạm thời chưa đọc được ảnh. Bạn có thể dán danh sách thành phần vào đây. Dán danh sách thành phần của sản phẩm Phân tích lại Gửi 📎 Gửi ảnh bảng thành phần\"",
+  "evidence": "evidence/g1_UC07-08.png",
+  "at": "2026-12-01T13:43:11.597Z"
+ },
+ "TC-UC08-01": {
+  "status": "Không chạy được",
+  "actual": "Không có phiên thật sự đang phát: trạng thái \"Đang phát\" cần người phát qua LiveKit (không có trong sst). Phiên thử G1 đặt trang_thai=live trong CSDL hiển thị là \"Sẵn sàng phát\" (bộ lọc \"Đang phát\" không có phiên nào). Phần quan sát được đúng: phòng xem mở, hiện sản phẩm ghim Megaduo, giá ưu đãi 99.000, khung bình luận (\"Trò chuyện mở khi phiên phát trực tiếp bắt đầu.\"), thẻ video có mặt.",
+  "evidence": "evidence/g1_UC08-01.png",
+  "at": "2026-12-01T13:47:16.022Z"
+ },
+ "TC-UC08-02": {
+  "status": "Đạt",
+  "actual": "Phiên 13 (CSDL khung_gio_bat_dau={\"khung_gio_bat_dau\":\"2026-11-18T07:03\"}): trạng thái=scheduled, nhãn=[\"Đã lên lịch\",\"0 đang xem\",\"Camera trực tiếp\"], vùng phát=[\"Đã lên lịch Buổi live sẽ bắt đầu theo lịch hẹn. Đã lên lịch Đang chuẩn bị phát Chia sẻ DS DS. Minh Trang MẶT NẠ SỦI BỌT (HOT)\",\"Buổi live sẽ bắt đầu theo lịch hẹn.\"]; trang có hiển thị giờ/lịch phát=true; quay lại danh sách còn liên kết=true",
+  "evidence": "evidence/g1_UC08-02.png",
+  "at": "2026-12-01T13:46:07.336Z"
+ },
+ "TC-UC08-03": {
+  "status": "Không chạy được",
+  "actual": "Môi trường test không có bản ghi phát được: phiên replay_ready (ví dụ 6) chỉ hiện nhãn [\"Xem lại\",\"0 đang xem\",\"Camera trực tiếp\"] và \"Xem lại Bản ghi không khả dụng. Xem lại Đang chuẩn bị phát Chia sẻ DS DS. Minh Trang tui á | Bản ghi không khả dụng.\"; muốn có bản ghi cần tệp video cục bộ hoặc R2 cùng khóa ký phát lại (LiveController.php dòng 85-98 recordingAvailability), không tạo an toàn bằng dữ liệu nhóm. Phần hiển thị trạng thái \"Xem lại\" đã thấy đúng.",
+  "evidence": "evidence/g1_UC08-03.png",
+  "at": "2026-12-01T13:46:15.472Z"
+ },
+ "TC-UC08-04": {
+  "status": "Đạt",
+  "actual": "Phiên ended 9 (không có bản ghi): nhãn [\"Đã kết thúc\",\"0 đang xem\",\"Chia sẻ màn hình\"], thông điệp [\"Buổi live đã kết thúc.\"]. Phiên replay_ready 6 (đã kết thúc, tệp bản ghi không có): nhãn [\"Xem lại\",\"0 đang xem\",\"Camera trực tiếp\"], thông điệp [\"Bản ghi không khả dụng.\"]",
+  "evidence": "evidence/g1_UC08-04.png",
+  "at": "2026-12-01T13:46:32.115Z"
+ },
+ "TC-UC08-05": {
+  "status": "Đạt",
+  "actual": "Phòng 16, ngắt mạng trình duyệt 15 giây: chữ mới xuất hiện=[\"gián đoạn\",\"Tải lại\",\"tải lại\"]; nút tải lại/thử lại hiển thị=[\"Tải lại phòng xem\"]; phòng đang ở trạng thái \"ready\" (không có kết nối LiveKit thật nên không có luồng bị đứt)",
+  "evidence": "evidence/g1_UC08-05.png",
+  "at": "2026-12-01T14:02:33.257Z"
+ },
+ "TC-UC09-01": {
+  "status": "Đạt",
+  "actual": "Trang he_thong_cua_hang gồm các mục \"Các kênh phục vụ hiện tại\" > \"Mua sắm online tập trung\" (không có thẻ nhấp tên \"Mua hàng online\"; đây là các khối nội dung tĩnh), mô tả kênh, \"Cách nhận hỗ trợ nhanh Bước 1...\", liên kết hotline [[\"0398606281\",\"tel:0398606281\",true]]",
+  "evidence": "evidence/g1_UC09.png",
+  "at": "2026-12-01T13:47:54.692Z"
+ },
+ "TC-UC09-02": {
+  "status": "Đạt",
+  "actual": "Chữ thật: \"SkinSyntax đang vận hành theo mô hình online-first: ... Thông tin điểm hỗ trợ trực tiếp sẽ được cập nhật theo từng giai đoạn mở rộng.\" kèm hotline 0398606281 và mục \"Tư vấn AI và chat hỗ trợ\" (hướng dẫn mở khung chat)",
+  "evidence": "evidence/g1_UC09.png",
+  "at": "2026-12-01T13:47:54.701Z"
+ },
+ "TC-UC09-03": {
+  "status": "Đạt",
+  "actual": "Trang không có liên kết \"chat hỗ trợ\" riêng trong nội dung; nút nổi \"Chat với Syna\" mở khung chat: trước [\"ai-chat-widget\",\"none\"] sau [\"ai-chat-widget is-open\",\"flex 360x620\",true] (khung chat hiển thị, có ô gửi ảnh thành phần=true); liên kết trong nội dung: [\"Trung tâm trợ giúpTìm nhanh câu trả lời \",\"Chat với SYNAHỏi về skincare\",\"Hỗ trợ khách hàng\"]",
+  "evidence": "evidence/g1_UC09-03.png",
+  "at": "2026-12-01T13:48:29.755Z"
+ },
+ "TC-UC09-04": {
+  "status": "Đạt",
+  "actual": "Liên kết hotline \"0398606281\" có href=\"tel:0398606281\" (trình duyệt chuyển cho ứng dụng gọi điện; trình duyệt tự động hóa không mở được ứng dụng gọi nên chỉ kiểm tra href)",
+  "evidence": "",
+  "at": "2026-12-01T13:48:29.774Z"
+ },
+ "TC-UC09-05": {
+  "status": "Không chạy được",
+  "actual": "Trang he_thong_cua_hang (HomeController::storeNetwork) là nội dung tĩnh trong view, không có nguồn dữ liệu ngoài để làm ngừng hoạt động và không có chữ báo lỗi/nút thử lại trong mã; không mô phỏng được.",
+  "evidence": "",
+  "at": "2026-12-01T13:48:29.799Z"
+ },
+ "TC-UC10-01": {
+  "status": "Đạt",
+  "actual": "Khách kh.g1a đăng nhập bằng hộp thoại: URL sau http://localhost:8090/index.php?r=home, thông báo \"Đăng nhập thành công.\" hiển thị=true, mã phiên đổi=true; nhân viên/quản trị: [[\"nv.g1@example.com\",\"r=staff_dashboard\"],[\"admin.g1@example.com\",\"r=admin_dashboard\"]]",
+  "evidence": "evidence/g1_UC10-01.png",
+  "at": "2026-12-01T13:50:47.973Z"
+ },
+ "TC-UC10-02": {
+  "status": "Đạt",
+  "actual": "Gửi yêu cầu cho kh.g1reset@example.com: [\"Liên kết đặt lại mật khẩu đã được gửi tới email của bạn.\"]; trang đặt lại (token từ thư): \"Đặt lại mật khẩu Nhập mật khẩu mới cho tài khoản của bạn. Liên kết này chỉ dùng được một lần. Cập nhật mật khẩu Quay lại đăng nhập\"; đặt mật khẩu Matkhau@123: [\"Đặt lại mật khẩu thành công. Bạn có thể đăng nhập ngay bây giờ.\"]; đăng nhập bằng mật khẩu mới thành công=true (http://localhost:8090/index.php?r=home)",
+  "evidence": "",
+  "at": "2026-12-01T13:55:50.873Z"
+ },
+ "TC-UC10-03": {
+  "status": "Không chạy được",
+  "actual": "Cần tài khoản Google/Facebook thật để xác thực tại nhà cung cấp (và nhận email về); sst chuyển thẳng ra trang nhà cung cấp thật. Bấm nút Google/Facebook: {\"google\":[302,\"https://accounts.google.com/o/oauth2/v2/auth?client_id=***&redirect_uri=http%3A%2F%2Flocalhost%2Ffe%2FSkinSyntaxVN---Decoding-Your-Skin-Language-1%2Fb\"],\"facebook\":[302,\"https://www.facebook.com/v25.0/dialog/oauth?client_id=***&redirect_uri=http%3A%2F%2Flocalhost%3A8090%2Findex.php%3Fr%3Dauth_social_callback%26provider\"]}. Phần xác nhận mã liên kết đã thử ở TC-UC10-07 bằng phiên dựng sẵn.",
+  "evidence": "",
+  "at": "2026-12-01T13:55:57.995Z"
+ },
+ "TC-UC10-04": {
+  "status": "Đạt",
+  "actual": "Email nguyenan.com: [\"Vui lòng nhập email hợp lệ để nhận liên kết đặt lại mật khẩu.\"] -> http://localhost:8090/index.php?auth=forgot; email trống: [\"Vui lòng nhập email hợp lệ để nhận liên kết đặt lại mật khẩu.\"]",
+  "evidence": "",
+  "at": "2026-12-01T13:51:14.967Z"
+ },
+ "TC-UC10-05": {
+  "status": "Đạt",
+  "actual": "Token đặt hết hạn (khóa CSDL [\"_id\",\"id\",\"email\",\"token_hash\",\"expires_at\",\"used_at\",\"created_at\"]): trang mở link \"Đặt lại mật khẩu Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Yêu cầu liên kết mới Quay lại đăng nhập\"; gửi mật khẩu mới: [\"Liên kết đặt lại mật khẩu đã hết hạn hoặc đã được sử dụng.\"]. Token đã dùng một lần: lần 1 [\"Đặt lại mật khẩu thành công. Bạn có thể đăng nhập ngay bây giờ.\"], lần 2 [\"Liên kết đặt lại mật khẩu đã hết hạn hoặc đã được sử dụng.\"]",
+  "evidence": "",
+  "at": "2026-12-01T13:56:49.331Z"
+ },
+ "TC-UC10-06": {
+  "status": "Đạt",
+  "actual": "Mật khẩu 12345: [\"Mật khẩu mới phải có ít nhất 6 ký tự.\"] -> r=dat_lai_mat_khau&token=9572ef8d5219ee1e511c70c1f5e7693b32a22c542e45b0c9ccef0b50bc7975d3; xác nhận lệch: [\"Xác nhận mật khẩu không khớp.\"]",
+  "evidence": "",
+  "at": "2026-12-01T13:57:12.666Z"
+ },
+ "TC-UC10-07": {
+  "status": "Đạt",
+  "actual": "Dựng sẵn trạng thái chờ liên kết Google cho kh.g1a@example.com trong phiên (mã đúng là 123456), nhập 000000: [\"Mã không đúng, đã hết hạn hoặc đã dùng. Hãy thử lại hoặc lấy mã mới.\"] -> auth=login",
+  "evidence": "",
+  "at": "2026-12-01T13:53:06.947Z"
+ },
+ "TC-UC10-08": {
+  "status": "Đạt",
+  "actual": "Lần 10: \"Email hoặc mật khẩu không đúng.\"; lần 11: \"Bạn thao tác quá nhiều lần. Vui lòng thử lại sau 15 phút.\"; sau đó thử mật khẩu ĐÚNG: [\"Bạn thao tác quá nhiều lần. Vui lòng thử lại sau 15 phút.\"] (không đăng nhập được, hoso=redirect)",
+  "evidence": "",
+  "at": "2026-12-01T13:53:38.231Z"
+ },
+ "TC-UC10-09": {
+  "status": "Đạt",
+  "actual": "Mật khẩu Sai@12345: [\"Email hoặc mật khẩu không đúng.\"]; mở hoso sau đó chuyển tới http://localhost:8090/index.php?auth=login (không có phiên)",
+  "evidence": "",
+  "at": "2026-12-01T13:53:54.381Z"
+ },
+ "TC-UC10-10": {
+  "status": "Đạt",
+  "actual": "Nhân viên trang_thai=locked: [\"Tài khoản nhân viên hiện đang bị tạm khóa hoặc ngừng hoạt động.\"]; mở staff_dashboard sau đó -> http://localhost:8090/index.php?auth=login",
+  "evidence": "",
+  "at": "2026-12-01T13:54:07.613Z"
+ },
+ "TC-UC10-11": {
+  "status": "Đạt",
+  "actual": "Dịch vụ thư lỗi: [\"Không gửi được email đặt lại mật khẩu. Vui lòng thử lại sau.\"] -> auth=forgot; thử lại sau khi khôi phục: [\"Liên kết đặt lại mật khẩu đã được gửi tới email của bạn.\"]. (đã sửa AuthController.php dòng 455 sang câu đặc tả)",
+  "evidence": "",
+  "at": "2026-12-01T18:14:48.808Z"
+ },
+ "TC-UC10-12": {
+  "status": "Đạt",
+  "actual": "PHP riêng cổng 8194 với MONGO_URI trỏ host không tồn tại (đã gỡ); gửi đăng nhập kh.g2a: HTTP 200, chuyển tới http://localhost:8194/index.php?auth=login; trang hiển thị đúng câu \"Không kết nối được cơ sở dữ liệu. Vui lòng thử lại sau ít giây.\"=true; Fatal error=false",
+  "evidence": "",
+  "at": "2026-12-01T18:56:09.265Z"
+ },
+ "TC-UC11-01": {
+  "status": "Đạt",
+  "actual": "Liên kết đăng xuất tìm thấy: [\"Đăng xuất|/index.php?r=dangxuat|true\",\"Thoát|/index.php?r=dangxuat|false\",\"Đăng xuất|/index.php?r=dangxuat|true\"]; sau bấm: URL http://localhost:8090/index.php?r=home, hiện \"Đã đăng xuất.\"=true; mở lại hoso -> http://localhost:8090/index.php?auth=login",
+  "evidence": "evidence/g1_UC11-01.png",
+  "at": "2026-12-01T14:01:29.830Z"
+ },
+ "TC-UC11-02": {
+  "status": "Đạt",
+  "actual": "Tab 1 đã đăng xuất, bấm Đăng xuất ở tab 2 (menu [\"Đăng xuất|/index.php?r=dangxuat|true\",\"Thoát|/index.php?r=dangxuat|false\"]): URL http://localhost:8090/index.php?r=home, hiện \"Đã đăng xuất.\"=true, hoso -> http://localhost:8090/index.php?auth=login",
+  "evidence": "evidence/g1_UC11-02.png",
+  "at": "2026-12-01T14:01:56.209Z"
+ },
+ "TC-UC11-03": {
+  "status": "Đạt",
+  "actual": "Trước khi ngắt mạng hoso mở được (đã đăng nhập). Ngắt mạng rồi bấm Đăng xuất: trình duyệt báo net::ERR_INTERNET_DISCONNECTED cho yêu cầu dangxuat; bật lại mạng rồi mở hoso chuyển về http://localhost:8090/index.php?auth=login (không còn phiên). Đối chứng: ngắt mạng khi mở trang khác không làm mất phiên (hoso vẫn mở được). Kết quả khớp mong muốn: người dùng không còn quyền truy cập.",
+  "evidence": "evidence/g1_UC11-03.png",
+  "at": "2026-12-01T14:02:54.939Z"
+ }
+}

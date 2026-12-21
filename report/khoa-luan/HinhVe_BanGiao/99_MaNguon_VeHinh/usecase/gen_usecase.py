@@ -203,8 +203,8 @@ def wrap(s, n=24):
 # ======================= SVG (style theo mau draw.io cua nguoi dung) =======================
 FONT = "Arial, Helvetica, sans-serif"
 INK = "#000000"
-SKY = "#7FCCEF"        # nen khung he thong + use case
-HEAD = "#6CC6EE"       # dau actor
+SKY = "#FFFFFF"        # nen khung he thong + use case
+HEAD = "#FFFFFF"       # dau actor
 TITLE = "Hệ thống SkinSyntaxVN – Website bán mỹ phẩm & tư vấn chăm sóc da bằng AI"
 VY, VH = BY0 - 40, BY1 - BY0 + 80
 s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{VH}" viewBox="0 {VY} {W} {VH}" font-family="{FONT}">',

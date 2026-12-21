@@ -1,0 +1,28 @@
+const { L, as, flash, rec, clean } = require('./g4h.cjs');
+const NAME = 'G4 Sữa rửa mặt dịu nhẹ CeraV';
+const PID = 960006;
+const prod = () => L.mongo(`db.san_pham.findOne({ma_san_pham:${PID}},{trang_thai:1,gia_ban:1})`);
+(async () => {
+  L.mongo(`db.san_pham.updateOne({ma_san_pham:${PID}},{$set:{trang_thai:'active',status:'active'}})`);
+  const s = await as('nv.g4@example.com'); const p = s.page;
+  const g = await s.ctx.browser().newContext(); const gp = await g.newPage();
+  const guest = async () => { const r = await gp.goto(`http://localhost:8090/index.php?r=chitiet&id=${PID}`, { waitUntil: 'domcontentloaded' }); await gp.waitForTimeout(800); const t = clean(await gp.innerText('body')); return { st: r.status(), shows: t.includes('G4 Sữa rửa mặt'), url: gp.url(), snippet: t.slice(0, 160) }; };
+  const click = async (sel) => { await Promise.all([p.waitForLoadState('load'), p.click(sel)]); await p.waitForTimeout(700); };
+  const g0 = await guest();
+  await L.go(p, 'staff_products', '&q=G4');
+  await click(`tr:has-text("${NAME}") button:has-text("Ẩn")`);
+  let al = await flash(p); const d1 = prod(); const url1 = p.url(); const g1 = await guest(); await L.shot(p, 'g4_uc294_01');
+  rec('TC-UC29.4-01', al.includes('Đã cập nhật trạng thái hiển thị sản phẩm.') && d1.trang_thai === 'inactive' && /q=G4/.test(url1) && g0.shows && !g1.shows ? 'Đạt' : 'Không đạt', `Bấm Ẩn ở sản phẩm đang hiển thị: thông báo ${JSON.stringify(al)}; CSDL trang_thai="${d1.trang_thai}", gia_ban=${d1.gia_ban} (dữ liệu giữ nguyên); quay lại ${url1} (giữ bộ lọc q=G4); khách vãng lai mở trang sản phẩm: trước khi ẩn hiện tên SP=${g0.shows}, sau khi ẩn hiện tên SP=${g1.shows} (HTTP ${g1.st}, "${g1.snippet}")`, 'evidence/g4_uc294_01.png');
+  const btn = await p.locator(`tr:has-text("${NAME}") button`).allInnerTexts();
+  await click(`tr:has-text("${NAME}") button:has-text("Hiện")`);
+  al = await flash(p); const d2 = prod(); const g2 = await guest();
+  rec('TC-UC29.4-02', al.includes('Đã cập nhật trạng thái hiển thị sản phẩm.') && d2.trang_thai === 'active' && g2.shows ? 'Đạt' : 'Không đạt', `Sản phẩm đang ẩn có nút [${btn.map(clean).join(' | ')}]; bấm Hiện: thông báo ${JSON.stringify(al)}; CSDL trang_thai="${d2.trang_thai}"; khách thấy lại sản phẩm=${g2.shows}`, '');
+  s.dialogAction = 'accept'; s.lastDialog = null;
+  await L.go(p, 'staff_products', '&q=G4');
+  await click(`tr:has-text("${NAME}") button:has-text("Xóa")`);
+  al = await flash(p); const d3 = prod(); const dlg = s.lastDialog; await L.shot(p, 'g4_uc293_01');
+  const orders = L.mongo('db.hoa_don.countDocuments({ma_g4:true})');
+  rec('TC-UC29.3-01', al.includes('Đã xóa sản phẩm.') && d3 && d3.trang_thai === 'inactive' && dlg && dlg.message === 'Bạn có chắc muốn xóa sản phẩm này không?' ? 'Đạt' : 'Không đạt', `Bấm Xóa: hộp thoại "${dlg && dlg.message}", đồng ý: thông báo ${JSON.stringify(al)}; bản ghi vẫn còn trong CSDL với trang_thai="${d3 && d3.trang_thai}" (xóa mềm); dữ liệu đơn hàng g4 vẫn còn ${orders} đơn; vẫn ở danh sách ${p.url()}`, 'evidence/g4_uc293_01.png');
+  console.log(JSON.stringify(L.mongo(`db.getCollectionInfos({name:'san_pham'})[0].options`)));
+  await s.browser.close();
+})().catch(e => { console.error(e); process.exit(1); });

@@ -1,7 +1,7 @@
 # Hình 2.x: luồng xử lý một yêu cầu theo MVC trong phân hệ PHP
 import sys
 exec(open("bff.py", encoding="utf-8").read().split("# Trình duyệt")[0].replace("W, H = 2460, 1460", "W, H = 2460, 1080"))
-PALE = "#7ACFF4"
+PALE = "#FFFFFF"
 def b(x, y, w, h, t, lines, fill="white"):
     box(x, y, w, h, t, lines, fill=fill, ts=30, ls=25)
 b(30, 300, 300, 230, "Trình duyệt", ["Gửi yêu cầu", "index.php?r=giohang"])

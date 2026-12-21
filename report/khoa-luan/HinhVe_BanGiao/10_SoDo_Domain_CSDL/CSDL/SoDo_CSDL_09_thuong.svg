@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1004" height="1458" font-family="Arial">
+<rect width="100%" height="100%" fill="white"/>
+<polyline points="352.0,79.0 306.0,79.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="342.0" y="75.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="316.0" y="94.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="116.0,510.0 116.0,485.0 161.0,485.0 161.0,108.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="120.0" y="504.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="165.0" y="122.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="206.0,510.0 206.0,485.0 497.0,485.0 497.0,460.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="210.0" y="504.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="501.0" y="474.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="352.0,539.0 306.0,539.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="342.0" y="535.0" font-size="12.0" text-anchor="end" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<text x="316.0" y="554.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="161.0,1196.0 161.0,1161.0 93.5,1161.0 93.5,1138.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="165.0" y="1190.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="97.5" y="1152.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="497.0,1196.0 497.0,1173.0 161.0,1173.0 161.0,1138.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="501.0" y="1190.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="165.0" y="1152.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<polyline points="833.0,1196.0 833.0,1161.0 228.5,1161.0 228.5,1138.0" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="837.0" y="1190.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">n</text>
+<text x="232.5" y="1152.0" font-size="12.0" text-anchor="start" stroke="white" stroke-width="2.4" paint-order="stroke">1</text>
+<rect x="16" y="50.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="80.0" x2="306" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">ai_product_videos</text>
+<text x="23" y="97.9" font-size="14.5">publish_key (PK)</text><text x="299" y="97.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<rect x="352" y="50.0" width="290" height="410" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="80.0" x2="642" y2="80.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="70.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">ai_video_reward_campaigns</text>
+<text x="359" y="97.9" font-size="14.5">campaign_id (PK)</text><text x="635" y="97.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="119.9" font-size="14.5">video_id (FK)</text><text x="635" y="119.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="141.9" font-size="14.5">campaign_name</text><text x="635" y="141.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="163.9" font-size="14.5">publication_id</text><text x="635" y="163.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="185.9" font-size="14.5">discount_type</text><text x="635" y="185.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="207.9" font-size="14.5">discount_value</text><text x="635" y="207.9" font-size="13.0" fill="#555" text-anchor="end">Double</text>
+<text x="359" y="229.9" font-size="14.5">max_discount_amount</text><text x="635" y="229.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="251.9" font-size="14.5">min_order_amount</text><text x="635" y="251.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="273.9" font-size="14.5">applicable_product_ids</text><text x="635" y="273.9" font-size="13.0" fill="#555" text-anchor="end">Array</text>
+<text x="359" y="295.9" font-size="14.5">start_date</text><text x="635" y="295.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="317.9" font-size="14.5">end_date</text><text x="635" y="317.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="339.9" font-size="14.5">total_quota</text><text x="635" y="339.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="361.9" font-size="14.5">issued_count</text><text x="635" y="361.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="383.9" font-size="14.5">user_limit</text><text x="635" y="383.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="405.9" font-size="14.5">is_active</text><text x="635" y="405.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="359" y="427.9" font-size="14.5">created_at</text><text x="635" y="427.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="359" y="449.9" font-size="14.5">updated_at</text><text x="635" y="449.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="16" y="510.0" width="290" height="520" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="540.0" x2="306" y2="540.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="530.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">ai_video_watch_sessions</text>
+<text x="23" y="557.9" font-size="14.5">watch_session_id (PK)</text><text x="299" y="557.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="579.9" font-size="14.5">video_id (FK)</text><text x="299" y="579.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="601.9" font-size="14.5">campaign_id (FK)</text><text x="299" y="601.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="623.9" font-size="14.5">customer_id</text><text x="299" y="623.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="645.9" font-size="14.5">guest_session_id</text><text x="299" y="645.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="667.9" font-size="14.5">publication_id</text><text x="299" y="667.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="689.9" font-size="14.5">mode</text><text x="299" y="689.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="711.9" font-size="14.5">date_vn</text><text x="299" y="711.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="733.9" font-size="14.5">video_duration</text><text x="299" y="733.9" font-size="13.0" fill="#555" text-anchor="end">Double</text>
+<text x="23" y="755.9" font-size="14.5">playback_progress</text><text x="299" y="755.9" font-size="13.0" fill="#555" text-anchor="end">Double</text>
+<text x="23" y="777.9" font-size="14.5">watched_seconds</text><text x="299" y="777.9" font-size="13.0" fill="#555" text-anchor="end">Double</text>
+<text x="23" y="799.9" font-size="14.5">watched_coverage_percent</text><text x="299" y="799.9" font-size="13.0" fill="#555" text-anchor="end">Double</text>
+<text x="23" y="821.9" font-size="14.5">watch_state</text><text x="299" y="821.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="843.9" font-size="14.5">is_eligible</text><text x="299" y="843.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="23" y="865.9" font-size="14.5">eligible_at</text><text x="299" y="865.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="887.9" font-size="14.5">heartbeat_count</text><text x="299" y="887.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="23" y="909.9" font-size="14.5">last_heartbeat_at</text><text x="299" y="909.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="931.9" font-size="14.5">created_at</text><text x="299" y="931.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="953.9" font-size="14.5">updated_at</text><text x="299" y="953.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="975.9" font-size="14.5">is_rewarded</text><text x="299" y="975.9" font-size="13.0" fill="#555" text-anchor="end">Boolean</text>
+<text x="23" y="997.9" font-size="14.5">reward_claimed_at</text><text x="299" y="997.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<text x="23" y="1019.9" font-size="14.5">reward_voucher_code</text><text x="299" y="1019.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<rect x="352" y="510.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="540.0" x2="642" y2="540.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="530.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">customer_vouchers</text>
+<text x="359" y="557.9" font-size="14.5">entitlement_id (PK)</text><text x="635" y="557.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<rect x="16" y="1080.0" width="290" height="58" fill="#F2F2F2" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="1110.0" x2="306" y2="1110.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="1100.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">khach_hang</text>
+<text x="23" y="1127.9" font-size="14.5">ma_kh (PK)</text><text x="299" y="1127.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<rect x="16" y="1196.0" width="290" height="146" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="16" y1="1226.0" x2="306" y2="1226.0" stroke="#222" stroke-width="1.3"/>
+<text x="161.0" y="1216.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">video_watch_daily</text>
+<text x="23" y="1243.9" font-size="14.5">_id (PK)</text><text x="299" y="1243.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="23" y="1265.9" font-size="14.5">customer_id (FK)</text><text x="299" y="1265.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1287.9" font-size="14.5">date_vn</text><text x="299" y="1287.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="23" y="1309.9" font-size="14.5">last_credit_at</text><text x="299" y="1309.9" font-size="13.0" fill="#555" text-anchor="end">Double</text>
+<text x="23" y="1331.9" font-size="14.5">seconds</text><text x="299" y="1331.9" font-size="13.0" fill="#555" text-anchor="end">Double</text>
+<rect x="352" y="1196.0" width="290" height="190" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="352" y1="1226.0" x2="642" y2="1226.0" stroke="#222" stroke-width="1.3"/>
+<text x="497.0" y="1216.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">reward_checkins</text>
+<text x="359" y="1243.9" font-size="14.5">_id (PK)</text><text x="635" y="1243.9" font-size="13.0" fill="#555" text-anchor="end">ObjectId</text>
+<text x="359" y="1265.9" font-size="14.5">ma_kh (FK)</text><text x="635" y="1265.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="1287.9" font-size="14.5">customer_id</text><text x="635" y="1287.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1309.9" font-size="14.5">date_vn</text><text x="635" y="1309.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="359" y="1331.9" font-size="14.5">streak_day</text><text x="635" y="1331.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="1353.9" font-size="14.5">xu_awarded</text><text x="635" y="1353.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="359" y="1375.9" font-size="14.5">created_at</text><text x="635" y="1375.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+<rect x="688" y="1196.0" width="290" height="212" fill="#FFFFFF" stroke="#222" stroke-width="1.3"/>
+<line x1="688" y1="1226.0" x2="978" y2="1226.0" stroke="#222" stroke-width="1.3"/>
+<text x="833.0" y="1216.2" font-size="15.0" font-weight="bold" text-anchor="middle" text-decoration="underline">reward_xu_ledger</text>
+<text x="695" y="1243.9" font-size="14.5">source_key (PK)</text><text x="971" y="1243.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1265.9" font-size="14.5">ma_kh (FK)</text><text x="971" y="1265.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="695" y="1287.9" font-size="14.5">customer_id</text><text x="971" y="1287.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1309.9" font-size="14.5">source</text><text x="971" y="1309.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1331.9" font-size="14.5">amount_xu</text><text x="971" y="1331.9" font-size="13.0" fill="#555" text-anchor="end">Int32</text>
+<text x="695" y="1353.9" font-size="14.5">date_vn</text><text x="971" y="1353.9" font-size="13.0" fill="#555" text-anchor="end">String</text>
+<text x="695" y="1375.9" font-size="14.5">meta</text><text x="971" y="1375.9" font-size="13.0" fill="#555" text-anchor="end">Object</text>
+<text x="695" y="1397.9" font-size="14.5">created_at</text><text x="971" y="1397.9" font-size="13.0" fill="#555" text-anchor="end">Date</text>
+</svg>

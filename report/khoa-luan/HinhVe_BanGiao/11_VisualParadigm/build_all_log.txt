@@ -1,0 +1,104 @@
+[OK] 01_UseCase | Hình 4.1 Sơ đồ use case tổng quát của hệ thống SkinSyntaxVN | 01_SoDo_UseCase/Hinh_3.7_So_do_use_case_tong_quat_cua_he_thong_SkinSyntaxVN_bo_UC13_sua_include.drawio | 4 actor, 44 use case, 79 quan he
+[OK] 01_UseCase | Hình 4.2 Sơ đồ use case phân rã của Khách vãng lai | 01_SoDo_UseCase/Hinh_3.8_So_do_use_case_phan_ra_cua_Khach_vang_lai_bo_UC02.drawio | 1 actor, 22 use case, 22 quan he
+[OK] 01_UseCase | Hình 4.3 Sơ đồ use case phân rã của Khách hàng | 01_SoDo_UseCase/Hinh_3.9_So_do_use_case_phan_ra_cua_Khach_hang_bo_UC13.drawio | 1 actor, 52 use case, 55 quan he
+[OK] 01_UseCase | Hình 4.4 Sơ đồ use case phân rã của Nhân viên | 01_SoDo_UseCase/Hinh_3.10_So_do_use_case_phan_ra_cua_Nhan_vien.drawio | 1 actor, 34 use case, 36 quan he
+[OK] 01_UseCase | Hình 4.5 Sơ đồ use case phân rã của Quản trị viên | 01_SoDo_UseCase/Hinh_3.11_So_do_use_case_phan_ra_cua_Quan_tri_vien.drawio | 1 actor, 53 use case, 55 quan he
+[OK] 02_Activity | Hình 4.6 Sơ đồ activity UC01 Đăng ký tài khoản | 03_SoDo_Activity_UseCase/GopLienKhoi/Hinh_3.16_So_do_activity_UC01_Dang_ky_tai_khoan.svg | 2 lane, 22 node, 26 canh
+[OK] 02_Activity | Hình 4.7 Sơ đồ activity UC03 Tìm kiếm sản phẩm thông minh | 03_SoDo_Activity_UseCase/Hinh_3.18_So_do_activity_UC03_Tim_kiem_san_pham_thong_minh.svg | 2 lane, 21 node, 25 canh
+[OK] 02_Activity | Hình 4.8 Sơ đồ activity UC07 Quét nhãn thành phần mỹ phẩm | 03_SoDo_Activity_UseCase/Hinh_3.22_So_do_activity_UC07_Quet_nhan_thanh_phan_my_pham.svg | 2 lane, 18 node, 21 canh
+[OK] 02_Activity | Hình 4.9 Sơ đồ activity UC02 Thực hiện khảo sát da | 03_SoDo_Activity_UseCase/Hinh_3.17_So_do_activity_UC02_Thuc_hien_khao_sat_da_KhachHang.svg | 2 lane, 16 node, 18 canh; 2 ban, lay ban moi nhat
+[OK] 02_Activity | Hình 4.10 Sơ đồ activity UC10 Đăng nhập | 03_SoDo_Activity_UseCase/Hinh_3.25_So_do_activity_UC10_Dang_nhap.svg | 2 lane, 22 node, 28 canh
+[OK] 02_Activity | Hình 4.11 Sơ đồ activity UC12.3 Cập nhật hồ sơ da | 03_SoDo_Activity_UseCase/GopLienKhoi/Hinh_3.29_So_do_activity_UC12_3_Cap_nhat_ho_so_da.svg | 2 lane, 28 node, 35 canh
+[OK] 02_Activity | Hình 4.12 Sơ đồ activity UC14 Xây dựng chu trình dưỡng da | 03_SoDo_Activity_UseCase/GopLienKhoi/Hinh_3.32_So_do_activity_UC14_Xay_dung_chu_trinh_duong_da.svg | 2 lane, 25 node, 29 canh
+[OK] 02_Activity | Hình 4.13 Sơ đồ activity UC16.1 Thêm sản phẩm vào giỏ | 03_SoDo_Activity_UseCase/Hinh_3.35_So_do_activity_UC16_1_Them_san_pham_vao_gio.svg | 2 lane, 19 node, 22 canh
+[OK] 02_Activity | Hình 4.14 Sơ đồ activity UC16.4 Kiểm tra xung đột thành phần | 03_SoDo_Activity_UseCase/Hinh_3.38_So_do_activity_UC16_4_Kiem_tra_xung_dot_thanh_phan.svg | 2 lane, 16 node, 19 canh
+[OK] 02_Activity | Hình 4.15 Sơ đồ activity UC17 Đặt hàng và thanh toán | 03_SoDo_Activity_UseCase/GopLienKhoi/Hinh_3.39_So_do_activity_UC17_Dat_hang_va_thanh_toan.svg | 2 lane, 22 node, 26 canh
+[OK] 02_Activity | Hình 4.16 Sơ đồ activity UC19 Đánh giá sản phẩm | 03_SoDo_Activity_UseCase/GopLienKhoi/Hinh_3.44_So_do_activity_UC19_Danh_gia_san_pham.svg | 2 lane, 22 node, 26 canh
+[OK] 02_Activity | Hình 4.17 Sơ đồ activity UC21 Tương tác và mua hàng trong livestream | 03_SoDo_Activity_UseCase/Hinh_3.46_So_do_activity_UC21_Tuong_tac_va_mua_hang_trong_livestream.svg | 2 lane, 21 node, 26 canh
+[OK] 02_Activity | Hình 4.18 Sơ đồ activity UC24 Chat với nhân viên tư vấn | 03_SoDo_Activity_UseCase/Hinh_3.49_So_do_activity_UC24_Chat_voi_nhan_vien_tu_van.svg | 2 lane, 17 node, 20 canh
+[OK] 02_Activity | Hình 4.19 Sơ đồ activity UC25 Chat với trợ lý AI Syna | 03_SoDo_Activity_UseCase/Hinh_3.50_So_do_activity_UC25_Chat_voi_tro_ly_AI_Syna.svg | 2 lane, 20 node, 24 canh
+[OK] 02_Activity | Hình 4.20 Sơ đồ activity UC28.2 Cập nhật trạng thái đơn hàng | 03_SoDo_Activity_UseCase/Hinh_3.54_So_do_activity_UC28_2_Cap_nhat_trang_thai_don_hang.svg | 2 lane, 20 node, 23 canh
+[OK] 02_Activity | Hình 4.21 Sơ đồ activity UC29.1 Thêm sản phẩm | 03_SoDo_Activity_UseCase/Hinh_3.55_So_do_activity_UC29_1_Them_san_pham.svg | 2 lane, 17 node, 19 canh
+[OK] 02_Activity | Hình 4.22 Sơ đồ activity UC33.2 Thêm deal trong live | 03_SoDo_Activity_UseCase/GopLienKhoi/Hinh_3.65_So_do_activity_UC33_2_Them_deal_trong_live.svg | 2 lane, 20 node, 23 canh
+[OK] 02_Activity | Hình 4.23 Sơ đồ activity UC35.1 Thêm người dùng | 03_SoDo_Activity_UseCase/Hinh_3.68_So_do_activity_UC35_1_Them_nguoi_dung.svg | 2 lane, 20 node, 23 canh
+[OK] 02_Activity | Hình 4.24 Sơ đồ activity UC41.1 Tạo phiên livestream | 03_SoDo_Activity_UseCase/Hinh_3.85_So_do_activity_UC41_1_Tao_phien_livestream.svg | 2 lane, 20 node, 23 canh
+[OK] 02_Activity | Hình 4.25 Sơ đồ activity UC43.1 Tạo chiến dịch video | 03_SoDo_Activity_UseCase/Hinh_3.92_So_do_activity_UC43_1_Tao_chien_dich_video.svg | 2 lane, 19 node, 22 canh
+[OK] 02_Activity | Hình 4.26 Sơ đồ activity UC43.2 Duyệt kịch bản video | 03_SoDo_Activity_UseCase/GopLienKhoi/Hinh_3.93_So_do_activity_UC43_2_Duyet_kich_ban_video.svg | 2 lane, 29 node, 36 canh
+[OK] 02_Activity | Hình 4.27 Sơ đồ activity UC43.3 Xuất bản video sản phẩm | 03_SoDo_Activity_UseCase/Hinh_3.94_So_do_activity_UC43_3_Xuat_ban_video_san_pham.svg | 2 lane, 21 node, 25 canh
+[OK] 02_Activity | Hình 3.12 Sơ đồ activity quy trình đặt hàng và thanh toán | 02_SoDo_Activity_QuyTrinh/Hinh_3.12_So_do_activity_dat_hang_va_thanh_toan_xanh.svg | 3 lane, 22 node, 24 canh
+[OK] 02_Activity | Hình 3.13 Sơ đồ activity quy trình tư vấn và đặt hàng qua chatbot | 02_SoDo_Activity_QuyTrinh/Hinh_3.13_So_do_activity_tu_van_va_dat_hang_qua_chatbot_xanh.svg | 3 lane, 21 node, 24 canh
+[OK] 02_Activity | Hình 3.14 Sơ đồ activity quy trình phân tích giỏ hàng | 02_SoDo_Activity_QuyTrinh/Hinh_3.14_So_do_activity_phan_tich_gio_hang.svg | 2 lane, 21 node, 23 canh
+[OK] 02_Activity | Hình 3.15 Sơ đồ activity quy trình tạo video Syna - KOC ảo | 02_SoDo_Activity_QuyTrinh/Hinh_3.15_So_do_activity_tao_video_Syna_KOC_ao.svg | 3 lane, 22 node, 24 canh
+[OK] 02_Activity | Sơ đồ activity quy trình xác nhận đơn hàng | 02_SoDo_Activity_QuyTrinh/Hinh_QT_xac_nhan_don_hang.drawio | 3 lane, 32 node, 27 canh
+[OK] 03_Sequence | Hình 4.28 Sơ đồ sequence UC01 Đăng ký tài khoản | 04_SoDo_Sequence/Hinh_4.1_So_do_sequence_UC01_Dang_ky_tai_khoan.svg | 5 lifeline, 27 message, 3 fragment, 2 ghi chu
+[OK] 03_Sequence | Hình 4.29 Sơ đồ sequence UC03 Tìm kiếm sản phẩm thông minh | 04_SoDo_Sequence/Hinh_4.3_So_do_sequence_UC03_Tim_kiem_san_pham_thong_minh.svg | 4 lifeline, 15 message, 2 fragment, 0 ghi chu
+[OK] 03_Sequence | Hình 4.30 Sơ đồ sequence UC07 Quét nhãn thành phần mỹ phẩm | 04_SoDo_Sequence/Hinh_4.7_So_do_sequence_UC07_Quet_nhan_thanh_phan_my_pham.svg | 4 lifeline, 15 message, 4 fragment, 3 ghi chu
+[OK] 03_Sequence | Hình 4.31 Sơ đồ sequence UC02 Thực hiện khảo sát da | 04_SoDo_Sequence/Hinh_4.2_So_do_sequence_UC02_Thuc_hien_khao_sat_da_KhachHang.svg | 4 lifeline, 17 message, 3 fragment, 4 ghi chu; 2 ban, chon KhachHang
+[OK] 03_Sequence | Hình 4.32 Sơ đồ sequence UC10 Đăng nhập | 04_SoDo_Sequence/Hinh_4.10_So_do_sequence_UC10_Dang_nhap.svg | 4 lifeline, 20 message, 3 fragment, 2 ghi chu
+[OK] 03_Sequence | Hình 4.33 Sơ đồ sequence UC12.3 Cập nhật hồ sơ da | 04_SoDo_Sequence/Hinh_4.14_So_do_sequence_UC12_3_Cap_nhat_ho_so_da.svg | 5 lifeline, 22 message, 4 fragment, 2 ghi chu
+[OK] 03_Sequence | Hình 4.34 Sơ đồ sequence UC14 Xây dựng chu trình dưỡng da | 04_SoDo_Sequence/Hinh_4.17_So_do_sequence_UC14_Xay_dung_chu_trinh_duong_da.svg | 4 lifeline, 23 message, 3 fragment, 1 ghi chu
+[OK] 03_Sequence | Hình 4.35 Sơ đồ sequence UC16.1 Thêm sản phẩm vào giỏ | 04_SoDo_Sequence/Hinh_4.20_So_do_sequence_UC16_1_Them_san_pham_vao_gio.svg | 4 lifeline, 17 message, 2 fragment, 0 ghi chu
+[OK] 03_Sequence | Hình 4.36 Sơ đồ sequence UC16.4 Kiểm tra xung đột thành phần | 04_SoDo_Sequence/Hinh_4.23_So_do_sequence_UC16_4_Kiem_tra_xung_dot_thanh_phan.svg | 4 lifeline, 10 message, 2 fragment, 1 ghi chu
+[OK] 03_Sequence | Hình 4.37 Sơ đồ sequence UC17 Đặt hàng và thanh toán | 04_SoDo_Sequence/Hinh_4.24_So_do_sequence_UC17_Dat_hang_va_thanh_toan.svg | 5 lifeline, 24 message, 4 fragment, 3 ghi chu
+[OK] 03_Sequence | Hình 4.38 Sơ đồ sequence UC19 Đánh giá sản phẩm | 04_SoDo_Sequence/Hinh_4.29_So_do_sequence_UC19_Danh_gia_san_pham.svg | 5 lifeline, 23 message, 3 fragment, 6 ghi chu
+[OK] 03_Sequence | Hình 4.39 Sơ đồ sequence UC21 Tương tác và mua hàng trong livestream | 04_SoDo_Sequence/Hinh_4.31_So_do_sequence_UC21_Tuong_tac_va_mua_hang_trong_livestream.svg | 4 lifeline, 21 message, 3 fragment, 2 ghi chu
+[OK] 03_Sequence | Hình 4.40 Sơ đồ sequence UC24 Chat với nhân viên tư vấn | 04_SoDo_Sequence/Hinh_4.34_So_do_sequence_UC24_Chat_voi_nhan_vien_tu_van.svg | 4 lifeline, 14 message, 3 fragment, 0 ghi chu
+[OK] 03_Sequence | Hình 4.41 Sơ đồ sequence UC25 Chat với trợ lý AI Syna | 04_SoDo_Sequence/Hinh_4.35_So_do_sequence_UC25_Chat_voi_tro_ly_AI_Syna.svg | 6 lifeline, 22 message, 2 fragment, 1 ghi chu
+[OK] 03_Sequence | Hình 4.42 Sơ đồ sequence UC28.2 Cập nhật trạng thái đơn hàng | 04_SoDo_Sequence/Hinh_4.39_So_do_sequence_UC28_2_Cap_nhat_trang_thai_don_hang.svg | 5 lifeline, 21 message, 3 fragment, 3 ghi chu
+[OK] 03_Sequence | Hình 4.43 Sơ đồ sequence UC29.1 Thêm sản phẩm | 04_SoDo_Sequence/Hinh_4.40_So_do_sequence_UC29_1_Them_san_pham.svg | 5 lifeline, 20 message, 3 fragment, 2 ghi chu
+[OK] 03_Sequence | Hình 4.44 Sơ đồ sequence UC33.2 Thêm deal trong live | 04_SoDo_Sequence/Hinh_4.50_So_do_sequence_UC33_2_Them_deal_trong_live.svg | 5 lifeline, 18 message, 2 fragment, 2 ghi chu
+[OK] 03_Sequence | Hình 4.45 Sơ đồ sequence UC35.1 Thêm người dùng | 04_SoDo_Sequence/Hinh_4.53_So_do_sequence_UC35_1_Them_nguoi_dung.svg | 5 lifeline, 22 message, 3 fragment, 3 ghi chu
+[OK] 03_Sequence | Hình 4.46 Sơ đồ sequence UC41.1 Tạo phiên livestream | 04_SoDo_Sequence/Hinh_4.70_So_do_sequence_UC41_1_Tao_phien_livestream.svg | 5 lifeline, 20 message, 3 fragment, 6 ghi chu
+[OK] 03_Sequence | Hình 4.47 Sơ đồ sequence UC43.1 Tạo chiến dịch video | 04_SoDo_Sequence/Hinh_4.77_So_do_sequence_UC43_1_Tao_chien_dich_video.svg | 5 lifeline, 18 message, 4 fragment, 2 ghi chu
+[OK] 03_Sequence | Hình 4.48 Sơ đồ sequence UC43.2 Duyệt kịch bản video | 04_SoDo_Sequence/Hinh_4.78_So_do_sequence_UC43_2_Duyet_kich_ban_video.svg | 5 lifeline, 23 message, 4 fragment, 3 ghi chu
+[OK] 03_Sequence | Hình 4.49 Sơ đồ sequence UC43.3 Xuất bản video sản phẩm | 04_SoDo_Sequence/Hinh_4.79_So_do_sequence_UC43_3_Xuat_ban_video_san_pham.svg | 5 lifeline, 18 message, 3 fragment, 3 ghi chu
+[OK] 03_Sequence | Hình 5.2 Sơ đồ sequence đặt hàng qua chatbot | 04_SoDo_Sequence/Hinh_5.2_So_do_sequence_dat_hang_qua_chatbot.svg | 7 lifeline, 20 message, 1 fragment, 0 ghi chu
+[OK] 04_Domain | Hình 4.72 Sơ đồ domain tổng thể | 10_SoDo_Domain_CSDL/Domain/SoDo_Domain_00_TongThe_xanh.drawio | 57 lop/bang, 68 quan he, 0 thuoc tinh
+[OK] 04_Domain | Hình 4.73 Sơ đồ domain phân rã Tài khoản và phân quyền | 10_SoDo_Domain_CSDL/Domain/SoDo_Domain_01_tk_xanh.drawio | 7 lop/bang, 5 quan he, 37 thuoc tinh
+[OK] 04_Domain | Hình 4.74 Sơ đồ domain phân rã Sản phẩm và danh mục | 10_SoDo_Domain_CSDL/Domain/SoDo_Domain_02_sp_xanh.drawio | 9 lop/bang, 9 quan he, 37 thuoc tinh
+[OK] 04_Domain | Hình 4.75 Sơ đồ domain phân rã Giỏ hàng, đơn hàng và khuyến mãi | 10_SoDo_Domain_CSDL/Domain/SoDo_Domain_03_dh_xanh.drawio | 9 lop/bang, 9 quan he, 45 thuoc tinh
+[OK] 04_Domain | Hình 4.76 Sơ đồ domain phân rã Hồ sơ da và quét nhãn | 10_SoDo_Domain_CSDL/Domain/SoDo_Domain_04_da_xanh.drawio | 5 lop/bang, 3 quan he, 20 thuoc tinh
+[OK] 04_Domain | Hình 4.77 Sơ đồ domain phân rã Tồn kho theo lô | 10_SoDo_Domain_CSDL/Domain/SoDo_Domain_05_kho_xanh.drawio | 3 lop/bang, 2 quan he, 15 thuoc tinh
+[OK] 04_Domain | Hình 4.78 Sơ đồ domain phân rã Đánh giá và chăm sóc khách hàng | 10_SoDo_Domain_CSDL/Domain/SoDo_Domain_06_cskh_xanh.drawio | 11 lop/bang, 9 quan he, 33 thuoc tinh
+[OK] 04_Domain | Hình 4.79 Sơ đồ domain phân rã Chatbot Syna | 10_SoDo_Domain_CSDL/Domain/SoDo_Domain_07_bot_xanh.drawio | 5 lop/bang, 4 quan he, 18 thuoc tinh
+[OK] 04_Domain | Hình 4.80 Sơ đồ domain phân rã Livestream | 10_SoDo_Domain_CSDL/Domain/SoDo_Domain_08_live_xanh.drawio | 6 lop/bang, 5 quan he, 21 thuoc tinh
+[OK] 04_Domain | Hình 4.81 Sơ đồ domain phân rã Xem video và phần thưởng | 10_SoDo_Domain_CSDL/Domain/SoDo_Domain_09_thuong_xanh.drawio | 8 lop/bang, 7 quan he, 28 thuoc tinh
+[OK] 04_Domain | Hình 4.82 Sơ đồ domain phân rã Syna - KOC ảo | 10_SoDo_Domain_CSDL/Domain/SoDo_Domain_10_syna_xanh.drawio | 9 lop/bang, 9 quan he, 40 thuoc tinh
+[OK] 04_Domain | Hình 4.83 Sơ đồ domain phân rã Hành vi và tìm kiếm | 10_SoDo_Domain_CSDL/Domain/SoDo_Domain_11_hv_xanh.drawio | 8 lop/bang, 7 quan he, 28 thuoc tinh
+[OK] 05_CSDL | Hình 4.84 Sơ đồ CSDL tổng thể | 10_SoDo_Domain_CSDL/CSDL/SoDo_CSDL_00_TongThe.drawio | 57 lop/bang, 68 quan he, 167 thuoc tinh
+[OK] 05_CSDL | Hình 4.85 Sơ đồ CSDL phân rã Tài khoản và phân quyền | 10_SoDo_Domain_CSDL/CSDL/SoDo_CSDL_01_tk.drawio | 7 lop/bang, 5 quan he, 63 thuoc tinh
+[OK] 05_CSDL | Hình 4.86 Sơ đồ CSDL phân rã Sản phẩm và danh mục | 10_SoDo_Domain_CSDL/CSDL/SoDo_CSDL_02_sp.drawio | 9 lop/bang, 9 quan he, 74 thuoc tinh
+[OK] 05_CSDL | Hình 4.87 Sơ đồ CSDL phân rã Giỏ hàng, đơn hàng và khuyến mãi | 10_SoDo_Domain_CSDL/CSDL/SoDo_CSDL_03_dh.drawio | 9 lop/bang, 9 quan he, 97 thuoc tinh
+[OK] 05_CSDL | Hình 4.88 Sơ đồ CSDL phân rã Hồ sơ da và quét nhãn | 10_SoDo_Domain_CSDL/CSDL/SoDo_CSDL_04_da.drawio | 5 lop/bang, 3 quan he, 45 thuoc tinh
+[OK] 05_CSDL | Hình 4.89 Sơ đồ CSDL phân rã Tồn kho theo lô | 10_SoDo_Domain_CSDL/CSDL/SoDo_CSDL_05_kho.drawio | 3 lop/bang, 2 quan he, 28 thuoc tinh
+[OK] 05_CSDL | Hình 4.90 Sơ đồ CSDL phân rã Đánh giá và chăm sóc khách hàng | 10_SoDo_Domain_CSDL/CSDL/SoDo_CSDL_06_cskh.drawio | 11 lop/bang, 9 quan he, 60 thuoc tinh
+[OK] 05_CSDL | Hình 4.91 Sơ đồ CSDL phân rã Chatbot Syna | 10_SoDo_Domain_CSDL/CSDL/SoDo_CSDL_07_bot.drawio | 5 lop/bang, 4 quan he, 30 thuoc tinh
+[OK] 05_CSDL | Hình 4.92 Sơ đồ CSDL phân rã Livestream | 10_SoDo_Domain_CSDL/CSDL/SoDo_CSDL_08_live.drawio | 6 lop/bang, 5 quan he, 57 thuoc tinh
+[OK] 05_CSDL | Hình 4.93 Sơ đồ CSDL phân rã Xem video và phần thưởng | 10_SoDo_Domain_CSDL/CSDL/SoDo_CSDL_09_thuong.drawio | 8 lop/bang, 7 quan he, 62 thuoc tinh
+[OK] 05_CSDL | Hình 4.94 Sơ đồ CSDL phân rã Syna - KOC ảo | 10_SoDo_Domain_CSDL/CSDL/SoDo_CSDL_10_syna.drawio | 9 lop/bang, 9 quan he, 136 thuoc tinh
+[OK] 05_CSDL | Hình 4.95 Sơ đồ CSDL phân rã Hành vi và tìm kiếm | 10_SoDo_Domain_CSDL/CSDL/SoDo_CSDL_11_hv.drawio | 8 lop/bang, 7 quan he, 54 thuoc tinh
+--- THONG KE so do lop (composite / net dut / canh co waypoint / khung nhom / tong canh) ---
+[CLS] 04_Domain | Hình 4.72 Sơ đồ domain tổng thể | composite=9 | dashed=14 | waypoint_edges=55 | frames=11 | edges=68
+[CLS] 04_Domain | Hình 4.73 Sơ đồ domain phân rã Tài khoản và phân quyền | composite=0 | dashed=2 | waypoint_edges=2 | frames=0 | edges=5
+[CLS] 04_Domain | Hình 4.74 Sơ đồ domain phân rã Sản phẩm và danh mục | composite=0 | dashed=1 | waypoint_edges=6 | frames=0 | edges=9
+[CLS] 04_Domain | Hình 4.75 Sơ đồ domain phân rã Giỏ hàng, đơn hàng và khuyến mãi | composite=1 | dashed=0 | waypoint_edges=5 | frames=0 | edges=9
+[CLS] 04_Domain | Hình 4.76 Sơ đồ domain phân rã Hồ sơ da và quét nhãn | composite=1 | dashed=1 | waypoint_edges=2 | frames=0 | edges=3
+[CLS] 04_Domain | Hình 4.77 Sơ đồ domain phân rã Tồn kho theo lô | composite=1 | dashed=0 | waypoint_edges=0 | frames=0 | edges=2
+[CLS] 04_Domain | Hình 4.78 Sơ đồ domain phân rã Đánh giá và chăm sóc khách hàng | composite=0 | dashed=2 | waypoint_edges=9 | frames=0 | edges=9
+[CLS] 04_Domain | Hình 4.79 Sơ đồ domain phân rã Chatbot Syna | composite=0 | dashed=4 | waypoint_edges=4 | frames=0 | edges=4
+[CLS] 04_Domain | Hình 4.80 Sơ đồ domain phân rã Livestream | composite=3 | dashed=0 | waypoint_edges=3 | frames=0 | edges=5
+[CLS] 04_Domain | Hình 4.81 Sơ đồ domain phân rã Xem video và phần thưởng | composite=0 | dashed=0 | waypoint_edges=5 | frames=0 | edges=7
+[CLS] 04_Domain | Hình 4.82 Sơ đồ domain phân rã Syna - KOC ảo | composite=2 | dashed=0 | waypoint_edges=4 | frames=0 | edges=9
+[CLS] 04_Domain | Hình 4.83 Sơ đồ domain phân rã Hành vi và tìm kiếm | composite=1 | dashed=4 | waypoint_edges=6 | frames=0 | edges=7
+[CLS] 05_CSDL | Hình 4.84 Sơ đồ CSDL tổng thể | composite=0 | dashed=14 | waypoint_edges=55 | frames=11 | edges=68
+[CLS] 05_CSDL | Hình 4.85 Sơ đồ CSDL phân rã Tài khoản và phân quyền | composite=0 | dashed=2 | waypoint_edges=2 | frames=0 | edges=5
+[CLS] 05_CSDL | Hình 4.86 Sơ đồ CSDL phân rã Sản phẩm và danh mục | composite=0 | dashed=1 | waypoint_edges=6 | frames=0 | edges=9
+[CLS] 05_CSDL | Hình 4.87 Sơ đồ CSDL phân rã Giỏ hàng, đơn hàng và khuyến mãi | composite=0 | dashed=0 | waypoint_edges=5 | frames=0 | edges=9
+[CLS] 05_CSDL | Hình 4.88 Sơ đồ CSDL phân rã Hồ sơ da và quét nhãn | composite=0 | dashed=1 | waypoint_edges=2 | frames=0 | edges=3
+[CLS] 05_CSDL | Hình 4.89 Sơ đồ CSDL phân rã Tồn kho theo lô | composite=0 | dashed=0 | waypoint_edges=0 | frames=0 | edges=2
+[CLS] 05_CSDL | Hình 4.90 Sơ đồ CSDL phân rã Đánh giá và chăm sóc khách hàng | composite=0 | dashed=2 | waypoint_edges=9 | frames=0 | edges=9
+[CLS] 05_CSDL | Hình 4.91 Sơ đồ CSDL phân rã Chatbot Syna | composite=0 | dashed=4 | waypoint_edges=4 | frames=0 | edges=4
+[CLS] 05_CSDL | Hình 4.92 Sơ đồ CSDL phân rã Livestream | composite=0 | dashed=0 | waypoint_edges=3 | frames=0 | edges=5
+[CLS] 05_CSDL | Hình 4.93 Sơ đồ CSDL phân rã Xem video và phần thưởng | composite=0 | dashed=0 | waypoint_edges=5 | frames=0 | edges=7
+[CLS] 05_CSDL | Hình 4.94 Sơ đồ CSDL phân rã Syna - KOC ảo | composite=0 | dashed=0 | waypoint_edges=4 | frames=0 | edges=9
+[CLS] 05_CSDL | Hình 4.95 Sơ đồ CSDL phân rã Hành vi và tìm kiếm | composite=0 | dashed=4 | waypoint_edges=6 | frames=0 | edges=7

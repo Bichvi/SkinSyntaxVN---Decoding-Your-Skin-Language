@@ -15,7 +15,7 @@ from collections import OrderedDict
 from diagram import Diagram, ACT
 
 import diagram
-diagram.FS = 10
+diagram.FS = 11.5
 W = 13.6
 LEFT, RIGHT = 0.2, W - 0.2
 LW = (RIGHT - LEFT) / 2
@@ -147,7 +147,7 @@ def condensed_child(sp):
 
 
 def strip_page(t):
-    t2 = re.sub(r"^Ở giao diện [^,]+,\s*", "", t)
+    t2 = re.sub(r"^(?:Ở|Trên|Tại) [^,]+,\s*", "", t)
     return t2[:1].upper() + t2[1:]
 
 
@@ -165,7 +165,7 @@ def summarize(t):
 def build_composite(children):
     first = children[0]
     a0 = clean(first["main"][0][0])
-    m = re.match(r"^Ở giao diện\s+(?:trang\s+)?([^,]+),", a0)
+    m = re.match(r"^(?:Ở|Trên|Tại)\s+(?:giao diện\s+)?(?:trang\s+)?([^,]+),", a0)
     page = re.sub(r"\s*\([^()]*\)", "", m.group(1)).strip() if m else first["name"]
     seq = [("step", 0, f"Mở trang {page}.", {"num": 1}),
            ("step", 1, f"Hiển thị trang {page} cùng các thao tác.", {"num": 2})]
@@ -233,7 +233,7 @@ def render(seq, actor, out, composite=False):
                 k = f"n{len(pos)}"
                 if kind == "choose":
                     lines = len(wrap(text, 20).split("\n"))
-                    d.dec(k, x, cy, wrap(text, 20), w=3.2, h=0.5 + 0.3 * lines, style=ACT)
+                    d.dec(k, x, cy, wrap(text, 20), w=3.8, h=0.5 + 0.3 * lines, style=ACT)
                 else:
                     d.dec(k, x, cy, "", w=DW, h=DH, style=ACT)
                 pos.append((k, kind, lane, meta))
@@ -280,6 +280,7 @@ def render(seq, actor, out, composite=False):
             d._draw([p, (p[0], q[1]), q], label, None, False)
 
     rails = []                                    # (x, ymin, ymax)
+    shared = {}                                   # đích -> x của đường gom
 
     def rail_x(y1, y2, base=RAIL0, step=-RAIL_STEP):
         lo, hi = min(y1, y2) - 0.1, max(y1, y2) + 0.1
@@ -295,13 +296,28 @@ def render(seq, actor, out, composite=False):
         """Từ điểm bên phải của nhánh, đi theo đường gom bên phải tới đích."""
         if tgt == "end":
             ex, ey = N("e")["x"], N("e")["y"]
-            rx = rail_x(src_pt[1], ey)
+            rx = shared.get(tgt) or rail_x(src_pt[1], ey)
             d._draw([src_pt, (rx, src_pt[1]), (rx, ey), (ex + 0.2, ey)], None, None, False)
             return
         T = N(tgt)
         ty = T["y"] + T["h"] * 0.3                 # cao hơn tâm, tách khỏi mũi tên tuần tự
-        rx = rail_x(src_pt[1], ty)
+        rx = shared.get(tgt) or rail_x(src_pt[1], ty)
         d._draw([src_pt, (rx, src_pt[1]), (rx, ty), (T["x"] + T["w"] / 2, ty)], None, None, False)
+
+    # Các nhánh quay về cùng một đích dùng chung một đường gom để hình không bị rối.
+    def target_of(meta):
+        t = meta["tgt"]
+        t = keyof.get(t) if isinstance(t, tuple) else (t if t == "end" else stepkey.get(t))
+        return t or "end"
+
+    spans = OrderedDict()
+    for k, kind, lane, meta in pos:
+        if kind == "dec":
+            t = target_of(meta)
+            spans.setdefault(t, []).append(N(meta.get("bk") or k)["y"])
+    for t, ys in spans.items():
+        ty = N("e")["y"] if t == "end" else N(t)["y"] + N(t)["h"] * 0.3
+        shared[t] = rail_x(min(ys + [ty]), max(ys + [ty]))
 
     # ---- cạnh tuần tự ----
     d._draw([bot("s"), top(pos[0][0])] if abs(N("s")["x"] - N(pos[0][0])["x"]) < 1e-6 else [bot("s"), (N("s")["x"], N(pos[0][0])["y"]), lft(pos[0][0])], None, None, False)

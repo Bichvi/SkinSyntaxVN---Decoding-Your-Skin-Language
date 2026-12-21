@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """So do Use Case tong quat (chi use case cha) SkinSyntaxVN -> .drawio + .svg.
 Chay: python gen_usecase_tongquat.py <thu_muc_out>"""
 import math, sys, html
@@ -8,7 +8,7 @@ OUT = Path(sys.argv[1])
 OUT.mkdir(parents=True, exist_ok=True)
 FILE_BASE = "usecase_tong_quat"
 TITLE = "Hệ thống SkinSyntaxVN"
-FONT, INK, SKY, HEAD = "Arial, Helvetica, sans-serif", "#000000", "#7FCCEF", "#6CC6EE"
+FONT, INK, SKY, HEAD = "Arial, Helvetica, sans-serif", "#000000", "#FFFFFF", "#FFFFFF"
 
 UW, UH = 330, 54
 CL, C, CR = 400, 760, 1120           # tam cot trai, giua, phai
@@ -21,7 +21,7 @@ Y0 = BY0 + 80
 guest = ["Đăng ký tài khoản", "Thực hiện khảo sát da", "Tìm kiếm sản phẩm thông minh", "Xem sản phẩm theo danh mục",
          "Xem chương trình Flash Sale", "Xem chi tiết sản phẩm", "Quét nhãn thành phần mỹ phẩm",
          "Xem livestream bán hàng", "Xem hệ thống cửa hàng", "Chat với trợ lý AI Syna", "Quản lý giỏ hàng"]
-cust = ["Quản lý hồ sơ cá nhân", "Xem gợi ý \"Dành cho bạn\"", "Xây dựng chu trình dưỡng da", "Quản lý sản phẩm yêu thích",
+cust = ["Quản lý hồ sơ cá nhân", "Xem gợi ý routine cá nhân hóa", "Xây dựng chu trình dưỡng da", "Quản lý sản phẩm yêu thích",
         "Đặt hàng và thanh toán", "Quản lý đơn hàng của tôi", "Đánh giá sản phẩm",
         "Đặt câu hỏi về sản phẩm", "Tương tác và mua hàng trong livestream", "Điểm danh và tích điểm thưởng",
         "Đánh giá tính năng hệ thống", "Chat với nhân viên tư vấn"]
@@ -29,10 +29,10 @@ staff = ["Xem dashboard nhân viên", "Xem thông báo", "Quản lý đơn hàng
          "Quản lý sản phẩm", "Quản lý đánh giá", "Quản lý hỏi đáp sản phẩm", "Quản lý chat khách hàng",
          "Quản lý sản phẩm trong livestream"]
 admin = ["Xem dashboard và báo cáo thống kê", "Quản lý người dùng", "Quản lý danh mục", "Quản lý voucher",
-         "Quản lý Flash Sale", "Kiểm duyệt đánh giá", "Quản lý tag sản phẩm", "Quản lý livestream",
+         "Quản lý Flash Sale", "Kiểm duyệt đánh giá", "Quản lý livestream",
          "Quản lý chương trình thưởng", "Quản lý tạo video sản phẩm", "Giám sát chất lượng tìm kiếm",
          "Xem và xuất báo cáo phản hồi"]
-assert len(guest) + len(cust) + len(staff) + len(admin) == 44
+assert len(guest) + len(cust) + len(staff) + len(admin) == 43
 PITCH = 72
 GY = Y0 + (max(len(guest), len(staff)) - 1) * PITCH + 185   # Dang nhap
 GY2 = GY - 95                                               # Dang xuat (phia tren, lech trai)
@@ -57,7 +57,7 @@ put("c", "kh", cust, CL, YC0, PITCH)
 put("s", "nv", staff, CR, Y0, PITCH)
 put("q", "qtv", admin, CR, YC0, PITCH)
 uc["a_login"] = ("Đăng nhập", C, GY, 220, UH)
-uc["a_logout"] = ("Đăng xuất", C - 75, GY2, 190, UH)
+uc["a_logout"] = ("Đăng xuất", C - 175, GY2, 190, UH)
 rel = [("a_logout", "a_login", "extend")]
 for k in ("kh", "nv", "qtv"):
     for i in group[k]:

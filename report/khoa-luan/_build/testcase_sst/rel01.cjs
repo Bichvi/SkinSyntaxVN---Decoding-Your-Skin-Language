@@ -1,0 +1,12 @@
+const G=require('./g3lib.cjs');const fs=require('fs');
+(async()=>{const out={};
+ G.seedProducts();G.flush();
+ const {browser,page}=await G.sess(G.KA);
+ const t=async(k,f)=>{const s=Date.now();try{out[k]=[await f(),Date.now()-s]}catch(e){out[k]=['LOI '+e.message.slice(0,150),Date.now()-s]}};
+ await t('trang_chu',async()=>{await G.go(page,'home');return (await page.evaluate(()=>document.querySelectorAll('a[href*="chitiet"]').length))});
+ await t('tim_kiem',async()=>{await G.go(page,'tatca','&keyword=kem+chong+nang');await page.waitForTimeout(1500);return (await page.evaluate(()=>(document.body.innerText.match(/\d+ sản phẩm[^\n]*/)||[''])[0]))});
+ await t('chi_tiet',async()=>{await G.go(page,'chitiet','&id=960001');return (await page.evaluate(()=>(document.querySelector('h1')||{}).innerText))});
+ await t('gio_hang',async()=>{await G.clearCart(page);await G.addCart(page,960001,1);await G.addCart(page,960002,1);await G.go(page,'giohang');await page.waitForTimeout(4000);await G.shot(page,'rel01_gio');return (await page.evaluate(()=>document.querySelectorAll('.cart-item').length+' dòng'))});
+ await t('dat_hang',async()=>{await G.goCheckout(page);await page.check('#paymentMethodCod');await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded',timeout:60000}),page.click('button.btn-order')]);const f=await G.flashText(page);await G.shot(page,'rel01_dat');const o=G.newestOrder(G.MA);return f+' #'+o.ma_hoa_don+' '+o.trang_thai});
+ await t('chat',async()=>{const r=await page.evaluate(async()=>{const x=await fetch('/index.php?r=ai_chat_agent_stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'chào shop'}),credentials:'same-origin'});return x.status+' '+(await x.text()).slice(0,200)});return r});
+ fs.writeFileSync('rel01_'+process.argv[2]+'.json',JSON.stringify(out,null,1));console.log(JSON.stringify(out,null,1));await browser.close();})();

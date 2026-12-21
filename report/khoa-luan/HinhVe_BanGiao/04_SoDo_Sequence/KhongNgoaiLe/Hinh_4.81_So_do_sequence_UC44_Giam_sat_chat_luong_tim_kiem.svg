@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1085" height="803" viewBox="0 0 1085 803">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="508.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Không có cảnh báo]</text>
+<line x1="10.0" y1="549.0" x2="1065.0" y2="549.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="565.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Tác vụ chưa chạy hoặc</text>
+<text x="16.0" y="578.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">chưa có số liệu]</text>
+<line x1="10.0" y1="621.0" x2="1065.0" y2="621.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="637.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="10.0" y="477.0" width="1055.0" height="271.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,477.0 54.0,477.0 54.0,488.0 47.0,495.0 10.0,495.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="490.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="180.0" y1="135.0" x2="180.0" y2="778.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="425.0" y1="135.0" x2="425.0" y2="778.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="710.0" y1="135.0" x2="710.0" y2="778.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="980.0" y1="135.0" x2="980.0" y2="778.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="176.0" y="150.0" width="8.0" height="578.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="421.0" y="150.0" width="8.0" height="578.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="706.0" y="150.0" width="8.0" height="578.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="976.0" y="339.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="180.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="180.0" y1="45.0" x2="180.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="163.0" y1="55.0" x2="197.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="180.0" y1="73.0" x2="165.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="180.0" y1="73.0" x2="195.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="180.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Quản trị viên</text>
+<ellipse cx="437.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="387.0" y1="34.0" x2="387.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="387.0" y1="55.0" x2="418.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="425.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_VanHanhTimKiem</text>
+<ellipse cx="710.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="704.8" y1="30.9" x2="712.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="704.8" y1="30.9" x2="715.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="710.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlTrangThaiTimKiem</text>
+<ellipse cx="980.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="938.0" y1="76.0" x2="1022.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="980.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eTrangThaiTimKiem</text>
+<line x1="180.0" y1="174.0" x2="425.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="425.0,174.0 417.8,177.5 417.8,170.5" fill="#222222"/>
+<text x="302.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Nhấn “Tải lại” ở trang Vận hành</text>
+<text x="302.5" y="168.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">tìm kiếm</text>
+<line x1="425.0" y1="229.0" x2="710.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="710.0,229.0 702.8,232.5 702.8,225.5" fill="#222222"/>
+<text x="567.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: taiTrangThaiTimKiem()</text>
+<line x1="715.0" y1="284.0" x2="758.0" y2="284.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="758.0" y1="284.0" x2="758.0" y2="299.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="758.0" y1="299.0" x2="715.0" y2="299.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="715.0,299.0 722.2,295.5 722.2,302.5" fill="#222222"/>
+<text x="718.0" y="262.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">2. yeuCauTongHopTrangThai()</text>
+<line x1="710.0" y1="339.0" x2="980.0" y2="339.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="980.0,339.0 972.8,342.5 972.8,335.5" fill="#222222"/>
+<text x="845.0" y="317.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.1: layTrangThaiVanHanh()</text>
+<line x1="980.0" y1="394.0" x2="710.0" y2="394.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="710.0,394.0 717.2,390.5 717.2,397.5" fill="#222222"/>
+<text x="845.0" y="372.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">2.2: traVeDuLieu(duLieu)</text>
+<line x1="715.0" y1="449.0" x2="758.0" y2="449.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="758.0" y1="449.0" x2="758.0" y2="464.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="758.0" y1="464.0" x2="715.0" y2="464.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="715.0,464.0 722.2,460.5 722.2,467.5" fill="#222222"/>
+<text x="718.0" y="427.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">3. docSoLieuVaCanhBao(duLieu)</text>
+<line x1="710.0" y1="523.0" x2="425.0" y2="523.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="425.0,523.0 432.2,519.5 432.2,526.5" fill="#222222"/>
+<text x="567.5" y="501.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.1: showErrorMessage(&quot;Không có cảnh</text>
+<text x="567.5" y="517.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">báo.&quot;)</text>
+<line x1="710.0" y1="595.0" x2="425.0" y2="595.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="425.0,595.0 432.2,591.5 432.2,598.5" fill="#222222"/>
+<text x="567.5" y="573.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3.2: hienThiNhanKyHieuTrong()</text>
+<line x1="710.0" y1="667.0" x2="425.0" y2="667.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="425.0,667.0 432.2,663.5 432.2,670.5" fill="#222222"/>
+<text x="567.5" y="645.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4. hienThiTrangThaiTimKiem(duLieu)</text>
+<line x1="180.0" y1="722.0" x2="425.0" y2="722.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="425.0,722.0 417.8,725.5 417.8,718.5" fill="#222222"/>
+<text x="302.5" y="700.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5. Xem một nhóm trạng thái hoặc cảnh</text>
+<text x="302.5" y="716.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">báo</text>
+</svg>

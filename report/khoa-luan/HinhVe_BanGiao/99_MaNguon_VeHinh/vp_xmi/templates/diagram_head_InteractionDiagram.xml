@@ -1,0 +1,59 @@
+	<uml:Diagram diagramType="InteractionDiagram" documentation="" name="Sequence Diagram1" toolName="Visual Paradigm for UML" xmi:id="Uh52lSCGAqAKZh1U">
+		<xmi:Extension extender="Visual Paradigm for UML">
+			<properties>
+				<ashowAllocatedFrom value="true"/>
+				<ashowAllocatedTo value="true"/>
+				<apmAuthor value="user"/>
+				<apmCreateDateTime value="1340346240523"/>
+				<ashowPackageNameStyle value="0"/>
+				<ashowConnectorName value="0"/>
+				<apaintConnectorThroughLabel value="0"/>
+				<ashowActivityStateNodeCaption value="0"/>
+				<aeditable value="true"/>
+				<afollowDiagramParentElement value="false"/>
+				<aautoFitShapesSize value="false"/>
+				<ashowTaggedValues value="false"/>
+				<ahideEmptyTaggedValues value="false"/>
+				<ashowStereotypes value="true"/>
+				<ashowConstraints value="false"/>
+				<aalignToGrid value="true"/>
+				<agridVisible value="false"/>
+				<agridWidth value="10"/>
+				<agridHeight value="10"/>
+				<agridColor value="Cr:192,192,192,255"/>
+				<adiagramBackground value="Cr:255,255,255,255"/>
+				<aconnectorStyle value="0"/>
+				<aconnectorLineJumps value="0"/>
+				<aconnectorLineJumpsSize value="0"/>
+				<aconnectionPointStyle value="0"/>
+				<aconnectorLabelOrientation value="0"/>
+				<amodelElementNameAlignment value="4"/>
+				<azoomRatio value="1.0"/>
+				<amaximized value="false"/>
+				<ax value="0"/>
+				<ay value="0"/>
+				<awidth value="0"/>
+				<aheight value="0"/>
+				<aqualityScore value="-1"/>
+				<a_globalPaletteOption value="true"/>
+				<a_alwaysShowReferenceAndSubdiagramResource value="false"/>
+				<ainitializeDiagramForCreate value="false"/>
+				<arequestValidateSnapToGrid value="false"/>
+				<ashowDefaultPackage value="false"/>
+				<ashowParameterNamesInMessageOperationSignature value="true"/>
+				<ashowArgumentsInMessagesOperationSignature value="true"/>
+				<ashowMessagesOperationSignature value="false"/>
+				<ainteractionLifeLinePresentationOption value="0"/>
+				<a_rootFrame value="81N2lSCGAqAKZh1v"/>
+				<aautoExtendActivations value="true"/>
+				<ashowSequenceNumbers value="true"/>
+				<ashowActivations value="true"/>
+				<adisplayLifeLinesAsRobustnessAnalysisIcon value="0"/>
+				<ashowMessageStereotype value="true"/>
+				<asequenceNumberHandling value="0"/>
+				<asequenceNumbering value="0"/>
+				<a_requestRecalculateSequenceNumbers value="false"/>
+				<a_requestFixDiagramForRoseImport value="false"/>
+			</properties>
+		</xmi:Extension>
+		<uml:Diagram.element>

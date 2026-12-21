@@ -1,0 +1,500 @@
+{
+ "TC-UC40.1-01": {
+  "status": "Đạt",
+  "actual": "Nút trước: Duyệt/Xóa; sau khi bấm Duyệt trạng thái CSDL=hien_thi; thông báo \"Đã duyệt đánh giá.\" hiển thị=true; URL=r=admin_reviews&detail=960001&review_ref=oid%3A6b0e5126c29fe6e9be558367",
+  "evidence": "evidence/g6_uc40_1_01.png",
+  "at": "2026-12-01T04:43:37.664Z"
+ },
+ "TC-UC40.1-02": {
+  "status": "Đạt",
+  "actual": "Đánh giá đang hiển thị, các nút trong khối Kiểm duyệt: Ẩn, Xóa",
+  "evidence": "",
+  "at": "2026-12-01T04:43:37.671Z"
+ },
+ "TC-UC40.1-03": {
+  "status": "Đạt",
+  "actual": "Giả lập lỗi ghi CSDL bằng validator tạm trên bản ghi G6; thông báo \"Không thể duyệt đánh giá.\"=true; trạng thái sau=an",
+  "evidence": "evidence/g6_uc40_1_03.png",
+  "at": "2026-12-01T04:43:47.372Z"
+ },
+ "TC-UC40.2-01": {
+  "status": "Đạt",
+  "actual": "Nút trước: Ẩn/Xóa; trạng thái CSDL=an; thông báo \"Đã ẩn đánh giá.\"=true; mở lại chi tiết=true; vẫn thấy trong danh sách quản trị=true",
+  "evidence": "evidence/g6_uc40_2_01.png",
+  "at": "2026-12-01T04:43:53.182Z"
+ },
+ "TC-UC40.2-02": {
+  "status": "Đạt",
+  "actual": "Đánh giá đang ẩn, các nút: Duyệt, Xóa",
+  "evidence": "",
+  "at": "2026-12-01T04:43:53.187Z"
+ },
+ "TC-UC40.2-03": {
+  "status": "Đạt",
+  "actual": "Thông báo \"Không thể ẩn đánh giá.\"=true; trạng thái sau=hien_thi",
+  "evidence": "evidence/g6_uc40_2_03.png",
+  "at": "2026-12-01T04:44:00.593Z"
+ },
+ "TC-UC40.3-01": {
+  "status": "Không đạt",
+  "actual": "[CODE] Hộp thoại xác nhận=\"Bạn có chắc muốn xóa đánh giá này không?\"; thông báo \"Đã xóa đánh giá.\"=true; URL sau=r=admin_reviews; bản ghi trong CSDL sau khi xóa: vẫn còn, trang_thai=xoa (chỉ xóa mềm, không xóa khỏi CSDL; QuanTriController.php adminReviewDelete ~dòng 1408, comment \"Keep the purchase claim\"); còn hiện trong danh sách=false. Chưa sửa: xóa hẳn khỏi danh_gia_san_pham và lưu trữ sang bộ sưu tập riêng ảnh hưởng nhiều nơi tính đã đánh giá lần mua/xu thưởng (DanhGia.php dòng ~202, 426, 445, 608, 744, 839; ProductReviewInvitations.php, ProductReviewReward.php, ReviewInvitationDelivery.php, ReviewInvitationEligibilityAudit.php) nên dừng chờ quyết định.",
+  "evidence": "evidence/g6_uc40_3_01.png",
+  "at": "2026-12-01T18:45:30.226Z"
+ },
+ "TC-UC40.3-02": {
+  "status": "Đạt",
+  "actual": "Hộp thoại=\"Bạn có chắc muốn xóa đánh giá này không?\"; nhấn Hủy; trạng thái CSDL=hien_thi; vẫn ở trang chi tiết=true",
+  "evidence": "",
+  "at": "2026-12-01T04:44:12.910Z"
+ },
+ "TC-UC40.3-03": {
+  "status": "Đạt",
+  "actual": "Thông báo \"Không thể xóa đánh giá.\"=true; trạng thái sau=hien_thi",
+  "evidence": "evidence/g6_uc40_3_03.png",
+  "at": "2026-12-01T04:44:24.894Z"
+ },
+ "TC-UC41.1-01": {
+  "status": "Đạt",
+  "actual": "Thông báo: \"Đã tạo phiên LiveStream mới thành công!\"; CSDL: ma_phong=40, streamer=Lan Anh, thumbnail=uploads/live_thumbnails/3e2c05abdf269edd002ca1817cf4bc9b.jpg, bắt đầu=2026-12-13T20:00, kết thúc=2026-12-13T22:00, trang_thai=scheduled; hiện trong danh sách=true",
+  "evidence": "evidence/g6_uc41_1_01.png",
+  "at": "2026-12-01T07:45:46.058Z"
+ },
+ "TC-UC41.1-02": {
+  "status": "Đạt",
+  "actual": "Nhập tiêu đề rồi chuyển sang tab danh sách; số phiên trước=34, sau=34; phiên \"G6 Chua luu\" trong CSDL=0",
+  "evidence": "",
+  "at": "2026-12-01T07:46:00.050Z"
+ },
+ "TC-UC41.1-03": {
+  "status": "Đạt",
+  "actual": "Trình duyệt chặn trước bằng required: \"Please fill out this field.\"; sau khi gỡ thuộc tính required để gửi lên máy chủ, thông báo: \"Vui lòng nhập tiêu đề cho phiên live.\"",
+  "evidence": "evidence/g6_uc41_1_03.png",
+  "at": "2026-12-01T07:46:05.959Z"
+ },
+ "TC-UC41.1-04": {
+  "status": "Đạt",
+  "actual": "Danh sách chọn người phụ trách có hiển thị nhân viên bị khóa=true (nhân viên khóa phải được thêm tay vào option); thông báo: \"Hãy chọn tài khoản người phụ trách phát đang hoạt động.\"; phiên được tạo=0",
+  "evidence": "evidence/g6_uc41_1_04.png",
+  "at": "2026-12-01T07:46:16.242Z"
+ },
+ "TC-UC41.1-05": {
+  "status": "Đạt",
+  "actual": "GIF 8 MB; thông báo: \"Ảnh bìa không hợp lệ hoặc vượt quá 5 MB. Hãy chọn JPG, PNG hoặc WebP.\"; phiên được tạo=0; Thử thêm GIF 2 KB: \"Ảnh bìa chỉ hỗ trợ JPG, PNG hoặc WebP.\"",
+  "evidence": "evidence/g6_uc41_1_05.png",
+  "at": "2026-12-01T07:46:28.286Z"
+ },
+ "TC-UC41.1-06": {
+  "status": "Đạt",
+  "actual": "Lỗi ghi bằng validator tạm; thông báo: \"Không thể lưu phiên live. Hãy kiểm tra tiêu đề và kết nối dữ liệu rồi thử lại.\"; phiên được tạo=0",
+  "evidence": "evidence/g6_uc41_1_06.png",
+  "at": "2026-12-01T07:46:36.264Z"
+ },
+ "TC-UC41.1-07": {
+  "status": "Đạt",
+  "actual": "Lỗi ghi sau khi tải ảnh bìa; thông báo: \"Ảnh bìa đã tải lên nhưng phiên chưa được lưu. Hãy kiểm tra kết nối dữ liệu rồi thử lại.\"; phiên được tạo=0",
+  "evidence": "evidence/g6_uc41_1_07.png",
+  "at": "2026-12-01T07:46:42.352Z"
+ },
+ "TC-UC41.2-01": {
+  "status": "Đạt",
+  "actual": "Hộp thoại ban đầu có tiêu đề \"G6 LV phien sua\"; thông báo: \"Đã cập nhật phiên live #41.\"; CSDL: tieu_de=G6 San deal da kho, bắt đầu=2026-12-05T20:00, kết thúc=2026-12-05T21:30; URL=r=admin_lives",
+  "evidence": "evidence/g6_uc41_2_01.png",
+  "at": "2026-12-01T07:46:55.483Z"
+ },
+ "TC-UC41.2-02": {
+  "status": "Đạt",
+  "actual": "Sửa tiêu đề rồi nhấn nút đóng; tiêu đề CSDL=G6 San deal da kho",
+  "evidence": "",
+  "at": "2026-12-01T07:46:59.878Z"
+ },
+ "TC-UC41.2-03": {
+  "status": "Đạt",
+  "actual": "Xóa trống Tiêu đề và Thời gian bắt đầu rồi bấm Cập nhật: trình duyệt chặn gửi form, thông báo ô tiêu đề \"Please fill out this field.\", ô bắt đầu \"Please fill out this field.\"; hộp thoại vẫn mở=1; CSDL không đổi (tieu_de=G6 San deal da kho); Ghi chú máy chủ: gửi thẳng POST với tiêu đề và giờ bắt đầu rỗng (bỏ qua kiểm tra trình duyệt) thì CSDL thành tieu_de=\"\", bắt đầu=\"\" (máy chủ không kiểm tra rỗng, adminLiveEdit/capNhatPhienLive)",
+  "evidence": "evidence/g6_uc41_2_03.png",
+  "at": "2026-12-01T07:47:08.704Z"
+ },
+ "TC-UC41.2-04": {
+  "status": "Đạt",
+  "actual": "Lỗi ghi bằng validator tạm; thông báo: \"Không thể cập nhật phiên live #41.\"; tiêu đề CSDL=G6 San deal da kho",
+  "evidence": "evidence/g6_uc41_2_04.png",
+  "at": "2026-12-01T07:47:16.491Z"
+ },
+ "TC-UC41.3-02": {
+  "status": "Đạt",
+  "actual": "Hộp thoại: \"Bạn có chắc chắn muốn xóa phiên phát này?\"; chọn Hủy; phiên còn trong CSDL=1",
+  "evidence": "",
+  "at": "2026-12-01T07:50:33.342Z"
+ },
+ "TC-UC41.3-01": {
+  "status": "Đạt",
+  "actual": "Hộp thoại: \"Bạn có chắc chắn muốn xóa phiên phát này?\"; thông báo: \"Đã xóa phiên LiveStream!\"; còn trong CSDL=0; còn trong danh sách=false",
+  "evidence": "evidence/g6_uc41_3_01.png",
+  "at": "2026-12-01T07:50:48.796Z"
+ },
+ "TC-UC41.3-03": {
+  "status": "Đạt",
+  "actual": "Mô phỏng lệnh xóa không thành công (không thể ép Mongo lỗi khi xóa mà không dừng dịch vụ dùng chung): bản ghi bị xóa trước khi bấm xóa, deleteOne trả 0; thông báo: \"Không thể xóa phiên LiveStream.\"",
+  "evidence": "evidence/g6_uc41_3_03.png",
+  "at": "2026-12-01T07:51:21.707Z"
+ },
+ "TC-UC41.4-01": {
+  "status": "Không chạy được",
+  "actual": "Cần camera/micro thật và LiveKit Cloud xác nhận luồng hình (api_live_stream_state gọi LiveKit GetParticipant; sst-php dùng cấu hình LiveKit của dự án nên không gọi dịch vụ ngoài thật). Đã mở Live Studio phiên #960803: trạng thái CSDL=scheduled; nút: btnGoLive=hiện, btnPauseLive=ẩn, btnEndLive=ẩn; trạng thái hiển thị: chatLiveStatus:Mở khi bắt đầu Live",
+  "evidence": "evidence/g6_uc41_4_01.png",
+  "at": "2026-12-01T18:13:18.248Z"
+ },
+ "TC-UC41.4-02": {
+  "status": "Đạt",
+  "actual": "Mở Live Studio phiên #960803 rồi rời đi không bấm nút nào; trạng thái CSDL=scheduled, stream_state=offline",
+  "evidence": "",
+  "at": "2026-12-01T18:13:20.431Z"
+ },
+ "TC-UC41.4-03": {
+  "status": "Đạt",
+  "actual": "Phiên đã kết thúc, nút: btnGoLive=hiện, btnPauseLive=ẩn, btnEndLive=ẩn; không bấm Bắt đầu phát trên giao diện để tránh kết nối LiveKit thật; thông báo studio=\"\"; gọi trực tiếp api_live_stream_state state=interrupted -> 409 {\"ok\":false,\"message\":\"Phiên đã kết thúc và không thể phát lại.\"}; state=ended -> 409 {\"ok\":false,\"message\":\"Phiên đã kết thúc và không thể phát lại.\"}; trạng thái CSDL=ended",
+  "evidence": "evidence/g6_uc41_4_03.png",
+  "at": "2026-12-01T18:13:25.856Z"
+ },
+ "TC-UC41.4-04": {
+  "status": "Đạt",
+  "actual": "Nhân viên nv.g6 không được phân công: mở Studio hiện \"Bạn chưa được phân công hỗ trợ phiên live này.\"; gọi api_live_stream_state -> 403 {\"ok\":false,\"message\":\"Bạn chưa được phân công phát phiên này.\"}; trạng thái CSDL=scheduled",
+  "evidence": "",
+  "at": "2026-12-01T18:13:29.831Z"
+ },
+ "TC-UC41.4-05": {
+  "status": "Không chạy được",
+  "actual": "Cần giả lập dịch vụ LiveKit chưa nhận luồng hình: hàm hasLiveVideoTrack gọi LiveKit Cloud thật bằng khóa của dự án (sst-php nạp .env dự án). Không gọi dịch vụ ngoài thật và không có cách giả lập cục bộ an toàn; mã nguồn trả “LiveKit chưa xác nhận luồng hình ảnh đang phát.” (HTTP 409) và giữ nguyên trạng thái (đọc mã, chưa chạy).",
+  "evidence": "",
+  "at": "2026-12-01T18:13:29.859Z"
+ },
+ "TC-UC41.5-01": {
+  "status": "Đạt",
+  "actual": "Voucher có trong danh sách=true; thông báo alert=\"Đã phát voucher [G6SALE10] lên màn hình live!\"; CSDL active_voucher.ma_code=G6SALE10, thời lượng=15 phút; hiển thị trên màn live: \"[G6SALE10] G6 Giam 10 Giảm: 10% · Hiệu lực 15 phút Kết thúc phát voucher này\"",
+  "evidence": "evidence/g6_uc41_5_01.png",
+  "at": "2026-12-01T18:13:38.397Z"
+ },
+ "TC-UC41.5-03": {
+  "status": "Đạt",
+  "actual": "Sau khi bấm “Kết thúc phát voucher này”: active_voucher trong CSDL=null; giao diện: hộp voucher=\"Hiện chưa có voucher nào đang phát trên màn hình.\", alert=\"\", thanh cảnh báo studio=\"Đã kết thúc phát voucher trên màn hình.\"; API trả message=\"Đã kết thúc phát voucher trên màn hình.\" nhưng giao diện endVoucherDrop() không hiển thị thông báo này (live_studio.php ~dòng 2227)",
+  "evidence": "evidence/g6_uc41_5_03.png",
+  "at": "2026-12-01T18:13:41.295Z"
+ },
+ "TC-UC41.5-04": {
+  "status": "Đạt",
+  "actual": "Nhấn Phát ngay khi chưa chọn voucher: giao diện không hiện thông báo (alert=\"\", thanh cảnh báo=\"Thiếu mã voucher.\"; dropExistingVoucher() thoát sớm khi mã rỗng, live_studio.php ~dòng 2211); gọi thẳng API ma_code rỗng -> 422 Thiếu mã voucher.",
+  "evidence": "",
+  "at": "2026-12-01T18:13:42.569Z"
+ },
+ "TC-UC41.5-05": {
+  "status": "Đạt",
+  "actual": "API trả: 404 Voucher không tồn tại trên hệ thống.; trên giao diện (chọn KHONGCO99 rồi Phát ngay) thông báo hiển thị=\"Voucher không tồn tại trên hệ thống.\" (dropExistingVoucher() không có nhánh báo lỗi khi data.ok=false); active_voucher CSDL=null",
+  "evidence": "evidence/g6_uc41_5_05.png",
+  "at": "2026-12-01T18:13:44.917Z"
+ },
+ "TC-UC41.5-06": {
+  "status": "Đạt",
+  "actual": "Lỗi ghi bằng validator tạm; API trả: 503 Không lưu được voucher cho phiên này.; giao diện hiển thị=\"Không lưu được voucher cho phiên này.\"; active_voucher CSDL vẫn là bản cũ=true",
+  "evidence": "evidence/g6_uc41_5_06.png",
+  "at": "2026-12-01T18:13:53.325Z"
+ },
+ "TC-UC41.5-02": {
+  "status": "Đạt",
+  "actual": "alert=\"Đã tạo và phát voucher [G6FLASH20] thành công lên màn hình live!\"; voucher mới trong CSDL: loai_giam=percent, gia_tri_giam=20, so_luong=50, don_toi_thieu=200000; active_voucher=G6FLASH20, thời lượng=5 phút",
+  "evidence": "evidence/g6_uc41_5_02.png",
+  "at": "2026-12-01T18:14:02.031Z"
+ },
+ "TC-UC42.1-01": {
+  "status": "Đạt",
+  "actual": "Biểu mẫu mặc định: {\"name\":\"Voucher xem video: G6 VD v1\",\"type\":\"percentage\",\"value\":\"10\",\"quota\":\"100\",\"count\":\"2 đã chọn\"}; thông báo: \"Đã tạo cấu hình chiến dịch voucher xem video thành công.\"; CSDL: {\"video_id\":\"6b0e8204ddfbe19db169cf4c\",\"publication_id\":\"6b0e821819c602430f552dfa\",\"type\":\"percentage\",\"value\":10,\"max\":50000,\"min\":200000,\"quota\":100,\"user\":1,\"products\":[\"112\",\"115\"],\"active\":true}; Cập nhật lần hai (hạn ngạch 120): thông báo \"Đã cập nhật cấu hình chiến dịch voucher xem video thành công.\", quota CSDL=120, số chiến dịch=1",
+  "evidence": "evidence/g6_uc42_1_01.png",
+  "at": "2026-12-01T08:14:50.635Z"
+ },
+ "TC-UC42.1-02": {
+  "status": "Đạt",
+  "actual": "Nhập tên chiến dịch rồi nhấn nút đóng; số chiến dịch của video trong CSDL=0",
+  "evidence": "",
+  "at": "2026-12-01T08:15:02.129Z"
+ },
+ "TC-UC42.1-03": {
+  "status": "Đạt",
+  "actual": "Tên trống: \"Vui lòng nhập tên chiến dịch ưu đãi.\"; thiếu ngày bắt đầu: \"Vui lòng chọn ngày bắt đầu và kết thúc.\"; bỏ chọn hết sản phẩm: \"Vui lòng chọn ít nhất 1 sản phẩm áp dụng voucher.\"; chiến dịch được lưu=0",
+  "evidence": "evidence/g6_uc42_1_03.png",
+  "at": "2026-12-01T08:15:08.264Z"
+ },
+ "TC-UC42.1-04": {
+  "status": "Đạt",
+  "actual": "Phần trăm 150: \"Mức giảm phần trăm phải từ 1 đến 100%.\"; tiền cố định 0: \"Mức giảm tiền cố định phải lớn hơn 0 VNĐ.\"; chiến dịch được lưu=0",
+  "evidence": "",
+  "at": "2026-12-01T08:15:14.577Z"
+ },
+ "TC-UC42.1-05": {
+  "status": "Đạt",
+  "actual": "Bắt đầu 20/12 sau kết thúc 10/12: \"Ngày bắt đầu phải trước ngày kết thúc.\"; hạn ngạch 0: \"Tổng hạn ngạch phát hành phải lớn hơn 0.\"; chiến dịch được lưu=0",
+  "evidence": "",
+  "at": "2026-12-01T08:15:17.598Z"
+ },
+ "TC-UC42.1-06": {
+  "status": "Đạt",
+  "actual": "Chiến dịch đã phát 40, sửa hạn ngạch còn 30: \"Hạn ngạch (30) không thể nhỏ hơn số voucher đã phát hành thực tế (40).\"; hạn ngạch CSDL=100",
+  "evidence": "evidence/g6_uc42_1_06.png",
+  "at": "2026-12-01T08:15:25.358Z"
+ },
+ "TC-UC42.1-07": {
+  "status": "Đạt",
+  "actual": "Dữ liệu: mở biểu mẫu voucher của video đã xuất bản, đổi CSDL sang nháp (is_published=false) rồi bấm Lưu: \"Lỗi lưu cấu hình: Video chưa được xuất bản lên sản phẩm.\"; video khác đổi sang RENDERING: \"Lỗi lưu cấu hình: Chỉ video có trạng thái kết xuất READY mới được tạo voucher xem video.\"; số chiến dịch được lưu=0",
+  "evidence": "evidence/g6_stale_42_1_07.png",
+  "at": "2026-12-01T18:37:56.587Z"
+ },
+ "TC-UC42.1-08": {
+  "status": "Đạt",
+  "actual": "Lỗi ghi bằng validator tạm; thông báo hiển thị: \"Lỗi lưu cấu hình: Máy chủ trả về phản hồi không hợp lệ (HTTP 200).\"; chiến dịch được lưu=0",
+  "evidence": "evidence/g6_uc42_1_08.png",
+  "at": "2026-12-01T08:16:01.691Z"
+ },
+ "TC-UC42.2-01": {
+  "status": "Đạt",
+  "actual": "Nút trước=\"Tắt chiến dịch\"; thông báo: \"Đã tạm dừng chiến dịch voucher xem video thành công.\"; is_active CSDL=false; nút sau=\"Kích hoạt chiến dịch\"; thẻ video sau khi tải lại: \"Đã xuất bản Sẵn sàng Voucher (tạm dừng)\"; bật lại: thông báo \"Đã kích hoạt chiến dịch voucher xem video thành công.\", is_active=true",
+  "evidence": "evidence/g6_uc42_2_01.png",
+  "at": "2026-12-01T08:16:39.881Z"
+ },
+ "TC-UC42.2-02": {
+  "status": "Đạt",
+  "actual": "Mở rồi đóng hộp thoại cấu hình; is_active trước=true, sau=true",
+  "evidence": "",
+  "at": "2026-12-01T08:17:15.085Z"
+ },
+ "TC-UC42.2-03": {
+  "status": "Đạt",
+  "actual": "Dữ liệu: video đã xuất bản chưa có chiến dịch, mở cấu hình, hiện nút bật/tắt bằng DOM rồi bấm: thông báo \"Thiếu mã chiến dịch (campaign_id).\"; số chiến dịch=0",
+  "evidence": "evidence/g6_stale_42_2_03.png",
+  "at": "2026-12-01T18:38:34.978Z"
+ },
+ "TC-UC42.2-04": {
+  "status": "Đạt",
+  "actual": "Dữ liệu: mở cấu hình của video có chiến dịch tắt, đổi CSDL sang nháp rồi bấm Kích hoạt chiến dịch: thông báo \"Lỗi cập nhật: Không thể kích hoạt: Video liên kết chưa xuất bản hoặc chưa ở trạng thái READY.\"; is_active=false",
+  "evidence": "evidence/g6_stale_42_2_04.png",
+  "at": "2026-12-01T18:38:18.328Z"
+ },
+ "TC-UC42.2-05": {
+  "status": "Đạt",
+  "actual": "Kích hoạt chiến dịch thứ hai của video đang có chiến dịch hoạt động g6rew_v6-dup_0 (gọi API vì giao diện chỉ mở chiến dịch đầu): 400 {\"ok\":false,\"message\":\"Video này đã có chiến dịch voucher #g6rew_v6-dup_0 đang kích hoạt. Hãy tắt chiến dịch kia trước.\"}; chiến dịch hoạt động trong CSDL=[\"g6rew_v6-dup_0\"]",
+  "evidence": "",
+  "at": "2026-12-01T08:18:04.993Z"
+ },
+ "TC-UC42.2-06": {
+  "status": "Đạt",
+  "actual": "Lỗi ghi bằng validator tạm; nút bấm=\"Kích hoạt chiến dịch\"; thông báo hiển thị: \"Lỗi cập nhật: Máy chủ trả về phản hồi không hợp lệ (HTTP 200).\"; is_active CSDL=false",
+  "evidence": "evidence/g6_uc42_2_06.png",
+  "at": "2026-12-01T08:18:59.782Z"
+ },
+ "TC-UC43.3-01": {
+  "status": "Đạt",
+  "actual": "Chọn 2 sản phẩm ([112] Gel Dưỡng Megaduo Plus Giảm Mụn, Mờ Thâm 15g × [115] Tẩy Tế Bào Chết Rosette Thu Nhỏ Lỗ Chân Lông 180g ×); thông báo: \"Đã xuất bản video lên trang sản phẩm thành công.\"; CSDL: is_published=true, associated=[\"112\",\"115\"], primary=112",
+  "evidence": "evidence/g6_uc43_3_01.png",
+  "at": "2026-12-01T08:19:48.630Z"
+ },
+ "TC-UC43.3-03": {
+  "status": "Đạt",
+  "actual": "Bỏ chọn toàn bộ sản phẩm liên kết rồi xuất bản: \"Vui lòng chọn ít nhất một sản phẩm liên kết để xuất bản video.\"",
+  "evidence": "",
+  "at": "2026-12-01T08:19:56.349Z"
+ },
+ "TC-UC43.3-04": {
+  "status": "Đạt",
+  "actual": "Xuất bản video không tồn tại (gọi API; giao diện: nút “Quản lý xuất bản” chỉ bị vô hiệu khi render_status khác READY): 400 {\"ok\":false,\"message\":\"Video chưa hoàn tất hoặc không tồn tại trong hệ thống.\"}",
+  "evidence": "",
+  "at": "2026-12-01T08:19:57.540Z"
+ },
+ "TC-UC43.3-02": {
+  "status": "Đạt",
+  "actual": "Thông báo: \"Đã gỡ video khỏi trang sản phẩm (chuyển sang nháp).\"; is_published CSDL=false",
+  "evidence": "evidence/g6_uc43_3_02.png",
+  "at": "2026-12-01T08:20:07.948Z"
+ },
+ "TC-UC43.3-05": {
+  "status": "Đạt",
+  "actual": "Lỗi ghi bằng validator tạm; thông báo: \"Lỗi hủy xuất bản: Máy chủ trả về phản hồi không hợp lệ (HTTP 200).\"; is_published CSDL=true",
+  "evidence": "evidence/g6_uc43_3_05.png",
+  "at": "2026-12-01T08:20:40.582Z"
+ },
+ "TC-UC43.3-06": {
+  "status": "Đạt",
+  "actual": "Lỗi ghi bằng validator tạm; thông báo: \"Lỗi xuất bản: Máy chủ trả về phản hồi không hợp lệ (HTTP 200).\"; bản ghi xuất bản được tạo=0",
+  "evidence": "evidence/g6_uc43_3_06.png",
+  "at": "2026-12-01T08:21:02.597Z"
+ },
+ "TC-UC43.4-01": {
+  "status": "Đạt",
+  "actual": "Hộp thoại xác nhận=\"Hủy chương trình này? Các phần chưa tạo xong sẽ dừng lại và không thể khôi phục.\"; thông báo=\"Đã hủy chương trình.\"; CSDL: chương trình=CANCELLED, phần=READY/CANCELLED, công việc phần chưa xong=FAILED, công việc phần xong=READY",
+  "evidence": "evidence/g6_uc43_4_01.png",
+  "at": "2026-12-01T08:27:52.494Z"
+ },
+ "TC-UC43.4-02": {
+  "status": "Đạt",
+  "actual": "Hộp thoại=\"Hủy chương trình này? Các phần chưa tạo xong sẽ dừng lại và không thể khôi phục.\"; chọn Hủy bỏ; trạng thái chương trình CSDL=GENERATING",
+  "evidence": "",
+  "at": "2026-12-01T08:28:26.810Z"
+ },
+ "TC-UC43.4-03": {
+  "status": "Đạt",
+  "actual": "Dữ liệu: chương trình GENERATING mở trên giao diện (nút Hủy có=1), đổi CSDL sang LIVE, rồi bấm Hủy chương trình và đồng ý: thông báo giao diện=\"Chương trình đang lên sóng nên không thể hủy. Hãy dừng phiên live ở nơi phát.\"; trạng thái CSDL=LIVE (không đổi)",
+  "evidence": "evidence/g6_stale_live.png",
+  "at": "2026-12-01T18:34:09.506Z"
+ },
+ "TC-UC43.4-04": {
+  "status": "Đạt",
+  "actual": "Dữ liệu: chương trình GENERATING mở trên giao diện (nút Hủy có=1), đổi CSDL sang COMPLETED, rồi bấm Hủy chương trình và đồng ý: thông báo giao diện=\"Chương trình đang ở trạng thái COMPLETED, không thể hủy.\"; trạng thái CSDL=COMPLETED (không đổi)",
+  "evidence": "evidence/g6_stale_done.png",
+  "at": "2026-12-01T18:34:28.363Z"
+ },
+ "TC-UC43.4-05": {
+  "status": "Đạt",
+  "actual": "Lỗi ghi bằng validator tạm; thông báo=\"Không thể cập nhật chương trình: Máy chủ trả về phản hồi không hợp lệ (HTTP 500). Hãy kiểm tra phiên đăng nhập.\"; trạng thái CSDL=GENERATING",
+  "evidence": "evidence/g6_uc43_4_05.png",
+  "at": "2026-12-01T08:29:58.709Z"
+ },
+ "TC-UC43.1-01": {
+  "status": "Đạt",
+  "actual": "Chọn sản phẩm chống nắng (1 đã chọn); bước 2 mục đích: Video sản phẩm Mặc định / Livestream / Tạo thêm video sản phẩm cho các sản phẩm nàyVideo riêng với kịch bản riêng, không phụ thuộc buổi live. Tự lên trang sản phẩm khi xong và tự ẩn khi giá đổi., ô lịch phát/kênh phát chỉ hiện khi chọn Livestream (ẩn với Video sản phẩm=true); bước 4: \"Sản phẩm Sửa sản phẩm 1 sản phẩm Kem Chống Nắng La Roche-Posay Phổ Rộng, Nâng Tông Kiềm Dầu 50ml Mục đích & lịch phát Sửa mục đích & lịch phát Mục đích Video sản phẩm Duyệt kịch bản Chọn ở nút cuối: ⚡ Tạo & tự đăng (không cần duyệt) hoặc 👤 Tạo & duyệt kịch bản (dừng chờ bạn duyệt). Nội dung & nhân \"; bấm “Tạo & duyệt kịch bản”; thông báo=\"Đã tạo chương trình. Theo dõi tiến độ ở bảng Hoạt động.\"; CSDL: số chương trình 50->51, chương trình mới name=\"AI Idol 2026-12-01\", status=VALIDATING, platforms=[], approval=human, công việc=[]; hiện trong bảng Hoạt động sau khi tải lại trang=0. Lưu ý: với mục đích Video sản phẩm không có lịch phát/kênh phát để nhập (tài liệu ghi lịch 08:00 ngày 06/12, kênh trang sản phẩm chỉ áp dụng cho Livestream); công việc dựng video do worker tạo sau (sst không có worker) nên danh sách công việc rỗng",
+  "evidence": "evidence/g6_uc43_1_01.png",
+  "at": "2026-12-01T13:13:53.932Z"
+ },
+ "TC-UC43.1-03": {
+  "status": "Đạt",
+  "actual": "Đang ở \"Bước 2 / 4\" rồi rời trang (không có nút đóng riêng cho trình hướng dẫn); số chương trình 51 -> 51",
+  "evidence": "",
+  "at": "2026-12-01T08:32:30.657Z"
+ },
+ "TC-UC43.1-04": {
+  "status": "Đạt",
+  "actual": "Livestream bỏ trống lịch phát: \"Chọn giờ phát nằm trong tương lai.\" (Bước 2 / 4); có lịch nhưng bỏ chọn mọi kênh phát: \"Chọn ít nhất một nơi phát.\" (Bước 2 / 4); không tạo chương trình=true. Thông báo là lỗi ở trình hướng dẫn (không có chuỗi “dữ liệu chương trình không hợp lệ” như tài liệu)",
+  "evidence": "evidence/g6_uc43_1_04.png",
+  "at": "2026-12-01T08:32:54.557Z"
+ },
+ "TC-UC43.1-05": {
+  "status": "Đạt",
+  "actual": "Chặn sst-php tới sst-idol (ghi 127.0.0.1 sst-idol vào /etc/hosts của sst-php, đã gỡ sau đó); thông báo=\"Không thể tạo chương trình: Không thể kết nối đến dịch vụ Syna – Tạo video: Failed to connect to sst-idol:5003 after 0 ms: Could not connect to server\"; số chương trình 51 -> 51",
+  "evidence": "evidence/g6_uc43_1_05.png",
+  "at": "2026-12-01T08:33:14.454Z"
+ },
+ "TC-UC43.1-02": {
+  "status": "Đạt",
+  "actual": "Tab Tự động, chế độ Duyệt kịch bản trước; thông báo=\"Đã giao cho Syna. Kết quả hiện ở thẻ bên dưới.\"; thẻ kết quả=\"SYNA ĐÃ QUYẾT ĐỊNH Kết quả lần giao việc gần nhất Yêu cầu: Làm video giới thiệu kem chống nắng cho da dầu Syna đang đọc yêu cầu…\"",
+  "evidence": "evidence/g6_uc43_1_02.png",
+  "at": "2026-12-01T13:13:55.297Z"
+ },
+ "TC-UC43.2-01": {
+  "status": "Đạt",
+  "actual": "Mục “”, kịch bản 381 ký tự, sửa câu mở đầu; thông báo=\"Đang tạo giọng & video…\"; CSDL công việc: status=QUEUED, script_status=APPROVED, script_version=1, kịch bản lưu 373 ký tự (giữ nguyên bản đã sửa)",
+  "evidence": "evidence/g6_uc43_2_01.png",
+  "at": "2026-12-01T18:42:08.315Z"
+ },
+ "TC-UC43.2-02": {
+  "status": "Đạt",
+  "actual": "Sửa kịch bản rồi đóng mục “Chỉnh sửa & duyệt kịch bản” (nhấn tiêu đề mục để thu gọn), không bấm Chấp nhận; CSDL status=AWAITING_APPROVAL, script_status=PENDING_APPROVAL, kịch bản vẫn là bản gốc=true",
+  "evidence": "",
+  "at": "2026-12-01T18:42:40.684Z"
+ },
+ "TC-UC43.2-03": {
+  "status": "Đạt",
+  "actual": "Xóa toàn bộ nội dung rồi nhấn Chấp nhận: thông báo=\"Thiếu nội dung kịch bản.\"; công việc vẫn status=AWAITING_APPROVAL (không duyệt). Gọi thẳng API với script_text rỗng -> 202 {\"issues\":[],\"job_id\":\"6b0f15d210588d31a241ae28\",\"ok\":true,\"repair_attempt\":0,\"script_text\":\"Xin chào các bạn, hôm nay mình giới thiệu Gel Rửa Mặt Eucerin cho da nhờn mụn dung tích 200ml. Sản phẩm (máy chủ dùng lại bản đã lưu khi nội dung rỗng)",
+  "evidence": "evidence/g6_uc43_2_03.png",
+  "at": "2026-12-01T18:42:55.761Z"
+ },
+ "TC-UC43.2-04": {
+  "status": "Đạt",
+  "actual": "Công việc đã được duyệt (status QUEUED): giao diện không còn nút “Chấp nhận & tạo video” (số nút=1: [\"Lưu & tạo video\",\"✓ Chấp nhận & tạo video\"]); gọi API duyệt lại -> 409 {\"message\":\"Kịch bản không ở trạng thái chờ duyệt.\",\"ok\":false}; status CSDL=QUEUED",
+  "evidence": "",
+  "at": "2026-12-01T18:43:18.463Z"
+ },
+ "TC-UC43.2-05": {
+  "status": "Đạt",
+  "actual": "Kịch bản 20 ký tự trên giao diện: \"Kịch bản cần ít nhất 40 ký tự.\"; kịch bản 20.001 ký tự gọi API: 400 {\"message\":\"Kịch bản không được vượt quá 20.000 ký tự.\",\"ok\":false}; status CSDL=AWAITING_APPROVAL",
+  "evidence": "evidence/g6_uc43_2_05.png",
+  "at": "2026-12-01T18:43:45.122Z"
+ },
+ "TC-UC43.2-06": {
+  "status": "Đạt",
+  "actual": "Kịch bản chứa lời hứa vượt mức; thông báo=\"Crew AI đã tự sửa thêm, xem lại V2\"; CSDL: status=AWAITING_APPROVAL, script_status=PENDING_APPROVAL, version=undefined, kịch bản đã bị sửa=true, bản mới: \"Xin chào các bạn, Gel Rửa Mặt Eucerin cho da nhờn mụn 200ml là sản phẩm giúp làm sạch da và giảm mụn. Dùng hàng ngày sẽ giúp làn da trở nên sạch thoáng và cải t\"",
+  "evidence": "evidence/g6_uc43_2_06.png",
+  "at": "2026-12-01T18:44:25.652Z"
+ },
+ "TC-UC43.2-07": {
+  "status": "Không chạy được",
+  "actual": "Không dựng được điều kiện \"vẫn không đạt sau 3 lần tự sửa\" với mô hình ngôn ngữ thật: kịch bản sai dữ liệu gốc được bộ kiểm tra sửa ngay ở lần 1 và đưa về chờ duyệt (thông báo \"Crew AI đã tự sửa thêm, xem lại V2\", status AWAITING_APPROVAL, repair_attempt=1), không tạo video.",
+  "evidence": "evidence/g6_uc43_2_07.png",
+  "at": "2026-12-01T19:01:16.111Z"
+ },
+ "TC-UC43.2-08": {
+  "status": "Không chạy được",
+  "actual": "Cần dịch vụ mô hình ngôn ngữ trả lỗi hết hạn mức (LLMRateLimited, “AI đang hết hạn mức token (Groq)…”, HTTP 503): sst-idol dùng khóa LLM thật của dự án, không thể giả lập lỗi hạn mức cục bộ mà không đổi mã nguồn/cấu hình dùng chung. Mã script_recovery._run trả “AI đang hết hạn mức token (Groq). Hãy thử lại sau khoảng N phút.” và trả công việc về trạng thái chờ (đọc mã, chưa chạy).",
+  "evidence": "",
+  "at": "2026-12-01T18:45:18.687Z"
+ },
+ "TC-UC44-02": {
+  "status": "Đạt",
+  "actual": "Dịch vụ sst hoạt động, bấm “Tải lại”: hiển thị \"Không có cảnh báo.\"=true; Neo4j/Chroma/Redis/Mongo: \"Neo4j OK Sản phẩm active: 2.853 (Mongo: 2.866) Lệch: 0,45% Liên kết sản phẩm: 28.518 Bộ nhớ: 83,6% (1.285 / 1.536 MiB) Bộ nhớ ứng dụng: 95 / 512 MiB Chroma OK Tài liệu: 2.853 (Mongo: 2.866) Lệch: 0,45% Redis OK Bộ nhớ: 3,4 MiB Mục chờ đồng bộ: 0 Đang chờ xử lý: 0, lâu nhất 0 giây Lỗi cần xử lý: 0 Mongo Atlas OK Tổng sản phẩm: 2.\"",
+  "evidence": "evidence/g6_uc44_02.png",
+  "at": "2026-12-01T13:45:22.985Z"
+ },
+ "TC-UC44-03": {
+  "status": "Đạt",
+  "actual": "Các tác vụ chưa có lần chạy: Đồng bộ sản phẩm:chưa chạy:—:— | Cập nhật liên kết sản phẩm:chưa chạy:—:— | Cập nhật toàn bộ liên kết:chưa chạy:—:— | Kiểm tra liên kết sản phẩm:chưa chạy:—:— ... (tổng 11 tác vụ, đều “chưa chạy”, thời điểm/thời lượng/lỗi liên tiếp là “—”, không thay bằng 0)",
+  "evidence": "evidence/g6_uc44_03.png",
+  "at": "2026-12-01T13:45:23.087Z"
+ },
+ "TC-UC44-01": {
+  "status": "Đạt",
+  "actual": "Dữ liệu thật của sst (không dựng được ca Chroma lệch 5 bản ghi và 1 cảnh báo mà không đổi dịch vụ dùng chung): hiển thị trạng thái từng dịch vụ (Neo4j OK, Chroma OK, Redis OK, Mongo OK), độ lệch dạng phần trăm kèm số tài liệu và số Mongo (Chroma 2.853 so với Mongo 2.866, lệch 0,45%), bảng “Tác vụ định kỳ” 11 dòng; khối cảnh báo: “Không có cảnh báo.” Ghi chú tài liệu: độ lệch hiển thị bằng phần trăm, không có nhãn số bản ghi",
+  "evidence": "evidence/g6_uc44_01.png",
+  "at": "2026-12-01T13:45:23.559Z"
+ },
+ "TC-UC44-04": {
+  "status": "Đạt",
+  "actual": "Dịch vụ giám sát không phản hồi (sst-php không kết nối được sst-ai, giả lập cục bộ bằng /etc/hosts của sst-php, đã gỡ): trang hiển thị \"Không thể tải trạng thái dịch vụ. Vui lòng thử lại sau.\"; có nút “Tải lại”=true",
+  "evidence": "evidence/g6_uc44_04.png",
+  "at": "2026-12-01T13:45:24.839Z"
+ },
+ "TC-UC43.2-09": {
+  "status": "Đạt",
+  "actual": "Chặn sst-php tới sst-idol (/etc/hosts của sst-php, đã gỡ sau đó); thông báo=\"Không thể duyệt kịch bản: Không thể kết nối đến dịch vụ Syna – Tạo video: Failed to connect to sst-idol:5003 after 0 ms: Could not connect to server\"; status CSDL=AWAITING_APPROVAL",
+  "evidence": "evidence/g6_uc43_2_09.png",
+  "at": "2026-12-01T18:45:32.012Z"
+ },
+ "TC-UC45-01": {
+  "status": "Đạt",
+  "actual": "Bộ lọc 01/11 đến 30/11, chức năng syna_chat (Chatbot), vai trò Khách hàng, phiên bản 2, nhấn Áp dụng; trang: \" Đặt lại Người tham gia duy nhất 3 Lượt khảo sát hợp lệ 3 Câu trả lời có điểm 15 Lượt chọn Không áp dụng 0 Điểm theo từng tiêu chí Mỗi hàng giữ nguyên question ID và phiên bản để tránh gộp các thang đo không tương đương. Khách hàng · Tư vấn SYNA · syna-chat-v2 5 câu hỏi ease_of_use Tư vấn SYNA · Khách hàng · v2 · SYNA_EASE SYNA_EASE 4,00 Trung vị 4,0 · n = 3 Phân bố SYNA_EASE 1 2 3 4 5 0 (0,0%) 0 (0,0%) 1 (33,3%) 1 (\"; tệp CSV tổng hợp \"skinsyntax-survey-summary-20261201-205237.csv\" 6 dòng (tiêu đề + 5 tiêu chí); CSV phản hồi \"skinsyntax-survey-responses-20261201-205238.csv\" 16 dòng",
+  "evidence": "evidence/g6_uc45_01.png",
+  "at": "2026-12-01T13:49:42.115Z"
+ },
+ "TC-UC45-02": {
+  "status": "Đạt",
+  "actual": "version=99 trên URL: ô Phiên bản trở về \"all\" (mặc định Tất cả); trang vẫn tổng hợp: \" Đặt lại Mã người tham gia duy nhất 3 Lượt khảo sát hợp lệ 3 Câu trả lời có điểm 15 Lượt chọn Không áp dụng 0 Khi xem mọi phiên bản, số mã định danh có thể khác số người duy nhất. Thống kê điểm nằm ở từng câu hỏi. Điểm theo từng tiêu chí Mỗi hàng giữ\"",
+  "evidence": "",
+  "at": "2026-12-01T13:49:42.366Z"
+ },
+ "TC-UC45-03": {
+  "status": "Đạt",
+  "actual": "Khoảng 01/01-05/01 không có phản hồi: \" Đặt lại Mã người tham gia duy nhất 0 Lượt khảo sát hợp lệ 0 Câu trả lời có điểm 0 Lượt chọn Không áp dụng 0 Khi xem mọi phiên bản, số mã định danh có thể khác số người duy nhất. Thống kê điểm nằm ở từng câu hỏi. Chưa có phản hồi trong phạm vi đang lọc Thử mở rộng khoảng thời gian hoặc bắt đầu mời n\"",
+  "evidence": "evidence/g6_uc45_03.png",
+  "at": "2026-12-01T13:49:42.635Z"
+ },
+ "TC-UC45-04": {
+  "status": "Đạt",
+  "actual": "Khoảng 01-15/11 chỉ có điểm Likert, không có góp ý: \"Chưa có góp ý tự do trong phạm vi này.\"; thống kê điểm vẫn hiển thị: \" Đặt lại Mã người tham gia duy nhất 2 Lượt khảo sát hợp lệ 2 Câu trả lời có điểm 10 Lượt chọn Không áp dụng 0 Khi xem mọi phiên bản, số mã định danh có thể khác số người duy nhất. Thống kê điểm nằm ở từng câu hỏi. Điểm theo từng tiêu chí Mỗi hàng giữ\"",
+  "evidence": "evidence/g6_uc45_04.png",
+  "at": "2026-12-01T13:49:42.868Z"
+ },
+ "TC-UC45-05": {
+  "status": "Đạt",
+  "actual": "Giả lập đọc CSDL phản hồi lỗi (tạm thay collection bằng view lỗi, đã khôi phục): máy chủ trả 503 {\"ok\":false,\"message\":\"Chưa tải được số liệu.\"}; trang hiển thị \"{\"ok\":false,\"message\":\"Chưa tải được số liệu.\"}\" (thông báo là JSON thô, không nằm trong giao diện quản trị)",
+  "evidence": "evidence/g6_uc45_05.png",
+  "at": "2026-12-01T13:49:45.404Z"
+ },
+ "TC-UC45-06": {
+  "status": "Đạt",
+  "actual": "PHP riêng cổng 8194 (disable_functions=fputcsv, không ghi được CSV): bấm nút xuất trên giao diện: tải tệp=null, điều hướng=true, cảnh báo=[\"Không thể xuất dữ liệu khảo sát. Vui lòng thử lại.\"]; URL=http://localhost:8194/index.php?r=admin_feature_feedback&version=all; gọi trực tiếp: HTTP 200, content-type=text/html; charset=utf-8, kích thước=61366",
+  "evidence": "",
+  "at": "2026-12-01T18:59:15.934Z"
+ }
+}

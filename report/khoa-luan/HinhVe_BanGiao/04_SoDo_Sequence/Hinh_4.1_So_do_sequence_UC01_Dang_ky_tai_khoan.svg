@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1326" height="2107" viewBox="0 0 1326 2107">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16.0" y="673.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Thông tin bắt buộc bị bỏ</text>
+<text x="16.0" y="686.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">trống hoặc sai định dạng]</text>
+<line x1="10.0" y1="714.0" x2="1306.0" y2="714.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="730.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Mật khẩu chưa đạt yêu cầu</text>
+<text x="16.0" y="743.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">hoặc xác nhận mật khẩu không</text>
+<text x="16.0" y="756.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">khớp]</text>
+<line x1="10.0" y1="802.0" x2="1306.0" y2="802.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="818.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Mã captcha nhập sai]</text>
+<line x1="10.0" y1="890.0" x2="1306.0" y2="890.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="906.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Email đã tồn tại]</text>
+<line x1="10.0" y1="962.0" x2="1306.0" y2="962.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="978.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Khách yêu cầu gửi mã quá</text>
+<text x="16.0" y="991.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">nhanh hoặc quá số lần cho</text>
+<text x="16.0" y="1004.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">phép]</text>
+<line x1="10.0" y1="1050.0" x2="1306.0" y2="1050.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="1066.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Không gửi được email chứa mã</text>
+<text x="16.0" y="1079.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">OTP]</text>
+<line x1="10.0" y1="1122.0" x2="1306.0" y2="1122.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="16.0" y="1138.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="24.0" y="1337.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Mã OTP không đúng]</text>
+<line x1="18.0" y1="1378.0" x2="1298.0" y2="1378.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="1394.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Mã OTP đã hết hạn]</text>
+<line x1="18.0" y1="1450.0" x2="1298.0" y2="1450.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="1466.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Khách đã nhập sai mã OTP</text>
+<text x="24.0" y="1479.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">đến lần thứ năm]</text>
+<line x1="18.0" y1="1538.0" x2="1298.0" y2="1538.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="1554.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Khách chưa đồng ý điều</text>
+<text x="24.0" y="1567.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">khoản hoặc chính sách dữ</text>
+<text x="24.0" y="1580.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">liệu]</text>
+<line x1="18.0" y1="1610.0" x2="1298.0" y2="1610.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="24.0" y="1626.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<text x="32.0" y="1770.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Không tạo được tài khoản</text>
+<text x="32.0" y="1783.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">do lỗi hệ thống]</text>
+<line x1="26.0" y1="1827.0" x2="1290.0" y2="1827.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="32.0" y="1843.0" font-family="Arial" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">[Ngược lại]</text>
+<rect x="26.0" y="1739.0" width="1264.0" height="215.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="26.0,1739.0 70.0,1739.0 70.0,1750.0 63.0,1757.0 26.0,1757.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="1752.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="18.0" y="1306.0" width="1280.0" height="666.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="18.0,1306.0 62.0,1306.0 62.0,1317.0 55.0,1324.0 18.0,1324.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="24.0" y="1319.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<rect x="10.0" y="642.0" width="1296.0" height="1348.0" fill="none" stroke="#222222" stroke-width="1.4"/>
+<polygon points="10.0,642.0 54.0,642.0 54.0,653.0 47.0,660.0 10.0,660.0" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>
+<text x="16.0" y="655.0" font-family="Arial" font-size="12" font-weight="bold" text-anchor="start" fill="#222222">alt</text>
+<line x1="196.0" y1="135.0" x2="196.0" y2="2020.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="431.0" y1="135.0" x2="431.0" y2="2020.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="666.0" y1="135.0" x2="666.0" y2="2020.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="951.0" y1="135.0" x2="951.0" y2="2020.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1221.0" y1="135.0" x2="1221.0" y2="2020.0" stroke="#777777" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="192.0" y="150.0" width="8.0" height="1784.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="427.0" y="162.0" width="8.0" height="79.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="662.0" y="150.0" width="8.0" height="1784.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="947.0" y="150.0" width="8.0" height="1784.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1217.0" y="559.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<rect x="1217.0" y="1656.0" width="8.0" height="59.0" fill="#87CEEB" stroke="#222222" stroke-width="1"/>
+<ellipse cx="196.0" cy="35.0" rx="10" ry="10" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="196.0" y1="45.0" x2="196.0" y2="73.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="179.0" y1="55.0" x2="213.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="196.0" y1="73.0" x2="181.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="196.0" y1="73.0" x2="211.0" y2="95.0" stroke="#222222" stroke-width="1.2"/>
+<text x="196.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">Khách vãng lai</text>
+<ellipse cx="443.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="393.0" y1="34.0" x2="393.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="393.0" y1="55.0" x2="424.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="431.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_TrangChu</text>
+<ellipse cx="678.0" cy="55.0" rx="19" ry="19" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="628.0" y1="34.0" x2="628.0" y2="76.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="628.0" y1="55.0" x2="659.0" y2="55.0" stroke="#222222" stroke-width="1.2"/>
+<text x="666.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">GD_DangKyTaiKhoan</text>
+<ellipse cx="951.0" cy="55.0" rx="20" ry="25" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="945.8" y1="30.9" x2="953.1" y2="22.6" stroke="#222222" stroke-width="1.4"/>
+<line x1="945.8" y1="30.9" x2="956.6" y2="33.0" stroke="#222222" stroke-width="1.4"/>
+<text x="951.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">ctrlTaiKhoan</text>
+<ellipse cx="1221.0" cy="52.0" rx="18" ry="24" fill="#87CEEB" stroke="#222222" stroke-width="1.4"/>
+<line x1="1179.0" y1="76.0" x2="1263.0" y2="76.0" stroke="#222222" stroke-width="1.5"/>
+<text x="1221.0" y="118.0" font-family="Arial" font-size="16" font-weight="normal" text-anchor="middle" fill="#222222">eTaiKhoan</text>
+<line x1="196.0" y1="174.0" x2="431.0" y2="174.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="431.0,174.0 423.8,177.5 423.8,170.5" fill="#222222"/>
+<text x="313.5" y="152.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1. Chọn “Đăng ký” ở trang chủ</text>
+<line x1="431.0" y1="229.0" x2="666.0" y2="229.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,229.0 658.8,232.5 658.8,225.5" fill="#222222"/>
+<text x="548.5" y="207.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">1.1: moGDDangKyTaiKhoan()</text>
+<line x1="671.0" y1="284.0" x2="714.0" y2="284.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="714.0" y1="284.0" x2="714.0" y2="299.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="714.0" y1="299.0" x2="671.0" y2="299.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="671.0,299.0 678.2,295.5 678.2,302.5" fill="#222222"/>
+<text x="674.0" y="262.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">2. hienThiFormDangKy(*)</text>
+<line x1="196.0" y1="339.0" x2="666.0" y2="339.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,339.0 658.8,342.5 658.8,335.5" fill="#222222"/>
+<text x="431.0" y="317.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">3. Nhập thông tin và tích vào ô Điều khoản và bảo mật</text>
+<line x1="196.0" y1="394.0" x2="666.0" y2="394.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,394.0 658.8,397.5 658.8,390.5" fill="#222222"/>
+<text x="431.0" y="372.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4. Bấm “Gửi mã OTP”</text>
+<line x1="666.0" y1="449.0" x2="951.0" y2="449.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="951.0,449.0 943.8,452.5 943.8,445.5" fill="#222222"/>
+<text x="808.5" y="427.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">4.1: yeuCauOtp(email, captcha)</text>
+<line x1="956.0" y1="504.0" x2="999.0" y2="504.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="504.0" x2="999.0" y2="519.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="519.0" x2="956.0" y2="519.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="956.0,519.0 963.2,515.5 963.2,522.5" fill="#222222"/>
+<text x="959.0" y="482.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">5. kiemTraVaGuiOtp(email, captcha)</text>
+<line x1="951.0" y1="559.0" x2="1221.0" y2="559.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1221.0,559.0 1213.8,562.5 1213.8,555.5" fill="#222222"/>
+<text x="1086.0" y="537.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.1: kiemTraEmail(email)</text>
+<line x1="1221.0" y1="614.0" x2="951.0" y2="614.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="951.0,614.0 958.2,610.5 958.2,617.5" fill="#222222"/>
+<text x="1086.0" y="592.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2: traVeDuLieu(duLieu)</text>
+<line x1="951.0" y1="688.0" x2="666.0" y2="688.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,688.0 673.2,684.5 673.2,691.5" fill="#222222"/>
+<text x="808.5" y="666.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2.1: showFieldErrors(dsLoi)</text>
+<line x1="951.0" y1="776.0" x2="666.0" y2="776.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,776.0 673.2,772.5 673.2,779.5" fill="#222222"/>
+<text x="808.5" y="738.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2.2: showErrorMessage(&quot;Mật khẩu chưa</text>
+<text x="808.5" y="754.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">đáp ứng yêu cầu.&quot;, &quot;Mật khẩu xác nhận</text>
+<text x="808.5" y="770.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">không khớp.&quot;)</text>
+<line x1="951.0" y1="864.0" x2="666.0" y2="864.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,864.0 673.2,860.5 673.2,867.5" fill="#222222"/>
+<text x="808.5" y="826.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2.3: showErrorMessage(&quot;Captcha chưa</text>
+<text x="808.5" y="842.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">đúng. Nhập mã mới đang hiển thị rồi gửi</text>
+<text x="808.5" y="858.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">lại.&quot;)</text>
+<line x1="951.0" y1="936.0" x2="666.0" y2="936.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,936.0 673.2,932.5 673.2,939.5" fill="#222222"/>
+<text x="808.5" y="914.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2.4: showErrorMessage(&quot;Email này đã tồn</text>
+<text x="808.5" y="930.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">tại trong hệ thống.&quot;)</text>
+<line x1="951.0" y1="1024.0" x2="666.0" y2="1024.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1024.0 673.2,1020.5 673.2,1027.5" fill="#222222"/>
+<text x="808.5" y="986.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2.5: showErrorMessage(&quot;Bạn vừa yêu cầu</text>
+<text x="808.5" y="1002.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">OTP. Vui lòng chờ {số giây} giây rồi thử</text>
+<text x="808.5" y="1018.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">lại.&quot;)</text>
+<line x1="951.0" y1="1096.0" x2="666.0" y2="1096.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1096.0 673.2,1092.5 673.2,1099.5" fill="#222222"/>
+<text x="808.5" y="1074.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">5.2.6: showErrorMessage(thongBaoLoi)</text>
+<line x1="196.0" y1="1168.0" x2="666.0" y2="1168.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1168.0 658.8,1171.5 658.8,1164.5" fill="#222222"/>
+<text x="431.0" y="1146.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6. Nhập mã OTP và bấm “Đăng ký”</text>
+<line x1="666.0" y1="1223.0" x2="951.0" y2="1223.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="951.0,1223.0 943.8,1226.5 943.8,1219.5" fill="#222222"/>
+<text x="808.5" y="1201.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">6.1: dangKyTaiKhoan(thongTin, otp)</text>
+<line x1="956.0" y1="1278.0" x2="999.0" y2="1278.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="1278.0" x2="999.0" y2="1293.0" stroke="#222222" stroke-width="1.2"/>
+<line x1="999.0" y1="1293.0" x2="956.0" y2="1293.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="956.0,1293.0 963.2,1289.5 963.2,1296.5" fill="#222222"/>
+<text x="959.0" y="1256.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">7. kiemTraDangKy(thongTin, otp)</text>
+<line x1="951.0" y1="1352.0" x2="666.0" y2="1352.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1352.0 673.2,1348.5 673.2,1355.5" fill="#222222"/>
+<text x="808.5" y="1330.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">7.1: showErrorMessage(&quot;OTP không đúng.</text>
+<text x="808.5" y="1346.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">Vui lòng kiểm tra lại email của bạn.&quot;)</text>
+<line x1="951.0" y1="1424.0" x2="666.0" y2="1424.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1424.0 673.2,1420.5 673.2,1427.5" fill="#222222"/>
+<text x="808.5" y="1402.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">7.2: showErrorMessage(&quot;OTP đã hết hạn.</text>
+<text x="808.5" y="1418.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">Vui lòng lấy mã mới.&quot;)</text>
+<line x1="951.0" y1="1512.0" x2="666.0" y2="1512.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1512.0 673.2,1508.5 673.2,1515.5" fill="#222222"/>
+<text x="808.5" y="1474.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">7.3: showErrorMessage(&quot;Bạn đã nhập sai</text>
+<text x="808.5" y="1490.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">OTP quá nhiều lần. Vui lòng lấy mã OTP</text>
+<text x="808.5" y="1506.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">mới.&quot;)</text>
+<line x1="951.0" y1="1584.0" x2="666.0" y2="1584.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1584.0 673.2,1580.5 673.2,1587.5" fill="#222222"/>
+<text x="808.5" y="1562.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">7.4: showErrorMessage(&quot;Xác nhận bạn đồng</text>
+<text x="808.5" y="1578.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">ý với điều khoản và chính sách bảo mật.&quot;)</text>
+<line x1="951.0" y1="1656.0" x2="1221.0" y2="1656.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="1221.0,1656.0 1213.8,1659.5 1213.8,1652.5" fill="#222222"/>
+<text x="1086.0" y="1634.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">8.1: taoTaiKhoan(thongTin)</text>
+<line x1="1221.0" y1="1711.0" x2="951.0" y2="1711.0" stroke="#222222" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="951.0,1711.0 958.2,1707.5 958.2,1714.5" fill="#222222"/>
+<text x="1086.0" y="1689.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">8.2: traVeKetQua(ketQua)</text>
+<line x1="951.0" y1="1801.0" x2="666.0" y2="1801.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1801.0 673.2,1797.5 673.2,1804.5" fill="#222222"/>
+<text x="808.5" y="1763.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">8.2.1: showErrorMessage(&quot;Không thể tạo</text>
+<text x="808.5" y="1779.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">tài khoản lúc này. Vui lòng thử lại</text>
+<text x="808.5" y="1795.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">sau.&quot;)</text>
+<line x1="951.0" y1="1873.0" x2="666.0" y2="1873.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1873.0 673.2,1869.5 673.2,1876.5" fill="#222222"/>
+<text x="808.5" y="1851.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">8.3: showSuccessMessage(thongBao**)</text>
+<line x1="951.0" y1="1928.0" x2="666.0" y2="1928.0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="666.0,1928.0 673.2,1924.5 673.2,1931.5" fill="#222222"/>
+<text x="808.5" y="1906.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="middle" fill="#222222">8.4: moGDKhaoSatDa()</text>
+<polygon points="24,2032 1286,2032 1302,2048 1302,2082 24,2082" fill="#CFEAF8" stroke="#2C5F7C" stroke-width="1.2"/>
+<polyline points="1286,2032 1286,2048 1302,2048" fill="none" stroke="#2C5F7C" stroke-width="1.2"/>
+<text x="34.0" y="2052.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(*) Hiển thị form đăng ký gồm ho_ten, email, mat_khau, gioi_tinh, nam_sinh, captcha và Điều khoản và bảo mật</text>
+<text x="34.0" y="2068.0" font-family="Arial" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">(**) thongBao: &quot;Đăng ký thành công. Bạn có thể làm khảo sát để nhận gợi ý chính xác hơn.&quot;</text>
+</svg>
