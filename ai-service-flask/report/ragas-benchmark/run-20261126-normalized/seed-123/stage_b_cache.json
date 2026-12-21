@@ -1,0 +1,272 @@
+{
+ "R01|semantic": {
+  "faithfulness": 0.45454545454545453
+ },
+ "R01|hybrid_rrf": {
+  "faithfulness": 0.45454545454545453
+ },
+ "R02|semantic": {
+  "faithfulness": 0.2857142857142857
+ },
+ "R02|hybrid_rrf": {
+  "faithfulness": 0.42857142857142855
+ },
+ "R02|hybrid_rerank": {
+  "faithfulness": 0.8571428571428571
+ },
+ "R03|semantic": {
+  "faithfulness": 0.4
+ },
+ "R03|hybrid_rrf": {
+  "faithfulness": 0.75
+ },
+ "R03|hybrid_rerank": {
+  "faithfulness": 0.4166666666666667
+ },
+ "R04|semantic": {
+  "faithfulness": 0.3
+ },
+ "R04|hybrid_rrf": {
+  "faithfulness": 0.8
+ },
+ "R04|hybrid_rerank": {
+  "faithfulness": 0.7272727272727273
+ },
+ "R05|semantic": {
+  "faithfulness": 0.5454545454545454
+ },
+ "R05|hybrid_rrf": {
+  "faithfulness": 0.8
+ },
+ "R05|hybrid_rerank": {
+  "faithfulness": 0.5555555555555556
+ },
+ "R06|semantic": {
+  "faithfulness": 0.8
+ },
+ "R06|hybrid_rrf": {
+  "faithfulness": 0.8333333333333334
+ },
+ "R06|hybrid_rerank": {
+  "faithfulness": 0.5555555555555556
+ },
+ "R07|semantic": {
+  "faithfulness": 0.8571428571428571
+ },
+ "R07|hybrid_rrf": {
+  "faithfulness": 0.8571428571428571
+ },
+ "R07|hybrid_rerank": {
+  "faithfulness": 0.875
+ },
+ "R08|semantic": {
+  "faithfulness": 0.9444444444444444
+ },
+ "R08|hybrid_rrf": {
+  "faithfulness": 0.8
+ },
+ "R08|hybrid_rerank": {
+  "faithfulness": 0.9090909090909091
+ },
+ "R09|semantic": {
+  "faithfulness": 0.6428571428571429
+ },
+ "R09|hybrid_rrf": {
+  "faithfulness": 0.46153846153846156
+ },
+ "R09|hybrid_rerank": {
+  "faithfulness": 1.0
+ },
+ "R10|semantic": {
+  "faithfulness": 0.7692307692307693
+ },
+ "R10|hybrid_rrf": {
+  "faithfulness": 0.8571428571428571
+ },
+ "R10|hybrid_rerank": {
+  "faithfulness": 0.9166666666666666
+ },
+ "R11|semantic": {
+  "faithfulness": 0.9
+ },
+ "R11|hybrid_rrf": {
+  "faithfulness": 1.0
+ },
+ "R11|hybrid_rerank": {
+  "faithfulness": 0.7
+ },
+ "R12|semantic": {
+  "faithfulness": 0.2857142857142857
+ },
+ "R01|hybrid_rerank": {
+  "faithfulness": 0.75
+ },
+ "R12|hybrid_rrf": {
+  "faithfulness": 0.4
+ },
+ "R12|hybrid_rerank": {
+  "faithfulness": 0.5555555555555556
+ },
+ "R13|semantic": {
+  "faithfulness": 0.6153846153846154
+ },
+ "R13|hybrid_rrf": {
+  "faithfulness": 1.0
+ },
+ "R13|hybrid_rerank": {
+  "faithfulness": 0.6666666666666666
+ },
+ "R14|semantic": {
+  "faithfulness": 0.9230769230769231
+ },
+ "R14|hybrid_rrf": {
+  "faithfulness": 0.9285714285714286
+ },
+ "R14|hybrid_rerank": {
+  "faithfulness": 0.6111111111111112
+ },
+ "R15|semantic": {
+  "faithfulness": 0.1
+ },
+ "R15|hybrid_rrf": {
+  "faithfulness": 0.25
+ },
+ "R15|hybrid_rerank": {
+  "faithfulness": 0.3333333333333333
+ },
+ "R16|semantic": {
+  "faithfulness": 0.5454545454545454
+ },
+ "R16|hybrid_rrf": {
+  "faithfulness": 0.875
+ },
+ "R16|hybrid_rerank": {
+  "faithfulness": 0.8
+ },
+ "R17|semantic": {
+  "faithfulness": 0.5454545454545454
+ },
+ "R17|hybrid_rrf": {
+  "faithfulness": 0.45454545454545453
+ },
+ "R17|hybrid_rerank": {
+  "faithfulness": 0.4
+ },
+ "R18|semantic": {
+  "faithfulness": 0.5
+ },
+ "R18|hybrid_rrf": {
+  "faithfulness": 0.625
+ },
+ "R18|hybrid_rerank": {
+  "faithfulness": 0.9230769230769231
+ },
+ "R19|semantic": {
+  "faithfulness": 0.3333333333333333
+ },
+ "R19|hybrid_rrf": {
+  "faithfulness": 0.5
+ },
+ "R19|hybrid_rerank": {
+  "faithfulness": 0.7692307692307693
+ },
+ "R20|semantic": {
+  "faithfulness": 0.7272727272727273
+ },
+ "R20|hybrid_rrf": {
+  "faithfulness": 0.9285714285714286
+ },
+ "R20|hybrid_rerank": {
+  "faithfulness": 0.7692307692307693
+ },
+ "R21|semantic": {
+  "faithfulness": 1.0
+ },
+ "R21|hybrid_rrf": {
+  "faithfulness": 0.7857142857142857
+ },
+ "R21|hybrid_rerank": {
+  "faithfulness": 0.8571428571428571
+ },
+ "R22|semantic": {
+  "faithfulness": 1.0
+ },
+ "R22|hybrid_rrf": {
+  "faithfulness": 0.9230769230769231
+ },
+ "R22|hybrid_rerank": {
+  "faithfulness": 1.0
+ },
+ "R23|semantic": {
+  "faithfulness": 0.42857142857142855
+ },
+ "R23|hybrid_rrf": {
+  "faithfulness": 0.8
+ },
+ "R23|hybrid_rerank": {
+  "faithfulness": 0.4
+ },
+ "R24|semantic": {
+  "faithfulness": 0.4444444444444444
+ },
+ "R24|hybrid_rrf": {
+  "faithfulness": 0.2
+ },
+ "R24|hybrid_rerank": {
+  "faithfulness": 0.4444444444444444
+ },
+ "R25|semantic": {
+  "faithfulness": 0.42857142857142855
+ },
+ "R25|hybrid_rrf": {
+  "faithfulness": 0.8333333333333334
+ },
+ "R25|hybrid_rerank": {
+  "faithfulness": 0.9
+ },
+ "R26|semantic": {
+  "faithfulness": 0.8888888888888888
+ },
+ "R26|hybrid_rrf": {
+  "faithfulness": 0.8333333333333334
+ },
+ "R26|hybrid_rerank": {
+  "faithfulness": 0.8181818181818182
+ },
+ "R27|semantic": {
+  "faithfulness": 0.8
+ },
+ "R27|hybrid_rrf": {
+  "faithfulness": 0.5384615384615384
+ },
+ "R27|hybrid_rerank": {
+  "faithfulness": 0.5
+ },
+ "R28|semantic": {
+  "faithfulness": 0.6
+ },
+ "R28|hybrid_rrf": {
+  "faithfulness": 0.75
+ },
+ "R28|hybrid_rerank": {
+  "faithfulness": 0.375
+ },
+ "R29|semantic": {
+  "faithfulness": 0.6
+ },
+ "R29|hybrid_rrf": {
+  "faithfulness": 0.38461538461538464
+ },
+ "R29|hybrid_rerank": {
+  "faithfulness": 0.9
+ },
+ "R30|semantic": {
+  "faithfulness": 0.8461538461538461
+ },
+ "R30|hybrid_rrf": {
+  "faithfulness": 0.6
+ },
+ "R30|hybrid_rerank": {
+  "faithfulness": 0.6
+ }
+}
